@@ -1,6 +1,6 @@
 # 002 – Danh sách việc: dự án và cây mã chi phí
 
-- Ngày lập: 26/11/2026 · Trạng thái: **bản nháp chờ lão đại duyệt** · Căn cứ: `spec.md` (đã duyệt kèm A1–A6), `plan.md` (đã duyệt 26/11/2026)
+- Ngày lập: 26/11/2026 · Trạng thái: **bản nháp chờ lão đại duyệt (T002 đã làm cùng lúc lập tasks)** · Căn cứ: `spec.md` (đã duyệt kèm A1–A6), `plan.md` (đã duyệt 26/11/2026)
 - **Chỉ code theo danh sách này.** Cần làm việc nằm ngoài danh sách thì dừng, sửa tasks (và spec/plan nếu đổi hành vi) rồi mới làm.
 
 ## Cách làm chung
@@ -17,7 +17,7 @@
 
 - [ ] **T001 Đo mốc ban đầu.** Xác nhận đang ở nhánh `claude/002-du-an-ma-chi-phi`, `git status` sạch (ngoài các file spec và tasks của 002), chạy toàn bộ test.
   *Xong khi:* 115 test xanh làm mốc; ghi số vào ghi chú cuối file.
-- [ ] **T002 Ghi quyết định đã duyệt.** Thêm vào `docs/quyet-dinh.md` mục "26/11/2026: lão đại duyệt plan 002" (D1–D9 tóm tắt, A1–A6, Q17 đồng ý, Q18 dùng đề xuất); đổi trạng thái `plan.md` thành **đã duyệt 26/11/2026**.
+- [x] **T002 Ghi quyết định đã duyệt.** Thêm vào `docs/quyet-dinh.md` mục "26/11/2026: lão đại duyệt plan 002" (D1–D9 tóm tắt, A1–A6, Q17 đồng ý, Q18 dùng đề xuất); đổi trạng thái `plan.md` thành **đã duyệt 26/11/2026**.
   *Xong khi:* hai file khớp với spec đã sửa; commit riêng "Duyệt plan 002 và bổ sung spec".
 
 ## Giai đoạn A – Dữ liệu
