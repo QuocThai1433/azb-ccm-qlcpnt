@@ -1,0 +1,47 @@
+"""Mọi thông báo lỗi tiếng Việt của máy chủ nằm ở một chỗ này.
+
+Mỗi mục là (câu báo lỗi, cách sửa). Viết theo quy tắc R11: nói rõ sai gì và cách sửa,
+không lộ chi tiết nội bộ (đường dẫn, câu SQL...).
+"""
+
+MESSAGES: dict[str, tuple[str, str]] = {
+    "validation": (
+        "Dữ liệu gửi lên chưa hợp lệ.",
+        "Kiểm tra các ô được đánh dấu rồi gửi lại.",
+    ),
+    "required": ("Ô này là bắt buộc.", ""),
+    "invalid_value": ("Giá trị chưa hợp lệ.", ""),
+    "not_found": (
+        "Không tìm thấy nội dung bạn cần.",
+        "Kiểm tra lại đường dẫn hoặc quay về trang chủ.",
+    ),
+    "method_not_allowed": (
+        "Thao tác này không được hỗ trợ ở đây.",
+        "Quay về trang trước và thử lại.",
+    ),
+    "unauthorized": (
+        "Bạn chưa đăng nhập hoặc phiên làm việc đã hết hạn.",
+        "Hãy đăng nhập lại.",
+    ),
+    "forbidden": (
+        "Bạn không có quyền làm việc này.",
+        "Nếu cần, nhờ quản trị viên cấp quyền.",
+    ),
+    "csrf": (
+        "Yêu cầu không hợp lệ hoặc đã cũ.",
+        "Tải lại trang rồi thử lại.",
+    ),
+    "conflict": (
+        "Người khác vừa sửa dòng này, hãy tải lại.",
+        "Tải lại trang để xem bản mới nhất rồi sửa lại.",
+    ),
+    "internal": (
+        "Hệ thống gặp sự cố, hãy thử lại. Nếu còn lỗi, báo quản trị viên kèm mã {ref}.",
+        "",
+    ),
+}
+
+
+def text(key: str, **kwargs) -> tuple[str, str]:
+    message, how_to_fix = MESSAGES[key]
+    return message.format(**kwargs), how_to_fix.format(**kwargs)

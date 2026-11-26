@@ -4,7 +4,10 @@ Phần mềm quản lý chi phí của nhà thầu xây dựng theo vòng lặp 
 **Trạng thái (26/11/2026):** `spec.md` đợt 1 (000–008) **đã được lão đại duyệt** (câu hỏi Q1–Q16 chưa trả lời dùng giá trị mặc định). `specs/001-nen-tang/plan.md` đã duyệt, `tasks.md` của 001 đã viết (chờ duyệt); plan các tính năng sau viết lần lượt; chưa có mã. Làm theo `specs/README.md`: spec → plan → tasks → code, mỗi bước chờ duyệt. Câu hỏi còn mở (Q1–Q16) ở `specs/000-tong-quan/spec.md` mục 14.
 
 ## Lệnh thường dùng
-- Chạy / test: chưa có (sẽ bổ sung khi chốt stack).
+- Cài: `python -X utf8 -m venv .venv` rồi `.\.venv\Scripts\python -X utf8 -m pip install -r requirements-dev.txt`
+- Nâng cấp CSDL: `scripts\migrate.bat` · Chạy: `scripts\run.bat` (127.0.0.1:8100) hoặc `scripts\run-lan.bat`
+- Test toàn bộ: `scripts\test.bat` · Một file: `scripts\test.bat tests\test_001_common.py` · Một test: `scripts\test.bat -k tc2`
+- Điểm vào chạy thật là `backend/main.py` (chỉ nó nạp `.env`); `backend/app.py` là nhà máy `create_app()` cho test.
 - Stack đã chốt (26/11/2026): Python 3.12 + FastAPI, giao diện HTML/JS thuần, SQLAlchemy 2.0 + Alembic, máy chủ nội bộ AZB. Làm SQLite trước; PostgreSQL chưa quyết đặt ở đâu nên chuyển ở giai đoạn triển khai. Chi tiết ở `specs/001-nen-tang/plan.md`.
 
 ## Cấu trúc

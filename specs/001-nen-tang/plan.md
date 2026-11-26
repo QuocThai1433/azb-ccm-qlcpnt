@@ -25,7 +25,9 @@
 
 ```
 backend/
-  app.py              tạo FastAPI app, gắn middleware, router, phục vụ frontend
+  app.py              nhà máy create_app(settings): dựng FastAPI, gắn middleware, router, phục vụ frontend
+  main.py             điểm vào chạy thật (uvicorn backend.main:app): nạp .env rồi gọi create_app
+  deps.py             phụ thuộc dùng chung cho route (phiên CSDL, cấu hình)
   config.py           Settings đọc từ biến môi trường; mặc định an toàn; nhận env truyền vào để test
   db.py               engine, session, bật khoá ngoại và WAL cho SQLite, chuyển lỗi xung đột phiên bản
   clock.py            hàm "bây giờ" có thể thay trong test (không gọi datetime.now rải rác)

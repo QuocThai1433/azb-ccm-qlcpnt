@@ -1,0 +1,67 @@
+"""Dựng ứng dụng FastAPI.
+
+`create_app(settings)` là nhà máy: test gọi với Settings giả. Điểm vào chạy thật là `backend/main.py`.
+"""
+from contextlib import asynccontextmanager
+from pathlib import Path
+
+from fastapi import FastAPI, Request
+from starlette.staticfiles import StaticFiles
+
+from .config import ROOT, Settings, load_settings
+from .db import make_engine, make_session_factory
+from .errors import install_error_handlers
+from .routes import health
+
+FRONTEND_DIR = ROOT / "frontend"
+
+# Chỉ cho tải tài nguyên từ chính máy chủ này: không CDN, không font ngoài (spec 000 TC-G5).
+CONTENT_SECURITY_POLICY = (
+    "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; "
+    "frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+)
+
+
+class NoCacheStaticFiles(StaticFiles):
+    """Tệp giao diện luôn gửi `Cache-Control: no-cache` để trình duyệt không giữ bản JS/CSS cũ."""
+
+    async def get_response(self, path: str, scope):
+        response = await super().get_response(path, scope)
+        response.headers["Cache-Control"] = "no-cache"
+        return response
+
+
+def create_app(settings: Settings | None = None, frontend_dir: Path | None = FRONTEND_DIR) -> FastAPI:
+    settings = settings or load_settings()
+    engine = make_engine(settings.database_url)
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI):
+        yield
+        engine.dispose()
+
+    # Tắt trang tài liệu API tự sinh: nó tải script từ CDN, trái với quy tắc không gọi ra ngoài.
+    app = FastAPI(title="CCM – Quản lý chi phí nhà thầu", docs_url=None, redoc_url=None,
+                  openapi_url=None, lifespan=lifespan)
+    app.state.settings = settings
+    app.state.engine = engine
+    app.state.session_factory = make_session_factory(engine)
+
+    install_error_handlers(app)
+
+    @app.middleware("http")
+    async def security_headers(request: Request, call_next):
+        response = await call_next(request)
+        response.headers["Content-Security-Policy"] = CONTENT_SECURITY_POLICY
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["X-Frame-Options"] = "DENY"
+        response.headers["Referrer-Policy"] = "same-origin"
+        if request.url.path.startswith("/api/"):
+            response.headers["Cache-Control"] = "no-store"  # dữ liệu API không để trình duyệt giữ lại
+        return response
+
+    app.include_router(health.router, prefix="/api")
+
+    if frontend_dir is not None and frontend_dir.exists():
+        app.mount("/", NoCacheStaticFiles(directory=frontend_dir, html=True), name="frontend")
+    return app
