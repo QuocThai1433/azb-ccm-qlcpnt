@@ -1,6 +1,6 @@
 # 002 – Kế hoạch triển khai: dự án và cây mã chi phí
 
-- Ngày lập: 26/11/2026 · Trạng thái: **bản nháp chờ lão đại duyệt** · Căn cứ: `spec.md` cùng thư mục, `specs/000-tong-quan/spec.md`, và kiến trúc chung ở `specs/001-nen-tang/plan.md` (plan này chỉ ghi phần thêm).
+- Ngày lập: 26/11/2026 · Trạng thái: **đã duyệt 26/11/2026 (kèm A1–A6, Q17 đồng ý, Q18 dùng đề xuất)** · Căn cứ: `spec.md` cùng thư mục, `specs/000-tong-quan/spec.md`, và kiến trúc chung ở `specs/001-nen-tang/plan.md` (plan này chỉ ghi phần thêm).
 - Nhánh làm việc: `claude/002-du-an-ma-chi-phi` (đã tạo từ `main`).
 - Nói **làm thế nào**. Cái gì và vì sao nằm ở spec. Điểm nào em đề nghị **sửa spec** thì gom ở mục 15 để lão đại duyệt; chưa duyệt thì em chưa viết mã theo điểm đó.
 

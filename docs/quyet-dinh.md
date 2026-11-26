@@ -50,5 +50,18 @@ Duyệt `specs/001-nen-tang/plan.md`, gồm băm mật khẩu bằng scrypt chu�
 | Lệnh `create-admin` làm sau bảng vai trò (đổi thứ tự T016 sau T018) | Cần bảng `role_assignments` để gán QT | Em |
 | Skill `security-review` không chạy được (kho chưa có `origin`); em tự rà theo danh sách và ghi rõ trong `docs/ra-soat-001.md` | Không thể tuyên bố đã có kết quả của công cụ quét | Em |
 
+## 26/11/2026: lão đại duyệt plan 002
+Duyệt `specs/002-du-an-ma-chi-phi/plan.md` cùng sáu điểm sửa spec. Đã sửa `specs/002-du-an-ma-chi-phi/spec.md` và `specs/000-tong-quan/spec.md` trước khi viết `tasks.md`.
+| Quyết định | Lý do | Ai quyết |
+|---|---|---|
+| A1: nút danh mục chuẩn có **phòng phụ trách mặc định**, sao sang dự án khi tạo | Spec nói mỗi nút dự án gắn phòng nhưng không nói gắn từ đâu; không có mặc định thì mỗi dự án phải gắn tay hàng chục code | Lão đại duyệt |
+| A2/Q17: **DT, KT, MH thấy toàn bộ cây mã** (chỉ tên mã); CT, TP, NV chỉ thấy code của phòng mình | Họ không thuộc phòng nào nên nếu không sẽ thấy cây rỗng, không nhập được hợp đồng và chi phí. Cần đổi `get_scope()` của 001 | Lão đại duyệt |
+| A3: quyền sửa **danh mục chuẩn** (QT, TP/NV của P.CCM) tách khỏi **cây mã dự án và ánh xạ** (QT, QS, TP/NV của P.CCM); thêm hàng "Xem cây mã của dự án" ở bảng quyền 000 mục 7 | Spec 002 đã nói hai mức khác nhau, bảng quyền chỉ có một hàng | Lão đại duyệt |
+| A4: cột Excel là **cột tạm** cho tới khi có file mẫu (Q4); máy chủ tự sinh tệp mẫu | Không đoán cột của công ty; đổi cột chỉ sửa một bảng khai | Lão đại duyệt |
+| A5: thêm TC13–TC18 vào spec 002 | Giới hạn tệp, đặt PM/SM, ngừng dùng nhánh, chuyển nút, thùng rác, quyền danh mục cần tiêu chí đo được | Lão đại duyệt |
+| A6/Q12: mã dự án chữ hoa, `A-Z 0-9 - _ .`, 2–20 ký tự, không phân biệt hoa thường; phần trăm lưu số nguyên "phần vạn" | Q12 chưa có trả lời; tránh sai số số thực khi so ngưỡng | Lão đại duyệt |
+| Q18: nguồn ánh xạ (Bravo, Excel công trường, mã cũ, khác) và đơn vị tính (m, m2, m3, kg, tấn, cái, bộ, ca, giờ, công, tháng, trọn gói) dùng đề xuất của em | Thêm bớt được bằng cách sửa một hằng số | Lão đại duyệt |
+| D1: PM/SM vừa là cột `pm_user_id` vừa là vai trò PM; **đổi PM/SM không tự gỡ PM cũ** | Quyền vẫn có một nguồn; tránh làm mất quyền duyệt của PM phụ | Em (chờ duyệt cùng plan, đã duyệt) |
+
 ## Giả định em chọn, **chưa được lão đại xác nhận**
 Danh sách Q1–Q16 và giá trị mặc định ở `specs/000-tong-quan/spec.md` mục 14. Ví dụ: chỉ tiếng Việt, ngưỡng ⑥ riêng cùng mặc định 5%, ngưỡng tính ở code cấp 1, nguồn chi phí chính là Bravo, không mở lại kỳ đã chốt, dòng chưa kiểm tra vẫn tính vào báo cáo. Lão đại trả lời xong thì sửa spec và chuyển dòng tương ứng lên bảng trên.
