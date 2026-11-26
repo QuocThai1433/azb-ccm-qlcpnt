@@ -337,13 +337,18 @@ def _all_keys_taken(db: Session, model: type, key: str, project_id: int | None, 
 def create_node(db: Session, actor: User, model: type, *, project_id: int | None, parent_id: int | None, code: str,
                 name: str, unit: str | None = None, allow_out_of_range: bool = False, is_custom: bool = False,
                 source_template_id: int | None = None, sort_order: int | None = None, ip: str | None = None,
-                commit: bool = True) -> Any:
-    """Thêm một nút vào danh mục chuẩn hoặc cây mã của dự án, qua đủ mọi quy tắc."""
+                commit: bool = True, allow_level1: bool = True) -> Any:
+    """Thêm một nút vào danh mục chuẩn hoặc cây mã của dự án, qua đủ mọi quy tắc.
+
+    `allow_level1=False` cho cây của dự án: dự án chỉ thêm nút cấp 2 đến 4, cấp 1 lấy từ danh mục chuẩn.
+    """
     code = validate_code(code)
     name = validate_name(name)
     rows = load_rows(db, model, project_id)
     by_id = index(to_node(r) for r in rows)
     if parent_id is None:
+        if not allow_level1:
+            raise _field_error("level1_fixed", "parent_id")
         level = 1
         check_level1_code(code, allow_out_of_range)
     else:
@@ -378,7 +383,8 @@ def create_node(db: Session, actor: User, model: type, *, project_id: int | None
 
 def update_node(db: Session, actor: User, model: type, node_id: int, *, project_id: int | None, version: int | None,
                 name: Any = _UNSET, code: Any = _UNSET, parent_id: Any = _UNSET, unit: Any = _UNSET,
-                sort_order: Any = _UNSET, allow_out_of_range: bool = False, ip: str | None = None) -> Any:
+                sort_order: Any = _UNSET, allow_out_of_range: bool = False, ip: str | None = None,
+                allow_level1: bool = True) -> Any:
     """Sửa nút. Nút đã có số liệu dùng thì không đổi mã và không đổi cha (TC5); chuyển nhánh theo `plan_move` (TC16)."""
     row = get_row(db, model, node_id, project_id)
     check_version(row, version)
@@ -400,6 +406,8 @@ def update_node(db: Session, actor: User, model: type, node_id: int, *, project_
 
     moving = parent_id is not _UNSET and parent_id != row.parent_id
     if moving:
+        if parent_id is None and not allow_level1:
+            raise _field_error("level1_fixed", "parent_id")
         if used:
             raise AppError.from_key("code_locked", status=409)
         levels = plan_move(by_id, row.id, parent_id)

@@ -136,6 +136,14 @@ MESSAGES: dict[str, tuple[str, str]] = {
         "Mã này đã có số liệu nên không đổi mã hay chuyển sang nhánh khác được.",
         "Bạn có thể đổi tên hoặc ngừng dùng mã này.",
     ),
+    "level1_fixed": (
+        "Dự án không thêm được nút cấp 1.",
+        "Cấp 1 lấy từ danh mục mã chuẩn của công ty. Hãy thêm nút vào một nhánh có sẵn.",
+    ),
+    "restore_blocked": (
+        "Không khôi phục được vì nút cha đang nằm trong thùng rác.",
+        "Khôi phục nút cha trước, rồi khôi phục nút này.",
+    ),
     "parent_invalid": (
         "Nút cha không tồn tại trong cây này.",
         "Chọn nút cha trong danh sách.",

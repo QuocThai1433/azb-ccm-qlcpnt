@@ -15,7 +15,7 @@ from .. import clock
 from ..errors import AppError
 from ..models import User
 from ..pagination import PageParams
-from ..permissions import Access, can
+from ..permissions import PERMISSIONS, Access, can
 from . import audit
 
 
@@ -29,6 +29,8 @@ class TrashType:
     restore_action: str | None = None           # hành động quyền cần để khôi phục; None = chỉ QT
     usage_counters: Callable[[Session, Any], list[tuple[str, int]]] | None = None
     # usage_counters(db, obj) trả về các nơi đang dùng bản ghi: [("dòng thực tế", 12), ...]
+    restore_guard: Callable[[Session, Any], None] | None = None
+    # restore_guard(db, obj) ném AppError nếu chưa nên khôi phục (ví dụ nút cha vẫn nằm trong thùng rác)
 
 
 _REGISTRY: dict[str, TrashType] = {}
@@ -85,8 +87,11 @@ def soft_delete(db: Session, actor: User, type_name: str, obj_id: int, reason: s
 def _can_restore(access: Access, t: TrashType, project_id: int | None) -> bool:
     if access.is_admin:
         return True
-    if t.restore_action is None or project_id is None:
+    if t.restore_action is None:
         return False
+    if project_id is None:
+        # Loại không thuộc dự án (ví dụ danh mục mã chuẩn): chỉ dùng được hành động phạm vi toàn hệ thống.
+        return PERMISSIONS[t.restore_action].scope == "system" and can(access, t.restore_action)
     return can(access, t.restore_action, project_id)
 
 
@@ -129,6 +134,8 @@ def restore(db: Session, actor: User, access: Access, type_name: str, obj_id: in
     pid = _project_of(t, obj)
     if not _can_restore(access, t, pid):
         raise AppError.from_key("forbidden", status=403)
+    if t.restore_guard is not None:
+        t.restore_guard(db, obj)
     obj.deleted_at = None
     obj.deleted_by = None
     obj.delete_reason = None

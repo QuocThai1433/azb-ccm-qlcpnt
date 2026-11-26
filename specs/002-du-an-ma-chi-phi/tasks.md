@@ -79,19 +79,19 @@
 
 ## Giai đoạn D – Danh mục chuẩn và cây mã dự án
 
-- [ ] **T021 `services/catalog.py` và route danh mục chuẩn.** Tạo, sửa, ngừng dùng, bật lại, vào thùng rác, gắn phòng mặc định (`PUT .../departments`), đọc cây (kèm `include_inactive`). Đăng ký `TrashType("catalog_code", ...)` (khôi phục: `catalog.edit`). Mỗi thao tác ghi nhật ký.
+- [x] **T021 `services/catalog.py` và route danh mục chuẩn.** Tạo, sửa, ngừng dùng, bật lại, vào thùng rác, gắn phòng mặc định (`PUT .../departments`), đọc cây (kèm `include_inactive`). Đăng ký `TrashType("catalog_code", ...)` (khôi phục: `catalog.edit`). Mỗi thao tác ghi nhật ký.
   *Test* (`tests/test_002_templates.py`): TC18 `test_tc18_catalog_routes_permission` (qua HTTP); `test_catalog_crud_and_audit`; TC17 (phần chuẩn) `test_tc17_catalog_trash_keeps_code_reserved`; `test_catalog_optimistic_lock`.
   *Xong khi:* các test xanh.
-- [ ] **T022 Sao cây mã khi tạo dự án.** *(mã và test TC2, TC3 đã viết ở giai đoạn C; còn đo thời gian cây 3.000 nút)* Hoàn tất `create_project`: nhận `template_root_ids` (mặc định mọi nút cấp 1 đang dùng), sao các nút **đang dùng** của nhánh được chọn theo lô, giữ cấp, cha, đơn vị, thứ tự, sao phòng mặc định thành phòng khai riêng, ghi `source_template_id`; nhật ký ghi danh sách nhánh được sao.
+- [x] **T022 Sao cây mã khi tạo dự án.** *(mã và test TC2, TC3 đã viết ở giai đoạn C; còn đo thời gian cây 3.000 nút)* Hoàn tất `create_project`: nhận `template_root_ids` (mặc định mọi nút cấp 1 đang dùng), sao các nút **đang dùng** của nhánh được chọn theo lô, giữ cấp, cha, đơn vị, thứ tự, sao phòng mặc định thành phòng khai riêng, ghi `source_template_id`; nhật ký ghi danh sách nhánh được sao.
   *Test:* TC2 `test_tc2_new_project_has_tree_copy` (số nút, phòng được sao, nút ngừng dùng không sao); TC3 `test_tc3_catalog_change_does_not_touch_existing_project` (sửa tên, mã, ngừng dùng, thêm nút ở chuẩn rồi so sánh nguyên cây dự án trước và sau).
   *Xong khi:* hai test xanh; cây 3.000 nút sao dưới một giây (đo, ghi vào ghi chú).
-- [ ] **T023 Route cây mã dự án.** `GET /projects/{id}/cost-codes` (lọc phạm vi ở máy chủ bằng T009, trả `context_only`), `POST`, `PATCH`, `deactivate`, `activate`, `trash`, `PUT .../{cid}/departments`, `GET .../pickable` (chỉ nút đang dùng thật và trong phạm vi). Mỗi route kiểm nút thuộc đúng dự án trong đường dẫn. Đăng ký `TrashType("project_code", ...)` (khôi phục: `codes.edit`, bộ đếm sử dụng từ T010).
+- [x] **T023 Route cây mã dự án.** `GET /projects/{id}/cost-codes` (lọc phạm vi ở máy chủ bằng T009, trả `context_only`), `POST`, `PATCH`, `deactivate`, `activate`, `trash`, `PUT .../{cid}/departments`, `GET .../pickable` (chỉ nút đang dùng thật và trong phạm vi). Mỗi route kiểm nút thuộc đúng dự án trong đường dẫn. Đăng ký `TrashType("project_code", ...)` (khôi phục: `codes.edit`, bộ đếm sử dụng từ T010).
   *Test* (`tests/test_002_codes.py`): TC7 `test_tc7_department_scope_end_to_end` (đúng như bảng plan mục 12, **kiểm đầu cuối TC8 của 001**); TC6 `test_tc6_inactive_code_hidden_for_new_entries`; TC17 `test_tc17_trash_and_restore_code`; TC5 `test_tc5_used_code_is_locked_via_api` (bộ đếm giả); TC-G12 `test_tc_g12_code_edit_conflict`; `test_code_of_other_project_is_404`; `test_codes_edit_permission` (QT, QS, TP-CCM được; PM/SM, TP phòng VT bị 403).
   *Xong khi:* các test xanh; `test_every_api_requires_login` và `test_every_write_records_audit` vẫn xanh.
-- [ ] **T024 Hiệu năng cây lớn.** Test với 3.000 nút: `GET cost-codes` trả dưới 1 giây trên máy phát triển (không dựng lại từng nút bằng truy vấn riêng).
+- [x] **T024 Hiệu năng cây lớn.** Test với 3.000 nút: `GET cost-codes` trả dưới 1 giây trên máy phát triển (không dựng lại từng nút bằng truy vấn riêng).
   *Test:* `test_large_tree_performance` (đánh dấu ngưỡng rộng để không đỏ vì máy chậm; ghi thời gian đo được).
   *Xong khi:* test xanh; thời gian ghi vào ghi chú cuối file.
-- [ ] **T025 Hoàn tất giai đoạn D.** Chạy toàn bộ test; cập nhật `docs/huong-dan/04-lap-trinh-vien.md` (thêm bộ đếm sử dụng, cách thêm nút seed); commit D.
+- [x] **T025 Hoàn tất giai đoạn D.** Chạy toàn bộ test; cập nhật `docs/huong-dan/04-lap-trinh-vien.md` (thêm bộ đếm sử dụng, cách thêm nút seed); commit D.
   *Xong khi:* test toàn bộ xanh; commit D đã tạo.
 
 ## Giai đoạn E – Ánh xạ và nhập Excel
@@ -164,4 +164,7 @@ Hợp đồng và BOQ (003), ngân sách (004), kế hoạch (005), thực tế 
 ## Ghi chú thực hiện
 - **T001:** mốc 115 test xanh (26/11/2026). Sau giai đoạn A: 118 test.
 - **Giai đoạn A:** quan hệ phòng–nút dùng cùng kiểu với `user_departments` (duy nhất theo cặp, bỏ = đặt `removed_at`, thêm lại thì bỏ `removed_at`), không dùng chỉ mục từng phần như plan mục 3.2 ghi; chỉ ánh xạ mã mới dùng chỉ mục duy nhất từng phần.
-- *(điền tiếp khi làm: thời gian đo ở T022 và T024, các việc làm thêm hoặc lệch so với danh sách và lý do)*
+- **Giai đoạn B:** mã được `strip` tự động (không từ chối khoảng trắng đầu cuối) vì thân thiện hơn khi nhập Excel; mã rỗng, quá 30 ký tự hoặc có ký tự điều khiển vẫn bị từ chối. Mã cấp 1 là số 71 đến 80 không có con cấp 2 (đúng spec "cấp 2 dưới code 10–70"); gốc ngoài dải 10–80 do QT cho phép thì không bị hạn chế cấp 2 và cấp 4. Ánh xạ và nút con chỉ chặn **xoá** (`DELETE_BLOCKERS`), không coi là "số liệu" khoá đổi mã.
+- **Giai đoạn C:** việc sao cây mã làm luôn ở `create_project` (làm sớm hơn T022). `AppError` thêm trường `extra` (cho `suggest_mapping`). Fixture `inbox_providers` giờ bắt đầu từ sổ trống để nhà cung cấp thật không lẫn vào số đếm của test 001. Đường dẫn gợi ý người là `/api/user-lookup` (không dùng `/users/lookup` vì trùng mẫu `/users/{user_id}`).
+- **Giai đoạn D:** thùng rác mở rộng hai chỗ: `restore_guard` (không khôi phục nút con khi nút cha còn trong thùng rác) và quyền khôi phục loại không thuộc dự án bằng hành động phạm vi hệ thống (`catalog.edit`); `GET /api/trash` không cần chọn dự án với người sửa danh mục chuẩn. **Đo T022/T024 (26/11/2026, máy phát triển):** đọc cây 3.110 nút 0,1–0,3 s; tạo dự án sao 3.018 nút 0,3–0,5 s.
+- *(điền tiếp khi làm: các việc làm thêm hoặc lệch so với danh sách và lý do)*
