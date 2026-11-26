@@ -123,5 +123,18 @@ inbox.register_provider("rev_approve", phieu_cho_duyet)
 | Đọc `.env` làm test phụ thuộc máy | Chỉ `backend/main.py` và `cli.py` nạp `.env` |
 | `.bat` chạy lỗi vì có dấu tiếng Việt | `.bat` thuần ASCII, xuống dòng CRLF |
 
-## 12. Nhật ký thay đổi của hướng dẫn này
+## 12. Cây mã chi phí và dự án (spec 002)
+Mọi quy tắc cây mã nằm ở `backend/services/code_tree.py`; không viết lại luật ở route, giao diện hay nhập Excel.
+| Việc | Cách làm |
+|---|---|
+| Thêm, sửa, chuyển, ngừng dùng nút | `create_node`, `update_node`, `set_active`, `set_departments` (truyền `model` là `ProjectCostCode` hoặc `CostCodeTemplate`); tự kiểm cấp, mã trùng, chỗ đặt, tự ghi nhật ký |
+| Cộng tổng cha từ con (báo cáo, ngân sách) | `rollup(nodes, leaf_values)`: nhận số nguyên VND ở **nút lá**, trả tổng mọi nút. Không lưu tổng ở đâu cả. Gán giá trị cho nút đã có con là lỗi (sẽ cộng đôi) |
+| Nhập Excel gặp mã của nguồn khác (Bravo, công trường) | `resolve_source_code(db, project_id, source, source_code)` trả nút hoặc ném lỗi có trường `suggest_mapping` để giao diện hiện nút "Thêm vào ánh xạ" |
+| Cho biết nút đã có số liệu (khoá đổi mã, chuyển nhánh, xoá) | Spec của bạn đăng ký một bộ đếm: `code_usage.register("dòng ngân sách", lambda db, node: ...)` trả số dòng đang dùng nút |
+| Thêm **nguồn ánh xạ** hoặc **đơn vị tính** | Thêm một dòng vào `SOURCES` hoặc `UNITS` trong `backend/cost_codes.py` |
+| Nút nào người này được thấy | `effective_departments` (phòng hiệu lực, kế thừa từ cha) rồi `filter_by_scope` (trả thêm tổ tiên với cờ `context_only` để vẽ đường dẫn) |
+Hai điều dễ quên: mã so khớp **không phân biệt hoa thường** (dùng `code_key`), và mã nút nằm trong thùng rác **vẫn giữ chỗ**.
+
+## 13. Nhật ký thay đổi của hướng dẫn này
 - 26/11/2026: viết lần đầu cho spec 001.
+- 26/11/2026: thêm mục 12 (cây mã chi phí) khi làm spec 002.

@@ -95,6 +95,79 @@ MESSAGES: dict[str, tuple[str, str]] = {
         "Mã này đã được dùng.",
         "Chọn mã khác.",
     ),
+    # ---- spec 002: dự án, cây mã chi phí, ánh xạ, nhập Excel ----
+    "code_format": (
+        "Mã chưa hợp lệ.",
+        "Mã cần từ 1 đến {max} ký tự và không chứa ký tự điều khiển.",
+    ),
+    "code_duplicate": (
+        "Mã '{code}' đã có (có thể đang nằm trong thùng rác).",
+        "Dùng mã khác, hoặc khôi phục nút cũ từ thùng rác.",
+    ),
+    "tree_depth": (
+        "Cây mã chỉ có tối đa 4 cấp.",
+        "Hãy thêm vào nút ở cấp cao hơn.",
+    ),
+    "level1_range": (
+        "Mã cấp 1 phải là số từ 10 đến 80.",
+        "Nhập số trong khoảng này. Cần mã ngoài dải thì quản trị viên tích \"cho phép mã ngoài dải\".",
+    ),
+    "placement_l2": (
+        "Nút cấp 2 chỉ thuộc các code từ 10 đến 70.",
+        "Chọn nút cha nằm trong code 10 đến 70.",
+    ),
+    "placement_l4": (
+        "Vật tư, thiết bị (cấp 4) chỉ thuộc các code từ 10 đến 60.",
+        "Chọn nút cha nằm trong code 10 đến 60.",
+    ),
+    "unit_invalid": (
+        "Đơn vị tính '{unit}' chưa có trong danh sách.",
+        "Chọn đơn vị có sẵn hoặc nhờ quản trị viên thêm.",
+    ),
+    "unit_level": (
+        "Đơn vị tính chỉ dùng cho nút cấp 3 và cấp 4.",
+        "Bỏ đơn vị tính, hoặc chọn nút ở cấp 3 hay 4.",
+    ),
+    "tree_cycle": (
+        "Không thể chuyển nút vào chính nhánh của nó.",
+        "Chọn một nút cha khác.",
+    ),
+    "code_locked": (
+        "Mã này đã có số liệu nên không đổi mã hay chuyển sang nhánh khác được.",
+        "Bạn có thể đổi tên hoặc ngừng dùng mã này.",
+    ),
+    "parent_invalid": (
+        "Nút cha không tồn tại trong cây này.",
+        "Chọn nút cha trong danh sách.",
+    ),
+    "source_unmapped": (
+        "Mã nguồn '{source_code}' ({source}) chưa được ánh xạ tới mã chi phí nào.",
+        "Thêm mã này vào bảng ánh xạ mã của dự án rồi làm lại.",
+    ),
+    "mapping_duplicate": (
+        "Mã nguồn '{source_code}' ({source}) đã được ánh xạ.",
+        "Sửa ánh xạ cũ, hoặc dùng mã nguồn khác. Một mã nguồn chỉ về một mã chi phí.",
+    ),
+    "source_invalid": (
+        "Nguồn '{source}' không có trong danh sách.",
+        "Chọn một nguồn trong danh sách.",
+    ),
+    "target_invalid": (
+        "Mã chi phí đích không tồn tại hoặc đã ngừng dùng.",
+        "Chọn mã chi phí trong danh sách của dự án.",
+    ),
+    "project_code_taken": (
+        "Mã dự án '{code}' đã được dùng.",
+        "Chọn mã khác. Mã của dự án đã chuyển vào thùng rác vẫn được giữ chỗ.",
+    ),
+    "pm_invalid": (
+        "Người này không dùng được làm PM/SM.",
+        "Chọn một người đang hoạt động.",
+    ),
+    "period_locked": (
+        "Dự án đã có kỳ được chốt nên không đổi được ngày bắt đầu kỳ 1.",
+        "Giữ nguyên ngày hiện tại.",
+    ),
     "csrf": (
         "Yêu cầu không hợp lệ hoặc đã cũ.",
         "Tải lại trang rồi thử lại.",

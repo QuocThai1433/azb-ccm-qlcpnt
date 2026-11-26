@@ -22,22 +22,28 @@ class AppError(Exception):
     """Lỗi có chủ ý, thông báo đã viết sẵn cho người dùng."""
 
     def __init__(self, code: str, message: str, how_to_fix: str = "", status: int = 400,
-                 fields: dict[str, str] | None = None):
+                 fields: dict[str, str] | None = None, extra: dict | None = None):
         super().__init__(message)
         self.code = code
         self.message = message
         self.how_to_fix = how_to_fix
         self.status = status
         self.fields = fields or {}
+        self.extra = extra or {}   # dữ liệu thêm cho giao diện, ví dụ gợi ý "Thêm vào ánh xạ"
 
     @classmethod
-    def from_key(cls, key: str, status: int = 400, fields: dict[str, str] | None = None, **fmt) -> "AppError":
+    def from_key(cls, key: str, status: int = 400, fields: dict[str, str] | None = None,
+                 extra: dict | None = None, **fmt) -> "AppError":
         message, how_to_fix = messages.text(key, **fmt)
-        return cls(key, message, how_to_fix, status, fields)
+        return cls(key, message, how_to_fix, status, fields, extra)
 
 
-def payload(code: str, message: str, how_to_fix: str = "", fields: dict[str, str] | None = None) -> dict:
-    return {"code": code, "message": message, "how_to_fix": how_to_fix, "fields": fields or {}}
+def payload(code: str, message: str, how_to_fix: str = "", fields: dict[str, str] | None = None,
+            extra: dict | None = None) -> dict:
+    body = {"code": code, "message": message, "how_to_fix": how_to_fix, "fields": fields or {}}
+    if extra:
+        body.update(extra)
+    return body
 
 
 def _json(status: int, body: dict) -> JSONResponse:
@@ -50,7 +56,7 @@ _STATUS_KEYS = {401: "unauthorized", 403: "forbidden", 404: "not_found", 405: "m
 def install_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(AppError)
     async def _app_error(request: Request, exc: AppError):
-        return _json(exc.status, payload(exc.code, exc.message, exc.how_to_fix, exc.fields))
+        return _json(exc.status, payload(exc.code, exc.message, exc.how_to_fix, exc.fields, exc.extra))
 
     @app.exception_handler(StaleDataError)
     async def _stale_data(request: Request, exc: StaleDataError):

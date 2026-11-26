@@ -36,22 +36,22 @@
 
 ## Giai đoạn B – Lõi cây mã (hàm thuần, test dày)
 
-- [ ] **T008 `services/code_tree.py`: kiểm tra mã và cấp.** `validate_code`, `normalize_key`, kiểm cấp tối đa 4, dải cấp 1, gốc hợp lệ của cấp 2 (10–70) và cấp 4 (10–60), đơn vị tính chỉ cấp 3–4 và nằm trong `UNITS`. Dùng chung cho hai cây và nhập Excel; mọi thông báo lỗi lấy từ `messages.py` theo bảng ở plan mục 4.
+- [x] **T008 `services/code_tree.py`: kiểm tra mã và cấp.** `validate_code`, `normalize_key`, kiểm cấp tối đa 4, dải cấp 1, gốc hợp lệ của cấp 2 (10–70) và cấp 4 (10–60), đơn vị tính chỉ cấp 3–4 và nằm trong `UNITS`. Dùng chung cho hai cây và nhập Excel; mọi thông báo lỗi lấy từ `messages.py` theo bảng ở plan mục 4.
   *Test* (`tests/test_002_codes.py`): TC4 `test_tc4_max_four_levels_and_unique_code` (nút cấp 5; mã trùng khác hoa thường; mã có dấu cách đầu cuối; mã quá 30 ký tự; cấp 1 ngoài dải bị từ chối, QT tích "cho phép" thì qua).
   *Xong khi:* test xanh; thông báo nêu cách sửa.
-- [ ] **T009 `services/code_tree.py`: phòng hiệu lực và lọc phạm vi.** `effective_departments(nodes, links)` (nút khai riêng thì dùng, không thì lấy của tổ tiên gần nhất có khai), `filter_by_scope(nodes, effective, scope)` trả nút trong phạm vi và tổ tiên với cờ `context_only` (`all_codes` thấy hết). Dùng `can_access_code` của 001, không viết lại luật.
+- [x] **T009 `services/code_tree.py`: phòng hiệu lực và lọc phạm vi.** `effective_departments(nodes, links)` (nút khai riêng thì dùng, không thì lấy của tổ tiên gần nhất có khai), `filter_by_scope(nodes, effective, scope)` trả nút trong phạm vi và tổ tiên với cờ `context_only` (`all_codes` thấy hết). Dùng `can_access_code` của 001, không viết lại luật.
   *Test:* TC7 (phần logic) `test_tc7_effective_departments_and_context_nodes`: kế thừa nhiều tầng, nút con khai riêng ghi đè, tổ tiên chỉ để hiện đường dẫn, nhánh khác không lộ.
   *Xong khi:* test xanh.
-- [ ] **T010 `services/code_usage.py`.** Sổ `register(name, fn)`, `usage_of(db, node) -> list[tuple[str, int]]`, `is_used(db, node)`. Tự đăng ký hai bộ đếm: ánh xạ đang dùng, nút con chưa xoá.
+- [x] **T010 `services/code_usage.py`.** Sổ `register(name, fn)`, `usage_of(db, node) -> list[tuple[str, int]]`, `is_used(db, node)`. Tự đăng ký hai bộ đếm: ánh xạ đang dùng, nút con chưa xoá.
   *Test:* TC5 (phần logic) `test_tc5_usage_registry`: bộ đếm giả tính vào; bỏ đăng ký thì thôi.
   *Xong khi:* test xanh.
-- [ ] **T011 `services/code_tree.py`: sửa, chuyển, ngừng dùng nhánh.** `update_node` (nút đã dùng: không đổi mã, không đổi cha), `move_node` (chặn vòng lặp, vượt cấp 4, vào nhánh của chính nó; tính lại `level` cả nhánh), `set_active` (ngừng dùng ở nút gốc nhánh, `effective_active` đi lên tổ tiên; bật lại nút cha trả nhánh trở lại), `soft_delete_node` (chặn khi còn con hoặc đang dùng).
+- [x] **T011 `services/code_tree.py`: sửa, chuyển, ngừng dùng nhánh.** `update_node` (nút đã dùng: không đổi mã, không đổi cha), `move_node` (chặn vòng lặp, vượt cấp 4, vào nhánh của chính nó; tính lại `level` cả nhánh), `set_active` (ngừng dùng ở nút gốc nhánh, `effective_active` đi lên tổ tiên; bật lại nút cha trả nhánh trở lại), `soft_delete_node` (chặn khi còn con hoặc đang dùng).
   *Test:* TC5 `test_tc5_used_code_is_locked`; TC15 `test_tc15_deactivate_branch`; TC16 `test_tc16_move_rules`.
   *Xong khi:* ba test xanh.
-- [ ] **T012 `services/code_tree.py`: `rollup` và `resolve_source_code`.** `rollup(nodes, leaf_values)` theo mục 4 của plan (số nguyên VND, nút vừa có giá trị vừa có con thì lỗi). `resolve_source_code(db, project_id, source, source_code)` trả nút, hoặc ném `AppError` có trường `suggest_mapping` (nguồn, mã nguồn) để giao diện hiện nút "Thêm vào ánh xạ".
+- [x] **T012 `services/code_tree.py`: `rollup` và `resolve_source_code`.** `rollup(nodes, leaf_values)` theo mục 4 của plan (số nguyên VND, nút vừa có giá trị vừa có con thì lỗi). `resolve_source_code(db, project_id, source, source_code)` trả nút, hoặc ném `AppError` có trường `suggest_mapping` (nguồn, mã nguồn) để giao diện hiện nút "Thêm vào ánh xạ".
   *Test:* TC11 `test_tc11_parent_total_equals_children` (cây 4 cấp, số lớn tới hàng chục tỷ, thêm nút con thì tổng cha tăng đúng, không dùng số thực); TC8 (phần logic) `test_tc8_resolve_source_code_unknown_suggests_mapping`.
   *Xong khi:* hai test xanh.
-- [ ] **T013 Hoàn tất giai đoạn B.** Chạy toàn bộ test; cập nhật `docs/huong-dan/04-lap-trinh-vien.md` (phần `rollup`, `resolve_source_code`, bộ đếm sử dụng); commit B.
+- [x] **T013 Hoàn tất giai đoạn B.** Chạy toàn bộ test; cập nhật `docs/huong-dan/04-lap-trinh-vien.md` (phần `rollup`, `resolve_source_code`, bộ đếm sử dụng); commit B.
   *Xong khi:* test toàn bộ xanh; commit B đã tạo.
 
 ## Giai đoạn C – Dự án, quyền, PM/SM
