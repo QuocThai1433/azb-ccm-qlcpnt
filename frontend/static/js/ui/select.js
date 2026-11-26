@@ -57,6 +57,8 @@ export function enhanceSelect(sel, opts = {}) {
   const sync = () => {
     const current = sel.selectedOptions[0];
     btn.textContent = current ? current.textContent : "";
+    // Tên của nút gồm cả nhãn lẫn giá trị đang chọn, để trình đọc màn hình đọc "Dự án: HN-01" chứ không chỉ "Dự án".
+    if (label) btn.setAttribute("aria-label", `${label.trim()}: ${btn.textContent}`);
     btn.classList.toggle("active", !!sel.value);
     btn.classList.toggle("dd-placeholder", !sel.value);
     btn.disabled = sel.disabled;

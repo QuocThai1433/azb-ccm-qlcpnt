@@ -1,0 +1,122 @@
+# Hướng dẫn 3: Cài đặt và vận hành trên máy chủ
+
+Dành cho người **quản lý máy chủ** (IT hoặc lập trình viên phụ trách). Viết cho Windows và PowerShell.
+Cập nhật: 26/11/2026 · Phạm vi: spec 001, chạy bằng **SQLite**. Chưa có hướng dẫn PostgreSQL vì chưa chọn máy chủ cơ sở dữ liệu (xem mục 9).
+
+## 1. Cần gì
+- Windows 10/11 hoặc Windows Server, đã cài **Python 3.12** (kiểm: `python --version`).
+- Quyền ghi vào thư mục cài phần mềm.
+- Mạng nội bộ nếu nhiều máy cùng dùng; máy chủ cần địa chỉ IP cố định hoặc tên máy dễ nhớ.
+
+## 2. Cài lần đầu
+Mở PowerShell **trong thư mục dự án** (thư mục chứa `README.md`).
+
+```powershell
+python -X utf8 -m venv .venv
+```
+
+```powershell
+.\.venv\Scripts\python -X utf8 -m pip install -r requirements.txt
+```
+
+`requirements.txt` ghi cố định số bản của từng thư viện. Máy chủ chạy thật chỉ cần file này; máy lập trình dùng `requirements-dev.txt` (có thêm công cụ test).
+
+## 3. Cấu hình (không bắt buộc)
+Mặc định chạy được ngay. Muốn đổi cổng, thời hạn phiên…, sao chép `.env.example` thành `.env` rồi sửa:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+| Biến | Ý nghĩa | Mặc định |
+|---|---|---|
+| `CCM_DATABASE_URL` | Nơi lưu dữ liệu | SQLite `data\ccm.db` trong thư mục dự án |
+| `CCM_COOKIE_SECURE` | Đặt `1` khi chạy sau HTTPS | `0` |
+| `CCM_SESSION_IDLE_MINUTES` | Không thao tác bao lâu thì đăng xuất | 60 |
+| `CCM_SESSION_MAX_HOURS` | Đăng nhập tối đa bao lâu | 12 |
+| `CCM_LOGIN_MAX_FAILURES`, `CCM_LOGIN_WINDOW_MINUTES`, `CCM_LOGIN_LOCK_MINUTES` | Sai quá số lần trong cửa sổ thì khoá | 5, 15, 15 |
+| `CCM_PASSWORD_MIN_LENGTH` | Độ dài mật khẩu tối thiểu (từ 8) | 10 |
+
+File `.env` **không được commit** và không chứa khoá bí mật nào phải đặt sẵn. Giá trị sai (ví dụ chữ ở chỗ cần số) được báo bằng tiếng Việt khi khởi động.
+
+## 4. Tạo cơ sở dữ liệu
+```
+scripts\migrate.bat
+```
+Lệnh này tạo hoặc nâng cấp cấu trúc bảng lên bản mới nhất (Alembic). **Chạy lại mỗi lần cập nhật phần mềm.** Ứng dụng không tự làm việc này khi khởi động, để việc nâng cấp luôn do người quản lý chủ động.
+
+## 5. Tạo quản trị viên đầu tiên
+Hệ thống **không có tài khoản hay mật khẩu mặc định**. Chạy một lần:
+```
+scripts\create-admin.bat
+```
+Lệnh hỏi email, họ tên và mật khẩu tạm (gõ không hiện trên màn hình, không để lại trong lịch sử lệnh). Mật khẩu phải đạt chính sách (ít nhất 10 ký tự, không phổ biến…). Người này bị buộc đổi mật khẩu ở lần đăng nhập đầu, rồi tạo người dùng khác trong giao diện.
+
+- Khi đã có quản trị viên, chạy lại lệnh sẽ bị từ chối. Muốn thêm một quản trị viên bằng dòng lệnh (ví dụ mất hết tài khoản quản trị), thêm cờ `--force`: `scripts\create-admin.bat --force`.
+- Báo "Cơ sở dữ liệu chưa được khởi tạo" nghĩa là chưa chạy `migrate.bat`.
+
+## 6. Chạy
+| Cách chạy | Lệnh | Ai truy cập được |
+|---|---|---|
+| Chỉ trên máy này | `scripts\run.bat` | `http://127.0.0.1:8100` từ chính máy chủ |
+| Cho cả mạng nội bộ | `scripts\run-lan.bat` | `http://<địa chỉ-IP-máy-chủ>:8100`; lệnh in sẵn các địa chỉ IPv4 của máy |
+
+Dừng bằng **Ctrl + C** trong cửa sổ đang chạy. Cửa sổ phải **mở liên tục** thì phần mềm mới chạy; để chạy nền hoặc tự khởi động cùng Windows, nhờ IT đăng ký thành dịch vụ (ví dụ bằng Task Scheduler "chạy khi khởi động" hoặc công cụ như NSSM). Phần này chưa được làm sẵn.
+
+**Tường lửa:** máy khác chỉ truy cập được nếu Windows cho phép cổng 8100 đi vào (cần quyền quản trị, nhờ IT): 
+
+```powershell
+New-NetFirewallRule -DisplayName "CCM 8100" -Direction Inbound -Protocol TCP -LocalPort 8100 -Action Allow -Profile Domain,Private
+```
+
+Kiểm máy chủ còn sống: mở `http://<địa chỉ>:8100/api/health`, thấy `{"status":"ok"}` là được.
+
+## 7. Sao lưu và phục hồi
+Toàn bộ dữ liệu nằm trong **một thư mục `data\`** (tệp `ccm.db`, có thể kèm `ccm.db-wal` và `ccm.db-shm` khi đang chạy).
+
+**Sao lưu an toàn:** dừng phần mềm (Ctrl + C), chép cả thư mục `data\` sang nơi khác, rồi chạy lại.
+
+```powershell
+Copy-Item -Recurse data "D:\SaoLuu\ccm-$(Get-Date -Format yyyyMMdd-HHmm)"
+```
+
+**Phục hồi:** dừng phần mềm, chép thư mục sao lưu về thành `data\`, chạy lại.
+
+- Nên sao lưu **hằng ngày** và giữ ít nhất 30 bản; đặt bản sao ở **máy khác**.
+- Bản sao chứa dữ liệu nhạy cảm (ngân sách, hợp đồng, nhật ký): bảo vệ như chính hệ thống.
+- Chưa có sao lưu tự động trong phần mềm.
+
+## 8. Cập nhật phần mềm
+1. Sao lưu `data\` (mục 7).
+2. Dừng phần mềm.
+3. Thay mã nguồn bằng bản mới.
+4. Nếu `requirements.txt` đổi: chạy lại lệnh `pip install` ở mục 2.
+5. Chạy `scripts\migrate.bat`.
+6. Chạy lại phần mềm, kiểm `/api/health` và đăng nhập thử.
+
+## 9. Chuyển sang PostgreSQL (chưa làm)
+Chưa quyết đặt PostgreSQL ở đâu nên đợt 1 chạy SQLite. Khi chuyển:
+1. Đặt `CCM_DATABASE_URL=postgresql+psycopg://nguoidung:matkhau@maychu:5432/ccm` và cài thêm trình điều khiển `psycopg`.
+2. Chạy `scripts\migrate.bat` trên cơ sở dữ liệu trống.
+3. **Chạy toàn bộ test và kiểm tay trên PostgreSQL trước khi dùng thật.** Trigger chặn sửa nhật ký cho PostgreSQL đã được viết nhưng **chưa từng chạy thử**.
+4. Tài khoản cơ sở dữ liệu của ứng dụng chỉ nên có quyền `SELECT`, `INSERT` trên bảng `audit_log` (thu hồi `UPDATE`, `DELETE`, `TRUNCATE`).
+5. Chuyển dữ liệu từ SQLite sang là một việc riêng, chưa có công cụ.
+
+## 10. HTTPS (khuyến nghị trước khi dùng thật)
+Phần mềm chạy HTTP. Trong HTTP, mật khẩu và mật khẩu tạm đi qua mạng **không mã hoá**. Nên nhờ IT đặt một proxy ngược có chứng chỉ HTTPS trước phần mềm, rồi đặt `CCM_COOKIE_SECURE=1` (cookie phiên có cờ `Secure`, máy chủ gửi thêm `Strict-Transport-Security`). Khi có proxy cần cấu hình thêm để nhật ký ghi đúng địa chỉ IP người dùng.
+
+## 11. Xử lý sự cố
+| Triệu chứng | Nguyên nhân thường gặp | Cách xử lý |
+|---|---|---|
+| "Chưa có thư mục .venv" khi chạy `.bat` | Chưa cài (mục 2) | Làm mục 2 |
+| "Cơ sở dữ liệu chưa được khởi tạo" | Chưa chạy `migrate.bat` | Chạy `scripts\migrate.bat` |
+| Máy khác không vào được | Chạy bằng `run.bat` thay vì `run-lan.bat`; hoặc tường lửa chặn cổng 8100 | Dùng `run-lan.bat`; mở cổng (mục 6) |
+| Báo cổng 8100 đang bận | Có chương trình khác (hoặc một bản CCM khác) đang dùng cổng | Tắt bản cũ, hoặc chạy cổng khác: `.\.venv\Scripts\python -X utf8 -m uvicorn backend.main:app --host 0.0.0.0 --port 8200` |
+| Mọi người bị khoá đăng nhập | Có người dò mật khẩu hoặc nhập sai nhiều | Khoá tự hết sau 15 phút; xem Nhật ký để biết email nào bị dò |
+| Giao diện hiện bản cũ sau khi cập nhật | Trình duyệt giữ bộ nhớ đệm | Nhấn Ctrl + F5 |
+| Lỗi "mã E-xxxxxxxx" | Lỗi chưa lường trước | Tìm mã đó trong cửa sổ chạy (log máy chủ) để thấy chi tiết, rồi báo lập trình viên |
+| Lỗi font hoặc chữ vuông | Thiếu tệp font | Kiểm `frontend\static\fonts\` còn đủ 6 tệp `.woff2` |
+
+## 12. Điều cần biết về dữ liệu
+- Phần mềm **không gửi dữ liệu ra ngoài** và không gọi internet khi chạy (font và logo lưu cục bộ). Không có dịch vụ AI nào được gọi.
+- Không có dữ liệu thật trong kho mã. Thư mục `data\`, tệp `.env` và `.venv\` không được commit.

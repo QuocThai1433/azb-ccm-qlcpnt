@@ -50,7 +50,8 @@ export function dataTable({ caption, columns, rows, empty, pager = null, stickyF
   }
   paintHead();
   paintBody();
-  wrapper.append(h("div", { class: "cb-table-wrap" }, table));
+  // tabindex=0 và role=region: vùng cuộn ngang phải focus được và có tên thì người dùng bàn phím mới cuộn xem hết cột (WCAG 2.1.1)
+  wrapper.append(h("div", { class: "cb-table-wrap", tabindex: "0", role: "region", "aria-label": caption }, table));
 
   if (pager) {
     const pages = Math.max(1, Math.ceil(pager.total / pager.pageSize));

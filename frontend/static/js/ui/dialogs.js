@@ -28,19 +28,32 @@ export function toast(message, { type = "info", ms = 4500 } = {}) {
 
 /** Hiện lỗi từng ô (từ `fields` của API) ngay dưới ô nhập có thuộc tính name tương ứng. */
 export function showFieldErrors(root, fields = {}) {
-  root.querySelectorAll(".cb-field.has-error").forEach((f) => { f.classList.remove("has-error"); f.querySelector(".err")?.remove(); });
+  root.querySelectorAll(".cb-field.has-error").forEach((f) => {
+    f.classList.remove("has-error");
+    f.querySelector(".err")?.remove();
+    f.querySelectorAll("[aria-invalid]").forEach((c) => { c.removeAttribute("aria-invalid"); c.removeAttribute("aria-describedby"); });
+  });
   let first = null;
   let shown = 0;
   for (const [name, message] of Object.entries(fields)) {
     const control = root.querySelector(`[name="${CSS.escape(name)}"]`);
     const field = control?.closest(".cb-field");
     if (!field) continue;
+    const errorId = `err-${++dialogSeq}`;
     field.classList.add("has-error");
-    field.append(h("div", { class: "err", role: "alert" }, message));
+    field.append(h("div", { class: "err", role: "alert", id: errorId }, message));
+    // Trình đọc màn hình biết ô này đang lỗi và đọc kèm câu lỗi (WCAG 3.3.1).
+    control.setAttribute("aria-invalid", "true");
+    control.setAttribute("aria-describedby", errorId);
     first ??= control.closest(".dd")?.querySelector(".dd-btn") || control;
     shown++;
     // Người dùng sửa ô thì lỗi cũ của ô đó tự biến mất.
-    const clear = () => { field.classList.remove("has-error"); field.querySelector(".err")?.remove(); };
+    const clear = () => {
+      field.classList.remove("has-error");
+      field.querySelector(".err")?.remove();
+      control.removeAttribute("aria-invalid");
+      control.removeAttribute("aria-describedby");
+    };
     control.addEventListener("input", clear, { once: true });
     control.addEventListener("change", clear, { once: true });
   }
@@ -176,7 +189,7 @@ export async function askChoice({ title, message = "", options, value = null, ok
     h("input", { type: "radio", name, value: o.value, checked: o.value === value }),
     h("span", {}, o.label, o.description ? h("span", { class: "cell-sub" }, ` – ${o.description}`) : null),
   ));
-  const body = h("div", { class: "cb-field", role: "radiogroup" }, ...radios);
+  const body = h("div", { class: "cb-field", role: "radiogroup", "aria-label": title }, ...radios);
   return modal({
     title, message, body, okText, cancelText,
     onSubmit: (dialog) => {

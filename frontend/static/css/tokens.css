@@ -20,11 +20,12 @@
   /* Chữ, nền, viền */
   --text: #393939;
   --text-2: #5a6472;
-  --muted: #6b7686;
+  --muted: #5d6876;                   /* chữ phụ: >= 4,5:1 cả trên trắng lẫn trên nền #f3f6fa (cũ #6b7686 chỉ đạt 4,25:1) */
   --bg: var(--azb-bg-soft);
   --panel: #ffffff;
   --line: #dfe3ea;
-  --line-2: #c4ccd8;
+  --line-2: #c4ccd8;                  /* đường kẻ trang trí */
+  --control-border: #7f8b9c;          /* viền ô nhập, ô chọn: 3,46:1 trên trắng (WCAG 1.4.11 cần >= 3:1; --line-2 chỉ 1,62:1) */
 
   /* Tên dùng cho skill ui-controls (ô chọn tuỳ biến) */
   --brand: var(--azb-primary);

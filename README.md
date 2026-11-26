@@ -15,7 +15,7 @@ Phần mềm giúp nhà thầu theo dõi chi phí công trình từ lúc nhận 
 | B6 | Lệch nhỏ → điều chỉnh kế hoạch chi tiết (quay về B2) |
 | B7 | Đóng dự án & quyết toán |
 
-**Trạng thái (26/11/2026):** đặc tả đợt 1 đã duyệt (`specs/`). Đang làm spec 001 (nền tảng): đã có đăng nhập, đổi mật khẩu, phân quyền, quản lý người dùng, phòng ban và vai trò, nhật ký, thùng rác, việc chờ tôi, kèm giao diện theo azb.vn. Còn kiểm tra khổ điện thoại tự động, rà soát trợ năng và bộ hướng dẫn trước khi sang spec 002. Đợt 1 gồm nền tảng, B0 đến B4 và B6 tối giản.
+**Trạng thái (26/11/2026):** đặc tả đợt 1 đã duyệt (`specs/`). Spec 001 (nền tảng) đã làm xong, đang chờ nghiệm thu: đăng nhập, đổi mật khẩu, phân quyền, quản lý người dùng, phòng ban và vai trò, nhật ký, thùng rác, việc chờ tôi, kèm giao diện theo azb.vn và bộ hướng dẫn. Chưa có chức năng nghiệp vụ nào (dự án, ngân sách…); đó là việc của spec 002 trở đi. Đợt 1 gồm nền tảng, B0 đến B4 và B6 tối giản.
 Xem sơ đồ: mở `docs/so-do-ccm.html` bằng trình duyệt, hoặc đọc `docs/so-do-nguoi-dung.md`.
 
 ## Cài đặt và chạy (Windows, PowerShell)
@@ -35,6 +35,16 @@ python -X utf8 -m venv .venv
 | Chạy toàn bộ test | `scripts\test.bat` |
 
 Cấu hình (cổng, thời hạn phiên, số lần sai mật khẩu…) đặt trong file `.env`, mẫu ở `.env.example`. Không có tài khoản hay mật khẩu mặc định: quản trị viên đầu tiên tạo bằng `scripts\create-admin.bat`, người đó bị buộc đổi mật khẩu ở lần đăng nhập đầu, rồi tạo người dùng khác trong giao diện (đang làm).
+
+## Hướng dẫn sử dụng (`docs/huong-dan/`)
+| Dành cho | File |
+|---|---|
+| Mọi người dùng (đăng nhập, việc chờ tôi, thùng rác) | `01-dang-nhap-va-viec-cho-toi.md` |
+| Quản trị viên (người dùng, phòng ban, vai trò, nhật ký) | `02-quan-tri-nguoi-dung.md` |
+| Người quản lý máy chủ (cài đặt, sao lưu, cập nhật, sự cố) | `03-cai-dat-may-chu.md` |
+| Lập trình viên (cách thêm quyền, bảng, trang…) | `04-lap-trinh-vien.md` |
+
+Kết quả kiểm: `specs/001-nen-tang/nghiem-thu.md` (đối chiếu tiêu chí), `docs/ra-soat-001.md` (trợ năng, bảo mật), `docs/kiem-tra-375px.md` (khổ điện thoại).
 
 ## Cho người đóng góp mã
 Làm theo `specs/README.md`: spec → plan → tasks → code, mỗi bước chờ duyệt. Quy ước và cấu trúc thư mục ở `CLAUDE.md`.

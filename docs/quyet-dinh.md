@@ -38,5 +38,17 @@ Duyệt `spec.md` của 000–008. Các câu hỏi Q1–Q16 chưa trả lời đ
 ## 26/11/2026: lão đại duyệt plan 001
 Duyệt `specs/001-nen-tang/plan.md`, gồm băm mật khẩu bằng scrypt chuẩn, bổ sung TC17 và TC18 vào spec 001, cổng 8100. Em viết `tasks.md` 001, chờ duyệt rồi mới code.
 
+## 26/11/2026: quyết định trong lúc làm spec 001
+| Quyết định | Lý do | Ai quyết |
+|---|---|---|
+| Cho phép cài gói Python từ PyPI và tải 6 tệp font Roboto (132 KB) từ Google Fonts | Cần để chạy được và đúng font azb.vn; chạy xong không gọi internet | Lão đại |
+| **Không cài Playwright**; kiểm 375px bằng trình duyệt trong app, ghi vào `docs/kiem-tra-375px.md` | Tránh tải trình duyệt vài trăm MB; chấp nhận chưa có test tự động chạy trình duyệt | Lão đại |
+| Điểm cuối gradient thanh trên `#44a0dd` → `#2a76b5`; chữ cam nhỏ dùng `#b8500b` | Màu gốc của azb.vn chỉ đạt 2,87:1 và 2,74:1 với chữ; đã đo | Em (đo, ghi ở `tokens.css`) |
+| Chữ phụ `--muted` `#5d6876`; viền ô nhập `--control-border` `#7f8b9c` | Đạt WCAG 1.4.3 và 1.4.11 (số đo ở `docs/ra-soat-001.md`) | Em |
+| Làm thêm trang Phòng ban, `GET /api/roles`, cờ quyền ở `/api/auth/me` | Spec 001 mục 2 yêu cầu QT quản lý phòng ban qua giao diện; tránh chép danh sách vai trò vào JS | Em |
+| Ô gán vai trò bắt đầu trống, gán quản trị phải xác nhận | Vai trò đầu danh sách là quản trị hệ thống, bấm nhầm là cấp quyền cao nhất | Em |
+| Lệnh `create-admin` làm sau bảng vai trò (đổi thứ tự T016 sau T018) | Cần bảng `role_assignments` để gán QT | Em |
+| Skill `security-review` không chạy được (kho chưa có `origin`); em tự rà theo danh sách và ghi rõ trong `docs/ra-soat-001.md` | Không thể tuyên bố đã có kết quả của công cụ quét | Em |
+
 ## Giả định em chọn, **chưa được lão đại xác nhận**
 Danh sách Q1–Q16 và giá trị mặc định ở `specs/000-tong-quan/spec.md` mục 14. Ví dụ: chỉ tiếng Việt, ngưỡng ⑥ riêng cùng mặc định 5%, ngưỡng tính ở code cấp 1, nguồn chi phí chính là Bravo, không mở lại kỳ đã chốt, dòng chưa kiểm tra vẫn tính vào báo cáo. Lão đại trả lời xong thì sửa spec và chuyển dòng tương ứng lên bảng trên.

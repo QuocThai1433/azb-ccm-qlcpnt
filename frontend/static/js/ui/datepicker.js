@@ -97,7 +97,8 @@ export function enhanceDate(input) {
     render();
     const rect = input.getBoundingClientRect();
     const below = window.innerHeight - rect.bottom;
-    popup.style.left = `${Math.max(8, Math.min(rect.left, window.innerWidth - 300))}px`;
+    // Tính theo bề rộng thật của lịch (ở khổ hẹp lịch có thể rộng hơn 300px) để không tràn ra ngoài màn hình.
+    popup.style.left = `${Math.max(8, Math.min(rect.left, window.innerWidth - popup.offsetWidth - 8))}px`;
     if (below < 340 && rect.top > below) popup.style.bottom = `${window.innerHeight - rect.top + 6}px`;
     else popup.style.top = `${rect.bottom + 6}px`;
     document.addEventListener("pointerdown", onOutside, true);

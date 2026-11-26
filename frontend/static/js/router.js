@@ -34,7 +34,12 @@ export function startRouter(outlet, routes, { onRoute } = {}) {
       const view = await module.render({ query, path });
       if (current === token) {
         mount(outlet, view);
-        outlet.focus({ preventScroll: true });   // đưa tiêu điểm vào nội dung mới để trình đọc màn hình đọc đúng chỗ
+        // Đổi trang: cập nhật tiêu đề tab và đưa tiêu điểm vào tiêu đề trang mới để trình đọc màn hình đọc đúng chỗ.
+        const heading = outlet.querySelector("h1");
+        document.title = `${heading?.textContent?.trim() || t("app.short")} – ${t("app.short")}`;
+        const focusTarget = heading || outlet;
+        focusTarget.tabIndex = -1;
+        focusTarget.focus({ preventScroll: true });
         window.scrollTo(0, 0);
       }
     } catch (error) {

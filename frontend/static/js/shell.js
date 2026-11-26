@@ -138,7 +138,8 @@ function renderProjectbar() {
   ));
   mount($("projectbar"), h("div", { class: "projectbar" }, h("div", { class: "projectbar-inner" },
     h("div", { class: "project-pick" }, h("span", { class: "label" }, `${t("project.label")}:`), select),
-    h("ol", { class: "stepper", "aria-label": t("project.stepsLabel") }, ...steps))));
+    // tabindex=0: vùng cuộn ngang phải focus được thì người dùng bàn phím mới cuộn tới các bước cuối (WCAG 2.1.1)
+    h("ol", { class: "stepper", tabindex: "0", "aria-label": t("project.stepsLabel") }, ...steps))));
 }
 
 function renderFooter() {
@@ -152,6 +153,8 @@ function renderFooter() {
 export async function boot() {
   initSelects();
   initDates();
+  // Liên kết "bỏ qua, đến nội dung chính" cho người dùng bàn phím (chỉ hiện khi được Tab tới).
+  document.body.prepend(h("a", { class: "skip", href: "#", onclick: (e) => { e.preventDefault(); $("view").focus(); } }, t("common.skipToContent")));
   let me;
   try {
     me = await api.get("/auth/me", {}, { expect401: true });

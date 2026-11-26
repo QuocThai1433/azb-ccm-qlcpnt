@@ -176,6 +176,14 @@ def test_security_headers_present(client):
     assert r.headers["cache-control"] == "no-store"
 
 
+def test_hsts_only_when_served_over_https(settings):
+    from dataclasses import replace
+    plain = TestClient(create_app(settings, frontend_dir=None))
+    secure = TestClient(create_app(replace(settings, cookie_secure=True), frontend_dir=None))
+    assert "strict-transport-security" not in plain.get("/api/health").headers
+    assert secure.get("/api/health").headers["strict-transport-security"].startswith("max-age=")
+
+
 def test_unhandled_error_is_vietnamese_without_internals(settings):
     """TC-G11: ép lỗi bất ngờ, người dùng chỉ thấy câu tiếng Việt kèm mã tham chiếu, không lộ chi tiết."""
     app = create_app(settings, frontend_dir=None)

@@ -58,6 +58,9 @@ def create_app(settings: Settings | None = None, frontend_dir: Path | None = FRO
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["X-Frame-Options"] = "DENY"
         response.headers["Referrer-Policy"] = "same-origin"
+        if settings.cookie_secure:
+            # Chỉ khi chạy sau HTTPS: bảo trình duyệt luôn dùng HTTPS cho địa chỉ này.
+            response.headers["Strict-Transport-Security"] = "max-age=31536000"
         if request.url.path.startswith("/api/"):
             response.headers["Cache-Control"] = "no-store"  # dữ liệu API không để trình duyệt giữ lại
         return response

@@ -1,0 +1,45 @@
+# Kiểm giao diện ở khổ điện thoại 375px
+
+Ngày kiểm: 26/11/2026 · Phạm vi: spec 001 (TC15, TC-G4) · Cách kiểm: trình duyệt trong ứng dụng Claude, giả lập khổ 375×812, dữ liệu thử giả trong CSDL phát triển.
+Quyết định ngày 26/11/2026: **chưa cài Playwright**; kiểm tay có đo bằng script như dưới đây. Mỗi lần sửa giao diện về sau, kiểm lại bằng skill `mobile-check` và cập nhật file này.
+
+## Tiêu chí
+1. Trang không cuộn ngang: `scrollWidth` bằng `clientWidth` (375).
+2. Mọi nút, liên kết bấm được, ô nhập, ô chọn nhìn thấy cao **tối thiểu 44px** (đo bằng `getBoundingClientRect`; ô tích và ô radio tính cả dòng nhãn 44px).
+3. Ô nhập và ô chọn chữ **16px** (dưới 16px thì iOS tự phóng to khi gõ).
+4. Hộp thoại nằm trọn trong màn hình (trái ≥ 0, phải ≤ 375), phần thân dài thì cuộn trong hộp.
+5. Bảng rộng cuộn ngang **trong khung riêng**, không đẩy cả trang.
+
+## Kết quả
+
+| Trang hoặc thành phần | Cuộn ngang | Phần tử < 44px | Chữ < 16px ở ô nhập |
+|---|---|---|---|
+| `login.html` | không (375/375) | 0 | 0 |
+| `change-password.html` (bắt buộc đổi mật khẩu tạm) | không | 0 | 0 |
+| `#/trang-chu` | không | 0 | 0 |
+| `#/viec-cho` (trạng thái rỗng) | không | 0 | – |
+| `#/thung-rac` (trạng thái rỗng) | không | 0 | – |
+| `#/quan-tri/phong-ban` | không | 0 | – |
+| `#/quan-tri/nguoi-dung` | không | 0 | – |
+| `#/quan-tri/nhat-ky` | không | 0 (sau khi sửa nút lịch) | – |
+| Menu ☰ mở | không | 0 | – |
+| Hộp "Thêm người dùng" | không; hộp x 19–356, y 17–795 | 0 (ô tích 44px) | 0 |
+| Hộp "Quản lý người dùng" | không; hộp x 19–356, thân cuộn trong hộp | 0 | – |
+| Hộp "Phiên làm việc đã hết hạn" | không; x 19–356 | 0 (nút 44px) | – |
+| Lịch chọn ngày | không; x 47–367 (sau khi sửa) | 0 (ô ngày 44px) | – |
+
+Bảng người dùng và nhật ký rộng hơn màn hình nên cuộn ngang trong khung `.cb-table-wrap`, cột đầu (họ tên, thời điểm) cố định bên trái. Thanh bước B0–B7 cuộn ngang trong khung riêng.
+
+## Lỗi tìm thấy khi kiểm và đã sửa
+| Lỗi | Sửa |
+|---|---|
+| Chữ dài trong ô chọn dự án đè lên mũi tên | `.dd-btn` đổi sang `display:block` để dấu "…" cắt chữ đúng chỗ |
+| Ô tìm kiếm cao 40px do CSS khổ hẹp có độ ưu tiên thấp hơn CSS thường | Thêm `:not([type="file"])` cho khớp độ ưu tiên |
+| Nút tài khoản ở thanh trên cao 40px, nút sắp xếp cột cao 21px | Khổ hẹp nâng lên 44px |
+| Nút mở lịch cao 40px | Khổ hẹp cao 44px, ô ngày trong lịch 44px |
+| Lịch chọn ngày tràn 20px ra ngoài bên phải | Tính vị trí theo bề rộng thật của lịch |
+
+## Chưa kiểm
+- Chưa thử trên điện thoại thật (iOS Safari, Android Chrome); trình duyệt giả lập khổ màn hình nhưng không có bàn phím ảo và thanh địa chỉ co giãn.
+- Chưa có test tự động chạy trình duyệt (cần Playwright, lão đại chưa muốn cài). Test pytest hiện chỉ quét mã nguồn.
+- Các trang của spec 002 trở đi chưa có; mỗi tính năng mới phải kiểm lại bảng này.

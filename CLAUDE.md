@@ -1,7 +1,7 @@
 # CCM – Quản lý chi phí nhà thầu
 Phần mềm quản lý chi phí của nhà thầu xây dựng theo vòng lặp B0 → B7 (hợp đồng → kế hoạch tổng thể → kế hoạch chi tiết → ghi nhận thực tế → so sánh → điều chỉnh → quyết toán). Hướng dẫn người dùng: `README.md`.
 
-**Trạng thái (26/11/2026):** `spec.md` đợt 1 (000–008) **đã được lão đại duyệt** (câu hỏi Q1–Q16 chưa trả lời dùng giá trị mặc định). `specs/001-nen-tang/plan.md` đã duyệt, `tasks.md` của 001 đã viết (chờ duyệt); plan các tính năng sau viết lần lượt; chưa có mã. Làm theo `specs/README.md`: spec → plan → tasks → code, mỗi bước chờ duyệt. Câu hỏi còn mở (Q1–Q16) ở `specs/000-tong-quan/spec.md` mục 14.
+**Trạng thái (26/11/2026):** `spec.md` đợt 1 (000–008) **đã được lão đại duyệt** (câu hỏi Q1–Q16 chưa trả lời dùng giá trị mặc định). **Spec 001 (nền tảng) đã làm xong, chờ lão đại nghiệm thu** (`specs/001-nen-tang/nghiem-thu.md`; code ở nhánh `claude/001-nen-tang`, chưa gộp `main`). Plan 002 chưa viết. Làm theo `specs/README.md`: spec → plan → tasks → code, mỗi bước chờ duyệt. Câu hỏi còn mở (Q1–Q16) ở `specs/000-tong-quan/spec.md` mục 14.
 
 ## Lệnh thường dùng
 - Cài: `python -X utf8 -m venv .venv` rồi `.\.venv\Scripts\python -X utf8 -m pip install -r requirements-dev.txt`
@@ -14,7 +14,7 @@ Phần mềm quản lý chi phí của nhà thầu xây dựng theo vòng lặp 
 
 ## Cấu trúc
 - `specs/` – đặc tả theo tính năng `NNN-ten/` (spec.md → plan.md → tasks.md); `specs/README.md` là chỉ mục, `specs/000-tong-quan/spec.md` là gốc.
-- `docs/quyet-dinh.md` – quyết định có ngày; `docs/mau/` – file Excel mẫu đã ẩn số liệu thật; `docs/huong-dan/` – bộ hướng dẫn (viết khi từng tính năng chạy được).
+- `docs/quyet-dinh.md` – quyết định có ngày; `docs/mau/` – file Excel mẫu đã ẩn số liệu thật; `docs/huong-dan/` – bộ hướng dẫn (01 người dùng, 02 quản trị, 03 máy chủ, 04 lập trình viên; mỗi tính năng xong thì cập nhật); `docs/ra-soat-001.md`, `docs/kiem-tra-375px.md` – kết quả rà soát và kiểm khổ điện thoại (kiểm lại mỗi khi sửa giao diện).
 - `docs/nghiep-vu.md` – diễn giải từng bước B0–B7, vai trò, dữ liệu.
 - `docs/so-do-ky-thuat.md` – kiến trúc, mô hình dữ liệu, máy trạng thái (Mermaid) cho dev.
 - `docs/so-do-nguoi-dung.md` – sơ đồ tính năng cho người dùng không biết tech. Bản team cùng sửa nằm trên Claude Docs (link trong file); câu trả lời của team ở đó là nguồn chốt nghiệp vụ.

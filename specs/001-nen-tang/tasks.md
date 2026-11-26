@@ -1,6 +1,6 @@
 # 001 – Danh sách việc: nền tảng
 
-- Ngày lập: 26/11/2026 · Trạng thái: **bản nháp chờ duyệt** · Căn cứ: `spec.md`, `plan.md` (đã duyệt 26/11/2026)
+- Ngày lập: 26/11/2026 · Trạng thái: **đã duyệt 26/11/2026; đã làm xong trừ T042 (chờ lão đại xem ảnh) và T046 (gộp `main`)** · Căn cứ: `spec.md`, `plan.md` (đã duyệt 26/11/2026)
 - **Chỉ code theo danh sách này.** Cần làm việc nằm ngoài danh sách thì dừng, sửa tasks (và spec/plan nếu đổi hành vi) rồi mới làm.
 
 ## Cách làm chung
@@ -125,17 +125,17 @@ Trước khi viết giao diện: **nạp skill `frontend-design` và `ui-control
 
 ## Giai đoạn F – Hoàn thiện
 
-- [ ] **T040 Kiểm khổ 375px (TC15, TC-G4).** **Hỏi lão đại:** có cho cài Playwright và tải trình duyệt không. Được: viết `tests/e2e/test_001_mobile.py` đánh dấu `e2e`, kiểm `scrollWidth <= clientWidth` và nút ≥ 44px mọi trang. Không: kiểm bằng trình duyệt trong app theo skill `mobile-check`, chụp màn hình các trang, ghi kết quả vào `docs/kiem-tra-375px.md`.
+- [x] **T040 Kiểm khổ 375px (TC15, TC-G4).** **Hỏi lão đại:** có cho cài Playwright và tải trình duyệt không. Được: viết `tests/e2e/test_001_mobile.py` đánh dấu `e2e`, kiểm `scrollWidth <= clientWidth` và nút ≥ 44px mọi trang. Không: kiểm bằng trình duyệt trong app theo skill `mobile-check`, chụp màn hình các trang, ghi kết quả vào `docs/kiem-tra-375px.md`.
   *Xong khi:* mọi trang không tràn ngang, hộp thoại vừa màn hình, nút bấm được bằng ngón tay.
-- [ ] **T041 Rà soát trợ năng, câu chữ, bảo mật.** Chạy skill `design:accessibility-review` và `design:ux-copy` trên các trang; chạy skill `security-review` trên toàn bộ thay đổi; sửa mọi vấn đề thật, ghi điều bỏ qua và lý do.
+- [x] **T041 Rà soát trợ năng, câu chữ, bảo mật.** Chạy skill `design:accessibility-review` và `design:ux-copy` trên các trang; chạy skill `security-review` trên toàn bộ thay đổi; sửa mọi vấn đề thật, ghi điều bỏ qua và lý do.
   *Xong khi:* không còn vấn đề mức cao; báo cáo ngắn ghi vào commit.
 - [ ] **T042 Chụp và xem thật bằng trình duyệt.** Chạy `.claude/launch.json` (cổng 8100), đi qua mọi trang ở khổ máy tính và 375px, chụp màn hình gửi lão đại xem.
   *Xong khi:* lão đại xem ảnh; sửa các điểm lão đại chỉ.
-- [ ] **T043 Bộ hướng dẫn 001.** Viết `docs/huong-dan/01-dang-nhap-va-viec-cho-toi.md`, `02-quan-tri-nguoi-dung.md`, `03-cai-dat-may-chu.md`, `04-lap-trinh-vien.md` theo `plan.md` mục 13, kèm ảnh chụp và ví dụ lệnh. Viết cho người không rành kỹ thuật, riêng bản `04` cho người mới học Python.
+- [x] **T043 Bộ hướng dẫn 001.** Viết `docs/huong-dan/01-dang-nhap-va-viec-cho-toi.md`, `02-quan-tri-nguoi-dung.md`, `03-cai-dat-may-chu.md`, `04-lap-trinh-vien.md` theo `plan.md` mục 13, kèm ảnh chụp và ví dụ lệnh. Viết cho người không rành kỹ thuật, riêng bản `04` cho người mới học Python.
   *Xong khi:* làm theo `03` từ máy trống tạo được hệ thống và QT đầu tiên; làm theo `02` tạo được một người dùng có quyền.
-- [ ] **T044 Cập nhật tài liệu chung.** `README.md`, `CLAUDE.md` (lệnh chạy và test thật, cấu trúc thật), `.env.example`, `docs/quyet-dinh.md`, `specs/README.md` (001 đã xong), `.claude/launch.json`.
+- [x] **T044 Cập nhật tài liệu chung.** `README.md`, `CLAUDE.md` (lệnh chạy và test thật, cấu trúc thật), `.env.example`, `docs/quyet-dinh.md`, `specs/README.md` (001 đã xong), `.claude/launch.json`.
   *Xong khi:* người đọc docs sau này biết đúng việc vừa làm; không còn câu nào nói "chưa có mã".
-- [ ] **T045 Chạy toàn bộ test lần cuối và đối chiếu tiêu chí.** Lập bảng TC1–TC18 và TC-G áp dụng: mỗi mục có test xanh hoặc có kết quả kiểm tay ghi rõ. Báo cáo lão đại **cả điều chưa kiểm** (ví dụ chưa chạy trên PostgreSQL).
+- [x] **T045 Chạy toàn bộ test lần cuối và đối chiếu tiêu chí.** Lập bảng TC1–TC18 và TC-G áp dụng: mỗi mục có test xanh hoặc có kết quả kiểm tay ghi rõ. Báo cáo lão đại **cả điều chưa kiểm** (ví dụ chưa chạy trên PostgreSQL).
   *Xong khi:* bảng đối chiếu đầy đủ; toàn bộ test xanh.
 - [ ] **T046 Gộp.** `commit-merge` vào `main` ở thư mục chính; xoá nhánh đã gộp. Không `push`.
   *Xong khi:* `main` chứa bản 001; nhánh đã xoá.
@@ -182,3 +182,11 @@ Bảng mã chi phí, kiểm TC8 đầu cuối (spec 002), trang chủ tổng h�
 - **T037 làm thêm:** trang Phòng ban (`#/quan-tri/phong-ban`), vì spec 001 mục 2 yêu cầu QT quản lý phòng ban qua giao diện. Backend thêm `GET /api/roles` (danh mục vai trò, để giao diện không chép lại) và cờ `is_admin`, `can_view_audit` ở `GET /api/auth/me`.
 - **T033/T037 sau khi xem thật:** ô thêm vai trò bắt đầu trống ("Chọn vai trò…") và gán quyền quản trị phải xác nhận, vì vai trò đầu danh sách là quản trị hệ thống; lỗi ở ô tự biến mất khi người dùng sửa ô; câu lỗi không lặp ở hộp đỏ.
 - **Kiểm tra:** xem thật bằng trình duyệt trong app ở khổ máy tính và 375px (không tràn ngang, mọi nút ≥ 44px đo bằng script). Còn lại ở giai đoạn F: rà soát trợ năng (`design:accessibility-review`), bộ hướng dẫn, kiểm tự động 375px nếu được phép cài Playwright.
+
+## Ghi chú thực hiện giai đoạn F (26/11/2026)
+- **T040:** lão đại chọn không cài Playwright; kiểm tay có đo bằng script, kết quả ở `docs/kiem-tra-375px.md`. Tìm và sửa 5 lỗi trong lúc kiểm.
+- **T041:** `design:accessibility-review` chạy theo bảng WCAG của skill, sửa 8 vấn đề (xem `docs/ra-soat-001.md`). Skill `security-review` **không chạy được** (kho chưa có nhánh `origin`), nên phần bảo mật là rà soát theo danh sách của em, đã ghi rõ.
+- **T042:** đã xem thật bằng trình duyệt trong app ở khổ máy tính và 375px; ảnh chụp gửi lão đại và lưu ở `docs/huong-dan/anh/`. **Chờ lão đại xem ảnh**, còn điểm nào lão đại chỉ thì sửa.
+- **T043:** 4 file hướng dẫn ở `docs/huong-dan/`.
+- **T045:** bảng đối chiếu ở `specs/001-nen-tang/nghiem-thu.md`, nêu rõ phần "một phần" và "chưa kiểm".
+- **T046 chưa làm:** đợi lão đại duyệt kết quả T042 và T045 rồi mới gộp vào `main`.
