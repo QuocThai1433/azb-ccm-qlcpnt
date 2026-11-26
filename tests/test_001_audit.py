@@ -127,6 +127,9 @@ AUDITED_WRITES = {
     ("POST", "/api/auth/login"): "auth.login",
     ("POST", "/api/auth/logout"): "auth.logout",
     ("POST", "/api/auth/change-password"): "auth.change_password",
+    ("POST", "/api/auth/register"): "registration.submit",
+    ("POST", "/api/registrations/{request_id}/approve"): "registration.approve",
+    ("POST", "/api/registrations/{request_id}/reject"): "registration.reject",
     ("POST", "/api/users"): "user.create",
     ("PATCH", "/api/users/{user_id}"): "user.update",
     ("POST", "/api/users/{user_id}/reset-password"): "user.reset_password",
@@ -140,7 +143,8 @@ AUDITED_WRITES = {
 }
 
 
-def test_every_write_records_audit(app, client, make_user, make_project, grant, login_as, make_widget, widget_type):
+def test_every_write_records_audit(app, client, make_user, make_project, grant, login_as, make_widget, widget_type,
+                                   dept_id):
     writes = {op for op in api_operations(app) if op[0] != "GET"}
     assert writes <= set(AUDITED_WRITES), f"Route ghi chưa khai báo nhật ký: {sorted(writes - set(AUDITED_WRITES))}"
 
@@ -160,6 +164,16 @@ def test_every_write_records_audit(app, client, make_user, make_project, grant, 
     c.patch(f"/api/departments/{dept['id']}", headers=c.csrf, json={"name": "Phong moi 2"})
     w = make_widget(project_id=p1, deleted_by=admin)
     assert c.post(f"/api/trash/widget/{w}/restore", headers=c.csrf).status_code == 200
+
+    for name in ("duyet", "tuchoi"):   # đăng ký công khai rồi duyệt / từ chối (spec 009)
+        assert client.post("/api/auth/register", json={
+            "email": f"{name}@azb.test", "full_name": name, "department_id": dept_id("VT"),
+            "password": GOOD_PASSWORD, "password_confirm": GOOD_PASSWORD}).status_code == 200
+    listed = c.get("/api/registrations").json()["items"]
+    by_email = {i["email"]: i["id"] for i in listed}
+    assert c.post(f"/api/registrations/{by_email['duyet@azb.test']}/approve", headers=c.csrf).status_code == 200
+    assert c.post(f"/api/registrations/{by_email['tuchoi@azb.test']}/reject", headers=c.csrf,
+                  json={"reason": "Khong ro"}).status_code == 200
 
     new_pw = "Mat-khau-moi-manh-2"
     u = login_as("moi@azb.test", reset)   # auth.login

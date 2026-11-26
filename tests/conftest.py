@@ -64,7 +64,8 @@ def template_db(tmp_path_factory):
 def settings(tmp_path, template_db):
     db_path = tmp_path / "ccm.db"
     shutil.copy(template_db, db_path)
-    return load_settings({"CCM_DATABASE_URL": f"sqlite:///{db_path.as_posix()}"})
+    return load_settings({"CCM_DATABASE_URL": f"sqlite:///{db_path.as_posix()}",
+                          "CCM_REGISTER_EMAIL_DOMAIN": "azb.test"})
 
 
 @pytest.fixture()

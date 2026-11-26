@@ -30,6 +30,9 @@ class Settings:
     login_window_minutes: int = 15       # cửa sổ đếm số lần sai
     login_lock_minutes: int = 15         # thời gian khoá
     password_min_length: int = 10
+    register_enabled: bool = True        # cho phép tự đăng ký (spec 009)
+    register_email_domain: str = "azb.com.vn"   # chỉ nhận email đúng tên miền này
+    register_max_per_hour: int = 5       # số lần nộp đăng ký tối đa mỗi giờ cho một địa chỉ máy
 
 
 def _read_int(env: Mapping[str, str], name: str, default: int, minimum: int = 1) -> int:
@@ -68,6 +71,10 @@ def load_settings(env: Mapping[str, str] | None = None) -> Settings:
         login_window_minutes=_read_int(env, "CCM_LOGIN_WINDOW_MINUTES", 15),
         login_lock_minutes=_read_int(env, "CCM_LOGIN_LOCK_MINUTES", 15),
         password_min_length=_read_int(env, "CCM_PASSWORD_MIN_LENGTH", 10, minimum=8),
+        register_enabled=_read_bool(env, "CCM_SELF_REGISTER", True),
+        register_email_domain=((env.get("CCM_REGISTER_EMAIL_DOMAIN") or "").strip().lstrip("@").lower()
+                               or "azb.com.vn"),
+        register_max_per_hour=_read_int(env, "CCM_REGISTER_MAX_PER_HOUR", 5),
     )
 
 

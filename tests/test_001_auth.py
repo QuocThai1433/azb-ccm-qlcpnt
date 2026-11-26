@@ -255,7 +255,8 @@ def test_deactivated_user_loses_access_immediately(client, app, make_user):
 
 def test_every_api_requires_login(probe_app):
     """Duyệt mọi route /api: ngoài health và login, gọi không đăng nhập đều phải bị 401."""
-    public = {("GET", "/api/health"), ("POST", "/api/auth/login")}
+    public = {("GET", "/api/health"), ("POST", "/api/auth/login"),
+              ("GET", "/api/auth/register/options"), ("POST", "/api/auth/register")}   # spec 009: đăng ký công khai
     checked = 0
     with TestClient(probe_app) as c:
         for method, route_path in api_operations(probe_app):

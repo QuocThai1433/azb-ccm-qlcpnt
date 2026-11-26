@@ -9,7 +9,7 @@ from ..config import Settings
 from ..errors import AppError
 from ..models import User, UserSession, normalize_email
 from ..security import passwords, sessions, throttle
-from . import audit
+from . import audit, registration
 
 
 @dataclass
@@ -40,7 +40,17 @@ def authenticate(db: Session, settings: Settings, email: str, password: str, ip:
     user = db.scalar(select(User).where(User.email == key))
     usable = user is not None and user.is_active and user.deleted_at is None
     if not usable:
-        passwords.verify_dummy(password)  # tốn thời gian như thật, không lộ email lạ qua độ trễ
+        if user is None:
+            # Email chưa có tài khoản: có thể là yêu cầu đăng ký đang chờ hoặc bị từ chối (spec 009, TC6).
+            # Chỉ khi mật khẩu đúng mới báo trạng thái; sai hoặc email lạ vẫn ra câu chung bên dưới.
+            pending_state = registration.login_state(db, key, password)
+            if pending_state is not None:
+                audit.record(db, action=f"auth.login_{pending_state}", email=key, ip=ip,
+                             summary="Đăng nhập khi yêu cầu đăng ký chưa được chấp nhận")
+                db.commit()
+                raise AppError.from_key(f"registration_{pending_state}", status=403)
+        else:
+            passwords.verify_dummy(password)  # tốn thời gian như thật, không lộ tài khoản bị vô hiệu qua độ trễ
         password_ok = False
     else:
         password_ok = passwords.verify_password(password, user.password_hash)

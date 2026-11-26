@@ -145,7 +145,8 @@ def test_no_hard_delete_of_business_data(app):
 
     # Mã nguồn không được gọi xoá cứng. Bảng kỹ thuật (phiên, bộ đếm đăng nhập) hiện cũng chỉ được
     # thu hồi/đặt lại, không xoá dòng; nếu sau này cần dọn phiên hết hạn thì thêm đúng tệp đó vào danh sách.
-    allowed: set[str] = set()
+    # rate_limit.py dọn các dòng đếm số lần nộp đăng ký quá 24 giờ (spec 009): bảng kỹ thuật, không phải dữ liệu nghiệp vụ.
+    allowed: set[str] = {"backend/security/rate_limit.py"}
     forbidden = [re.compile(r"\.delete\("), re.compile(r"(?<![\w.])delete\("), re.compile(r"DELETE\s+FROM", re.I)]
     offenders = []
     for path in (ROOT / "backend").rglob("*.py"):

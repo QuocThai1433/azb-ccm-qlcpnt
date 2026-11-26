@@ -6,6 +6,7 @@ from .audit import AuditLog  # noqa: F401
 from .base import Base, BaseEntity, UTCDateTime  # noqa: F401
 from .department import Department, UserDepartment  # noqa: F401
 from .project import Project  # noqa: F401
+from .registration import RegistrationAttempt, RegistrationRequest  # noqa: F401
 from .role import RoleAssignment  # noqa: F401
 from .session import UserSession  # noqa: F401
 from .throttle import LoginThrottle  # noqa: F401

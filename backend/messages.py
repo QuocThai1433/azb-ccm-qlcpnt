@@ -95,6 +95,30 @@ MESSAGES: dict[str, tuple[str, str]] = {
         "Mã này đã được dùng.",
         "Chọn mã khác.",
     ),
+    "register_domain": (
+        "Chỉ nhận email công ty đúng tên miền {domain}.",
+        "Nhập email công ty, ví dụ ten@{domain}.",
+    ),
+    "register_rate_limited": (
+        "Bạn đã gửi yêu cầu đăng ký quá nhiều lần.",
+        "Chờ khoảng một giờ rồi thử lại, hoặc nhờ quản trị viên tạo tài khoản giúp.",
+    ),
+    "registration_pending": (
+        "Tài khoản của bạn đang chờ quản trị viên duyệt.",
+        "Chờ quản trị viên duyệt rồi đăng nhập lại. Cần gấp thì liên hệ quản trị viên.",
+    ),
+    "registration_rejected": (
+        "Yêu cầu đăng ký của bạn chưa được chấp nhận.",
+        "Liên hệ quản trị viên để biết lý do hoặc nhờ tạo tài khoản.",
+    ),
+    "registration_decided": (
+        "Yêu cầu này đã được xử lý.",
+        "Tải lại danh sách để xem trạng thái mới nhất.",
+    ),
+    "register_disabled": (
+        "Tính năng tự đăng ký đang tắt.",
+        "Nhờ quản trị viên tạo tài khoản cho bạn.",
+    ),
     "csrf": (
         "Yêu cầu không hợp lệ hoặc đã cũ.",
         "Tải lại trang rồi thử lại.",
