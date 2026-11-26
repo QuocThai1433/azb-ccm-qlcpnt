@@ -65,6 +65,26 @@ def test_tc18_cli_explains_when_database_not_migrated(tmp_path):
     assert code == 1 and "migrate.bat" in text
 
 
+def test_tc18_reset_password_cli_unlocks_account(settings, app, client):
+    run(settings, "create-admin", "--email", "boss@azb.test", "--name", "Quan Tri Vien")
+    for _ in range(settings.login_max_failures):
+        login(client, "boss@azb.test", "sai-mat-khau-xyz")
+    assert login(client, "boss@azb.test", STRONG).status_code != 200   # đang bị khoá
+
+    moi = "Mat-khau-moi-Manh-7"
+    code, text = run(settings, "reset-password", "--email", "BOSS@azb.test", passwords=(moi, moi))
+    assert code == 0 and "Đã đặt lại mật khẩu" in text and moi not in text
+    r = login(client, "boss@azb.test", moi)
+    assert r.status_code == 200 and r.json()["user"]["must_change_password"] is True
+
+    code, text = run(settings, "reset-password", "--email", "khong-co@azb.test", passwords=(moi, moi))
+    assert code == 1
+    code, text = run(settings, "reset-password", "--email", "boss@azb.test", passwords=("ngan", "ngan"))
+    assert code == 1
+    code, text = run(settings, "reset-password", "--email", "boss@azb.test", passwords=(moi, "khac-hoan-toan"))
+    assert code == 1 and "không giống nhau" in text
+
+
 def test_tc18_no_default_account_anywhere(settings):
     # 1. Cơ sở dữ liệu vừa dựng bằng di trú không có người dùng nào.
     engine = make_engine(settings.database_url)

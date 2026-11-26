@@ -56,6 +56,7 @@ scripts\create-admin.bat
 Lệnh hỏi email, họ tên và mật khẩu tạm (gõ không hiện trên màn hình, không để lại trong lịch sử lệnh). Mật khẩu phải đạt chính sách (ít nhất 10 ký tự, không phổ biến…). Người này bị buộc đổi mật khẩu ở lần đăng nhập đầu, rồi tạo người dùng khác trong giao diện.
 
 - Khi đã có quản trị viên, chạy lại lệnh sẽ bị từ chối. Muốn thêm một quản trị viên bằng dòng lệnh (ví dụ mất hết tài khoản quản trị), thêm cờ `--force`: `scripts\create-admin.bat --force`.
+- **Quên mật khẩu, không ai đăng nhập được** (26/11/2026): `scripts\reset-password.bat --email nguoi@azb.com.vn`. Lệnh đặt mật khẩu tạm mới, mở khoá đăng nhập, bật lại tài khoản nếu bị vô hiệu, đăng xuất mọi phiên và buộc đổi mật khẩu lần sau; có ghi nhật ký, không ghi mật khẩu.
 - Báo "Cơ sở dữ liệu chưa được khởi tạo" nghĩa là chưa chạy `migrate.bat`.
 
 ## 6. Chạy

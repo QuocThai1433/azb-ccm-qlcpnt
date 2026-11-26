@@ -50,6 +50,30 @@ def create_first_admin(db: Session, settings: Settings, email: str, full_name: s
     return user
 
 
+def reset_user_password(db: Session, settings: Settings, email: str, password: str) -> User:
+    """Đặt lại mật khẩu bằng dòng lệnh khi quản trị viên quên mật khẩu và không ai đăng nhập được để đặt hộ.
+
+    Cũng mở khoá đăng nhập, bật lại tài khoản nếu bị vô hiệu, đăng xuất mọi phiên, buộc đổi mật khẩu lần sau.
+    """
+    from .security import sessions, throttle
+    key = normalize_email(email)
+    user = db.query(User).filter(User.email == key).first()
+    if user is None:
+        raise AppError.from_key("not_found", status=404)
+    problems = passwords.validate_policy(password, key, settings.password_min_length)
+    if problems:
+        raise AppError.from_key("password_policy", status=422, fields={"password": " ".join(problems)})
+    user.password_hash = passwords.hash_password(password)
+    user.must_change_password = True
+    user.is_active = True
+    sessions.revoke_all_for_user(db, user.id)
+    throttle.record_success(db, key)   # xoá bộ đếm sai và khoá
+    audit.record(db, action="admin.reset_password_cli", email=key, object_type="user", object_id=user.id,
+                 summary="Đặt lại mật khẩu bằng lệnh dòng lệnh")   # không ghi mật khẩu
+    db.commit()
+    return user
+
+
 def main(argv: list[str] | None = None, *, settings: Settings | None = None,
          read_password: Callable[[str], str] = getpass.getpass,
          read_text: Callable[[str], str] = input, out: Callable[[str], None] = print) -> int:
@@ -59,9 +83,13 @@ def main(argv: list[str] | None = None, *, settings: Settings | None = None,
     p.add_argument("--email", help="Email đăng nhập (bỏ qua thì được hỏi)")
     p.add_argument("--name", help="Họ tên (bỏ qua thì được hỏi)")
     p.add_argument("--force", action="store_true", help="Cho phép tạo thêm khi đã có quản trị viên")
+    r = sub.add_parser("reset-password", help="Đặt lại mật khẩu và mở khoá một tài khoản")
+    r.add_argument("--email", help="Email tài khoản (bỏ qua thì được hỏi)")
     args = parser.parse_args(argv)
 
     settings = settings or load_settings()
+    if args.command == "reset-password":
+        return _reset_password_command(args, settings, read_password, read_text, out)
     email = args.email or read_text("Email quản trị viên: ")
     name = args.name or read_text("Họ tên: ")
     password = read_password("Mật khẩu tạm (gõ không hiện): ")
@@ -87,6 +115,33 @@ def main(argv: list[str] | None = None, *, settings: Settings | None = None,
     finally:
         engine.dispose()
     out(f"Đã tạo quản trị viên {created_email}. Đăng nhập rồi đổi mật khẩu theo yêu cầu.")
+    return 0
+
+
+def _reset_password_command(args, settings, read_password, read_text, out) -> int:
+    email = args.email or read_text("Email tài khoản cần đặt lại mật khẩu: ")
+    password = read_password("Mật khẩu tạm mới (gõ không hiện): ")
+    if password != read_password("Nhập lại mật khẩu tạm: "):
+        out("Hai lần nhập mật khẩu không giống nhau. Chạy lại lệnh.")
+        return 1
+    engine = make_engine(settings.database_url)
+    try:
+        with session_scope(make_session_factory(engine)) as db:
+            user = reset_user_password(db, settings, email, password)
+            done_email = user.email
+    except AppError as err:
+        out(err.message)
+        for detail in err.fields.values():
+            out(f"  - {detail}")
+        if err.how_to_fix:
+            out(err.how_to_fix)
+        return 1
+    except OperationalError:
+        out("Cơ sở dữ liệu chưa được khởi tạo. Chạy scripts\\migrate.bat trước, rồi chạy lại lệnh này.")
+        return 1
+    finally:
+        engine.dispose()
+    out(f"Đã đặt lại mật khẩu và mở khoá {done_email}. Đăng nhập rồi đổi mật khẩu theo yêu cầu.")
     return 0
 
 
