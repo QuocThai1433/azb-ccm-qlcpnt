@@ -180,3 +180,27 @@ main.page:focus { outline: none; }
 .nav-link { white-space: nowrap; }
 @media (max-width: 1060px) and (min-width: 769px) { .nav-link { padding: 0 var(--s2); font-size: 0.8125rem; letter-spacing: 0; } .logo { height: 44px; } }
 .stepper { scrollbar-width: thin; scrollbar-color: var(--brand-200) transparent; }
+
+/* ===== Động và dải số liệu trong khối đầu trang (26/11/2026) ===== */
+.page-head h1:focus, .page-head :focus:not(:focus-visible), main.page :focus:not(:focus-visible) { outline: none; }
+.page-head::before { animation: grid-drift 14s linear infinite; }
+.page-head::after { animation: aurora 16s ease-in-out infinite alternate; }
+@keyframes grid-drift { to { background-position: 26px 26px, 26px 26px; } }
+@keyframes aurora { from { transform: translate(0, 0) scale(1); } to { transform: translate(-140px, 70px) scale(1.35); } }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: var(--s3); margin-top: var(--s5); }
+.tile {
+  position: relative; display: grid; grid-template-columns: auto 1fr; grid-template-areas: "ic num" "label label"; align-items: center; gap: 2px var(--s3);
+  padding: var(--s3) var(--s4); border-radius: var(--radius); color: #fff; text-decoration: none;
+  background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(169, 227, 255, 0.22); backdrop-filter: blur(6px);
+  transition: transform 0.18s, border-color 0.18s, background-color 0.18s, box-shadow 0.18s;
+}
+a.tile:hover { transform: translateY(-2px); background: rgba(255, 255, 255, 0.13); border-color: var(--cyan); box-shadow: var(--glow); color: #fff; }
+.tile-ic { grid-area: ic; display: inline-flex; width: 34px; height: 34px; align-items: center; justify-content: center; border-radius: 10px; background: rgba(43, 196, 255, 0.18); color: var(--cyan-soft); }
+.tile-num { grid-area: num; font-size: 1.9rem; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+.tile-label { grid-area: label; font-size: var(--fs-sm); color: #c9dcf3; }
+.tile.hot { border-color: var(--cyan); box-shadow: var(--glow); }
+.tile.late { border-color: #ff8a95; }
+.tile.late .tile-ic { background: rgba(255, 138, 149, 0.22); color: #ffc2c8; }
+.section-title { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--s1) var(--s4); }
+.section-title h2 { font-size: var(--fs-h2); color: var(--ink-2); }
+@media (max-width: 768px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tile-num { font-size: 1.5rem; } }

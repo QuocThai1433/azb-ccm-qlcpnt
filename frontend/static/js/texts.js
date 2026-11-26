@@ -108,6 +108,7 @@ export const TEXTS = {
     noProjects: "Bạn chưa được gán vào dự án nào",
     noProjectsHint: "Nhờ quản trị viên gán vai trò cho bạn ở dự án cần làm việc, sau đó tải lại trang.",
     colCode: "Mã dự án", colName: "Tên dự án", open: "Chọn dự án này", current: "Đang chọn",
+    statProjects: "Dự án của bạn", statInbox: "Việc chờ tôi", statOverdue: "NCR quá hạn", noOverview: "Chưa có số liệu tổng hợp",
   },
   inbox: {
     title: "Việc chờ", titleEm: "tôi", lead: "Các phiếu cần bạn duyệt, kiểm tra hoặc giải trình, việc chờ lâu nhất ở trên cùng.",
