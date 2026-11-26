@@ -129,3 +129,54 @@ main.page:focus { outline: none; }
   .page-title { font-size: 1.4rem; }
   .panel-pad, .auth-card { padding: var(--s4); }
 }
+
+/* ===== Lớp giao diện công nghệ (26/11/2026) ===== */
+/* Thanh trên: xanh mực, lưới kỹ thuật mờ, đường sáng lục lam ở đáy */
+.topbar { position: relative; background: var(--grad-top); border-bottom: 1px solid rgba(43, 196, 255, 0.45); overflow: hidden; }
+.topbar::before { content: ""; position: absolute; inset: 0; background: var(--grid); background-size: 28px 28px; mask-image: linear-gradient(90deg, transparent, #000 40%, #000); pointer-events: none; }
+.topbar-inner { position: relative; }
+.topbar-brand::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: var(--s2); border-radius: 50%; background: var(--cyan); box-shadow: 0 0 10px var(--cyan); vertical-align: 1px; }
+
+/* Đầu trang: khối tối nổi bật, đây là điểm nhấn duy nhất của giao diện */
+.page-head {
+  position: relative; overflow: hidden; padding: var(--s5) var(--s6); margin-bottom: var(--s5);
+  border-radius: var(--radius-lg); background: linear-gradient(120deg, var(--ink) 0%, var(--ink-2) 60%, #0e4a8f 100%);
+  color: #fff; box-shadow: var(--shadow-md); border: 1px solid rgba(43, 196, 255, 0.25);
+}
+.page-head::before { content: ""; position: absolute; inset: 0; background: var(--grid); background-size: 26px 26px; mask-image: linear-gradient(100deg, transparent 20%, #000); pointer-events: none; }
+.page-head::after { content: ""; position: absolute; right: -80px; top: -120px; width: 320px; height: 320px; border-radius: 50%; background: radial-gradient(circle, rgba(43, 196, 255, 0.35), transparent 65%); pointer-events: none; }
+.page-head > * { position: relative; z-index: 1; }
+.page-head .page-title { color: #fff; }
+.page-head .page-title em { color: var(--cyan-soft); }
+.page-head .page-lead { color: #c9dcf3; }
+
+/* Thanh bước B0–B7: bước đang làm phát sáng */
+.step { transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s; }
+.step.is-current { background: linear-gradient(135deg, var(--ink-2), var(--azb-primary)); border-color: var(--cyan); box-shadow: var(--glow); }
+.step.is-done { background: var(--panel); border-color: #b7dcc7; }
+
+/* Thẻ nổi nhẹ khi rê chuột */
+.panel { transition: box-shadow 0.2s, border-color 0.2s; }
+.panel:hover { box-shadow: var(--shadow-md); border-color: var(--brand-200); }
+
+/* Chân trang: xanh mực, dải sáng */
+.footer-line { height: 3px; background: linear-gradient(90deg, var(--azb-primary), var(--cyan), var(--azb-secondary)); }
+.footer { background: var(--ink); }
+
+/* Trang đăng nhập: nền tối có lưới, thẻ sáng nổi lên */
+.auth-wrap { background: var(--grid), radial-gradient(900px 480px at 50% 0%, #14447f, var(--ink) 70%); background-size: 32px 32px, auto; background-color: var(--ink); }
+.auth-card { border-top: 4px solid var(--cyan); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35), var(--glow); }
+
+@media (max-width: 768px) {
+  .page-head { padding: var(--s4); }
+  .page-head::after { width: 200px; height: 200px; right: -70px; top: -90px; }
+}
+/* Trong thẻ đăng nhập: đầu trang không dùng khối tối */
+.auth-card .page-head { padding: 0; margin: 0; background: none; border: 0; box-shadow: none; overflow: visible; }
+.auth-card .page-head::before, .auth-card .page-head::after { display: none; }
+.auth-card .page-head .page-title, .auth-card .page-head .page-title em { color: var(--azb-primary); }
+.auth-card .page-head .page-lead { color: var(--text-2); }
+/* Menu không xuống dòng; khổ vừa thì thu nhỏ khoảng đệm */
+.nav-link { white-space: nowrap; }
+@media (max-width: 1060px) and (min-width: 769px) { .nav-link { padding: 0 var(--s2); font-size: 0.8125rem; letter-spacing: 0; } .logo { height: 44px; } }
+.stepper { scrollbar-width: thin; scrollbar-color: var(--brand-200) transparent; }

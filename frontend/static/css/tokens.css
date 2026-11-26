@@ -15,7 +15,16 @@
   --azb-secondary-text: #b8500b;      /* chữ cam */
   --azb-dark: #262728;
   --azb-gray-dark: #363839;
-  --azb-bg-soft: #f4f6fa;
+  --azb-bg-soft: #eef2f8;
+
+  /* Lớp công nghệ (26/11/2026): xanh mực đậm làm nền khối nổi bật, lục lam điện làm điểm sáng */
+  --ink: #071a35;                     /* chữ trắng trên đây: 17,6:1 */
+  --ink-2: #0c2d5e;
+  --cyan: #2bc4ff;                    /* chỉ dùng làm điểm sáng/viền trên nền tối, không làm chữ trên nền trắng */
+  --cyan-soft: #a9e3ff;               /* chữ phụ trên nền tối: 11:1 */
+  --grid-line: rgba(120, 190, 255, 0.10);
+  --grid: linear-gradient(var(--grid-line) 1px, transparent 1px), linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  --glow: 0 0 0 1px rgba(43, 196, 255, 0.35), 0 6px 22px rgba(43, 196, 255, 0.22);
 
   /* Chữ, nền, viền */
   --text: #393939;
@@ -48,7 +57,7 @@
   --info-bg: #e6f1fb;
 
   /* Gradient của azb.vn */
-  --grad-top: linear-gradient(to right, var(--azb-primary), var(--azb-grad-end));
+  --grad-top: linear-gradient(100deg, var(--ink) 0%, var(--ink-2) 55%, #0b4a94 100%);
   --grad-line: linear-gradient(to right, var(--azb-primary), var(--azb-info));
 
   /* Chữ */
