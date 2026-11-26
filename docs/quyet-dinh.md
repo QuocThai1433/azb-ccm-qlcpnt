@@ -63,5 +63,17 @@ Duyệt `specs/002-du-an-ma-chi-phi/plan.md` cùng sáu điểm sửa spec. Đã
 | Q18: nguồn ánh xạ (Bravo, Excel công trường, mã cũ, khác) và đơn vị tính (m, m2, m3, kg, tấn, cái, bộ, ca, giờ, công, tháng, trọn gói) dùng đề xuất của em | Thêm bớt được bằng cách sửa một hằng số | Lão đại duyệt |
 | D1: PM/SM vừa là cột `pm_user_id` vừa là vai trò PM; **đổi PM/SM không tự gỡ PM cũ** | Quyền vẫn có một nguồn; tránh làm mất quyền duyệt của PM phụ | Em (chờ duyệt cùng plan, đã duyệt) |
 
+## 26/11/2026: quyết định trong lúc làm spec 002
+| Quyết định | Lý do | Ai quyết |
+|---|---|---|
+| Mã (dự án, nút, mã nguồn) tự `strip` khoảng trắng đầu cuối, không từ chối | Thân thiện hơn khi nhập từ Excel; mã rỗng, quá dài, có ký tự điều khiển vẫn bị từ chối | Em |
+| Mã cấp 1 là số 71 đến 80 không có con cấp 2; gốc ngoài dải 10–80 (do QT cho phép) không bị hạn chế cấp 2 và cấp 4 | Đúng chữ của spec ("cấp 2 dưới code 10–70"); spec chưa nói ý nghĩa của gốc ngoài dải | Em |
+| Ánh xạ và nút con chỉ chặn **xoá**, không coi là "số liệu" khoá đổi mã | Ánh xạ trỏ vào nút theo id, đổi mã nút không làm hỏng ánh xạ | Em |
+| Hộp thoại tạo dự án là một hộp ba mục cuộn được, không phải ba bước | Đơn giản hơn cho bàn phím và trình đọc màn hình, không đổi hành vi | Em |
+| Nhập Excel ghi hàng loạt không qua kiểm từng dòng lần hai | `create_node` từng dòng đọc lại cả cây, chậm; đã kiểm đủ ở bước xem trước và chạy lại ở bước nhập | Em |
+| Thùng rác thêm `restore_guard` và quyền khôi phục cho loại không thuộc dự án; người sửa danh mục chuẩn xem thùng rác không cần chọn dự án | Không khôi phục nút con khi nút cha còn trong thùng rác; mã chuẩn không thuộc dự án nào | Em |
+| Hàng được chọn ở cây có thanh xanh đậm bên trái | Viền nhạt chỉ 1,5:1, chưa đạt 3:1 của WCAG 1.4.11 | Em (đo) |
+| `defusedxml` chưa cài; ghi vào rủi ro còn lại của `docs/ra-soat-002.md` | Không thêm gói khi chưa được phép; có giới hạn giải nén làm lớp chặn | Em |
+
 ## Giả định em chọn, **chưa được lão đại xác nhận**
 Danh sách Q1–Q16 và giá trị mặc định ở `specs/000-tong-quan/spec.md` mục 14. Ví dụ: chỉ tiếng Việt, ngưỡng ⑥ riêng cùng mặc định 5%, ngưỡng tính ở code cấp 1, nguồn chi phí chính là Bravo, không mở lại kỳ đã chốt, dòng chưa kiểm tra vẫn tính vào báo cáo. Lão đại trả lời xong thì sửa spec và chuyển dòng tương ứng lên bảng trên.

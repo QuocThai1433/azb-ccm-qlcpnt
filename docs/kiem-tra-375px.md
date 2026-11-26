@@ -1,4 +1,4 @@
-﻿# Kiểm giao diện ở khổ điện thoại 375px
+# Kiểm giao diện ở khổ điện thoại 375px
 
 Ngày kiểm: 26/11/2026 · Phạm vi: spec 001 (TC15, TC-G4) · Cách kiểm: trình duyệt trong ứng dụng Claude, giả lập khổ 375×812, dữ liệu thử giả trong CSDL phát triển.
 Quyết định ngày 26/11/2026: **chưa cài Playwright**; kiểm tay có đo bằng script như dưới đây. Mỗi lần sửa giao diện về sau, kiểm lại bằng skill `mobile-check` và cập nhật file này.
@@ -43,3 +43,19 @@ Bảng người dùng và nhật ký rộng hơn màn hình nên cuộn ngang tr
 - Chưa thử trên điện thoại thật (iOS Safari, Android Chrome); trình duyệt giả lập khổ màn hình nhưng không có bàn phím ảo và thanh địa chỉ co giãn.
 - Chưa có test tự động chạy trình duyệt (cần Playwright, lão đại chưa muốn cài). Test pytest hiện chỉ quét mã nguồn.
 - Các trang của spec 002 trở đi chưa có; mỗi tính năng mới phải kiểm lại bảng này.
+
+## Bổ sung 26/11/2026: spec 002 (dự án, mã chi phí, ánh xạ, nhập Excel)
+Kiểm bằng script chạy trong trình duyệt của ứng dụng ở khổ 375x812 (dữ liệu thử), đo: cuộn ngang của trang, mọi nút, ô nhập và ô chọn thấp hơn 44 px, bề rộng hộp thoại.
+
+| Trang hoặc hộp thoại | Cuộn ngang | Điều khiển < 44 px | Ghi chú |
+|---|---|---|---|
+| `/du-an` (danh sách dự án) | không | 0 | |
+| `/du-an/thong-tin` | không | 0 | |
+| `/du-an/ma-chi-phi` (cây + chi tiết) | không | 0 | Chi tiết nằm **dưới** cây; cấp 3 và 4 không thụt thêm, hiện đường dẫn ở dòng phụ |
+| `/du-an/anh-xa-ma` | không | 0 | |
+| `/quan-tri/danh-muc-ma` | không | 0 | |
+| Hộp thoại tạo dự án | không | 0 | Rộng 337 px, vừa màn hình, thân hộp cuộn được |
+| Hộp thoại thêm mã con, đổi phòng, chuyển nhánh, thêm ánh xạ, nhập Excel | không | 0 | Rộng 337 px, vừa màn hình |
+
+Kiểm bàn phím cây mã bằng sự kiện phím trong trình duyệt: ↑ ↓ → ← Home End Enter chạy đúng, chỉ một hàng có `tabindex=0` (roving tabindex).
+**Chưa kiểm:** điện thoại thật, trình đọc màn hình, màn hình ngang.

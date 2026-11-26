@@ -227,7 +227,9 @@ dialog.cb-dlg::backdrop { background: rgba(10, 25, 45, 0.5); }
 .tree-row { display: flex; gap: var(--s2); align-items: flex-start; min-height: 36px; padding: 6px var(--s2); border: 1px solid transparent; border-radius: var(--radius); cursor: pointer; }
 .tree-row:hover { background: var(--brand-soft); }
 .tree-row:focus-visible { outline: none; box-shadow: var(--focus-ring); }
-.tree-row.is-selected { background: var(--brand-soft); border-color: var(--brand-200); }
+.tree-row.is-selected { background: var(--brand-soft); border-color: var(--brand-200); box-shadow: inset 4px 0 0 var(--azb-primary); }   /* thanh xanh đậm: 8,5:1, vì viền nhạt chỉ 1,5:1 (WCAG 1.4.11) */
+.tree-row.is-selected:focus-visible { box-shadow: inset 4px 0 0 var(--azb-primary), var(--focus-ring); }
+.tree-row.is-selected .tree-name { font-weight: 500; }
 .tree-row.is-context { color: var(--text-2); font-style: italic; }
 .tree-row.is-inactive .tree-main { color: var(--text-2); }
 .tree-row.lv2 { padding-left: calc(var(--s2) + 20px); }

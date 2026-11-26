@@ -81,7 +81,7 @@ export function openImport({ title, url, columns, templateKind }) {
     } else {
       status.replaceChildren(h("p", { class: "import-ok", role: "status" }, t("imp.summaryOk", { rows: preview.rows_read })));
     }
-    setOk(preview.can_commit, preview.rows_read ? t("imp.commit", { rows: preview.rows_read }) : t("imp.commitGeneric"));
+    setOk(preview.can_commit, preview.can_commit ? t("imp.commit", { rows: preview.rows_read }) : t("imp.commitGeneric"));   // còn lỗi thì không ghi số dòng, tránh hiểu nhầm sẽ nhập được
   }
 
   const template = h("a", { class: "cb-btn sm", href: `/api/cost-codes/import-template?kind=${encodeURIComponent(templateKind)}`, download: "" }, t("codes.downloadTemplate"));

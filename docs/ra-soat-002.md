@@ -1,6 +1,6 @@
 # Rà soát spec 002: tải tệp Excel, phạm vi mã, giao diện
 
-Ngày 26/11/2026. Rà bằng tay theo danh sách kiểm; **không có công cụ quét tự động nào đã chạy** (skill `security-review` không dùng được vì kho chưa có `origin`, xem `docs/ra-soat-001.md`). Phần giao diện và trợ năng sẽ thêm ở mục 4 khi làm xong giai đoạn F.
+Ngày 26/11/2026. Rà bằng tay theo danh sách kiểm; **không có công cụ quét tự động nào đã chạy** (skill `security-review` không dùng được vì kho chưa có `origin`, xem `docs/ra-soat-001.md`). Phần giao diện và trợ năng ở mục 4.
 
 ## 1. Tải tệp Excel (giai đoạn E)
 | Mối nguy | Cách chặn | Kiểm bằng |
@@ -33,3 +33,21 @@ Ngày 26/11/2026. Rà bằng tay theo danh sách kiểm; **không có công cụ
 ## 3. Ghi chú khác
 - Mã nút trong thùng rác vẫn giữ chỗ; không thể dùng lại mã của nút đã xoá cho đến khi khôi phục hoặc đổi mã (chủ ý, tránh xung đột khi khôi phục).
 - Chỉ mục duy nhất từng phần của ánh xạ đã chạy trên SQLite; **chưa chạy trên PostgreSQL** (nằm trong danh sách PostgreSQL chưa kiểm của 001).
+
+## 4. Giao diện và trợ năng (giai đoạn F, 26/11/2026)
+Rà theo WCAG 2.1 AA (skill `design:accessibility-review`), bằng đo trong trình duyệt và đọc mã; **chưa thử trình đọc màn hình**.
+
+| Mục | Kết quả |
+|---|---|
+| Cây mã dùng bàn phím (2.1.1) | Đạt. `role="tree"`, `treeitem`, `aria-level`, `aria-expanded`, `aria-selected`; ↑ ↓ → ← Home End Enter Space; một hàng `tabindex=0` |
+| Tên và trạng thái (4.1.2) | Đạt. Cây có `aria-label`; nút ngừng dùng, riêng dự án, chỉ để hiện đường dẫn đều có **chữ**, không chỉ màu (1.4.1); nút bị khoá có `title` nêu lý do |
+| Nhãn ô nhập (3.3.2, 1.3.1) | Đạt. Mọi ô nằm trong `label.cb-field`; ô tìm người PM/SM và ô chọn có `aria-label`; nhóm phòng dùng `fieldset` và `legend` |
+| Lỗi (3.3.1) | Đạt. Dùng `showFieldErrors` của 001: câu lỗi cạnh ô, `aria-invalid`, `aria-describedby`, `role="alert"` |
+| Hộp thoại (2.4.3, 2.1.2) | Đạt (kế thừa 001): bẫy tiêu điểm, Esc đóng, tiêu điểm trả về nút đã mở |
+| Kết quả xem trước nhập Excel | `aria-live="polite"` cho trạng thái; bảng lỗi có `caption` ẩn, vùng cuộn có `tabindex=0` và `role="region"` |
+| Tương phản chữ (1.4.3) | Đạt. Chữ ngữ cảnh 5,3 đến 6,0:1; khung cảnh báo 5,9:1; chữ lỗi 5,7:1; chữ OK 6,5:1; tiêu đề 8,5:1 |
+| Tương phản trạng thái chọn (1.4.11) | **Có lỗi, đã sửa:** viền hàng được chọn (`--brand-200`) chỉ 1,5:1 trên trắng. Thêm thanh xanh đậm bên trái (`--azb-primary`, 8,5:1) |
+| Vùng chạm (2.5.5) và cuộn ngang | Đạt ở 375px (`docs/kiem-tra-375px.md`) |
+| Ngày (3.3.1) | Cảnh báo "không phải thứ Hai" bằng chữ ngay dưới ô, không chỉ màu |
+
+**Rủi ro bảo mật giao diện:** mọi nội dung người dùng (tên mã, tên dự án, lỗi từ tệp Excel) hiển thị bằng `textContent` qua `h()`; test `test_new_pages_never_build_html_from_strings` cấm `innerHTML` trong mã mới; không có style hay script nội tuyến (CSP). Quyền hiển thị nút lấy từ máy chủ (`permissions` của dự án, `can_edit_catalog`); máy chủ kiểm lại mọi thao tác ghi.

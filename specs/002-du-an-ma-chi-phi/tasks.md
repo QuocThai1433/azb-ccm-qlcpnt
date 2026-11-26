@@ -1,6 +1,6 @@
 # 002 – Danh sách việc: dự án và cây mã chi phí
 
-- Ngày lập: 26/11/2026 · Trạng thái: **bản nháp chờ lão đại duyệt (T002 đã làm cùng lúc lập tasks)** · Căn cứ: `spec.md` (đã duyệt kèm A1–A6), `plan.md` (đã duyệt 26/11/2026)
+- Ngày lập: 26/11/2026 · Trạng thái: **đã duyệt 26/11/2026; đã làm xong trừ T045 (chờ lão đại xem) và T046 (gộp `main`)** · Căn cứ: `spec.md` (đã duyệt kèm A1–A6), `plan.md` (đã duyệt 26/11/2026)
 - **Chỉ code theo danh sách này.** Cần làm việc nằm ngoài danh sách thì dừng, sửa tasks (và spec/plan nếu đổi hành vi) rồi mới làm.
 
 ## Cách làm chung
@@ -135,17 +135,17 @@ Trước khi viết form, nạp skill `ui-controls`; chữ viết theo `design:u
 
 ## Giai đoạn G – Hoàn thiện và nghiệm thu
 
-- [ ] **T039 Kiểm 375px và trợ năng.** Dùng skill `mobile-check` cho 5 trang mới và các hộp thoại (tạo dự án, nhập Excel, sửa nút): không tràn ngang, nút ≥ 44 px, cây dùng được bằng bàn phím, tiêu điểm đúng, tương phản đạt. Chạy `design:accessibility-review` cho cây và hộp tích phòng. Ghi kết quả vào `docs/kiem-tra-375px.md` và `docs/ra-soat-002.md`; sửa lỗi tìm thấy rồi kiểm lại.
+- [x] **T039 Kiểm 375px và trợ năng.** Dùng skill `mobile-check` cho 5 trang mới và các hộp thoại (tạo dự án, nhập Excel, sửa nút): không tràn ngang, nút ≥ 44 px, cây dùng được bằng bàn phím, tiêu điểm đúng, tương phản đạt. Chạy `design:accessibility-review` cho cây và hộp tích phòng. Ghi kết quả vào `docs/kiem-tra-375px.md` và `docs/ra-soat-002.md`; sửa lỗi tìm thấy rồi kiểm lại.
   *Xong khi:* bảng kết quả đủ trang; lỗi tìm thấy đã sửa hoặc ghi rõ lý do chưa sửa.
-- [ ] **T040 Chụp màn hình.** Dựng dữ liệu giả (dự án, cây mã 3 cấp, ánh xạ, người dùng bốn kiểu) trong CSDL phát triển; chụp các trang chính ở khổ máy tính và 375px vào `docs/huong-dan/anh/`.
+- [x] **T040 Chụp màn hình.** Dựng dữ liệu giả (dự án, cây mã 3 cấp, ánh xạ, người dùng bốn kiểu) trong CSDL phát triển; chụp các trang chính ở khổ máy tính và 375px vào `docs/huong-dan/anh/`.
   *Xong khi:* ảnh đủ để minh hoạ hướng dẫn 05, 06; không có dữ liệu thật trong ảnh.
-- [ ] **T041 Bộ hướng dẫn.** Viết `docs/huong-dan/05-du-an-va-ma-chi-phi.md` và `06-nhap-excel-ma-chi-phi.md` (ghi rõ **cột tạm** cho tới khi có file mẫu); cập nhật `03-cai-dat-may-chu.md` (migrate lên 0005, giới hạn tải tệp), `04-lap-trinh-vien.md` (thêm nguồn ánh xạ, đơn vị tính, bộ đếm sử dụng, `rollup`, `resolve_source_code`), `docs/lo-trinh.md`.
+- [x] **T041 Bộ hướng dẫn.** Viết `docs/huong-dan/05-du-an-va-ma-chi-phi.md` và `06-nhap-excel-ma-chi-phi.md` (ghi rõ **cột tạm** cho tới khi có file mẫu); cập nhật `03-cai-dat-may-chu.md` (migrate lên 0005, giới hạn tải tệp), `04-lap-trinh-vien.md` (thêm nguồn ánh xạ, đơn vị tính, bộ đếm sử dụng, `rollup`, `resolve_source_code`), `docs/lo-trinh.md`.
   *Xong khi:* mọi bước trong hướng dẫn làm theo được trên CSDL phát triển.
-- [ ] **T042 Bảng nghiệm thu `specs/002-du-an-ma-chi-phi/nghiem-thu.md`.** Đối chiếu từng TC1–TC18 và TC chung kế thừa với test và kiểm tay (đạt, một phần, chưa kiểm), kèm mục **"chưa kiểm hoặc chưa làm"** nêu thật: PostgreSQL (chỉ mục từng phần), cột Excel tạm, điện thoại thật, test trình duyệt tự động. Cập nhật `specs/001-nen-tang/nghiem-thu.md`: dòng TC8 đổi thành "kiểm đầu cuối ở 002 TC7" kèm tên test.
+- [x] **T042 Bảng nghiệm thu `specs/002-du-an-ma-chi-phi/nghiem-thu.md`.** Đối chiếu từng TC1–TC18 và TC chung kế thừa với test và kiểm tay (đạt, một phần, chưa kiểm), kèm mục **"chưa kiểm hoặc chưa làm"** nêu thật: PostgreSQL (chỉ mục từng phần), cột Excel tạm, điện thoại thật, test trình duyệt tự động. Cập nhật `specs/001-nen-tang/nghiem-thu.md`: dòng TC8 đổi thành "kiểm đầu cuối ở 002 TC7" kèm tên test.
   *Xong khi:* mọi TC đều có dòng; không dòng nào ghi "đạt" mà không có test hoặc ghi chép kiểm tay.
-- [ ] **T043 Cập nhật tài liệu chung.** `README.md` (trạng thái, mục hướng dẫn), `CLAUDE.md` (trạng thái, cấu trúc `backend/`), `specs/README.md`, `docs/quyet-dinh.md` (quyết định làm trong lúc thực hiện nếu có), `docs/so-do-ky-thuat.md`, `.env.example` (chỉ nếu có biến mới; dự kiến không có).
+- [x] **T043 Cập nhật tài liệu chung.** `README.md` (trạng thái, mục hướng dẫn), `CLAUDE.md` (trạng thái, cấu trúc `backend/`), `specs/README.md`, `docs/quyet-dinh.md` (quyết định làm trong lúc thực hiện nếu có), `docs/so-do-ky-thuat.md`, `.env.example` (chỉ nếu có biến mới; dự kiến không có).
   *Xong khi:* không hai nơi nào nói ngược nhau; tìm "plan 002 chờ" không còn.
-- [ ] **T044 Chạy toàn bộ test lần cuối và commit G.** `scripts\test.bat` và `node --test "tests/js/*.test.mjs"`; `git status` chỉ có file liên quan; commit G trên nhánh.
+- [x] **T044 Chạy toàn bộ test lần cuối và commit G.** `scripts\test.bat` và `node --test "tests/js/*.test.mjs"`; `git status` chỉ có file liên quan; commit G trên nhánh.
   *Xong khi:* test toàn bộ xanh; commit G đã tạo.
 - [ ] **T045 Gửi ảnh và bảng nghiệm thu cho lão đại.** Gửi các ảnh chính và tóm tắt `nghiem-thu.md`, **dừng chờ lão đại xem**.
   *Xong khi:* lão đại phản hồi; việc cần sửa quay về giai đoạn tương ứng.
@@ -169,4 +169,5 @@ Hợp đồng và BOQ (003), ngân sách (004), kế hoạch (005), thực tế 
 - **Giai đoạn D:** thùng rác mở rộng hai chỗ: `restore_guard` (không khôi phục nút con khi nút cha còn trong thùng rác) và quyền khôi phục loại không thuộc dự án bằng hành động phạm vi hệ thống (`catalog.edit`); `GET /api/trash` không cần chọn dự án với người sửa danh mục chuẩn. **Đo T022/T024 (26/11/2026, máy phát triển):** đọc cây 3.110 nút 0,1–0,3 s; tạo dự án sao 3.018 nút 0,3–0,5 s.
 - **Giai đoạn E:** nhập Excel ghi hàng loạt không qua `create_node`/`add_mapping` từng dòng (sẽ đọc lại cả cây mỗi dòng, chậm); kiểm đã làm ở bước xem trước và chạy lại ở bước nhập, rồi ghi một lượt kèm nhật ký từng nút. Đo: nhập 3.000 dòng (xem trước + ghi) 1,2 s. Tệp nhập hai lần phải **cùng một tệp** (openpyxl ghi thời gian tạo vào tệp nên hai lần ghi ra hai mã băm khác nhau); giao diện giữ đối tượng `File` nên không ảnh hưởng.
 - **Giai đoạn F:** hộp thoại tạo dự án làm **một hộp thoại có ba mục cuộn được** (thông tin, PM/SM và kỳ, mã sao chép) thay vì ba bước chuyển trang, vì đơn giản hơn cho bàn phím và trình đọc màn hình, không đổi hành vi. Thêm `units` vào danh sách cây mã (để ô chọn đơn vị tính không chép danh sách vào JS). Thêm `api.put` và `api.upload` ở `api.js`. Đã sửa hai lỗi tìm thấy khi xem trên trình duyệt: ô chọn dự án không cập nhật khi vào bằng `?project=` (sửa ở `shell.js`), và nút nhập Excel ghi "Nhập 0 dòng" khi tệp rỗng. Kiểm tay 375px bằng script: 5 trang và 6 hộp thoại không tràn ngang, không điều khiển nào dưới 44 px, hộp thoại vừa màn hình; kiểm bàn phím cây (mũi tên, Home, End, Enter) chạy đúng.
+- **Giai đoạn G:** 218 test xanh. Ảnh chụp lấy từ trình duyệt của ứng dụng (dữ liệu thử), lưu ở `docs/huong-dan/anh/`. **T045 và T046 chờ lão đại**: xem ảnh và bảng nghiệm thu, rồi cho gộp `main`.
 - *(điền tiếp khi làm: các việc làm thêm hoặc lệch so với danh sách và lý do)*
