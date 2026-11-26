@@ -154,6 +154,13 @@ AUDITED_WRITES = {
     ("POST", "/api/projects/{project_id}/cost-codes/{node_id}/activate"): "project_code.activate",
     ("POST", "/api/projects/{project_id}/cost-codes/{node_id}/trash"): "trash.delete",
     ("PUT", "/api/projects/{project_id}/cost-codes/{node_id}/departments"): "project_code.departments",
+    # spec 002: ánh xạ mã và nhập Excel
+    ("POST", "/api/projects/{project_id}/code-mappings"): "code_mapping.create",
+    ("PATCH", "/api/projects/{project_id}/code-mappings/{mapping_id}"): "code_mapping.update",
+    ("POST", "/api/projects/{project_id}/code-mappings/{mapping_id}/remove"): "code_mapping.remove",
+    ("POST", "/api/cost-code-catalog/import"): "import.cost_tree",
+    ("POST", "/api/projects/{project_id}/cost-codes/import"): "import.cost_tree",
+    ("POST", "/api/projects/{project_id}/code-mappings/import"): "import.mappings",
 }
 
 
@@ -192,6 +199,31 @@ def test_every_write_records_audit(app, client, make_user, make_project, grant, 
     c.post(f"{base}/{node['id']}/activate", headers=c.csrf, json={})
     c.put(f"{base}/{node['id']}/departments", headers=c.csrf, json={"department_ids": []})
     assert c.post(f"{base}/{node['id']}/trash", headers=c.csrf, json={}).status_code == 200
+    mp = c.post(f"/api/projects/{proj['id']}/code-mappings", headers=c.csrf,
+                json={"source": "BRAVO", "source_code": "AUD1", "project_code_id": root30}).json()["mapping"]
+    c.patch(f"/api/projects/{proj['id']}/code-mappings/{mp['id']}", headers=c.csrf, json={"source_code": "AUD2"})
+    assert c.post(f"/api/projects/{proj['id']}/code-mappings/{mp['id']}/remove", headers=c.csrf).status_code == 200
+
+    def excel_import(url, rows, head):
+        from io import BytesIO
+
+        from openpyxl import Workbook
+        wb = Workbook()
+        wb.active.append(head)
+        for r in rows:
+            wb.active.append(list(r))
+        buf = BytesIO()
+        wb.save(buf)
+        data = buf.getvalue()
+        files = {"file": ("nhat-ky.xlsx", data, "application/octet-stream")}
+        sha = c.post(url, headers=c.csrf, files=files, data={"mode": "preview"}).json()["sha256"]
+        files = {"file": ("nhat-ky.xlsx", data, "application/octet-stream")}
+        assert c.post(url, headers=c.csrf, files=files, data={"mode": "commit", "expected_sha256": sha}).status_code == 200
+
+    tree_head = ["Mã", "Tên", "Mã cha", "Đơn vị tính", "Phòng"]
+    excel_import("/api/cost-code-catalog/import", [("30.88", "Nhap", "30", "", "")], tree_head)
+    excel_import(f"{base}/import", [("30.88", "Nhap", "30", "", "")], tree_head)
+    excel_import(f"/api/projects/{proj['id']}/code-mappings/import", [("Bravo", "AUD9", "30")], ["Nguồn", "Mã nguồn", "Mã chi phí của dự án"])
     w = make_widget(project_id=p1, deleted_by=admin)
     assert c.post(f"/api/trash/widget/{w}/restore", headers=c.csrf).status_code == 200
 

@@ -136,6 +136,42 @@ MESSAGES: dict[str, tuple[str, str]] = {
         "Mã này đã có số liệu nên không đổi mã hay chuyển sang nhánh khác được.",
         "Bạn có thể đổi tên hoặc ngừng dùng mã này.",
     ),
+    "import_not_xlsx": (
+        "Tệp tải lên không phải tệp Excel .xlsx.",
+        "Mở tệp bằng Excel, chọn Lưu thành, định dạng Excel Workbook (.xlsx) rồi tải lại. Không nhận .xls, .xlsm hay .csv.",
+    ),
+    "import_too_big": (
+        "Tệp lớn quá {max_mb} MB.",
+        "Tách tệp thành nhiều phần nhỏ hơn rồi nhập từng phần.",
+    ),
+    "import_unzipped_big": (
+        "Nội dung bên trong tệp quá lớn để đọc an toàn.",
+        "Chỉ giữ lại bảng cần nhập, bỏ ảnh và các trang tính không cần, rồi lưu lại.",
+    ),
+    "import_too_many_rows": (
+        "Tệp có hơn {max_rows} dòng dữ liệu.",
+        "Tách thành nhiều tệp, mỗi tệp tối đa {max_rows} dòng.",
+    ),
+    "import_bad_file": (
+        "Không đọc được tệp Excel này.",
+        "Kiểm tra tệp mở được bằng Excel, rồi lưu lại bằng Excel và tải lên lần nữa.",
+    ),
+    "import_header_missing": (
+        "Hàng tiêu đề thiếu cột: {missing}.",
+        "Hàng đầu tiên của trang tính đầu phải có đủ các cột này. Bấm Tải tệp mẫu để lấy mẫu đúng.",
+    ),
+    "import_hash_mismatch": (
+        "Tệp đã khác với bản bạn vừa xem trước.",
+        "Chọn tệp và xem trước lại, rồi mới nhập.",
+    ),
+    "import_has_errors": (
+        "Tệp còn {count} lỗi nên chưa nhập được.",
+        "Sửa các dòng báo lỗi trong tệp rồi xem trước lại. Chưa có dòng nào được ghi.",
+    ),
+    "import_mode": (
+        "Chế độ nhập không hợp lệ.",
+        "Dùng xem trước (preview) hoặc nhập (commit).",
+    ),
     "level1_fixed": (
         "Dự án không thêm được nút cấp 1.",
         "Cấp 1 lấy từ danh mục mã chuẩn của công ty. Hãy thêm nút vào một nhánh có sẵn.",

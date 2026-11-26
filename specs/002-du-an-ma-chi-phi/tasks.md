@@ -96,19 +96,19 @@
 
 ## Giai đoạn E – Ánh xạ và nhập Excel
 
-- [ ] **T026 `services/code_mappings.py` và route ánh xạ.** Thêm, sửa, gỡ (`deleted_at`), đọc (lọc theo phạm vi của nút đích và theo nguồn), `GET /code-mapping-sources`. Chỉ mục duy nhất từng phần bắt trùng; lỗi trùng báo rõ mã nguồn đang trỏ tới nút nào (nếu nút đó trong phạm vi người xem).
+- [x] **T026 `services/code_mappings.py` và route ánh xạ.** Thêm, sửa, gỡ (`deleted_at`), đọc (lọc theo phạm vi của nút đích và theo nguồn), `GET /code-mapping-sources`. Chỉ mục duy nhất từng phần bắt trùng; lỗi trùng báo rõ mã nguồn đang trỏ tới nút nào (nếu nút đó trong phạm vi người xem).
   *Test* (`tests/test_002_mappings.py`): TC8 `test_tc8_mapping_resolves_or_suggests` (qua HTTP, lỗi có `suggest_mapping`); TC9 `test_tc9_one_source_code_one_node` (hai nút cho một mã nguồn bị từ chối; hai mã nguồn cùng nút được; gỡ rồi thêm lại được; khác hoa thường vẫn coi là trùng); `test_mapping_permissions_and_scope`.
   *Xong khi:* các test xanh.
-- [ ] **T027 `services/excel_import.py`: khung và giới hạn an toàn.** Đọc tệp từ bộ nhớ (từng phần, dừng khi quá 10 MB), kiểm đuôi `.xlsx` **và** chữ ký ZIP `PK`, từ chối `.xlsm`/`.xls`, kiểm tổng dung lượng giải nén ≤ 100 MB bằng `zipfile` **trước** khi mở bằng openpyxl `read_only=True, data_only=True`, tối đa 5.000 dòng dữ liệu, tính SHA-256, không ghi đĩa, không đưa nội dung dòng vào log. Khung nhận bảng khai cột và hàm kiểm từng dòng; trả `{rows_read, errors[{row, column, message}], sha256, can_commit}`.
+- [x] **T027 `services/excel_import.py`: khung và giới hạn an toàn.** Đọc tệp từ bộ nhớ (từng phần, dừng khi quá 10 MB), kiểm đuôi `.xlsx` **và** chữ ký ZIP `PK`, từ chối `.xlsm`/`.xls`, kiểm tổng dung lượng giải nén ≤ 100 MB bằng `zipfile` **trước** khi mở bằng openpyxl `read_only=True, data_only=True`, tối đa 5.000 dòng dữ liệu, tính SHA-256, không ghi đĩa, không đưa nội dung dòng vào log. Khung nhận bảng khai cột và hàm kiểm từng dòng; trả `{rows_read, errors[{row, column, message}], sha256, can_commit}`.
   *Test* (`tests/test_002_import.py`): TC13 `test_tc13_excel_upload_limits` (tệp `.xls` đổi đuôi, tệp quá 10 MB, tệp ZIP phình to dựng bằng `zipfile` trong test, 5.001 dòng, tệp hỏng; mỗi trường hợp thông báo nêu cách sửa; không có tệp tạm trong thư mục tạm sau khi chạy).
   *Xong khi:* test xanh.
-- [ ] **T028 Ba loại tệp và tệp mẫu.** `catalog_tree`, `project_tree`, `mappings` với cột tạm ở plan mục 6 và các kiểm bắt buộc theo dòng (mã trùng trong tệp và với cây hiện có, cha không tồn tại hoặc đứng sau con, vòng lặp, quá 4 cấp, mã cấp 1 ngoài dải, mã trống, tên rỗng, đơn vị lạ, mã phòng lạ; ánh xạ: nguồn lạ, trùng, nút đích không có). Sắp theo độ sâu để cha đứng sau con vẫn nhập được. Commit ghi **tất cả trong một giao dịch**. `GET /api/cost-codes/import-template?kind=` sinh tệp mẫu bằng openpyxl.
+- [x] **T028 Ba loại tệp và tệp mẫu.** `catalog_tree`, `project_tree`, `mappings` với cột tạm ở plan mục 6 và các kiểm bắt buộc theo dòng (mã trùng trong tệp và với cây hiện có, cha không tồn tại hoặc đứng sau con, vòng lặp, quá 4 cấp, mã cấp 1 ngoài dải, mã trống, tên rỗng, đơn vị lạ, mã phòng lạ; ánh xạ: nguồn lạ, trùng, nút đích không có). Sắp theo độ sâu để cha đứng sau con vẫn nhập được. Commit ghi **tất cả trong một giao dịch**. `GET /api/cost-codes/import-template?kind=` sinh tệp mẫu bằng openpyxl.
   *Test:* TC10 `test_tc10_excel_import_all_or_nothing` (tệp lỗi: đủ lỗi theo dòng, commit bị từ chối, CSDL không đổi dòng nào; sửa tệp thì ghi đủ; sai `expected_sha256` bị từ chối; có mục nhật ký lô nhập gồm tên tệp, SHA-256, số dòng, **không** chứa nội dung dòng); TC4 (phần Excel) `test_tc4_excel_import_rejects_level_5`; `test_import_template_roundtrip` (tệp mẫu tải về rồi nhập lại thì không lỗi); `test_import_permissions` (danh mục chuẩn: chỉ `catalog.edit`; cây dự án và ánh xạ: `codes.edit`).
   *Xong khi:* các test xanh.
-- [ ] **T029 Route nhập Excel.** `POST /cost-code-catalog/import`, `POST /projects/{id}/cost-codes/import`, `POST /projects/{id}/code-mappings/import` (multipart `file`, `mode`, `expected_sha256`).
+- [x] **T029 Route nhập Excel.** `POST /cost-code-catalog/import`, `POST /projects/{id}/cost-codes/import`, `POST /projects/{id}/code-mappings/import` (multipart `file`, `mode`, `expected_sha256`).
   *Test:* các test T027–T028 qua HTTP; TC-G2, TC-G8 vẫn xanh.
   *Xong khi:* các test xanh.
-- [ ] **T030 Hoàn tất giai đoạn E.** Chạy toàn bộ test; **rà soát bảo mật phần tải tệp** (đường dẫn tên tệp, công thức, ZIP, quyền, CSRF của multipart) và ghi kết quả vào `docs/ra-soat-002.md` (mục tải tệp; phần giao diện thêm ở T040); commit E.
+- [x] **T030 Hoàn tất giai đoạn E.** Chạy toàn bộ test; **rà soát bảo mật phần tải tệp** (đường dẫn tên tệp, công thức, ZIP, quyền, CSRF của multipart) và ghi kết quả vào `docs/ra-soat-002.md` (mục tải tệp; phần giao diện thêm ở T040); commit E.
   *Xong khi:* test toàn bộ xanh; commit E đã tạo.
 
 ## Giai đoạn F – Giao diện
