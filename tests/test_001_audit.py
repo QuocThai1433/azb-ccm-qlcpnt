@@ -170,6 +170,8 @@ AUDITED_WRITES = {
 def test_every_write_records_audit(app, client, make_user, make_project, grant, login_as, make_widget, widget_type,
                                    dept_id):
     writes = {op for op in api_operations(app) if op[0] != "GET"}
+    from tests.audited_routes import EXTERNAL   # route của spec 003 trở đi: mỗi file test tính năng tự kiểm nhật ký
+    writes -= set(EXTERNAL)
     assert writes <= set(AUDITED_WRITES), f"Route ghi chưa khai báo nhật ký: {sorted(writes - set(AUDITED_WRITES))}"
 
     admin = make_user("admin@azb.test")

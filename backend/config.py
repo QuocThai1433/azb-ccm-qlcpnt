@@ -33,6 +33,7 @@ class Settings:
     register_enabled: bool = True        # cho phép tự đăng ký (spec 009)
     register_email_domain: str = "azb.com.vn"   # chỉ nhận email đúng tên miền này
     register_max_per_hour: int = 5       # số lần nộp đăng ký tối đa mỗi giờ cho một địa chỉ máy
+    files_dir: str = ""                   # thư mục lưu tệp đính kèm (ngoài thư mục web); rỗng = data/files
 
 
 def _read_int(env: Mapping[str, str], name: str, default: int, minimum: int = 1) -> int:
@@ -75,6 +76,7 @@ def load_settings(env: Mapping[str, str] | None = None) -> Settings:
         register_email_domain=((env.get("CCM_REGISTER_EMAIL_DOMAIN") or "").strip().lstrip("@").lower()
                                or "azb.com.vn"),
         register_max_per_hour=_read_int(env, "CCM_REGISTER_MAX_PER_HOUR", 5),
+        files_dir=(env.get("CCM_FILES_DIR") or "").strip() or str(ROOT / "data" / "files"),
     )
 
 

@@ -87,7 +87,7 @@ def check_upload(filename: str | None, data: bytes) -> None:
         raise AppError.from_key("import_bad_file", status=422) from None
 
 
-def read_sheet(filename: str | None, data: bytes, columns: list[tuple[str, str, bool]]) -> Parsed:
+def read_sheet(filename: str | None, data: bytes, columns: list[tuple[str, str, bool]], max_rows: int = IMPORT_MAX_ROWS) -> Parsed:
     """Đọc trang tính đầu tiên: hàng 1 là tiêu đề, các hàng sau là dữ liệu (bỏ hàng trống)."""
     check_upload(filename, data)
     parsed = Parsed(sha256=hashlib.sha256(data).hexdigest())
@@ -108,8 +108,8 @@ def read_sheet(filename: str | None, data: bytes, columns: list[tuple[str, str, 
                        for key, h, _ in columns}
                 if not any(row.values()):
                     continue                                             # hàng trống
-                if len(parsed.rows) >= IMPORT_MAX_ROWS:
-                    raise AppError.from_key("import_too_many_rows", status=422, max_rows=IMPORT_MAX_ROWS)
+                if len(parsed.rows) >= max_rows:
+                    raise AppError.from_key("import_too_many_rows", status=422, max_rows=max_rows)
                 parsed.rows.append((number, row))
         finally:
             wb.close()

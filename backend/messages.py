@@ -196,6 +196,22 @@ MESSAGES: dict[str, tuple[str, str]] = {
         "Chế độ nhập không hợp lệ.",
         "Dùng xem trước (preview) hoặc nhập (commit).",
     ),
+    "file_name_bad": (
+        "Tên tệp không hợp lệ.",
+        "Đổi tên tệp, không dùng các ký tự \\ / : * ? \" < > | hoặc dấu .. rồi tải lại.",
+    ),
+    "file_too_big": (
+        "Tệp lớn quá {max_mb} MB.",
+        "Nén hoặc tách tệp nhỏ hơn rồi tải lại.",
+    ),
+    "file_type_bad": (
+        "Loại tệp này không được nhận.",
+        "Chỉ nhận các loại: {types}.",
+    ),
+    "file_content_bad": (
+        "Nội dung tệp không đúng loại .{ext}.",
+        "Mở tệp bằng phần mềm tương ứng rồi lưu lại đúng định dạng, không chỉ đổi đuôi tệp.",
+    ),
     "level1_fixed": (
         "Dự án không thêm được nút cấp 1.",
         "Cấp 1 lấy từ danh mục mã chuẩn của công ty. Hãy thêm nút vào một nhánh có sẵn.",

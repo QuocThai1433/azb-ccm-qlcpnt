@@ -27,7 +27,7 @@ function errorTable(errors) {
  * @param {string} o.templateKind  loại tệp mẫu: "catalog_tree" | "project_tree" | "mappings"
  * @returns {Promise<object|null>} kết quả nhập (có `imported`) hoặc null nếu đóng mà chưa nhập
  */
-export function openImport({ title, url, columns, templateKind }) {
+export function openImport({ title, url, columns, templateKind, templateUrl = null, extra = {} }) {
   let file = null;
   let preview = null;
   let okButton = null;
@@ -43,6 +43,7 @@ export function openImport({ title, url, columns, templateKind }) {
     const fd = new FormData();
     fd.append("file", file);
     fd.append("mode", mode);
+    for (const [k, v] of Object.entries(extra)) if (v != null && v !== "") fd.append(k, v);
     if (sha) fd.append("expected_sha256", sha);
     return fd;
   }
@@ -84,7 +85,7 @@ export function openImport({ title, url, columns, templateKind }) {
     setOk(preview.can_commit, preview.can_commit ? t("imp.commit", { rows: preview.rows_read }) : t("imp.commitGeneric"));   // còn lỗi thì không ghi số dòng, tránh hiểu nhầm sẽ nhập được
   }
 
-  const template = h("a", { class: "cb-btn sm", href: `/api/cost-codes/import-template?kind=${encodeURIComponent(templateKind)}`, download: "" }, t("codes.downloadTemplate"));
+  const template = h("a", { class: "cb-btn sm", href: templateUrl || `/api/cost-codes/import-template?kind=${encodeURIComponent(templateKind)}`, download: "" }, t("codes.downloadTemplate"));
   const body = h("div", { class: "stack" },
     h("div", { class: "row between" }, h("p", { class: "hint cell-sub grow" }, `${t("imp.columns")}: ${columns}`), template),
     picker.element, status, detail);
