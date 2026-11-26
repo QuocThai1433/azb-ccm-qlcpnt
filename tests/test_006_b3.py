@@ -6,7 +6,7 @@ from sqlalchemy import select
 
 from backend import clock
 from backend.db import session_scope
-from backend.models import AuditLog, Contract, CostLine, ImportBatch, Period, Project, Rev, RevLine, StockMove, User
+from backend.models import AuditLog, Contract, CostLine, ImportBatch, Period, PlanVersion, Project, Rev, RevLine, StockMove, User
 from backend.services import b3 as b3svc
 from backend.services import weeks
 from tests.test_003_b0 import send, xlsx
@@ -31,6 +31,7 @@ def rn(biz):
         db.flush()
         for code, amount in LEAVES.items():
             db.add(RevLine(rev_id=rev.id, project_code_id=biz.node[code], amount=amount))
+        db.add(PlanVersion(project_id=biz.pid, number=1, status="DA_DUYET", based_rev_id=rev.id))
     biz.p1 = p1
     return biz
 
@@ -349,6 +350,7 @@ def test_tc19_close_is_transactional_with_report_hook(rn):
     calls = []
     boom = lambda db, actor, project, k: (_ for _ in ()).throw(RuntimeError("loi gia lap"))
     ok = lambda db, actor, project, k: calls.append(k)
+    saved = list(b3svc.CLOSE_HOOKS)
     b3svc.CLOSE_HOOKS[:] = [boom]
     try:
         r = close(qs, rn, 1, True)
@@ -358,7 +360,7 @@ def test_tc19_close_is_transactional_with_report_hook(rn):
         b3svc.CLOSE_HOOKS[:] = [ok]
         assert close(qs, rn, 1, True).status_code == 200 and calls == [1]
     finally:
-        b3svc.CLOSE_HOOKS[:] = []
+        b3svc.CLOSE_HOOKS[:] = saved
 
 
 def test_tc20_permissions(rn):

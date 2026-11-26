@@ -258,3 +258,20 @@ dialog.cb-dlg::backdrop { background: rgba(10, 25, 45, 0.5); }
   .kv { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .kv dd { margin-bottom: var(--s2); }
 }
+
+/* Biểu đồ SVG (spec 007): màu theo lớp, không style nội tuyến */
+.chart { width: 100%; max-width: 560px; }
+.chart svg { width: 100%; height: auto; display: block; }
+.chart-axis { stroke: var(--line-2); stroke-width: 1; }
+.chart-pv { stroke: var(--azb-info); stroke-width: 2.5; stroke-dasharray: 6 4; }
+.chart-ac { stroke: var(--azb-primary); stroke-width: 2.5; }
+.chart-pv-dot { fill: var(--azb-info); }
+.chart-ac-dot { fill: var(--azb-primary); }
+.chart-tick { fill: var(--muted); font-size: 11px; font-family: var(--font); }
+.bar-ok { fill: var(--ok); }
+.bar-warn { fill: var(--warn); stroke: var(--warn-text); stroke-width: 1; }
+.bar-bad { fill: var(--bad); }
+.stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--s3); }
+.stat { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: var(--s3) var(--s4); }
+.stat .stat-n { font-size: var(--fs-h2); font-weight: 700; font-variant-numeric: tabular-nums; }
+.legend { display: flex; gap: var(--s4); flex-wrap: wrap; font-size: var(--fs-sm); color: var(--muted); }

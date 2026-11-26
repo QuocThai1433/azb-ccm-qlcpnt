@@ -72,4 +72,11 @@ B3 = {
     ("POST", f"{P}/costs/import"): "import.cost",
 }
 
-EXTERNAL: dict = {**B0, **B1, **B2, **B3}
+B4 = {
+    ("PUT", f"{P}/vo-flags/{{node_id}}"): "vo.flag",
+    ("POST", f"{P}/ncrs/{{ncr_id}}/explain"): "ncr.explain",
+    ("POST", f"{P}/ncrs/{{ncr_id}}/close"): "ncr.close",
+    ("POST", f"{P}/ncrs/{{ncr_id}}/return"): "ncr.return",
+}
+
+EXTERNAL: dict = {**B0, **B1, **B2, **B3, **B4}

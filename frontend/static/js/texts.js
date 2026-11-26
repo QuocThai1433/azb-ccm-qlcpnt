@@ -37,7 +37,7 @@ export const TEXTS = {
     home: "Trang chủ", inbox: "Việc chờ tôi", trash: "Thùng rác", admin: "Quản trị",
     users: "Người dùng", registrations: "Yêu cầu đăng ký", departments: "Phòng ban", audit: "Nhật ký hoạt động", menu: "Mở menu",
     projects: "Dự án", currentProject: "Dự án đang chọn", projectInfo: "Thông tin dự án", costCodes: "Mã chi phí",
-    codeMappings: "Ánh xạ mã", catalog: "Danh mục mã chuẩn", b0: "B0 Hợp đồng và bàn giao", b1: "B1 Ngân sách (Rev)", b2: "B2 Kế hoạch chi tiết", b3: "B3 Thực tế",
+    codeMappings: "Ánh xạ mã", catalog: "Danh mục mã chuẩn", b0: "B0 Hợp đồng và bàn giao", b1: "B1 Ngân sách (Rev)", b2: "B2 Kế hoạch chi tiết", b3: "B3 Thực tế", b4: "B4 So sánh", ncr: "NCR",
   },
   account: { menu: "Tài khoản", changePassword: "Đổi mật khẩu", logout: "Đăng xuất", signedInAs: "Đăng nhập với" },
   project: {
@@ -101,6 +101,7 @@ export const TEXTS = {
     done: "Đã đổi mật khẩu.", logout: "Đăng xuất",
   },
   home: {
+    overviewTitle: "Tình hình các dự án", lastPeriod: "Báo cáo mới nhất", noReport: "Chưa có", levels: "Ổn / Chú ý / Vượt", openNcr: "NCR đang mở",
     title: "Trang", titleEm: "chủ", hello: "Xin chào, {name}.",
     leadProjects: "Chọn một dự án ở thanh phía trên để làm việc.",
     projectsTitle: "Dự án của bạn",
@@ -358,6 +359,25 @@ export const TEXTS = {
     close: "Chốt kỳ", closeTitle: "Chốt kỳ {k}?", closeHint: "Chốt xong không thêm, sửa, xoá dòng của kỳ này và không mở lại được. Báo cáo kỳ được sinh cùng lúc.",
     closed: "Đã chốt kỳ.", ack: "Tôi đã xem các cảnh báo", preLines: "Số dòng trong kỳ: {n}", preUnchecked: "Chưa kiểm tra: {n} dòng, {amount} đ", preReview: "Cần xem lại: {n} dòng",
     preMissing: "Mã {code}: nguồn chính {source} chưa có dữ liệu trong kỳ.",
+  },
+  b4: {
+    title: "B4", titleEm: "so sánh và đánh giá", lead: "Sau mỗi kỳ chốt: code nào lệch kế hoạch, dự trù cuối công trình có vượt ngân sách không, và nên chỉnh kế hoạch chi tiết hay xin cập nhật ngân sách.",
+    pickProject: "Chọn một dự án để xem báo cáo", noAccess: "Bạn chưa có quyền xem báo cáo của dự án này", noAccessHint: "Nhờ quản trị viên cấp quyền.",
+    pickReport: "Chọn báo cáo", latest: "Mới nhất", provisional: "Tạm tính, chưa chốt", provisionalHint: "Số của kỳ đang mở, tính từ dữ liệu hiện tại và còn thay đổi. Báo cáo chính thức sinh khi QS chốt kỳ.",
+    basis: "Dựa trên Rev{rev}, KH chi tiết v{plan}, sinh lúc {at}. Ngưỡng vượt {t5}%, ngưỡng lệch {t6}%.",
+    statOn: "Mã ổn", statWarn: "Mã chú ý", statBad: "Mã vượt", bac: "Ngân sách", pv: "Kế hoạch luỹ kế", ac: "Thực tế luỹ kế", fc: "Dự trù cuối", cv: "Chênh lệch", ov: "Vượt dự trù", level: "Mức", unchecked: "Trong đó chưa kiểm",
+    overPlan: "vượt kế hoạch (kế hoạch bằng 0)", voFlagged: "có VO chờ xử lý", propose5: "Đề xuất: cập nhật ngân sách (B5, sắp có)", propose6: "Đề xuất: chỉnh kế hoạch chi tiết (B6)",
+    chartLine: "Kế hoạch và thực tế luỹ kế theo kỳ", chartBar: "Chênh lệch theo mã cấp 1", legendPv: "Nét đứt: kế hoạch luỹ kế", legendAc: "Nét liền: thực tế luỹ kế", barHint: "Cột lên trên là chi nhiều hơn kế hoạch.",
+    drillPv: "Ô kế hoạch của mã {code}", drillAc: "Dòng thực tế của mã {code}", total: "Tổng", noItems: "Không có dòng nào", week: "Tuần", noRows: "Chưa có số liệu", colName: "Tên",
+    vo: "Cờ VO", voOn: "Bật cờ VO chờ xử lý cho mã {code}", voOff: "Tắt cờ VO của mã {code}", voNote: "Ghi chú (ví dụ số văn bản của chủ đầu tư)", voSaved: "Đã lưu cờ VO.",
+    openNcr: "NCR đang mở", overdue: "Quá hạn {n} ngày",
+  },
+  ncr: {
+    title: "NCR", titleEm: "phiếu báo cáo không phù hợp", lead: "Tự mở khi một mã cấp 1 vượt dự trù. Phòng phụ trách giải trình, PM/SM đóng kèm kết luận.",
+    empty: "Chưa có NCR", emptyHint: "NCR tự mở khi chốt kỳ nếu có mã cấp 1 ở mức Vượt.", number: "Số", code: "Mã", due: "Hạn giải trình", history: "Lịch sử", conclusion: "Kết luận",
+    explain: "Giải trình", explainTitle: "Giải trình {n}", cause: "Nguyên nhân", action: "Hành động khắc phục", min20: "Ít nhất 20 ký tự.", explained: "Đã giải trình.",
+    close: "Đóng NCR", closeTitle: "Đóng {n}", closed: "Đã đóng NCR.", c_DA_KHAC_PHUC: "Đã khắc phục", c_CHAP_NHAN_VUOT: "Chấp nhận vượt", c_CAP_NHAT_NGAN_SACH: "Sẽ cập nhật ngân sách (B5)",
+    return: "Trả lại", returnTitle: "Trả lại {n}", reasonLabel: "Lý do (ít nhất 10 ký tự)", returned: "Đã trả lại, NCR về trạng thái Mở.",
   },
   errors: {
     forbidden: "Bạn không có quyền xem trang này.", forbiddenHint: "Nếu cần, nhờ quản trị viên cấp quyền.",
