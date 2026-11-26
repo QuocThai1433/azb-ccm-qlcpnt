@@ -58,22 +58,22 @@
 - [x] **T015 `routes/auth.py` và các dependency.** `POST /api/auth/login`, `logout`, `GET /api/auth/me` (trả quyền, menu và `csrf_token`), `POST /api/auth/change-password` (cần mật khẩu cũ, thu hồi phiên khác, tắt `must_change_password`). Dependency `current_user`, `require_csrf`, `require_password_changed` (chặn mọi API ngoài `me`, `change-password`, `logout`). Cookie `ccm_session` `HttpOnly`, `SameSite=Lax`, `Secure` theo cấu hình.
   *Test:* TC3 `test_tc3_forced_password_change_blocks_everything`; TC5 `test_tc5_change_password_revokes_other_sessions`; TC-G2 `test_every_api_requires_login` (duyệt mọi route lấy từ bảng OpenAPI bằng `api_operations()` trong `conftest.py`, vì FastAPI 0.162 gom route vào `_IncludedRouter` nên `app.routes` không đủ; chỉ `health` và `login` được qua khi không cookie).
   *Xong khi:* ba test xanh.
-- [ ] **T016 `backend/cli.py create-admin` và `scripts\create-admin.bat`.** *(Chuyển làm sau T018 ngày 26/11/2026, vì cần bảng vai trò của giai đoạn C để gán QT.)* Hỏi email, họ tên, mật khẩu bằng `getpass` (không nhận mật khẩu qua đối số), tạo vai trò QT; từ chối nếu đã có QT trừ khi có `--force`; không có tài khoản hay mật khẩu mặc định ở bất cứ đâu.
+- [x] **T016 `backend/cli.py create-admin` và `scripts\create-admin.bat`.** *(Chuyển làm sau T018 ngày 26/11/2026, vì cần bảng vai trò của giai đoạn C để gán QT.)* Hỏi email, họ tên, mật khẩu bằng `getpass` (không nhận mật khẩu qua đối số), tạo vai trò QT; từ chối nếu đã có QT trừ khi có `--force`; không có tài khoản hay mật khẩu mặc định ở bất cứ đâu.
   *Test:* TC18 `test_tc18_create_admin_cli_rules` (chạy được khi chưa có QT, bị từ chối khi đã có, quét mã và tài liệu không có mật khẩu mặc định).
   *Xong khi:* test xanh; chạy tay lệnh trên DB tạm cho ra QT đăng nhập được.
 - [x] **T017 Hoàn tất giai đoạn B.** Toàn bộ test xanh; commit trên nhánh (gộp `main` ở T046). *(Làm trước T016, xem ghi chú ở T016.)*
 
 ## Giai đoạn C – Người dùng, phòng ban, vai trò, phân quyền
 
-- [ ] **T018 Mô hình `Department`, `UserDepartment`, `Project` (tối thiểu), `RoleAssignment` và migration.** Dữ liệu khởi tạo 8 phòng (VT, CCM, HSSE, THIETBI, BIENPHAP, HCNS, DUTHAU, KETOAN) bằng migration dữ liệu. Gỡ vai trò là đặt `revoked_at`, không xoá dòng.
+- [x] **T018 Mô hình `Department`, `UserDepartment`, `Project` (tối thiểu), `RoleAssignment` và migration.** Dữ liệu khởi tạo 8 phòng (VT, CCM, HSSE, THIETBI, BIENPHAP, HCNS, DUTHAU, KETOAN) bằng migration dữ liệu. Gỡ vai trò là đặt `revoked_at`, không xoá dòng.
   *Xong khi:* `test_migrations_match_models` xanh; bảng phòng có sẵn 8 dòng sau `upgrade head`.
-- [ ] **T019 `backend/permissions.py`.** Bảng quyền dạng dữ liệu đúng từng hàng của 000 mục 7; `get_scope(user, project_id)` (`all_codes` đúng khi có vai trò QS/PM/CHT/TGD hoặc thuộc phòng CCM); `can(...)` là hàm thuần; `require(action, project_id)` dùng cho route. Quyền **tính lại mỗi yêu cầu**, không lưu trong phiên.
+- [x] **T019 `backend/permissions.py`.** Bảng quyền dạng dữ liệu đúng từng hàng của 000 mục 7; `get_scope(user, project_id)` (`all_codes` đúng khi có vai trò QS/PM/CHT/TGD hoặc thuộc phòng CCM); `can(...)` là hàm thuần; `require(action, project_id)` dùng cho route. Quyền **tính lại mỗi yêu cầu**, không lưu trong phiên.
   *Test:* `test_001_permissions.py::test_permission_table_matches_spec_000` (đối chiếu từng hàng); TC8 `test_tc8_department_scope_logic`; TC9 `test_tc9_revoke_takes_effect_next_request`.
   *Xong khi:* ba test xanh.
-- [ ] **T020 `services/users.py` và các route người dùng, phòng ban, vai trò, dự án.** Theo bảng API ở plan mục 7: tạo người dùng (mật khẩu tạm một lần, `must_change_password`), sửa, vô hiệu, kích hoạt, đặt lại mật khẩu (thu hồi mọi phiên), gán và gỡ vai trò, `GET /projects` chỉ trả dự án được thấy (QT thấy tất cả), danh sách phân trang 50. Không API nào trả `password_hash`. Không vô hiệu hay gỡ vai trò QT hoạt động cuối cùng.
+- [x] **T020 `services/users.py` và các route người dùng, phòng ban, vai trò, dự án.** Theo bảng API ở plan mục 7: tạo người dùng (mật khẩu tạm một lần, `must_change_password`), sửa, vô hiệu, kích hoạt, đặt lại mật khẩu (thu hồi mọi phiên), gán và gỡ vai trò, `GET /projects` chỉ trả dự án được thấy (QT thấy tất cả), danh sách phân trang 50. Không API nào trả `password_hash`. Không vô hiệu hay gỡ vai trò QT hoạt động cuối cùng.
   *Test:* TC6 `test_tc6_admin_manage_users_others_forbidden`; TC7 `test_tc7_project_not_visible_without_assignment` (danh sách, tìm kiếm, gọi thẳng `id` đều bị chặn: 404 với dự án, 403 với hành động); TC10 `test_tc10_deactivate_keeps_data_and_names`; TC17 `test_tc17_cannot_remove_last_admin`.
   *Xong khi:* bốn test xanh.
-- [ ] **T021 Hoàn tất giai đoạn C.** Toàn bộ test xanh; `commit-merge`.
+- [x] **T021 Hoàn tất giai đoạn C.** Toàn bộ test xanh; commit trên nhánh (gộp `main` ở T046).
 
 ## Giai đoạn D – Nhật ký, thùng rác, việc chờ tôi
 

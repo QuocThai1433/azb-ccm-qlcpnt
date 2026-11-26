@@ -1,0 +1,191 @@
+"""Ma trận quyền (spec 000 mục 7) và các hàm kiểm quyền.
+
+Quyền được **tính lại ở mỗi yêu cầu** từ bảng `role_assignments` và `user_departments`, không lưu
+trong phiên, nên gỡ quyền có hiệu lực ngay (TC9). Mọi hàm kiểm quyền ở đây là hàm thuần trên
+`Access` (ảnh chụp quyền của một người), dễ test mà không cần dựng web.
+"""
+from dataclasses import dataclass, field
+
+from fastapi import Depends, Request
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from . import roles as R
+from .auth_deps import AuthContext, require_user
+from .deps import get_db
+from .errors import AppError
+from .models import Department, Project, RoleAssignment, User, UserDepartment
+
+
+@dataclass(frozen=True)
+class Permission:
+    roles: frozenset[str]                       # vai trò được phép làm hành động này
+    scope: str                                  # "system" hoặc "project"
+    code_scoped: bool = False                   # dấu * ở spec: TP/NV/CT chỉ trên code của phòng mình
+    ccm_only_roles: frozenset[str] = frozenset()  # vai trò chỉ được nếu thuộc phòng CCM
+
+
+def _p(*roles: str, scope: str = "project", code_scoped: bool = False, ccm_only: tuple[str, ...] = ()) -> Permission:
+    return Permission(frozenset(roles), scope, code_scoped, frozenset(ccm_only))
+
+
+# Mỗi dòng của bảng ở specs/000-tong-quan/spec.md mục 7. Sửa quyền = sửa spec trước, rồi sửa ở đây.
+PERMISSIONS: dict[str, Permission] = {
+    "users.manage": _p(R.QT, scope="system"),            # quản lý người dùng, phòng ban, vai trò
+    "projects.create": _p(R.QT, scope="system"),
+    "projects.edit": _p(R.QT, R.PM),                     # sửa thông tin dự án, ngưỡng, kỳ
+    "codes.edit": _p(R.QT, R.QS, ccm_only=(R.TP, R.NV)),  # sửa cây mã chi phí, ánh xạ mã
+    "b0.edit": _p(R.DT),                                 # nhập hồ sơ hợp đồng, gửi bàn giao
+    "b0.accept": _p(R.PM),                               # nhận hoặc trả lại bàn giao
+    "b1.draft": _p(R.QS),                                # lập Rev, gửi lấy ý kiến
+    "b1.confirm": _p(R.TP, code_scoped=True),            # trưởng phòng xác nhận phần code của phòng
+    "b1.approve_pm": _p(R.PM),
+    "b1.approve_final": _p(R.TGD),
+    "b2.edit": _p(R.QS, R.CHT, R.PM),                    # lập, sửa, gửi duyệt B2 và B6
+    "b2.approve": _p(R.PM, R.TGD),                       # PM/SM duyệt; TGĐ thay khi PM/SM là người lập
+    "b3.enter": _p(R.CT, R.KT, R.MH, R.CHT, R.QS, code_scoped=True),
+    "b3.import": _p(R.KT, R.QS),
+    "b3.verify": _p(R.TP, R.NV, code_scoped=True),
+    "period.close": _p(R.QS),
+    "reports.view": _p(R.QS, R.PM, R.CHT, R.TP, R.NV, R.TGD, code_scoped=True),
+    "ncr.explain": _p(R.TP, R.NV, code_scoped=True),
+    "ncr.close": _p(R.PM),
+    "contract_value.view": _p(R.DT, R.QS, R.PM, R.TGD, ccm_only=(R.TP, R.NV)),   # giá trị hợp đồng
+    "profit.view": _p(R.QS, R.PM, R.TGD, ccm_only=(R.TP, R.NV)),                  # lãi dự kiến
+    "audit.view": _p(R.QT, R.PM),                        # QT thấy toàn hệ thống, PM/SM trong dự án mình
+}
+
+
+@dataclass(frozen=True)
+class Access:
+    """Ảnh chụp quyền của một người tại thời điểm yêu cầu."""
+
+    user_id: int
+    system_roles: frozenset[str] = frozenset()
+    project_roles: dict[int, frozenset[str]] = field(default_factory=dict)
+    department_ids: frozenset[int] = frozenset()
+    department_codes: frozenset[str] = frozenset()
+
+    @property
+    def is_admin(self) -> bool:
+        return R.QT in self.system_roles
+
+    def roles_in(self, project_id: int | None) -> frozenset[str]:
+        if project_id is None:
+            return self.system_roles
+        return self.system_roles | self.project_roles.get(project_id, frozenset())
+
+    @property
+    def in_ccm(self) -> bool:
+        return R.CCM_DEPARTMENT_CODE in self.department_codes
+
+
+@dataclass(frozen=True)
+class Scope:
+    """Phạm vi code của một người trong một dự án (dùng từ spec 002 để lọc cây mã)."""
+
+    roles: frozenset[str]
+    department_ids: frozenset[int]
+    all_codes: bool
+
+
+def load_access(db: Session, user: User) -> Access:
+    system_roles: set[str] = set()
+    project_roles: dict[int, set[str]] = {}
+    rows = db.execute(
+        select(RoleAssignment.role, RoleAssignment.project_id)
+        .where(RoleAssignment.user_id == user.id, RoleAssignment.revoked_at.is_(None))
+    ).all()
+    for role, project_id in rows:
+        if project_id is None:
+            system_roles.add(role)
+        else:
+            project_roles.setdefault(project_id, set()).add(role)
+    dept_rows = db.execute(
+        select(Department.id, Department.code)
+        .join(UserDepartment, UserDepartment.department_id == Department.id)
+        .where(UserDepartment.user_id == user.id, UserDepartment.removed_at.is_(None))
+    ).all()
+    return Access(
+        user_id=user.id,
+        system_roles=frozenset(system_roles),
+        project_roles={k: frozenset(v) for k, v in project_roles.items()},
+        department_ids=frozenset(d[0] for d in dept_rows),
+        department_codes=frozenset(d[1] for d in dept_rows),
+    )
+
+
+def can(access: Access, action: str, project_id: int | None = None) -> bool:
+    """Người này có được làm `action` (ở dự án `project_id` nếu hành động theo dự án) không?
+
+    Với hành động có dấu * (code_scoped), hàm này chỉ trả lời "được làm loại việc này ở dự án";
+    việc giới hạn theo code của phòng làm bằng `get_scope()` và `can_access_code()`.
+    """
+    perm = PERMISSIONS[action]
+    if perm.scope == "system":
+        roles = access.system_roles
+    else:
+        if project_id is None:
+            raise ValueError(f"Hành động '{action}' thuộc phạm vi dự án, cần truyền project_id.")
+        roles = access.roles_in(project_id)
+    if roles & perm.roles:
+        return True
+    return bool(roles & perm.ccm_only_roles) and access.in_ccm
+
+
+def get_scope(access: Access, project_id: int) -> Scope:
+    """`all_codes` đúng nếu thấy mọi code: QT, QS, PM/SM, CHT, TGĐ, hoặc người thuộc phòng CCM."""
+    roles = access.roles_in(project_id)
+    all_codes = bool(roles & {R.QT, R.QS, R.PM, R.CHT, R.TGD}) or access.in_ccm
+    return Scope(roles=roles, department_ids=access.department_ids, all_codes=all_codes)
+
+
+def can_access_code(scope: Scope, code_department_ids: frozenset[int] | set[int]) -> bool:
+    """Code gắn với các phòng `code_department_ids` có nằm trong phạm vi của người này không? (TC8)"""
+    return scope.all_codes or bool(scope.department_ids & set(code_department_ids))
+
+
+def visible_project_ids(db: Session, access: Access) -> set[int] | None:
+    """Tập id dự án người này thấy. `None` nghĩa là thấy tất cả (QT)."""
+    if access.is_admin:
+        return None
+    return set(access.project_roles)
+
+
+def require_project_visible(db: Session, access: Access, project_id: int) -> Project:
+    """Trả về dự án nếu người này thấy; nếu không thì 404 (không lộ dự án có tồn tại hay không)."""
+    ids = visible_project_ids(db, access)
+    project = db.get(Project, project_id)
+    if project is None or project.deleted_at is not None or (ids is not None and project_id not in ids):
+        raise AppError.from_key("not_found", status=404)
+    return project
+
+
+@dataclass
+class PermittedContext:
+    auth: AuthContext
+    access: Access
+
+
+def require_permission(action: str, project_param: str | None = None):
+    """Tạo dependency kiểm quyền cho route.
+
+    `project_param` là tên tham số đường dẫn chứa id dự án (ví dụ "project_id"). Người không thấy dự án
+    đó nhận 404; thấy nhưng không có quyền làm hành động nhận 403.
+    """
+
+    def dependency(request: Request, auth: AuthContext = Depends(require_user),
+                   db: Session = Depends(get_db)) -> PermittedContext:
+        access = load_access(db, auth.user)
+        project_id = None
+        if project_param is not None:
+            try:
+                project_id = int(request.path_params[project_param])
+            except (KeyError, ValueError):
+                raise AppError.from_key("not_found", status=404) from None
+            require_project_visible(db, access, project_id)
+        if not can(access, action, project_id):
+            raise AppError.from_key("forbidden", status=403)
+        return PermittedContext(auth=auth, access=access)
+
+    return dependency

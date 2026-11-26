@@ -11,7 +11,7 @@ from starlette.staticfiles import StaticFiles
 from .config import ROOT, Settings, load_settings
 from .db import make_engine, make_session_factory
 from .errors import install_error_handlers
-from .routes import auth, health
+from .routes import auth, health, projects, users
 
 FRONTEND_DIR = ROOT / "frontend"
 
@@ -62,6 +62,8 @@ def create_app(settings: Settings | None = None, frontend_dir: Path | None = FRO
 
     app.include_router(health.router, prefix="/api")
     app.include_router(auth.router, prefix="/api")
+    app.include_router(users.router, prefix="/api")
+    app.include_router(projects.router, prefix="/api")
 
     if frontend_dir is not None and frontend_dir.exists():
         app.mount("/", NoCacheStaticFiles(directory=frontend_dir, html=True), name="frontend")

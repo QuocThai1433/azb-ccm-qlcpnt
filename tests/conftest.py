@@ -21,7 +21,9 @@ from backend.app import create_app
 from backend.auth_deps import AuthContext, require_user
 from backend.config import ROOT, load_settings
 from backend.db import session_scope
-from backend.models import User
+from sqlalchemy import select
+
+from backend.models import Department, Project, RoleAssignment, User, UserDepartment
 from backend.security import passwords
 
 GOOD_PASSWORD = "Mat-khau-du-manh-1"
@@ -95,6 +97,65 @@ def make_user(app):
             return user.id
 
     return _make
+
+
+@pytest.fixture()
+def make_project(app):
+    """Tạo dự án giả (spec 002 mới có chức năng tạo dự án thật), trả về id."""
+
+    def _make(code="DA001", name="Du an thu nghiem"):
+        with session_scope(app.state.session_factory) as db:
+            project = Project(code=code, name=name)
+            db.add(project)
+            db.flush()
+            return project.id
+
+    return _make
+
+
+@pytest.fixture()
+def grant(app):
+    """Gán vai trò thẳng vào DB (bỏ qua API), trả về id dòng gán."""
+
+    def _grant(user_id, role, project_id=None):
+        with session_scope(app.state.session_factory) as db:
+            row = RoleAssignment(user_id=user_id, role=role, project_id=project_id)
+            db.add(row)
+            db.flush()
+            return row.id
+
+    return _grant
+
+
+@pytest.fixture()
+def put_in_department(app):
+    """Cho người dùng vào phòng (theo mã phòng, ví dụ "VT")."""
+
+    def _put(user_id, dept_code):
+        with session_scope(app.state.session_factory) as db:
+            dept_id = db.scalar(select(Department.id).where(Department.code == dept_code))
+            db.add(UserDepartment(user_id=user_id, department_id=dept_id))
+            return dept_id
+
+    return _put
+
+
+@pytest.fixture()
+def login_as(app):
+    """Trả về một TestClient đã đăng nhập (mỗi người một client, cookie riêng) kèm header CSRF."""
+    clients = []
+
+    def _login(email, password=GOOD_PASSWORD):
+        c = TestClient(app)
+        clients.append(c)
+        r = c.post("/api/auth/login", json={"email": email, "password": password})
+        assert r.status_code == 200, r.text
+        c.csrf = {"X-CSRF-Token": r.json()["csrf_token"]}
+        return c
+
+    yield _login
+    for c in clients:
+        c.close()
 
 
 @pytest.fixture()

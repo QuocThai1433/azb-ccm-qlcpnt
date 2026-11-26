@@ -43,6 +43,50 @@ MESSAGES: dict[str, tuple[str, str]] = {
         "Mật khẩu mới chưa đạt yêu cầu.",
         "Sửa theo các điểm nêu rồi gửi lại.",
     ),
+    "last_admin": (
+        "Không thể làm việc này vì đây là quản trị viên đang hoạt động cuối cùng.",
+        "Hãy tạo hoặc gán vai trò quản trị cho một người khác trước, rồi làm lại.",
+    ),
+    "admin_exists": (
+        "Hệ thống đã có quản trị viên.",
+        "Dùng tài khoản quản trị hiện có để tạo thêm người. Nếu thật sự cần tạo thêm bằng lệnh này, thêm cờ --force.",
+    ),
+    "database_not_ready": (
+        "Cơ sở dữ liệu chưa được khởi tạo.",
+        "Chạy scripts\\migrate.bat trước, rồi chạy lại lệnh này.",
+    ),
+    "duplicate_role": (
+        "Người này đã có vai trò đó trong phạm vi này.",
+        "Không cần gán lại. Muốn đổi thì gỡ vai trò cũ trước.",
+    ),
+    "invalid_role": (
+        "Vai trò không hợp lệ.",
+        "Chọn một vai trò trong danh sách.",
+    ),
+    "project_required": (
+        "Vai trò này phải gán cho một dự án cụ thể.",
+        "Chọn dự án rồi gán lại.",
+    ),
+    "project_forbidden": (
+        "Vai trò quản trị hệ thống áp dụng cho toàn hệ thống, không gán theo dự án.",
+        "Bỏ chọn dự án rồi gán lại.",
+    ),
+    "email_invalid": (
+        "Email chưa đúng dạng.",
+        "Nhập email công ty, ví dụ ten@azb.com.vn.",
+    ),
+    "email_taken": (
+        "Email này đã có tài khoản.",
+        "Dùng email khác, hoặc kích hoạt lại tài khoản cũ nếu đã bị vô hiệu.",
+    ),
+    "department_invalid": (
+        "Phòng ban không tồn tại hoặc đã ngừng dùng.",
+        "Chọn phòng ban trong danh sách.",
+    ),
+    "code_taken": (
+        "Mã này đã được dùng.",
+        "Chọn mã khác.",
+    ),
     "csrf": (
         "Yêu cầu không hợp lệ hoặc đã cũ.",
         "Tải lại trang rồi thử lại.",

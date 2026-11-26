@@ -15,7 +15,7 @@ Phần mềm giúp nhà thầu theo dõi chi phí công trình từ lúc nhận 
 | B6 | Lệch nhỏ → điều chỉnh kế hoạch chi tiết (quay về B2) |
 | B7 | Đóng dự án & quyết toán |
 
-**Trạng thái (26/11/2026):** đặc tả đợt 1 đã duyệt (`specs/`). Đang làm spec 001 (nền tảng): đã có khung máy chủ, chưa có giao diện và chưa đăng nhập được. Đợt 1 gồm nền tảng, B0 đến B4 và B6 tối giản.
+**Trạng thái (26/11/2026):** đặc tả đợt 1 đã duyệt (`specs/`). Đang làm spec 001 (nền tảng): máy chủ đã có đăng nhập, phân quyền, quản lý người dùng và vai trò (qua API); nhật ký, thùng rác, việc chờ tôi và giao diện đang làm tiếp. Đợt 1 gồm nền tảng, B0 đến B4 và B6 tối giản.
 Xem sơ đồ: mở `docs/so-do-ccm.html` bằng trình duyệt, hoặc đọc `docs/so-do-nguoi-dung.md`.
 
 ## Cài đặt và chạy (Windows, PowerShell)
@@ -29,11 +29,12 @@ python -X utf8 -m venv .venv
 | Việc | Lệnh |
 |---|---|
 | Nâng cấp cơ sở dữ liệu lên bản mới nhất (lần đầu cũng chạy lệnh này) | `scripts\migrate.bat` |
+| Tạo quản trị viên đầu tiên (chạy một lần sau `migrate.bat`; hỏi email, họ tên, mật khẩu tạm) | `scripts\create-admin.bat` |
 | Chạy trên máy này, mở `http://127.0.0.1:8100` | `scripts\run.bat` |
 | Chạy cho cả mạng nội bộ cùng truy cập | `scripts\run-lan.bat` |
 | Chạy toàn bộ test | `scripts\test.bat` |
 
-Cấu hình (cổng, thời hạn phiên, số lần sai mật khẩu…) đặt trong file `.env`, mẫu ở `.env.example`. Không có tài khoản mặc định; tài khoản quản trị đầu tiên tạo bằng một lệnh riêng (sẽ có ở bước tiếp theo của spec 001).
+Cấu hình (cổng, thời hạn phiên, số lần sai mật khẩu…) đặt trong file `.env`, mẫu ở `.env.example`. Không có tài khoản hay mật khẩu mặc định: quản trị viên đầu tiên tạo bằng `scripts\create-admin.bat`, người đó bị buộc đổi mật khẩu ở lần đăng nhập đầu, rồi tạo người dùng khác trong giao diện (đang làm).
 
 ## Cho người đóng góp mã
 Làm theo `specs/README.md`: spec → plan → tasks → code, mỗi bước chờ duyệt. Quy ước và cấu trúc thư mục ở `CLAUDE.md`.
