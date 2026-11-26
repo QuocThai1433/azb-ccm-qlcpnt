@@ -50,6 +50,24 @@ erDiagram
   PROJECT ||--o{ PERIOD_CLOSE : "khoá kỳ / B7"
 ```
 
+### 2a. Dự án và cây mã chi phí (đã làm ở spec 002, bảng thật trong CSDL)
+`COST_CODE` ở sơ đồ trên là bảng `project_cost_codes`. Danh mục chuẩn của công ty là bảng riêng nên sửa chuẩn không đổi dự án đã tạo.
+```mermaid
+erDiagram
+  PROJECTS ||--o{ PROJECT_COST_CODES : "cây mã của dự án (tối đa 4 cấp)"
+  PROJECT_COST_CODES ||--o{ PROJECT_COST_CODES : "cha - con"
+  PROJECT_COST_CODES ||--o{ PROJECT_CODE_DEPARTMENTS : "phòng phụ trách"
+  DEPARTMENTS ||--o{ PROJECT_CODE_DEPARTMENTS : ""
+  PROJECTS ||--o{ CODE_MAPPINGS : "ánh xạ mã nguồn"
+  PROJECT_COST_CODES ||--o{ CODE_MAPPINGS : "mã nguồn trỏ tới nút"
+  COST_CODE_TEMPLATES ||--o{ COST_CODE_TEMPLATES : "cha - con"
+  COST_CODE_TEMPLATES ||--o{ TEMPLATE_CODE_DEPARTMENTS : "phòng mặc định"
+  DEPARTMENTS ||--o{ TEMPLATE_CODE_DEPARTMENTS : ""
+  COST_CODE_TEMPLATES }o..o{ PROJECT_COST_CODES : "sao chép lúc tạo dự án, sau đó độc lập"
+  USERS |o--o{ PROJECTS : "pm_user_id (PM/SM phụ trách)"
+```
+Quy ước: mã so khớp không phân biệt hoa thường qua cột `code_key`; ngưỡng ⑤/⑥ lưu số nguyên "phần vạn" (5,00 % = 500); ánh xạ gỡ bằng `deleted_at` với chỉ mục duy nhất từng phần.
+
 ## 3. Máy trạng thái (quyết định nhánh ⑤/⑥)
 ```mermaid
 stateDiagram-v2

@@ -24,7 +24,8 @@ from backend.db import session_scope
 from sqlalchemy import Integer, String, select
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
-from backend.models import BaseEntity, Department, Project, RoleAssignment, User, UserDepartment
+from backend.models import (BaseEntity, CostCodeTemplate, Department, Project, ProjectCodeDepartment,
+                            ProjectCostCode, RoleAssignment, TemplateCodeDepartment, User, UserDepartment)
 from backend.security import passwords
 from backend.services import inbox, trash
 
@@ -107,10 +108,78 @@ def make_project(app):
 
     def _make(code="DA001", name="Du an thu nghiem"):
         with session_scope(app.state.session_factory) as db:
-            project = Project(code=code, name=name)
+            project = Project(code=code, code_key=code.casefold(), name=name)
             db.add(project)
             db.flush()
             return project.id
+
+    return _make
+
+
+@pytest.fixture()
+def make_template(app):
+    """Thêm nút vào danh mục mã chuẩn (bảng đã có sẵn 8 nút cấp 1 từ migration), trả về id.
+
+    `parent` là mã của nút cha (hoặc None); `depts` là các mã phòng phụ trách mặc định.
+    """
+
+    def _make(code, name="Nut thu nghiem", parent=None, depts=(), active=True, unit=None):
+        with session_scope(app.state.session_factory) as db:
+            parent_row = db.scalar(select(CostCodeTemplate).where(CostCodeTemplate.code_key == parent.casefold())) if parent else None
+            row = CostCodeTemplate(code=code, code_key=code.casefold(), name=name,
+                                   level=(parent_row.level + 1) if parent_row else 1,
+                                   parent_id=parent_row.id if parent_row else None, is_active=active, unit=unit)
+            db.add(row)
+            db.flush()
+            for d in depts:
+                dept = db.scalar(select(Department.id).where(Department.code == d))
+                db.add(TemplateCodeDepartment(template_id=row.id, department_id=dept))
+            return row.id
+
+    return _make
+
+
+@pytest.fixture()
+def make_tree(app):
+    """Dựng cây mã cho một dự án từ mô tả lồng nhau, trả về `{mã: id}`.
+
+    Mỗi nút là dict: `{"code": "30", "name": "Vat tu", "depts": ["VT"], "unit": "kg", "active": True, "children": [...]}`.
+    Chỉ `code` là bắt buộc. Cấp tính theo độ sâu.
+    """
+
+    def _make(project_id, nodes):
+        ids: dict[str, int] = {}
+
+        def add(db, node, parent_id, level, order):
+            row = ProjectCostCode(project_id=project_id, code=node["code"], code_key=node["code"].casefold(),
+                                  name=node.get("name", node["code"]), level=level, parent_id=parent_id,
+                                  unit=node.get("unit"), is_active=node.get("active", True), sort_order=order,
+                                  is_custom=node.get("custom", False))
+            db.add(row)
+            db.flush()
+            ids[node["code"]] = row.id
+            for d in node.get("depts", ()):
+                db.add(ProjectCodeDepartment(
+                    project_code_id=row.id, department_id=db.scalar(select(Department.id).where(Department.code == d))))
+            for i, child in enumerate(node.get("children", ())):
+                add(db, child, row.id, level + 1, i)
+
+        with session_scope(app.state.session_factory) as db:
+            for i, node in enumerate(nodes):
+                add(db, node, None, 1, i)
+        return ids
+
+    return _make
+
+
+@pytest.fixture()
+def make_pm(app, make_user, grant):
+    """Tạo một người dùng có vai trò PM/SM ở dự án (chưa đặt làm PM phụ trách), trả về id người dùng."""
+
+    def _make(project_id, email="pm@azb.test"):
+        user_id = make_user(email, full_name="PM Thu Nghiem")
+        grant(user_id, "PM", project_id)
+        return user_id
 
     return _make
 

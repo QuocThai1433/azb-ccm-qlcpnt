@@ -15,23 +15,23 @@
 
 ## Giai đoạn 0 – Chuẩn bị
 
-- [ ] **T001 Đo mốc ban đầu.** Xác nhận đang ở nhánh `claude/002-du-an-ma-chi-phi`, `git status` sạch (ngoài các file spec và tasks của 002), chạy toàn bộ test.
+- [x] **T001 Đo mốc ban đầu.** Xác nhận đang ở nhánh `claude/002-du-an-ma-chi-phi`, `git status` sạch (ngoài các file spec và tasks của 002), chạy toàn bộ test.
   *Xong khi:* 115 test xanh làm mốc; ghi số vào ghi chú cuối file.
 - [x] **T002 Ghi quyết định đã duyệt.** Thêm vào `docs/quyet-dinh.md` mục "26/11/2026: lão đại duyệt plan 002" (D1–D9 tóm tắt, A1–A6, Q17 đồng ý, Q18 dùng đề xuất); đổi trạng thái `plan.md` thành **đã duyệt 26/11/2026**.
   *Xong khi:* hai file khớp với spec đã sửa; commit riêng "Duyệt plan 002 và bổ sung spec".
 
 ## Giai đoạn A – Dữ liệu
 
-- [ ] **T003 `backend/cost_codes.py`.** Hằng số: `SOURCES` (BRAVO, CONG_TRUONG, MA_CU, KHAC kèm tên hiển thị), `UNITS` (m, m2, m3, kg, tấn, cái, bộ, ca, giờ, công, tháng, trọn gói), `PROJECT_STATUSES` (`BAN_GIAO`, `LAP_NGAN_SACH`, `LAP_KE_HOACH`, `THUC_HIEN`), dải mã cấp 1 (10–80), độ dài tối đa (mã dự án 20, mã nút 30, mã nguồn 50), giới hạn tệp (10 MB, 100 MB giải nén, 5.000 dòng), `MAX_LEVEL = 4`.
+- [x] **T003 `backend/cost_codes.py`.** Hằng số: `SOURCES` (BRAVO, CONG_TRUONG, MA_CU, KHAC kèm tên hiển thị), `UNITS` (m, m2, m3, kg, tấn, cái, bộ, ca, giờ, công, tháng, trọn gói), `PROJECT_STATUSES` (`BAN_GIAO`, `LAP_NGAN_SACH`, `LAP_KE_HOACH`, `THUC_HIEN`), dải mã cấp 1 (10–80), độ dài tối đa (mã dự án 20, mã nút 30, mã nguồn 50), giới hạn tệp (10 MB, 100 MB giải nén, 5.000 dòng), `MAX_LEVEL = 4`.
   *Xong khi:* import được; có chú thích cách thêm một nguồn hoặc đơn vị.
-- [ ] **T004 `backend/models/cost_code.py` và mở rộng `models/project.py`.** `Project` thêm cột mục 3.1 của plan (`location`, `investor`, `start_date`, `end_date`, `pm_user_id`, `period1_start`, `threshold5_bp`, `threshold6_bp`, `ncr_explain_days`, `status`, `code_key`). Mô hình `CostCodeTemplate`, `TemplateCodeDepartment`, `ProjectCostCode`, `ProjectCodeDepartment`, `CodeMapping` theo mục 3.2 (chỉ mục duy nhất `code_key`, chỉ mục duy nhất từng phần của ánh xạ có cả `sqlite_where` và `postgresql_where`, chỉ mục thường ở `parent_id`). Đăng ký trong `models/__init__.py`.
+- [x] **T004 `backend/models/cost_code.py` và mở rộng `models/project.py`.** `Project` thêm cột mục 3.1 của plan (`location`, `investor`, `start_date`, `end_date`, `pm_user_id`, `period1_start`, `threshold5_bp`, `threshold6_bp`, `ncr_explain_days`, `status`, `code_key`). Mô hình `CostCodeTemplate`, `TemplateCodeDepartment`, `ProjectCostCode`, `ProjectCodeDepartment`, `CodeMapping` theo mục 3.2 (chỉ mục duy nhất `code_key`, chỉ mục duy nhất từng phần của ánh xạ có cả `sqlite_where` và `postgresql_where`, chỉ mục thường ở `parent_id`). Đăng ký trong `models/__init__.py`.
   *Xong khi:* import được, không lỗi vòng nhập.
-- [ ] **T005 Migration `0005_du_an_ma_chi_phi` và dữ liệu khởi tạo.** Thêm cột bằng chế độ `batch`; điền `code_key = lower(code)` và mặc định cho dòng dự án có sẵn; tạo 5 bảng; seed 8 nút cấp 1 và phòng mặc định theo bảng ở plan mục 3.2 (tra phòng theo `code`, thiếu phòng thì bỏ qua dòng gắn đó).
+- [x] **T005 Migration `0005_du_an_ma_chi_phi` và dữ liệu khởi tạo.** Thêm cột bằng chế độ `batch`; điền `code_key = lower(code)` và mặc định cho dòng dự án có sẵn; tạo 5 bảng; seed 8 nút cấp 1 và phòng mặc định theo bảng ở plan mục 3.2 (tra phòng theo `code`, thiếu phòng thì bỏ qua dòng gắn đó).
   *Test* (`tests/test_002_migration.py`): `test_migration_matches_models` (kế thừa từ test 001, phải xanh với bảng mới); `test_seed_catalog` (đúng 8 nút cấp 1, code 30 gắn VT, code 80 không phòng); `test_migration_downgrade_upgrade` (lên, xuống 0004, lên lại không lỗi).
   *Xong khi:* ba test xanh; `scripts\migrate.bat` nâng được CSDL phát triển lên 0005 mà không mất dữ liệu cũ.
-- [ ] **T006 Fixture trong `tests/conftest.py`.** `make_template(db, code, name, parent=None, depts=())`, `make_tree(db, project, spec)` dựng cây dự án nhanh từ một mô tả lồng nhau, `make_pm(project)`; đảm bảo vẫn không đọc `.env` thật.
+- [x] **T006 Fixture trong `tests/conftest.py`.** `make_template(db, code, name, parent=None, depts=())`, `make_tree(db, project, spec)` dựng cây dự án nhanh từ một mô tả lồng nhau, `make_pm(project)`; đảm bảo vẫn không đọc `.env` thật.
   *Xong khi:* một test mẫu dùng đủ các fixture mới chạy xanh.
-- [ ] **T007 Hoàn tất giai đoạn A.** Chạy toàn bộ test; cập nhật `docs/so-do-ky-thuat.md` (mô hình dữ liệu thêm bảng mới); commit A.
+- [x] **T007 Hoàn tất giai đoạn A.** Chạy toàn bộ test; cập nhật `docs/so-do-ky-thuat.md` (mô hình dữ liệu thêm bảng mới); commit A.
   *Xong khi:* test toàn bộ xanh; commit A đã tạo.
 
 ## Giai đoạn B – Lõi cây mã (hàm thuần, test dày)
@@ -162,4 +162,6 @@ T002 (đọc ghi chú quyết định) · T040–T045 (xem ảnh và bảng nghi
 Hợp đồng và BOQ (003), ngân sách (004), kế hoạch (005), thực tế và kỳ (006), báo cáo và NCR (007), điều chỉnh (008); API đồng bộ lại dự án với danh mục chuẩn; kết nối Keycloak (chờ lão đại trả lời ba điểm đã hỏi); PostgreSQL thật.
 
 ## Ghi chú thực hiện
-*(điền khi làm: số test mốc ở T001, thời gian đo ở T022 và T024, các việc làm thêm hoặc lệch so với danh sách và lý do)*
+- **T001:** mốc 115 test xanh (26/11/2026). Sau giai đoạn A: 118 test.
+- **Giai đoạn A:** quan hệ phòng–nút dùng cùng kiểu với `user_departments` (duy nhất theo cặp, bỏ = đặt `removed_at`, thêm lại thì bỏ `removed_at`), không dùng chỉ mục từng phần như plan mục 3.2 ghi; chỉ ánh xạ mã mới dùng chỉ mục duy nhất từng phần.
+- *(điền tiếp khi làm: thời gian đo ở T022 và T024, các việc làm thêm hoặc lệch so với danh sách và lý do)*
