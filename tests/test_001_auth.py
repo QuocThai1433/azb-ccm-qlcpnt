@@ -119,6 +119,18 @@ def test_tc2_unknown_email_is_throttled_too(client, app):
     assert row is not None and row.locked_until is not None  # hành vi giống hệt email có thật
 
 
+def test_me_returns_permission_flags_for_the_menu(make_user, make_project, grant, login_as):
+    p1 = make_project()
+    admin, pm, qs = make_user("admin@azb.test"), make_user("pm@azb.test"), make_user("qs@azb.test")
+    grant(admin, "QT")
+    grant(pm, "PM", p1)
+    grant(qs, "QS", p1)
+    flags = {e: login_as(e).get("/api/auth/me").json() for e in ("admin@azb.test", "pm@azb.test", "qs@azb.test")}
+    assert (flags["admin@azb.test"]["is_admin"], flags["admin@azb.test"]["can_view_audit"]) == (True, True)
+    assert (flags["pm@azb.test"]["is_admin"], flags["pm@azb.test"]["can_view_audit"]) == (False, True)   # PM/SM xem nhật ký dự án mình
+    assert (flags["qs@azb.test"]["is_admin"], flags["qs@azb.test"]["can_view_audit"]) == (False, False)
+
+
 # ---------- TC3 ----------
 
 def test_tc3_forced_password_change_blocks_everything(probe_app, make_user):

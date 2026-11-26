@@ -3,6 +3,7 @@ from fastapi import APIRouter, Depends, Query, Request
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
+from .. import roles as R
 from ..auth_deps import AuthContext, require_user
 from ..deps import get_db
 from ..pagination import PageParams, page_params
@@ -108,6 +109,12 @@ def revoke_role(user_id: int, assignment_id: int, request: Request, db: Session 
                 ctx: PermittedContext = Depends(admin_only)) -> dict:
     svc.revoke_role(db, ctx.auth.user, user_id, assignment_id, _ip(request))
     return {"user": svc.user_out(db, svc.get_user(db, user_id))}
+
+
+@router.get("/roles")
+def role_catalog(ctx: AuthContext = Depends(require_user)) -> dict:
+    """Danh mục vai trò (để giao diện không phải chép lại danh sách). `system`: vai trò toàn hệ thống, không gán theo dự án."""
+    return {"items": [{"code": code, "name": name, "system": code in R.SYSTEM_ROLES} for code, name in R.ROLE_NAMES.items()]}
 
 
 # ---------- phòng ban ----------

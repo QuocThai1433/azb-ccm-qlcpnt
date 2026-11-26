@@ -97,31 +97,31 @@
 
 Trước khi viết giao diện: **nạp skill `frontend-design` và `ui-controls`**; chữ nút, lỗi, trạng thái rỗng theo skill `design:ux-copy`; token và bố cục theo `.claude/rules/giao-dien-azb.md`.
 
-- [ ] **T028 Tài nguyên.** Sao chép `logo.png` và `logo-white.png` từ `azb-brain\frontend` vào `frontend\static\img\`. **Hỏi lão đại ngay trước khi tải font:** nêu tên tệp Roboto cần (các cỡ chữ 300 nghiêng, 400, 500, 700 dạng `woff2`), nguồn Google Fonts, tổng dung lượng. Được phép thì tải và lưu `frontend\static\fonts\`, khai báo `@font-face` cục bộ. Không được phép thì dùng Segoe UI và ghi vào `docs/quyet-dinh.md`.
+- [x] **T028 Tài nguyên.** Sao chép `logo.png` và `logo-white.png` từ `azb-brain\frontend` vào `frontend\static\img\`. **Hỏi lão đại ngay trước khi tải font:** nêu tên tệp Roboto cần (các cỡ chữ 300 nghiêng, 400, 500, 700 dạng `woff2`), nguồn Google Fonts, tổng dung lượng. Được phép thì tải và lưu `frontend\static\fonts\`, khai báo `@font-face` cục bộ. Không được phép thì dùng Segoe UI và ghi vào `docs/quyet-dinh.md`.
   *Xong khi:* file logo mở được; font (nếu có) hiện đúng; không có yêu cầu mạng ra ngoài.
-- [ ] **T029 CSS: `tokens.css`, `base.css`, `layout.css`.** Mọi màu, cỡ chữ, khoảng cách là biến trong `tokens.css` theo 000 mục 10; không màu viết cứng ngoài file này. Kiểm tương phản chữ trắng trên gradient, nếu dưới 4.5:1 thì đổi điểm cuối sang `#2e83c6`.
+- [x] **T029 CSS: `tokens.css`, `base.css`, `layout.css`.** Mọi màu, cỡ chữ, khoảng cách là biến trong `tokens.css` theo 000 mục 10; không màu viết cứng ngoài file này. Kiểm tương phản chữ trắng trên gradient, nếu dưới 4.5:1 thì đổi điểm cuối sang `#2e83c6`.
   *Xong khi:* trang thử hiện đúng bố cục azb.vn trên máy tính; ghi tỷ lệ tương phản đã đo.
-- [ ] **T030 `texts.js`, `fmt.js` và test JS.** Chữ giao diện qua `t('khoa')`; `fmt.money`, `fmt.date`, `fmt.datetime` (vi-VN, Asia/Ho_Chi_Minh).
+- [x] **T030 `texts.js`, `fmt.js` và test JS.** Chữ giao diện qua `t('khoa')`; `fmt.money`, `fmt.date`, `fmt.datetime` (vi-VN, Asia/Ho_Chi_Minh).
   *Test:* TC-G7 `tests/js/fmt.test.mjs` chạy bằng `node --test`, bọc bằng pytest `test_fmt_js`.
   *Xong khi:* `1234567` thành `1.234.567`, ngày thành `dd/mm/yyyy`.
-- [ ] **T031 `api.js`, `router.js`, `a11y.js`.** `api.js` tự gắn `X-CSRF-Token`, xử lý 401 (về trang đăng nhập, giữ nội dung đang gõ), 409 (hiện thông báo tải lại), hiển thị lỗi tiếng Việt. `router.js` định tuyến hash. `a11y.js` có bẫy tiêu điểm và vùng `aria-live`.
+- [x] **T031 `api.js`, `router.js`, `a11y.js`.** `api.js` tự gắn `X-CSRF-Token`, xử lý 401 (về trang đăng nhập, giữ nội dung đang gõ), 409 (hiện thông báo tải lại), hiển thị lỗi tiếng Việt. `router.js` định tuyến hash. `a11y.js` có bẫy tiêu điểm và vùng `aria-live`.
   *Xong khi:* thử bằng trình duyệt trong app: hết phiên đưa về đăng nhập đúng.
-- [ ] **T032 `ui/dialogs.js`.** `confirmBox`, `ask`, `askChoice`, `toast` bất đồng bộ, bẫy tiêu điểm, Esc, trả tiêu điểm, `aria-modal`, nút chính ghi động từ, `danger`.
+- [x] **T032 `ui/dialogs.js`.** `confirmBox`, `ask`, `askChoice`, `toast` bất đồng bộ, bẫy tiêu điểm, Esc, trả tiêu điểm, `aria-modal`, nút chính ghi động từ, `danger`.
   *Test:* TC-G1 `test_001_static_ui.py::test_no_native_dialogs`; TC16 `test_tc16_dialogs_are_awaited`.
   *Xong khi:* hai test xanh; thử bằng bàn phím.
-- [ ] **T033 `ui/select.js`, `datepicker.js`, `filepicker.js`.** Control tuỳ biến theo skill `ui-controls`; ô chọn có ô tìm; ô ngày dùng `fmt` và nhập tay `dd/mm/yyyy`; chọn tệp có kéo-thả. Tham khảo ý tưởng `azb-brain/frontend/ui-select.js`, viết mã mới.
+- [x] **T033 `ui/select.js`, `datepicker.js`, `filepicker.js`.** Control tuỳ biến theo skill `ui-controls`; ô chọn có ô tìm; ô ngày dùng `fmt` và nhập tay `dd/mm/yyyy`; chọn tệp có kéo-thả. Tham khảo ý tưởng `azb-brain/frontend/ui-select.js`, viết mã mới.
   *Xong khi:* không còn `<select>`, `<input type=date>`, `<input type=file>` hiển thị control gốc; dùng được bằng bàn phím và trình đọc màn hình (kiểm bằng `design:accessibility-review`).
-- [ ] **T034 `ui/table.js`, `states.js`, `badge.js`.** Bảng có sắp xếp, tìm, lọc, phân trang 50; khung cuộn ngang riêng và cột đầu cố định ở 375px; trạng thái rỗng, đang tải, lỗi; nhãn trạng thái ổn/chú ý/vượt luôn kèm chữ và biểu tượng.
+- [x] **T034 `ui/table.js`, `states.js`, `badge.js`.** Bảng có sắp xếp, tìm, lọc, phân trang 50; khung cuộn ngang riêng và cột đầu cố định ở 375px; trạng thái rỗng, đang tải, lỗi; nhãn trạng thái ổn/chú ý/vượt luôn kèm chữ và biểu tượng.
   *Xong khi:* bảng với 500 dòng giả mở dưới 2 giây (chỉ tiêu hiệu năng ở 000 mục 12).
-- [ ] **T035 Trang đăng nhập và đổi mật khẩu bắt buộc.** `login.html/js`, `change-password.html/js`; câu thông báo lỗi đúng câu chung ở plan mục 4.
+- [x] **T035 Trang đăng nhập và đổi mật khẩu bắt buộc.** `login.html/js`, `change-password.html/js`; câu thông báo lỗi đúng câu chung ở plan mục 4.
   *Xong khi:* đăng nhập thật qua trình duyệt trong app, tài khoản mới bị đưa sang đổi mật khẩu, sai mật khẩu hiện đúng câu chung.
-- [ ] **T036 Khung `shell.js` và `index.html`.** Thanh trên gradient, thanh logo và menu theo quyền (lấy từ `/api/auth/me`), thanh dự án (chỉ dự án được thấy) và thanh bước B0–B7 (B5, B7 ghi "Sắp có"), chân trang tối; số "việc chờ tôi" trên menu; ☰ ở dưới 768px.
+- [x] **T036 Khung `shell.js` và `index.html`.** Thanh trên gradient, thanh logo và menu theo quyền (lấy từ `/api/auth/me`), thanh dự án (chỉ dự án được thấy) và thanh bước B0–B7 (B5, B7 ghi "Sắp có"), chân trang tối; số "việc chờ tôi" trên menu; ☰ ở dưới 768px.
   *Xong khi:* khớp mô tả 000 mục 10; người không có quyền không thấy mục quản trị.
-- [ ] **T037 Các trang `#/viec-cho`, `#/quan-tri/nguoi-dung`, `#/quan-tri/nhat-ky`, `#/thung-rac`, `#/trang-chu`.** Quản lý người dùng đủ thao tác của T020 (tạo, sửa, vô hiệu, đặt lại mật khẩu, gán và gỡ vai trò, gắn phòng); nhật ký có bộ lọc và xem giá trị trước/sau; thùng rác khôi phục; trang chủ tạm thời hiện lời chào và các dự án được thấy.
+- [x] **T037 Các trang `#/viec-cho`, `#/quan-tri/nguoi-dung`, `#/quan-tri/nhat-ky`, `#/thung-rac`, `#/trang-chu`.** Quản lý người dùng đủ thao tác của T020 (tạo, sửa, vô hiệu, đặt lại mật khẩu, gán và gỡ vai trò, gắn phòng); nhật ký có bộ lọc và xem giá trị trước/sau; thùng rác khôi phục; trang chủ tạm thời hiện lời chào và các dự án được thấy.
   *Xong khi:* thử trọn một luồng bằng trình duyệt trong app: QT tạo người dùng, gán vai trò, người đó đăng nhập, đổi mật khẩu, thấy đúng dự án.
-- [ ] **T038 Quét tĩnh toàn bộ frontend.** TC-G5 `test_no_external_requests` (không có `http(s)://` ngoài tên miền XML trong HTML/CSS/JS; kiểm tiêu đề CSP).
+- [x] **T038 Quét tĩnh toàn bộ frontend.** TC-G5 `test_no_external_requests` (không có `http(s)://` ngoài tên miền XML trong HTML/CSS/JS; kiểm tiêu đề CSP).
   *Xong khi:* test xanh; mở các trang trong trình duyệt không phát sinh yêu cầu ra ngoài (kiểm bằng tab mạng).
-- [ ] **T039 Hoàn tất giai đoạn E.** Toàn bộ test xanh; tăng `?v=`; `commit-merge`.
+- [x] **T039 Hoàn tất giai đoạn E.** Toàn bộ test xanh; tăng `?v=`; commit trên nhánh (gộp `main` ở T046).
 
 ## Giai đoạn F – Hoàn thiện
 
@@ -174,3 +174,11 @@ T002 (cài gói bằng `pip`) · T028 (tải font Roboto) · T040 (cài Playwrig
 ## Ngoài phạm vi 001 (không làm ở đây)
 
 Bảng mã chi phí, kiểm TC8 đầu cuối (spec 002), trang chủ tổng hợp cảnh báo (spec 007), email và SMTP (Q11), đăng nhập SSO, PostgreSQL thật.
+
+## Ghi chú thực hiện giai đoạn E (26/11/2026)
+- **T028:** font Roboto tải sau khi lão đại đồng ý, 6 tệp `woff2` (latin, latin-ext, vietnamese; thường 300–700 và nghiêng 300), tổng 135.524 byte, nguồn `fonts.gstatic.com` qua CSS của `fonts.googleapis.com`, lưu `frontend/static/fonts/`; `fonts.css` khai báo `@font-face` cục bộ. Logo sao chép từ `azb-brain/frontend`.
+- **T029:** tỷ lệ tương phản đã đo, ghi ở đầu `tokens.css`. Điểm cuối gradient thanh trên đổi từ `#44a0dd` (2,87:1 với chữ trắng) sang `#2a76b5` (4,82:1); chữ cam dùng `#b8500b` (5,01:1).
+- **T033:** `select.js` viết lại từ tài sản của skill `ui-controls` (bo 4px, token CCM, chữ qua `texts.js`). Ô ngày và chọn tệp viết mới.
+- **T037 làm thêm:** trang Phòng ban (`#/quan-tri/phong-ban`), vì spec 001 mục 2 yêu cầu QT quản lý phòng ban qua giao diện. Backend thêm `GET /api/roles` (danh mục vai trò, để giao diện không chép lại) và cờ `is_admin`, `can_view_audit` ở `GET /api/auth/me`.
+- **T033/T037 sau khi xem thật:** ô thêm vai trò bắt đầu trống ("Chọn vai trò…") và gán quyền quản trị phải xác nhận, vì vai trò đầu danh sách là quản trị hệ thống; lỗi ở ô tự biến mất khi người dùng sửa ô; câu lỗi không lặp ở hộp đỏ.
+- **Kiểm tra:** xem thật bằng trình duyệt trong app ở khổ máy tính và 375px (không tràn ngang, mọi nút ≥ 44px đo bằng script). Còn lại ở giai đoạn F: rà soát trợ năng (`design:accessibility-review`), bộ hướng dẫn, kiểm tự động 375px nếu được phép cài Playwright.

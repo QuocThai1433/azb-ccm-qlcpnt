@@ -2,6 +2,7 @@
 
 `create_app(settings)` là nhà máy: test gọi với Settings giả. Điểm vào chạy thật là `backend/main.py`.
 """
+import mimetypes
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -14,6 +15,7 @@ from .errors import install_error_handlers
 from .routes import audit, auth, health, inbox, projects, trash, users
 
 FRONTEND_DIR = ROOT / "frontend"
+mimetypes.add_type("font/woff2", ".woff2")   # Windows và Python không luôn biết kiểu tệp font
 
 # Chỉ cho tải tài nguyên từ chính máy chủ này: không CDN, không font ngoài (spec 000 TC-G5).
 CONTENT_SECURITY_POLICY = (

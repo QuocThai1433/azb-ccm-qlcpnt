@@ -15,7 +15,7 @@ Phần mềm giúp nhà thầu theo dõi chi phí công trình từ lúc nhận 
 | B6 | Lệch nhỏ → điều chỉnh kế hoạch chi tiết (quay về B2) |
 | B7 | Đóng dự án & quyết toán |
 
-**Trạng thái (26/11/2026):** đặc tả đợt 1 đã duyệt (`specs/`). Đang làm spec 001 (nền tảng): máy chủ đã có đăng nhập, phân quyền, quản lý người dùng và vai trò (qua API); nhật ký, thùng rác, việc chờ tôi và giao diện đang làm tiếp. Đợt 1 gồm nền tảng, B0 đến B4 và B6 tối giản.
+**Trạng thái (26/11/2026):** đặc tả đợt 1 đã duyệt (`specs/`). Đang làm spec 001 (nền tảng): đã có đăng nhập, đổi mật khẩu, phân quyền, quản lý người dùng, phòng ban và vai trò, nhật ký, thùng rác, việc chờ tôi, kèm giao diện theo azb.vn. Còn kiểm tra khổ điện thoại tự động, rà soát trợ năng và bộ hướng dẫn trước khi sang spec 002. Đợt 1 gồm nền tảng, B0 đến B4 và B6 tối giản.
 Xem sơ đồ: mở `docs/so-do-ccm.html` bằng trình duyệt, hoặc đọc `docs/so-do-nguoi-dung.md`.
 
 ## Cài đặt và chạy (Windows, PowerShell)

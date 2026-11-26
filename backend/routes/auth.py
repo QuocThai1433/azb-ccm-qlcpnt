@@ -7,6 +7,7 @@ from ..auth_deps import SESSION_COOKIE, AuthContext, require_user_allow_pending
 from ..config import Settings
 from ..deps import get_db, get_settings
 from ..models import User
+from ..permissions import can, load_access
 from ..services import auth as auth_service
 
 router = APIRouter(prefix="/auth")
@@ -56,8 +57,16 @@ def logout(request: Request, response: Response, db: Session = Depends(get_db),
 
 
 @router.get("/me")
-def me(ctx: AuthContext = Depends(require_user_allow_pending)) -> dict:
-    return {"user": user_payload(ctx.user), "csrf_token": ctx.session.csrf_token}
+def me(db: Session = Depends(get_db), ctx: AuthContext = Depends(require_user_allow_pending)) -> dict:
+    """Người đang đăng nhập, mã CSRF, và vài cờ quyền để giao diện biết hiện mục menu nào.
+    Cờ chỉ để hiển thị; quyền thật luôn được máy chủ kiểm lại ở từng yêu cầu (R14)."""
+    access = load_access(db, ctx.user)
+    return {
+        "user": user_payload(ctx.user),
+        "csrf_token": ctx.session.csrf_token,
+        "is_admin": access.is_admin,
+        "can_view_audit": access.is_admin or any(can(access, "audit.view", pid) for pid in access.project_roles),
+    }
 
 
 @router.post("/change-password")

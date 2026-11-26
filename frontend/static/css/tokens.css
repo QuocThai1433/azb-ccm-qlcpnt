@@ -1,0 +1,77 @@
+/* Token giao diện CCM, lấy từ azb.vn ngày 26/11/2026 (xem specs/000-tong-quan/spec.md mục 10).
+   Mọi màu, cỡ chữ, khoảng cách của giao diện nằm ở đây; các file CSS khác chỉ dùng biến, không viết màu cứng.
+   Tỷ lệ tương phản đã đo (WCAG, cần >= 4.5 với chữ nhỏ):
+   - chữ trắng trên #004c97: 8,47 · trên #2a76b5 (điểm cuối dải gradient): 4,82 · trên #44a0dd gốc của azb.vn: 2,87 (không đạt nên không dùng)
+   - chữ #393939 trên trắng: 11,55 · chữ phụ #5a6472 trên trắng: 6,00 · liên kết #004c97 trên trắng: 8,47
+   - cam gốc #f47a20 trên trắng: 2,74 (chỉ dùng cho chấm/gạch, không làm chữ) · cam đậm #b8500b trên trắng: 5,01 (dùng cho chữ)
+   - chữ trắng trên nút đỏ #bb2d3b: 5,91 · chữ trắng trên chân trang #363839: 11,79 */
+:root {
+  /* Màu thương hiệu AZB */
+  --azb-primary: #004c97;
+  --azb-primary-dark: #003a75;
+  --azb-info: #44a0dd;
+  --azb-grad-end: #2a76b5;            /* điểm cuối gradient của thanh trên: đủ tương phản cho chữ trắng */
+  --azb-secondary: #f47a20;           /* chấm và gạch báo mục đang chọn */
+  --azb-secondary-text: #b8500b;      /* chữ cam */
+  --azb-dark: #262728;
+  --azb-gray-dark: #363839;
+  --azb-bg-soft: #f3f6fa;
+
+  /* Chữ, nền, viền */
+  --text: #393939;
+  --text-2: #5a6472;
+  --muted: #6b7686;
+  --bg: var(--azb-bg-soft);
+  --panel: #ffffff;
+  --line: #dfe3ea;
+  --line-2: #c4ccd8;
+
+  /* Tên dùng cho skill ui-controls (ô chọn tuỳ biến) */
+  --brand: var(--azb-primary);
+  --brand-soft: #e9f1fa;
+  --brand-200: #b9d3ee;
+  --brand-400: #4b8fd0;
+
+  /* Trạng thái: luôn kèm chữ và biểu tượng, không chỉ màu */
+  --ok: #198754;
+  --ok-text: #146c43;
+  --ok-bg: #e8f5ee;
+  --warn: #ffc107;
+  --warn-text: #7a5a00;
+  --warn-bg: #fff6dc;
+  --bad: #dc3545;
+  --bad-strong: #bb2d3b;
+  --bad-text: #b02a37;
+  --bad-bg: #fdecee;
+  --info-text: #0b5394;
+  --info-bg: #e6f1fb;
+
+  /* Gradient của azb.vn */
+  --grad-top: linear-gradient(to right, var(--azb-primary), var(--azb-grad-end));
+  --grad-line: linear-gradient(to right, var(--azb-primary), var(--azb-info));
+
+  /* Chữ */
+  --font: "Roboto", "Segoe UI", Arial, sans-serif;
+  --fs-xs: 0.8125rem;   /* 13px */
+  --fs-sm: 0.875rem;    /* 14px */
+  --fs-base: 1rem;      /* 16px */
+  --fs-lg: 1.125rem;
+  --fs-h1: 1.6875rem;   /* 27px, như tiêu đề mục của azb.vn */
+  --fs-h2: 1.25rem;
+
+  /* Hình khối */
+  --radius: 4px;        /* nút của azb.vn bo 4px */
+  --radius-lg: 8px;
+  --shadow-sm: 0 1px 3px rgba(0, 36, 77, 0.10);
+  --shadow-md: 0 2px 10px rgba(0, 36, 77, 0.10);
+  --shadow-lg: 0 14px 36px rgba(0, 36, 77, 0.22);
+  --focus-ring: 0 0 0 3px var(--brand-200);
+
+  /* Khoảng cách theo bậc 4px */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px;
+
+  /* Kích thước */
+  --control-h: 38px;
+  --tap-h: 44px;        /* chạm bằng ngón tay (khổ điện thoại) */
+  --page-max: 1200px;
+}

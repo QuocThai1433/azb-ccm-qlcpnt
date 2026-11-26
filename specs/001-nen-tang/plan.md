@@ -117,6 +117,7 @@ Tiền tố `/api`. Mọi lỗi cùng một dạng `{"code", "message", "how_to_
 | Người dùng | `GET/POST /users`, `PATCH /users/{id}`, `POST /users/{id}/reset-password`, `POST /users/{id}/deactivate`, `POST /users/{id}/activate` | QT |
 | Phòng ban | `GET/POST /departments`, `PATCH /departments/{id}` | QT ghi, người đăng nhập đọc |
 | Vai trò | `GET /users/{id}/roles`, `POST /users/{id}/roles`, `POST /users/{id}/roles/{rid}/revoke` | QT |
+| Danh mục vai trò | `GET /roles` (mã, tên, có phải vai trò toàn hệ thống), để giao diện không chép lại danh sách | Người đăng nhập |
 | Dự án | `GET /projects` (chỉ dự án được thấy) | Người đăng nhập |
 | Nhật ký | `GET /audit-log` (lọc người, dự án, thời gian, hành động, phân trang 50) | QT, PM/SM trong dự án mình |
 | Thùng rác | `GET /trash?project_id=`, `POST /trash/{type}/{id}/restore` | Theo quyền sửa loại bản ghi |
