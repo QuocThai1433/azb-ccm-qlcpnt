@@ -3,7 +3,18 @@
 Dành cho **mọi người dùng** CCM (QS, chỉ huy trưởng, trưởng phòng, kế toán, PM/SM…). Không cần biết kỹ thuật.
 Cập nhật: 26/11/2026 · Phiên bản phần mềm: spec 001 (nền tảng). Ảnh minh hoạ dùng dữ liệu thử, không phải dữ liệu thật.
 
-## 1. Đăng nhập lần đầu
+## 1. Chưa có tài khoản: tự đăng ký
+Ở trang đăng nhập, bấm **Đăng ký** (dòng "Chưa có tài khoản?").
+
+1. Nhập **họ tên**, **email công ty** (đúng tên miền công ty, ví dụ `ten@azb.com.vn`), chọn **phòng ban**, rồi đặt **mật khẩu** hai lần (cùng quy tắc mật khẩu ở mục 2 bên dưới).
+2. Bấm **Gửi yêu cầu đăng ký**. Hệ thống báo "Yêu cầu đã gửi". Lúc này bạn **chưa đăng nhập được**.
+3. Quản trị viên xem và **duyệt** yêu cầu, rồi gán vai trò và dự án cho bạn. Sau đó bạn đăng nhập bằng email và mật khẩu vừa đặt (không phải đổi mật khẩu nữa).
+
+Trong lúc chờ, đăng nhập sẽ báo "Tài khoản của bạn đang chờ quản trị viên duyệt". Nếu bị từ chối sẽ báo "Yêu cầu đăng ký của bạn chưa được chấp nhận": hãy liên hệ quản trị viên. Duyệt xong mà chưa thấy dự án nào là bình thường: bạn cần được gán vai trò ở dự án.
+
+Gửi yêu cầu cho email đã có tài khoản vẫn hiện "Yêu cầu đã gửi" (hệ thống cố ý không cho biết email nào đã có tài khoản). Mỗi máy được gửi tối đa 5 lần mỗi giờ.
+
+## 2. Đăng nhập lần đầu (quản trị viên tạo tài khoản cho bạn)
 Quản trị viên tạo tài khoản và gửi cho bạn **email đăng nhập** cùng một **mật khẩu tạm**.
 
 1. Mở địa chỉ CCM mà quản trị viên cung cấp trong trình duyệt (Chrome, Edge hoặc Safari bản mới).
@@ -19,7 +30,7 @@ Quản trị viên tạo tài khoản và gửi cho bạn **email đăng nhập*
 
 Gợi ý: dùng một câu dài dễ nhớ, ví dụ ba bốn từ ghép với số, thay vì một từ ngắn có ký hiệu.
 
-## 2. Những lần sau
+## 3. Những lần sau
 Chỉ cần email và mật khẩu của bạn.
 
 - **Gõ sai** thì hệ thống báo "Email hoặc mật khẩu chưa đúng". Cố ý không nói sai email hay sai mật khẩu, để người lạ không dò được ai có tài khoản.
@@ -27,7 +38,7 @@ Chỉ cần email và mật khẩu của bạn.
 - **Quên mật khẩu**: liên hệ quản trị viên để được đặt lại. Quản trị viên sẽ cấp một mật khẩu tạm mới và bạn đặt lại mật khẩu riêng như ở mục 1.
 - **Không thao tác 60 phút** thì hệ thống tự đăng xuất để bảo vệ dữ liệu; dù làm liên tục, sau **12 giờ** cũng phải đăng nhập lại. Khi hết phiên, hệ thống hiện hộp thông báo nhưng **giữ nguyên nội dung bạn đang gõ trên màn hình**, bạn có thể sao chép lại rồi đăng nhập.
 
-## 3. Làm quen với màn hình
+## 4. Làm quen với màn hình
 
 ![Trang chủ](anh/trang-chu.jpg)
 
@@ -40,7 +51,7 @@ Chỉ cần email và mật khẩu của bạn.
 
 Đổi dự án ở ô "Dự án" thì mọi trang đổi theo dự án đó.
 
-## 4. Việc chờ tôi
+## 5. Việc chờ tôi
 Menu **VIỆC CHỜ TÔI** liệt kê các phiếu đang đợi **riêng bạn** xử lý: phiếu cần bạn duyệt, dòng cần bạn kiểm tra, báo cáo cần bạn giải trình. Việc chờ lâu nhất nằm trên cùng. Con số cạnh tên menu là số việc đang chờ.
 
 Mỗi dòng cho biết: việc gì, ở dự án nào, ai gửi, đã chờ bao lâu. Bấm **Xử lý** để đi thẳng tới chỗ làm việc đó.
@@ -49,7 +60,7 @@ Khi không có việc, trang hiện "Không có việc nào đang chờ bạn".
 
 > Hiện phần mềm chưa gửi email hay tin nhắn báo việc. Hãy mở trang này mỗi ngày.
 
-## 5. Thùng rác
+## 6. Thùng rác
 Khi ai đó **xoá** một mục trong CCM, mục đó **không mất hẳn**: nó chuyển vào **THÙNG RÁC** của dự án và có thể khôi phục.
 
 1. Chọn dự án ở ô "Dự án".
@@ -60,13 +71,13 @@ Bạn chỉ **thấy và khôi phục** được những mục thuộc phần vi
 
 Một mục đang được nơi khác dùng sẽ **không xoá được**; hệ thống báo mục đó đang được dùng ở bao nhiêu nơi và chỉ cho phép "ngừng dùng".
 
-## 6. Đổi mật khẩu khi đang dùng
+## 7. Đổi mật khẩu khi đang dùng
 Bấm tên bạn ở thanh xanh trên cùng, chọn **Đổi mật khẩu**. Đổi xong, các thiết bị khác của bạn đang đăng nhập sẽ bị đăng xuất; thiết bị đang dùng giữ nguyên.
 
-## 7. Dùng trên điện thoại
+## 8. Dùng trên điện thoại
 CCM dùng được trên điện thoại. Menu thu vào nút **☰** ở góc phải; thanh bước và các bảng rộng **vuốt ngang** để xem hết. Nút bấm đủ lớn cho ngón tay.
 
-## 8. Khi gặp sự cố
+## 9. Khi gặp sự cố
 | Thấy gì | Làm gì |
 |---|---|
 | "Bạn không có quyền xem trang này" | Bạn chưa được gán quyền cho việc đó. Nhờ quản trị viên cấp quyền |

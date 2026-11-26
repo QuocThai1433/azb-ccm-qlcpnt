@@ -45,4 +45,7 @@ form.addEventListener("submit", async (event) => {
   }
 });
 
+// Hiện dòng "Đăng ký" chỉ khi máy chủ đang bật tự đăng ký; lỗi thì cứ ẩn, đăng nhập vẫn dùng bình thường.
+api.get("/auth/register/options").then((o) => { document.getElementById("login-register").hidden = !o.enabled; }).catch(() => {});
+
 void h;

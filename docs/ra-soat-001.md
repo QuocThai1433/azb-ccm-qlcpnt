@@ -52,3 +52,24 @@ Ngôn ngữ trang `lang="vi"`; ảnh logo có `alt`; mọi ô nhập nằm trong
 | 7 | Trigger chặn sửa nhật ký cho PostgreSQL **chưa chạy thử** (chưa có PostgreSQL) | Trung bình khi triển khai | Phải chạy migration và kiểm trên PostgreSQL trước khi dùng thật; TRUNCATE không bị trigger chặn, nên thu hồi quyền của tài khoản ứng dụng |
 | 8 | Không giới hạn tốc độ cho các API ngoài đăng nhập | Thấp | Mạng nội bộ, người dùng đã xác thực; xem lại nếu mở ra internet |
 | 9 | Chưa quét virus cho tệp tải lên | Tạm thời không áp dụng | Đợt 001 chưa có tải tệp; Q11 và spec 003 xử lý |
+
+## 3. Đăng ký công khai (spec 009, 26/11/2026)
+Tự rà theo `.claude/rules/security.md` (chưa dùng công cụ quét tự động). Mỗi dòng có test mang mã TC.
+
+| Hạng mục | Kết quả | Chứng cứ |
+|---|---|---|
+| Yêu cầu chưa duyệt không vào hệ thống được | Đạt: yêu cầu nằm bảng riêng, chưa có dòng `users`, không phiên, không vai trò | TC1, TC6 |
+| Không lộ email nào có tài khoản | Đạt: email đã có / đang chờ / bị từ chối / vô hiệu cho cùng phản hồi và cùng mã trạng thái; mật khẩu luôn được băm trước khi tra email; đăng nhập chỉ nói "đang chờ" khi mật khẩu đúng | TC4, `test_tc6_wrong_password_does_not_leak_status` |
+| Thời gian xử lý | Mỗi nhánh đều đúng một lần băm (kiểm gián tiếp bằng số lần băm, chưa đo mili giây thật, giống rủi ro 4 ở mục 2 phần "Chưa kiểm" của 001) | `services/registration.py` |
+| Mật khẩu không lộ | Chỉ lưu mã băm scrypt; không vào nhật ký, không có trong phản hồi API | TC5, TC7 |
+| Chỉ QT duyệt | 401 khi chưa đăng nhập, 403 khi không phải QT, có CSRF; duyệt hai lần → 409; duyệt khi email đã được tạo nơi khác → 409 | TC5, TC6 |
+| Chống nộp hàng loạt | 5 lần/giờ theo địa chỉ máy (đếm cả lần lỗi), dọn dòng cũ hơn 24 giờ; không đọc `X-Forwarded-For` | TC8 |
+| Tên miền email | So khớp đúng đuôi `@tên-miền`, không nhận `azb.test.evil.com`, `sub.azb.test`; không phân biệt hoa thường | TC2 |
+| API công khai chỉ đưa dữ liệu tối thiểu | `register/options` chỉ trả tên miền, độ dài mật khẩu tối thiểu, `id` và tên phòng đang hoạt động | `test_options_exposes_only_id_and_name` |
+| Công tắc tắt | `CCM_SELF_REGISTER=0` thì hai API công khai trả 404 | `test_register_disabled_returns_404` |
+
+**Rủi ro còn lại (đã nêu ở plan 009 mục 8):**
+1. Chưa xác minh email bằng thư (chờ Q11): ai biết email công ty đều gửi được yêu cầu mang tên đó; chặn bằng bước QT duyệt và hướng dẫn QT đối chiếu người thật.
+2. Nhiều người dùng chung một địa chỉ mạng (NAT) có thể chạm giới hạn 5 lần/giờ; chỉnh bằng `CCM_REGISTER_MAX_PER_HOUR`.
+3. Kẻ đổi địa chỉ máy liên tục (hiếm trong LAN) vẫn có thể làm đầy danh sách yêu cầu chờ; QT thấy ở tab "Đang chờ". Chưa có giới hạn tổng số yêu cầu chờ.
+4. Yêu cầu bị từ chối không đăng ký lại được bằng chính email đó (quyết định có chủ ý).

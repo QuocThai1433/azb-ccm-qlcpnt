@@ -25,7 +25,7 @@ def rel(path: Path) -> str:
 
 
 def test_frontend_files_exist():
-    assert FRONTEND.exists() and len(JS_FILES) >= 15 and len(HTML_FILES) == 3
+    assert FRONTEND.exists() and len(JS_FILES) >= 15 and len(HTML_FILES) == 4
 
 
 # ---------- TC-G1: không hộp thoại gốc ----------

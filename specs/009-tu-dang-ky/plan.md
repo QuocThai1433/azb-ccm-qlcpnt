@@ -1,6 +1,6 @@
 # 009 – Plan: tự đăng ký, chờ Quản trị viên duyệt
 
-- Ngày lập: 26/11/2026 · Trạng thái: **chờ lão đại duyệt** · Theo `spec.md` (đã duyệt 26/11/2026). Kế thừa kiến trúc ở `specs/001-nen-tang/plan.md`; chỉ ghi phần mới.
+- Ngày lập: 26/11/2026 · Trạng thái: **đã duyệt 26/11/2026** · Theo `spec.md` (đã duyệt 26/11/2026). Kế thừa kiến trúc ở `specs/001-nen-tang/plan.md`; chỉ ghi phần mới.
 - Không thêm thư viện nào: dùng lại scrypt (`security/passwords`), nhật ký (`services/audit`), phân trang, hộp thoại và ô chọn tuỳ biến đã có.
 
 ## 1. Quyết định thiết kế chính

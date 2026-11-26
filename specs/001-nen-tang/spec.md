@@ -6,12 +6,12 @@
 ## 1. Phạm vi
 **Trong:** đăng nhập và đăng xuất, quản lý người dùng, phòng ban, vai trò theo dự án, phạm vi nhóm code, đổi và đặt lại mật khẩu, nhật ký hoạt động, thùng rác, trang "Việc chờ tôi", khung giao diện dùng chung (000 mục 10) và các thành phần giao diện dùng lại.
 
-**Ngoài:** đăng nhập một lần (SSO), tự đăng ký, quên mật khẩu qua email (chờ Q11), xác thực hai lớp.
+**Ngoài:** đăng nhập một lần (SSO), tự đăng ký có hiệu lực ngay không qua duyệt (tự đăng ký chờ duyệt làm ở spec 009), quên mật khẩu qua email (chờ Q11), xác thực hai lớp.
 
 ## 2. Người dùng và phòng ban
 - Người dùng: họ tên, email công ty (duy nhất, dùng để đăng nhập), phòng ban (một hoặc nhiều), trạng thái (hoạt động, vô hiệu). Không xoá người dùng; chỉ vô hiệu để giữ nguyên nhật ký và dữ liệu cũ.
 - Phòng ban là danh mục do QT quản lý (VT, CCM, HSSE, Thiết bị, Biện pháp, HCNS, Dự thầu, Kế toán…). Đổi tên được; ngừng dùng được; không xoá.
-- Tự đăng ký chỉ tạo yêu cầu chờ duyệt, không cấp quyền (bổ sung 26/11/2026, xem `specs/009-tu-dang-ky/spec.md`; chờ duyệt). QT tạo tài khoản và đặt **mật khẩu tạm dùng một lần**; người dùng đăng nhập lần đầu bị buộc đổi mật khẩu trước khi làm gì khác.
+- Tự đăng ký chỉ tạo yêu cầu chờ duyệt, không cấp quyền (bổ sung 26/11/2026, xem `specs/009-tu-dang-ky/spec.md`; đã duyệt và làm xong). QT tạo tài khoản và đặt **mật khẩu tạm dùng một lần**; người dùng đăng nhập lần đầu bị buộc đổi mật khẩu trước khi làm gì khác.
 - **Khởi tạo lần đầu (bổ sung 26/11/2026 khi lập plan):** không có tài khoản mặc định kiểu admin/admin. Người quản lý máy chủ chạy **một lệnh dòng lệnh** để tạo QT đầu tiên (hỏi email, họ tên, mật khẩu tạm), lệnh chỉ chạy được khi chưa có QT nào hoặc có cờ xác nhận rõ. **Luôn còn ít nhất một QT đang hoạt động:** không vô hiệu hoá hay gỡ vai trò QT cuối cùng.
 
 ## 3. Vai trò và phạm vi quyền

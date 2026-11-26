@@ -21,7 +21,7 @@ Cập nhật: 26/11/2026. Trạng thái: **spec.md đợt 1 (000–008) đã đ�
 | 006 | `006-b3-ghi-nhan-thuc-te` | B3 | Nhập thực tế, nhập Excel Bravo, sản lượng, kho, kiểm tra, chốt kỳ | 005 |
 | 007 | `007-b4-so-sanh-danh-gia` | B4 | Báo cáo kỳ, dự trù, cảnh báo, NCR | 006 |
 | 008 | `008-b6-dieu-chinh-ke-hoach-chi-tiet` | B6 (tối giản) | Phiên bản kế hoạch chi tiết mới, tổng ngân sách giữ nguyên | 005, 007 |
-| 009 | `009-tu-dang-ky` | nền (bổ sung 26/11/2026) | Tự đăng ký tài khoản, chờ QT duyệt; sửa "không tự đăng ký" của 001 | 001 |
+| 009 | `009-tu-dang-ky` | nền (bổ sung 26/11/2026) | Tự đăng ký tài khoản, chờ QT duyệt; sửa "không tự đăng ký" của 001. **Đã làm xong, chờ nghiệm thu** (`nghiem-thu.md`) | 001 |
 
 ## Thứ tự làm đề xuất
 001 → 002 → 003 → 004 → 005 → 006 → 007 → 008. Mỗi tính năng làm xong (test xanh, hướng dẫn viết) rồi mới sang tính năng sau. `plan.md` và `tasks.md` viết lần lượt theo thứ tự này, không viết hết một lượt.

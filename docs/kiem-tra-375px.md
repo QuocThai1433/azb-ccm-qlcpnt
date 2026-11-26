@@ -43,3 +43,14 @@ Bảng người dùng và nhật ký rộng hơn màn hình nên cuộn ngang tr
 - Chưa thử trên điện thoại thật (iOS Safari, Android Chrome); trình duyệt giả lập khổ màn hình nhưng không có bàn phím ảo và thanh địa chỉ co giãn.
 - Chưa có test tự động chạy trình duyệt (cần Playwright, lão đại chưa muốn cài). Test pytest hiện chỉ quét mã nguồn.
 - Các trang của spec 002 trở đi chưa có; mỗi tính năng mới phải kiểm lại bảng này.
+
+## Bổ sung 26/11/2026: spec 009 (đăng ký, duyệt yêu cầu)
+Kiểm bằng trình duyệt trong ứng dụng, giả lập 375×812, CSDL tạm ở cổng 8110 (không đụng dữ liệu thật). Đo bằng script theo các tiêu chí ở trên.
+
+| Trang | Không cuộn ngang | Nút, ô cao tối thiểu 44px | Ghi chú |
+|---|---|---|---|
+| `register.html` (form) | Đạt (375 = 375) | Đạt (không phần tử nào dưới 44px) | Ô phòng ban là ô chọn tuỳ biến; lỗi hiện dưới từng ô |
+| Trang "Yêu cầu đăng ký" (QT), tab Đã duyệt | Đạt | Đạt | Bảng cuộn trong khung riêng |
+| `login.html`, dòng "Chưa có tài khoản? Đăng ký" | Đạt | Liên kết nằm trong dòng chữ phụ như dòng "Quên mật khẩu" cũ | Giống bố cục sẵn có |
+
+Trên khổ máy tính đã thử trọn luồng: gửi tên miền sai (lỗi ở ô email) → gửi đúng → đăng nhập báo "đang chờ duyệt" → QT thấy ở trang duyệt và ở Việc chờ tôi → bấm Duyệt, hộp xác nhận hiện → thông báo nhắc gán vai trò. **Chưa kiểm:** điện thoại thật, trình đọc màn hình, hộp từ chối ở khổ 375px (hộp `ask` dùng chung đã đạt ở 001).

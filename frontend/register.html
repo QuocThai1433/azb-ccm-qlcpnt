@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Đăng ký – CCM</title>
+  <link rel="icon" href="/static/img/logo.png">
+  <link rel="stylesheet" href="/static/css/fonts.css?v=1">
+  <link rel="stylesheet" href="/static/css/tokens.css?v=1">
+  <link rel="stylesheet" href="/static/css/base.css?v=1">
+  <link rel="stylesheet" href="/static/css/layout.css?v=1">
+  <link rel="stylesheet" href="/static/css/components.css?v=1">
+</head>
+<body>
+  <div class="topbar"><div class="topbar-inner"><span class="topbar-brand">Công ty Cổ phần AZB</span></div></div>
+  <main class="auth-wrap">
+    <div class="panel auth-card">
+      <img class="logo" src="/static/img/logo.png" alt="AZB – Build Trust on Discipline">
+      <header class="page-head">
+        <h1 class="page-title">Đăng ký <em>tài khoản CCM</em></h1>
+        <p id="reg-lead" class="page-lead">Điền thông tin để gửi yêu cầu. Quản trị viên sẽ duyệt trước khi bạn đăng nhập được.</p>
+      </header>
+      <form id="reg-form" class="stack" novalidate>
+        <div id="reg-error" class="cb-form-error" role="alert" hidden></div>
+        <label class="cb-field"><span>Họ tên</span>
+          <input type="text" name="full_name" autocomplete="name" maxlength="200" autofocus>
+        </label>
+        <label class="cb-field"><span>Email công ty</span>
+          <input type="text" name="email" inputmode="email" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="ten@azb.com.vn">
+          <div id="reg-email-hint" class="hint"></div>
+        </label>
+        <div id="reg-dept-slot"></div>
+        <label class="cb-field"><span>Mật khẩu</span>
+          <input type="password" name="password" autocomplete="new-password">
+          <div id="reg-rules" class="hint"></div>
+        </label>
+        <label class="cb-field"><span>Nhập lại mật khẩu</span>
+          <input type="password" name="password_confirm" autocomplete="new-password">
+        </label>
+        <button type="submit" class="cb-btn primary">Gửi yêu cầu đăng ký</button>
+        <p class="small muted">Đã có tài khoản? <a href="/login.html">Đăng nhập</a></p>
+      </form>
+      <div id="reg-done" class="stack" hidden>
+        <p id="reg-done-msg"></p>
+        <a class="cb-btn primary" href="/login.html">Về trang đăng nhập</a>
+      </div>
+    </div>
+  </main>
+  <div class="footer-line"></div>
+  <footer class="footer"><div class="footer-inner"><span>© AZB · Phần mềm CCM</span></div></footer>
+  <script type="module" src="/static/js/pages/register.js?v=1"></script>
+</body>
+</html>

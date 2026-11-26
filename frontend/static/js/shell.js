@@ -24,6 +24,7 @@ const ROUTES = [
   { path: "/viec-cho", load: () => import("./pages/inbox.js") },
   { path: "/thung-rac", load: () => import("./pages/trash.js") },
   { path: "/quan-tri/nguoi-dung", load: adminOnly(() => import("./pages/users.js")) },
+  { path: "/quan-tri/yeu-cau-dang-ky", load: adminOnly(() => import("./pages/registrations.js")) },
   { path: "/quan-tri/phong-ban", load: adminOnly(() => import("./pages/departments.js")) },
   { path: "/quan-tri/nhat-ky", load: auditAccess(() => import("./pages/audit.js")) },
 ];
@@ -73,6 +74,7 @@ function navLinks() {
   ];
   const admin = [
     state.isAdmin ? { path: "/quan-tri/nguoi-dung", label: t("nav.users") } : null,
+    state.isAdmin ? { path: "/quan-tri/yeu-cau-dang-ky", label: t("nav.registrations") } : null,
     state.isAdmin ? { path: "/quan-tri/phong-ban", label: t("nav.departments") } : null,
     state.canViewAudit ? { path: "/quan-tri/nhat-ky", label: t("nav.audit") } : null,
   ].filter(Boolean);

@@ -36,6 +36,9 @@ Copy-Item .env.example .env
 | `CCM_SESSION_MAX_HOURS` | Đăng nhập tối đa bao lâu | 12 |
 | `CCM_LOGIN_MAX_FAILURES`, `CCM_LOGIN_WINDOW_MINUTES`, `CCM_LOGIN_LOCK_MINUTES` | Sai quá số lần trong cửa sổ thì khoá | 5, 15, 15 |
 | `CCM_PASSWORD_MIN_LENGTH` | Độ dài mật khẩu tối thiểu (từ 8) | 10 |
+| `CCM_SELF_REGISTER` | `1` hiện nút Đăng ký ở trang đăng nhập, `0` tắt (API đăng ký trả 404) | 1 |
+| `CCM_REGISTER_EMAIL_DOMAIN` | Chỉ nhận email đăng ký đúng tên miền này | `azb.com.vn` |
+| `CCM_REGISTER_MAX_PER_HOUR` | Số lần gửi đăng ký tối đa mỗi giờ cho một địa chỉ máy (nhiều người dùng chung một địa chỉ mạng thì tăng lên) | 5 |
 
 File `.env` **không được commit** và không chứa khoá bí mật nào phải đặt sẵn. Giá trị sai (ví dụ chữ ở chỗ cần số) được báo bằng tiếng Việt khi khởi động.
 

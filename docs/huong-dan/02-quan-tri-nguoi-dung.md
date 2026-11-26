@@ -4,7 +4,7 @@ Dành cho **quản trị viên hệ thống (QT)**. Người không có vai trò
 Cập nhật: 26/11/2026 · Ảnh dùng dữ liệu thử.
 
 ## 1. Nguyên tắc
-- Không có tự đăng ký. **Chỉ QT tạo tài khoản.**
+- Người dùng có thể **tự đăng ký**, nhưng việc đó chỉ tạo một **yêu cầu chờ duyệt**: chưa đăng nhập được, chưa có vai trò. Chỉ QT duyệt yêu cầu, tạo tài khoản và gán vai trò (mục 2b).
 - **Không xoá người dùng**, chỉ **vô hiệu hoá** (để giữ nguyên lịch sử và dữ liệu họ đã tạo). Cũng không xoá phòng ban, chỉ ngừng dùng.
 - Mọi thao tác của bạn đều ghi vào **nhật ký** và không sửa được.
 - Luôn phải còn **ít nhất một QT đang hoạt động**.
@@ -25,6 +25,15 @@ QUẢN TRỊ → **Người dùng** → **Thêm người dùng**.
 3. Bấm **Sao chép** và gửi cho người đó qua kênh an toàn (nhắn trực tiếp, không gửi vào nhóm chung). Bấm **Đã ghi lại**.
 
 **Mật khẩu tạm không xem lại được**, vì hệ thống không lưu bản gốc, và nó không có trong nhật ký. Lỡ mất thì dùng **Đặt lại mật khẩu** để cấp mật khẩu tạm mới. Người dùng mới sẽ thấy nhãn "Chờ đổi mật khẩu tạm" cho tới khi họ đăng nhập và đổi.
+
+## 2b. Duyệt yêu cầu đăng ký
+QUẢN TRỊ → **Yêu cầu đăng ký**. Mỗi yêu cầu đang chờ cũng hiện thành một dòng ở **Việc chờ tôi** của QT.
+
+- Bảng có họ tên, email, phòng ban, thời điểm gửi; ba tab **Đang chờ**, **Đã duyệt**, **Đã từ chối**; ô tìm theo tên hoặc email.
+- **Duyệt**: tạo tài khoản ngay với email và mật khẩu người đó đã đặt (không cần cấp mật khẩu tạm). Người này **chưa có vai trò nào**: vào **Người dùng** để gán vai trò và dự án, nếu không họ đăng nhập được nhưng không thấy dự án nào.
+- **Từ chối**: nhập lý do (có thể bỏ trống). Người đó đăng nhập sẽ thấy "chưa được chấp nhận" và **không tự đăng ký lại bằng email đó**; nếu sau này cần cho vào, dùng **Thêm người dùng** ở mục 2.
+- Trước khi duyệt, **đối chiếu họ tên và phòng ban với người thật**: hệ thống chưa xác minh email bằng thư, nên ai biết một email công ty đều có thể gửi yêu cầu mang tên email đó.
+- Hai QT bấm cùng lúc thì chỉ một người được tính; người sau thấy thông báo "đã được người khác xử lý".
 
 ## 3. Quản lý một người dùng
 Bấm **Quản lý** ở dòng người đó.
@@ -97,5 +106,7 @@ Giống hướng dẫn 1 mục 5, nhưng QT khôi phục được **mọi** mụ
 | Nhân viên chuyển dự án | Gỡ vai trò dự án cũ, gán vai trò dự án mới |
 | Nhân viên chuyển phòng | Quản lý → bỏ tick phòng cũ, tick phòng mới |
 | Quên mật khẩu | Đặt lại mật khẩu, gửi mật khẩu tạm mới |
+| Người mới đăng ký nhưng không thấy dự án sau khi duyệt | Duyệt chỉ tạo tài khoản; gán vai trò và dự án ở trang Người dùng |
+| Không muốn cho tự đăng ký | Đặt `CCM_SELF_REGISTER=0` (hướng dẫn 3), khởi động lại |
 | Nghi có người dò mật khẩu | Xem Nhật ký, lọc nhóm "Đăng nhập, đăng xuất", tìm nhiều dòng "Đăng nhập thất bại" cùng email |
 | Ai đã sửa cái này? | Nhật ký, gõ tên hoặc email vào ô tìm, xem "Xem thay đổi" |
