@@ -81,3 +81,15 @@ Duyệt `specs/002-du-an-ma-chi-phi/plan.md` cùng sáu điểm sửa spec. Đã
 Danh sách Q1–Q16 và giá trị mặc định ở `specs/000-tong-quan/spec.md` mục 14. Ví dụ: chỉ tiếng Việt, ngưỡng ⑥ riêng cùng mặc định 5%, ngưỡng tính ở code cấp 1, nguồn chi phí chính là Bravo, không mở lại kỳ đã chốt, dòng chưa kiểm tra vẫn tính vào báo cáo. Lão đại trả lời xong thì sửa spec và chuyển dòng tương ứng lên bảng trên.
 - 26/11/2026: làm mới giao diện hiện đại (bo góc lớn, bóng mềm, menu dạng viên thuốc, bảng gọn). Chỉ đổi CSS, token màu thương hiệu giữ nguyên.
 - 26/11/2026: thêm lớp giao diện công nghệ (nền xanh mực + lưới mờ cho đầu trang/thanh trên/chân trang, điểm sáng lục lam, nút chính phát sáng khi rê). Màu thương hiệu AZB giữ nguyên.
+
+## 26/11/2026: quyết định trong lúc làm spec 003–008
+| Quyết định | Lý do | Ai quyết |
+|---|---|---|
+| Làm 003–008 trên một nhánh, mỗi spec một commit, không chờ duyệt từng bước | Lão đại yêu cầu "viết hết các tính năng còn lại" | Lão đại |
+| Số phiên bản KH chi tiết mới = số lớn nhất (kể cả thùng rác) + 1 | Khôi phục bản nháp đã bỏ không đụng số | Em |
+| Từ v2, tổng các tuần của một lá không được vượt ngân sách lá | Đổi ngân sách thuộc B5, B6 chỉ chia lại | Em |
+| Chốt kỳ gọi `CLOSE_HOOKS` trong cùng giao dịch; hook lỗi thì kỳ vẫn Mở | Đúng 006 mục 10 và TC19 | Em |
+| Bảng đếm ở bảng điều khiển tính theo mã cấp 1 | Q16: ngưỡng và NCR tính ở cấp 1 | Em |
+| Chấm công chỉ có số công và số tiền theo đội và ngày | Không lưu dữ liệu cá nhân công nhân | Em |
+| Cột Excel của B0–B3 là cột tạm | Chưa có file mẫu thật (Q4) | Em |
+| Chưa làm: NCR đính kèm tệp, khôi phục phiếu kho từ Thùng rác, TC23/TC24 hiệu năng | Ghi ở `tasks.md` từng spec | Em |

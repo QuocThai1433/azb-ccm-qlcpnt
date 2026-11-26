@@ -25,3 +25,6 @@ Team trả lời trong bảng "Câu hỏi cần team chốt" của tài liệu c
 ## Rủi ro
 - Nhánh ⑤/⑥ mơ hồ → người dùng không biết khi nào phải xin duyệt; cần quy tắc rõ trước khi code.
 - Số liệu B3 nhập trễ → B4 so sánh sai; cần quy định hạn chốt kỳ.
+
+## Cập nhật 26/11/2026
+Đợt 1 (003–008) đã code trên nhánh `claude/003-008-b0-den-b6`. Việc còn lại: lão đại xem lại và gộp `main`; thay cột Excel tạm bằng file mẫu thật (Q4); đo hiệu năng (006 TC23, 007 TC24); thử PostgreSQL; kiểm thiết bị thật; NCR đính kèm tệp; khôi phục phiếu kho; sau đó B5 (Rev02) và B7.
