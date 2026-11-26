@@ -1,57 +1,91 @@
-// Trang chủ: lời chào và danh sách dự án người dùng được thấy. Bảng tổng hợp cảnh báo sẽ bổ sung ở spec 007.
+// Trang chủ dạng bảng điều khiển: dải số liệu nhanh trong khối đầu trang, thẻ từng dự án (sức khoẻ, NCR, báo cáo mới nhất).
+// Số liệu tổng hợp lấy từ /dashboard/overview; người không có quyền xem vẫn thấy thẻ dự án (không có số liệu).
 import { api } from "../api.js";
-import { h } from "../dom.js";
+import { h, icon } from "../dom.js";
+import { link, navigate } from "../router.js";
 import { setProject, state } from "../state.js";
 import { t } from "../texts.js";
 import { badge } from "../ui/badge.js";
+import { countUp, spotlight, stagger } from "../ui/motion.js";
 import { pageHead } from "../ui/page.js";
-import { dataTable } from "../ui/table.js";
+import { emptyState } from "../ui/states.js";
 
-async function overviewPanel() {
+async function loadOverview() {
   try {
     const { projects } = await api.get("/dashboard/overview");
-    if (!projects.length) return null;
-    return h("div", { class: "stack" }, h("h2", {}, t("home.overviewTitle")), dataTable({
-      caption: t("home.overviewTitle"), stickyFirst: true, rows: projects,
-      empty: { title: t("home.noProjects"), iconName: "folder" },
-      columns: [
-        { key: "code", label: t("home.colCode"), render: (p) => h("span", { class: "cell-title" }, p.code) },
-        { key: "name", label: t("home.colName") },
-        { key: "last", label: t("home.lastPeriod"), render: (p) => (p.last_period ? `${t("b3.period")} ${p.last_period}` : t("home.noReport")) },
-        { key: "lv", label: t("home.levels"), render: (p) => h("span", {}, badge("ok", `${p.counts.ON}`), " ", badge("warn", `${p.counts.CHU_Y}`), " ", badge("bad", `${p.counts.VUOT}`)) },
-        { key: "ncr", label: t("home.openNcr"), render: (p) => h("span", {}, String(p.open_ncr), p.overdue_ncr ? badge("bad", t("b4.overdue", { n: p.overdue_ncr })) : null) },
-        { key: "pick", label: "", render: (p) => h("button", { type: "button", class: "cb-btn sm", onclick: () => setProject(p.project_id) }, t("home.open")) },
-      ],
-    }));
+    return new Map(projects.map((p) => [p.project_id, p]));
   } catch (error) {
-    return null;       // thiếu quyền hoặc lỗi tạm: trang chủ vẫn dùng được
+    return new Map();      // thiếu quyền hoặc lỗi tạm: trang chủ vẫn dùng được
   }
 }
 
+function statTile({ iconName, label, value, tone = "", href = null }) {
+  const num = h("span", { class: "tile-num" }, "0");
+  countUp(num, value);
+  const body = [h("span", { class: "tile-ic" }, icon(iconName, 18)), num, h("span", { class: "tile-label" }, label)];
+  return href
+    ? h("a", { class: `tile ${tone}`, href }, ...body)
+    : h("div", { class: `tile ${tone}` }, ...body);
+}
+
+/** Dải ba màu Ổn / Chú ý / Vượt theo tỷ lệ; kèm chữ để người mù màu vẫn đọc được. */
+function healthBar(counts) {
+  const total = counts.ON + counts.CHU_Y + counts.VUOT;
+  if (!total) return h("p", { class: "proj-none small" }, t("home.noReport"));
+  const seg = (kind, n) => {
+    const el = h("span", { class: `seg ${kind}` });
+    el.style.setProperty("--w", `${(n / total) * 100}%`);
+    return el;
+  };
+  return h(
+    "div", { class: "proj-health" },
+    h("div", { class: "bar", role: "img", "aria-label": `${t("home.levels")}: ${counts.ON} / ${counts.CHU_Y} / ${counts.VUOT}` },
+      seg("ok", counts.ON), seg("warn", counts.CHU_Y), seg("bad", counts.VUOT)),
+    h("p", { class: "proj-legend small" },
+      h("span", { class: "dot ok" }), `${counts.ON} `, h("span", { class: "dot warn" }), `${counts.CHU_Y} `, h("span", { class: "dot bad" }), `${counts.VUOT}`),
+  );
+}
+
+function projectCard(p, info) {
+  const current = p.id === state.projectId;
+  return h(
+    "button", {
+      type: "button", class: `proj-card${current ? " is-current" : ""}`,
+      "aria-label": `${t("home.open")}: ${p.code} ${p.name}`,
+      onclick: () => { setProject(p.id); navigate(link("/trang-chu")); },
+    },
+    h("span", { class: "proj-top" }, h("span", { class: "proj-code mono" }, p.code), current ? badge("ok", t("home.current")) : null),
+    h("span", { class: "proj-name" }, p.name),
+    info ? healthBar(info.counts) : h("span", { class: "proj-none small" }, t("home.noOverview")),
+    h("span", { class: "proj-foot small" },
+      h("span", {}, info ? (info.last_period ? `${t("b3.period")} ${info.last_period}` : t("home.noReport")) : ""),
+      info && info.open_ncr ? h("span", { class: info.overdue_ncr ? "proj-ncr late" : "proj-ncr" }, `${t("home.openNcr")}: ${info.open_ncr}`) : null),
+  );
+}
+
 export async function render() {
-  const name = state.user.full_name;
-  const overview = await overviewPanel();
+  const overview = await loadOverview();
+  const rows = [...overview.values()];
+  const openNcr = rows.reduce((s, p) => s + p.open_ncr, 0);
+  const overdue = rows.reduce((s, p) => s + p.overdue_ncr, 0);
+
+  const head = pageHead(t("home.title"), t("home.titleEm"), t("home.hello", { name: state.user.full_name }));
+  head.append(h(
+    "div", { class: "tiles" },
+    statTile({ iconName: "folder", label: t("home.statProjects"), value: state.projects.length }),
+    statTile({ iconName: "inbox", label: t("home.statInbox"), value: state.inboxCount, tone: state.inboxCount ? "hot" : "", href: link("/viec-cho") }),
+    overview.size ? statTile({ iconName: "info", label: t("home.openNcr"), value: openNcr }) : null,
+    overview.size ? statTile({ iconName: "alert", label: t("home.statOverdue"), value: overdue, tone: overdue ? "late" : "" }) : null,
+  ));
+
+  const grid = h("div", { class: "proj-grid" }, state.projects.map((p) => projectCard(p, overview.get(p.id))));
+  stagger(grid, ".proj-card");
+  spotlight(grid, ".proj-card");
+
   return h(
     "section", { class: "stack" },
-    pageHead(t("home.title"), t("home.titleEm"), t("home.hello", { name })),
-    overview,
-    h("h2", {}, t("home.projectsTitle")),
-    h("p", { class: "muted", hidden: !state.projects.length }, t("home.leadProjects")),
-    dataTable({
-      caption: t("home.projectsTitle"),
-      stickyFirst: true,
-      columns: [
-        { key: "code", label: t("home.colCode"), sortable: true, render: (p) => h("span", { class: "cell-title" }, p.code) },
-        { key: "name", label: t("home.colName"), sortable: true },
-        {
-          key: "pick", label: "",
-          render: (p) => (p.id === state.projectId
-            ? badge("ok", t("home.current"))
-            : h("button", { type: "button", class: "cb-btn sm", onclick: () => setProject(p.id) }, t("home.open"))),
-        },
-      ],
-      rows: state.projects,
-      empty: { title: t("home.noProjects"), hint: t("home.noProjectsHint"), iconName: "folder" },
-    }),
+    head,
+    h("div", { class: "section-title" }, h("h2", {}, t("home.projectsTitle")), h("p", { class: "muted small", hidden: !state.projects.length }, t("home.leadProjects"))),
+    state.projects.length ? grid : emptyState({ title: t("home.noProjects"), hint: t("home.noProjectsHint"), iconName: "folder" }),
   );
 }

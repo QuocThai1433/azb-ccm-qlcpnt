@@ -78,7 +78,7 @@ function renderTopbar() {
   closeOnOutside(button, menu);
   mount($("topbar"), h("div", { class: "topbar" }, h("div", { class: "topbar-inner" },
     h("span", { class: "topbar-brand" }, t("app.company")),
-    h("div", { class: "account" }, button, menu))));
+    h("div", { class: "topbar-right" }, window.ccmTheme ? window.ccmTheme.makeButton() : null, h("div", { class: "account" }, button, menu)))));
 }
 
 function navLinks() {
