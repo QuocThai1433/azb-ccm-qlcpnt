@@ -1,7 +1,7 @@
 ﻿# CCM – Quản lý chi phí nhà thầu
 Phần mềm quản lý chi phí của nhà thầu xây dựng theo vòng lặp B0 → B7 (hợp đồng → kế hoạch tổng thể → kế hoạch chi tiết → ghi nhận thực tế → so sánh → điều chỉnh → quyết toán). Hướng dẫn người dùng: `README.md`.
 
-**Trạng thái (26/11/2026):** `spec.md` đợt 1 (000–008) **đã được lão đại duyệt** (câu hỏi Q1–Q16 chưa trả lời dùng giá trị mặc định). **Spec 001 (nền tảng) đã làm xong, lão đại nghiệm thu và gộp vào `main` ngày 26/11/2026** (`specs/001-nen-tang/nghiem-thu.md`). Plan 002 chưa viết. Làm theo `specs/README.md`: spec → plan → tasks → code, mỗi bước chờ duyệt. Câu hỏi còn mở (Q1–Q16) ở `specs/000-tong-quan/spec.md` mục 14.
+**Trạng thái (26/11/2026):** `spec.md` đợt 1 (000–008) **đã được lão đại duyệt** (câu hỏi Q1–Q16 chưa trả lời dùng giá trị mặc định). **Spec 001 (nền tảng) đã làm xong, lão đại nghiệm thu và gộp vào `main` ngày 26/11/2026** (`specs/001-nen-tang/nghiem-thu.md`). Plan 002 đã viết, chờ duyệt (nhánh `claude/002-du-an-ma-chi-phi`). Làm theo `specs/README.md`: spec → plan → tasks → code, mỗi bước chờ duyệt. Câu hỏi còn mở (Q1–Q16) ở `specs/000-tong-quan/spec.md` mục 14.
 
 ## Lệnh thường dùng
 - Cài: `python -X utf8 -m venv .venv` rồi `.\.venv\Scripts\python -X utf8 -m pip install -r requirements-dev.txt`
