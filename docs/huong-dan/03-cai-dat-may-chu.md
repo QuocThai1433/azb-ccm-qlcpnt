@@ -108,9 +108,43 @@ Chưa quyết đặt PostgreSQL ở đâu nên đợt 1 chạy SQLite. Khi chuy�
 5. Chuyển dữ liệu từ SQLite sang là một việc riêng, chưa có công cụ.
 
 ## 10. HTTPS (khuyến nghị trước khi dùng thật)
-Phần mềm chạy HTTP. Trong HTTP, mật khẩu và mật khẩu tạm đi qua mạng **không mã hoá**. Nên nhờ IT đặt một proxy ngược có chứng chỉ HTTPS trước phần mềm, rồi đặt `CCM_COOKIE_SECURE=1` (cookie phiên có cờ `Secure`, máy chủ gửi thêm `Strict-Transport-Security`). Khi có proxy cần cấu hình thêm để nhật ký ghi đúng địa chỉ IP người dùng.
+Phần mềm chạy HTTP. Trong HTTP, mật khẩu và mật khẩu tạm đi qua mạng **không mã hoá**. Nên nhờ IT đặt một proxy ngược có chứng chỉ HTTPS trước phần mềm, rồi đặt `CCM_COOKIE_SECURE=1` (cookie phiên có cờ `Secure`, máy chủ gửi thêm `Strict-Transport-Security`). Cách dễ nhất không cần mở cổng router là Cloudflare Tunnel (mục 11). Khi có proxy cần cấu hình thêm để nhật ký ghi đúng địa chỉ IP người dùng.
 
-## 11. Xử lý sự cố
+## 11. Link công khai qua Cloudflare Tunnel (thêm 26/11/2026)
+Tunnel cho người ở ngoài mạng nội bộ vào CCM bằng một link HTTPS (ví dụ `https://ccm.ten-mien.vn`) mà **không mở cổng router**. `cloudflared` chạy trên chính máy chủ, nối ra Cloudflare và chuyển yêu cầu về `127.0.0.1:8100`. Cần tên miền đã thêm vào tài khoản Cloudflare. Phần mềm không đổi mã; Cloudflare lo chứng chỉ HTTPS.
+
+**Cài một lần** (PowerShell, trên máy chủ):
+```powershell
+winget install --id Cloudflare.cloudflared
+```
+```powershell
+cloudflared tunnel login
+```
+```powershell
+cloudflared tunnel create ccm
+```
+```powershell
+cloudflared tunnel route dns ccm ccm.ten-mien.vn
+```
+(`ccm.ten-mien.vn` thay bằng tên miền thật.) Rồi tạo file `%USERPROFILE%\.cloudflared\config.yml`:
+```yaml
+tunnel: ccm
+credentials-file: C:\Users\<tên-người-dùng>\.cloudflared\<mã-tunnel>.json
+ingress:
+  - hostname: ccm.ten-mien.vn
+    service: http://127.0.0.1:8100
+  - service: http_status:404
+```
+`<mã-tunnel>.json` là file `cloudflared tunnel create` vừa sinh ra: **là khoá bí mật, không commit, không chép vào kho mã**.
+
+**Chạy mỗi lần:** mở hai cửa sổ: `scripts\run.bat` (CCM) và `scripts\run-tunnel.bat` (tunnel; đặt biến `CCM_TUNNEL_NAME` nếu tên tunnel khác `ccm`). Muốn chạy nền hoặc tự khởi động: `cloudflared service install` (cần quyền quản trị).
+
+**Sau khi có link:**
+- Đặt `CCM_COOKIE_SECURE=1` trong `.env` rồi chạy lại CCM (cookie phiên có cờ `Secure`).
+- Uvicorn mặc định tin tiêu đề `X-Forwarded-For` từ `127.0.0.1` (nơi `cloudflared` nối vào), nên khoá đăng nhập và giới hạn đăng ký vẫn tính theo IP người dùng. Kiểm bằng cách đăng nhập thử rồi xem địa chỉ IP trong Nhật ký: không được toàn là `127.0.0.1`.
+- Link công khai nghĩa là **ai trên internet cũng thấy trang đăng nhập**. Nên bật Cloudflare Access (đăng nhập bằng email `@azb.com.vn`) hoặc tắt tự đăng ký (`CCM_SELF_REGISTER=0`) nếu chưa muốn mở rộng.
+
+## 12. Xử lý sự cố
 | Triệu chứng | Nguyên nhân thường gặp | Cách xử lý |
 |---|---|---|
 | "Chưa có thư mục .venv" khi chạy `.bat` | Chưa cài (mục 2) | Làm mục 2 |
@@ -122,7 +156,7 @@ Phần mềm chạy HTTP. Trong HTTP, mật khẩu và mật khẩu tạm đi qu
 | Lỗi "mã E-xxxxxxxx" | Lỗi chưa lường trước | Tìm mã đó trong cửa sổ chạy (log máy chủ) để thấy chi tiết, rồi báo lập trình viên |
 | Lỗi font hoặc chữ vuông | Thiếu tệp font | Kiểm `frontend\static\fonts\` còn đủ 6 tệp `.woff2` |
 
-## 12. Điều cần biết về dữ liệu
+## 13. Điều cần biết về dữ liệu
 - Phần mềm **không gửi dữ liệu ra ngoài** và không gọi internet khi chạy (font và logo lưu cục bộ). Không có dịch vụ AI nào được gọi.
 - Không có dữ liệu thật trong kho mã. Thư mục `data\`, tệp `.env` và `.venv\` không được commit.
 - **Tải tệp Excel lên (nhập mã chi phí, ánh xạ):** giới hạn 10 MB mỗi tệp, 5.000 dòng, 100 MB khi giải nén; chỉ nhận `.xlsx`. Phần mềm không ghi tệp tải lên ra đĩa. Đọc tệp 10 MB tốn bộ nhớ của tiến trình trong lúc xử lý; máy chủ nhỏ có nhiều người nhập cùng lúc nên theo dõi. Giới hạn nằm ở `backend\cost_codes.py` (`IMPORT_*`).
