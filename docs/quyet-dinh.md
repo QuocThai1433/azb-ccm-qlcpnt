@@ -82,3 +82,4 @@ Danh sách Q1–Q16 và giá trị mặc định ở `specs/000-tong-quan/spec.m
 - 26/11/2026: làm mới giao diện hiện đại (bo góc lớn, bóng mềm, menu dạng viên thuốc, bảng gọn). Chỉ đổi CSS, token màu thương hiệu giữ nguyên.
 - 26/11/2026: thêm lớp giao diện công nghệ (nền xanh mực + lưới mờ cho đầu trang/thanh trên/chân trang, điểm sáng lục lam, nút chính phát sáng khi rê). Màu thương hiệu AZB giữ nguyên.
 - 26/11/2026: trang chủ thành bảng điều khiển (dải số liệu, thẻ dự án, hiệu ứng động có tôn trọng giảm chuyển động); thay bảng dự án bằng thẻ.
+- 26/11/2026: thêm giao diện tối (nút đổi ở thanh trên, nhớ lựa chọn, mặc định sáng) để so sánh với giao diện sáng.
