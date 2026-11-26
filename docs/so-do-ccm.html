@@ -1,0 +1,324 @@
+<title>CCM Quản lý chi phí nhà thầu</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Bố cục: một cột đọc, hai bản vẽ lớn (người dùng / kỹ thuật) chuyển bằng thanh chọn; màu bước lấy từ sơ đồ gốc của team */
+:root{
+  --bg:#f3f5f8; --surface:#ffffff; --fg:#17202b; --muted:#5b6676; --line:#d5dbe3; --accent:#1d5fa8;
+  --b0:#b8322a; --b1:#4f8f23; --b2:#6d4bb5; --b3:#1b86a6; --b4:#c0650f; --b7:#475262;
+  --on-step:#ffffff; --halo:#f3f5f8;
+  --font-body:"Be Vietnam Pro",system-ui,"Segoe UI",Arial,sans-serif;
+  --font-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#11161d; --surface:#1a212b; --fg:#e7ecf2; --muted:#9aa6b5; --line:#2e3845; --accent:#6aa8ec;
+  --b0:#c9443b; --b1:#5c9e2e; --b2:#7d5cc7; --b3:#2196b8; --b4:#c9721c; --b7:#5a6677; --halo:#11161d; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#11161d; --surface:#1a212b; --fg:#e7ecf2; --muted:#9aa6b5; --line:#2e3845; --accent:#6aa8ec;
+  --b0:#c9443b; --b1:#5c9e2e; --b2:#7d5cc7; --b3:#2196b8; --b4:#c9721c; --b7:#5a6677; --halo:#11161d; color-scheme:dark}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:15px;line-height:1.6;margin:0}
+.wrap{max-width:1040px;margin:0 auto;padding-block:32px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:28px}
+h1,h2,h3{text-wrap:balance;margin:0;line-height:1.25}
+h1{font-size:clamp(1.6rem,4vw,2.2rem);font-weight:800;letter-spacing:-.01em}
+h2{font-size:1.3rem;font-weight:700}
+h3{font-size:1rem;font-weight:700}
+p{margin:0;max-width:68ch}
+.eyebrow{font-size:.75rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.lead{color:var(--muted);font-size:1.02rem}
+.tagline{font-weight:600;color:var(--accent)}
+header{display:flex;flex-direction:column;gap:10px}
+
+.tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.tab{font:inherit;font-weight:600;font-size:.95rem;background:none;border:0;border-bottom:3px solid transparent;color:var(--muted);padding:10px 14px;cursor:pointer;min-height:44px}
+.tab[aria-selected="true"]{color:var(--fg);border-bottom-color:var(--accent)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+section{display:flex;flex-direction:column;gap:18px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.scroll svg{display:block;min-width:720px;width:100%;height:auto}
+.hint{font-size:.8rem;color:var(--muted)}
+
+/* SVG */
+.box rect{rx:10}
+.st-title{font:700 15px var(--font-body);fill:var(--on-step)}
+.st-sub{font:400 12.5px var(--font-body);fill:var(--on-step);opacity:.92}
+.edge{fill:none;stroke:var(--muted);stroke-width:2}
+.edge.hot{stroke:var(--b0);stroke-dasharray:6 5}
+.edge.warm{stroke:var(--b4);stroke-dasharray:6 5}
+.lbl{font:600 12.5px var(--font-body);fill:var(--fg);paint-order:stroke;stroke:var(--halo);stroke-width:5px;stroke-linejoin:round}
+.lbl.small{font-weight:500;font-size:11.5px;fill:var(--muted)}
+.num circle{fill:var(--surface);stroke:var(--muted);stroke-width:1.5}
+.num text{font:700 12px var(--font-body);fill:var(--fg);text-anchor:middle;dominant-baseline:central}
+.arrowhead{fill:var(--muted)}
+
+table{border-collapse:collapse;width:100%;font-size:.92rem}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.chip{display:inline-block;font:600 .72rem var(--font-mono);padding:1px 7px;border-radius:999px;color:var(--on-step);white-space:nowrap}
+
+/* Kiến trúc dạng tầng */
+.layers{display:flex;flex-direction:column;gap:10px}
+.layer{display:grid;grid-template-columns:150px 1fr;gap:12px;align-items:start}
+.layer-name{font-size:.78rem;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);padding-top:8px}
+.items{display:flex;flex-wrap:wrap;gap:8px;min-width:0}
+.item{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:6px 10px;font-size:.88rem;display:flex;gap:6px;align-items:center}
+.item code{font-family:var(--font-mono);font-size:.82rem}
+.down{color:var(--muted);font-size:.8rem;padding-left:162px}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.rule{border-left:3px solid var(--accent);padding:4px 0 4px 12px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.rule p{font-size:.9rem;color:var(--muted)}
+
+.phases{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.phase{display:flex;flex-direction:column;gap:6px;padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.phase .eyebrow{color:var(--accent)}
+.phase p{font-size:.9rem;color:var(--muted)}
+.names td:first-child{font-weight:700;white-space:nowrap}
+.pick{color:var(--accent);font-size:.78rem;font-weight:700;margin-left:6px}
+.qs{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:.93rem}
+
+@media (max-width:640px){
+  .layer{grid-template-columns:1fr;gap:4px}
+  .layer-name{padding-top:0}
+  .down{padding-left:0}
+  .tableWrap{overflow-x:auto}
+  .tableWrap table{min-width:560px}
+}
+@media (prefers-reduced-motion:no-preference){.tab{transition:color .15s,border-color .15s}}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="arrowhead" d="M0 0L10 5L0 10z"/></marker>
+    <marker id="ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--b0)"/></marker>
+    <marker id="aho" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--b4)"/></marker>
+  </defs>
+</svg>
+<div class="wrap">
+  <header>
+    <span class="eyebrow">Dự án phần mềm · Giai đoạn 0 · 23/11/2026</span>
+    <h1>CCM – Quản lý chi phí nhà thầu</h1>
+    <p class="tagline">Biết trước sẽ tiêu bao nhiêu – biết ngay đang tiêu bao nhiêu – cảnh báo sớm khi sắp lỗ.</p>
+    <p class="lead">Dựa trên sơ đồ phổ quát quản lý chi phí của nhà thầu (Th.s Nguyễn Phú Bình), mở rộng thành 8 bước B0 → B7: thêm bước nhận hợp đồng từ dự thầu và bước đóng dự án, quyết toán.</p>
+  </header>
+
+  <div class="tabs" role="tablist" aria-label="Chọn sơ đồ">
+    <button class="tab" role="tab" id="tab-nguoi-dung" aria-controls="nguoi-dung" aria-selected="true">Cho người dùng</button>
+    <button class="tab" role="tab" id="tab-ky-thuat" aria-controls="ky-thuat" aria-selected="false">Cho kỹ thuật</button>
+    <button class="tab" role="tab" id="tab-lo-trinh" aria-controls="lo-trinh" aria-selected="false">Lộ trình &amp; tên gọi</button>
+  </div>
+
+  <!-- ============ NGƯỜI DÙNG ============ -->
+  <section id="nguoi-dung" role="tabpanel" aria-labelledby="tab-nguoi-dung">
+    <div>
+      <h2>Phần mềm giúp anh chị làm gì?</h2>
+      <p class="lead">Mỗi công trình đi một vòng: đặt ngân sách, chia ra từng tháng, ghi chi tiêu thật rồi so sánh. Lệch thì sửa kế hoạch, xong thì quyết toán.</p>
+    </div>
+    <div class="panel scroll">
+      <svg viewBox="0 0 960 520" role="img" aria-label="Vòng quản lý chi phí: nhận hợp đồng, đặt ngân sách tổng, chia ngân sách theo tháng, ghi chi tiêu thật, so sánh; lệch nhiều thì xin duyệt ngân sách mới, lệch ít thì chỉnh kế hoạch chi tiết, xong thì quyết toán">
+
+        <!-- cạnh -->
+        <path class="edge" d="M600 60 Q 800 60 815 146" marker-end="url(#ah)"/>
+        <path class="edge" d="M815 234 Q 835 330 775 396" marker-end="url(#ah)"/>
+        <path class="edge" d="M640 440 L 342 440" marker-end="url(#ah)"/>
+        <path class="edge" d="M205 400 Q 140 320 165 236" marker-end="url(#ah)"/>
+        <path class="edge" d="M165 146 L 165 92" marker-end="url(#ah)"/>
+        <path class="edge hot" d="M280 180 L 696 180" marker-end="url(#ahr)"/>
+        <path class="edge warm" d="M262 234 L 676 396" marker-end="url(#aho)"/>
+
+        <!-- số bước -->
+        <g class="num"><circle cx="760" cy="72" r="12"/><text x="760" y="72">1</text></g>
+        <g class="num"><circle cx="838" cy="320" r="12"/><text x="838" y="320">2</text></g>
+        <g class="num"><circle cx="490" cy="440" r="12"/><text x="490" y="440">3</text></g>
+        <g class="num"><circle cx="150" cy="320" r="12"/><text x="150" y="320">4</text></g>
+
+        <text class="lbl" x="488" y="166" text-anchor="middle">⑤ Lệch nhiều, có phát sinh → xin Giám đốc duyệt ngân sách mới</text>
+        <text class="lbl" x="500" y="292" text-anchor="middle" transform="rotate(21.3 500 292)">⑥ Lệch ít → dời lịch, chia lại tiền</text>
+        <text class="lbl small" x="178" y="124">Xong công trình</text>
+        <text class="lbl small" x="490" y="470" text-anchor="middle">Ổn thì sang tháng sau, tiếp tục ghi chi tiêu</text>
+
+        <!-- hộp -->
+        <g class="box"><rect x="380" y="20" width="220" height="80" fill="var(--b0)"/>
+          <text class="st-title" x="396" y="50">B0 · Nhận hợp đồng</text>
+          <text class="st-sub" x="396" y="74">Dự thầu chuyển hồ sơ trúng thầu</text></g>
+        <g class="box"><rect x="700" y="146" width="240" height="88" fill="var(--b1)"/>
+          <text class="st-title" x="716" y="176">B1 · Đặt ngân sách tổng</text>
+          <text class="st-sub" x="716" y="198">Được tiêu bao nhiêu,</text>
+          <text class="st-sub" x="716" y="216">lãi dự kiến bao nhiêu</text></g>
+        <g class="box"><rect x="640" y="396" width="270" height="88" fill="var(--b2)"/>
+          <text class="st-title" x="656" y="426">B2 · Chia theo tháng, hạng mục</text>
+          <text class="st-sub" x="656" y="448">Tháng nào mua gì, thuê ai,</text>
+          <text class="st-sub" x="656" y="466">hết bao nhiêu tiền</text></g>
+        <g class="box"><rect x="80" y="400" width="260" height="80" fill="var(--b3)"/>
+          <text class="st-title" x="96" y="430">B3 · Ghi chi tiêu thật</text>
+          <text class="st-sub" x="96" y="454">Hoá đơn, vật tư, công nhân, thầu phụ</text></g>
+        <g class="box"><rect x="50" y="146" width="230" height="88" fill="var(--b4)"/>
+          <text class="st-title" x="66" y="176">B4 · So sánh</text>
+          <text class="st-sub" x="66" y="198">Tiêu đúng kế hoạch không?</text>
+          <text class="st-sub" x="66" y="216">Sắp vượt ở hạng mục nào?</text></g>
+        <g class="box"><rect x="50" y="20" width="230" height="72" fill="var(--b7)"/>
+          <text class="st-title" x="66" y="48">B7 · Quyết toán</text>
+          <text class="st-sub" x="66" y="70">Biết chính xác lãi/lỗ</text></g>
+      </svg>
+    </div>
+    <p class="hint">Trên điện thoại, vuốt ngang để xem hết sơ đồ.</p>
+
+    <div class="panel">
+      <h3 style="margin-bottom:8px">Ai dùng phần mềm, được gì</h3>
+      <div class="tableWrap">
+      <table>
+        <thead><tr><th>Ai</th><th>Dùng ở bước</th><th>Được gì</th></tr></thead>
+        <tbody>
+          <tr><td>Phòng dự thầu</td><td><span class="chip" style="background:var(--b0)">B0</span></td><td>Bàn giao hồ sơ một lần, không gửi file qua lại</td></tr>
+          <tr><td>QS / Kế hoạch</td><td><span class="chip" style="background:var(--b1)">B1</span> <span class="chip" style="background:var(--b2)">B2</span> <span class="chip" style="background:var(--b4)">B4</span> <span class="chip" style="background:var(--b0)">B5</span></td><td>Lập ngân sách, thấy ngay lệch ở đâu, đề xuất điều chỉnh</td></tr>
+          <tr><td>Chỉ huy trưởng</td><td><span class="chip" style="background:var(--b2)">B2</span> <span class="chip" style="background:var(--b3)">B3</span> <span class="chip" style="background:var(--b4)">B6</span></td><td>Biết tháng này được tiêu bao nhiêu, chủ động dời lịch</td></tr>
+          <tr><td>Kế toán, Mua hàng</td><td><span class="chip" style="background:var(--b3)">B3</span> <span class="chip" style="background:var(--b7)">B7</span></td><td>Nhập chi phí một chỗ, quyết toán nhanh</td></tr>
+          <tr><td>Ban Giám đốc</td><td><span class="chip" style="background:var(--b1)">B1</span> <span class="chip" style="background:var(--b0)">B5</span> <span class="chip" style="background:var(--b7)">B7</span></td><td>Duyệt ngân sách, nhận cảnh báo sớm, xem lãi/lỗ từng công trình</td></tr>
+        </tbody>
+      </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ KỸ THUẬT ============ -->
+  <section id="ky-thuat" role="tabpanel" aria-labelledby="tab-ky-thuat" hidden>
+    <div>
+      <h2>Kiến trúc và luồng trạng thái</h2>
+      <p class="lead">Stack dự kiến (chưa chốt): Python FastAPI, PostgreSQL (SQLite khi dev), frontend web thuần. Mỗi bước B0–B7 là một service; vòng lặp ⑤/⑥ là máy trạng thái với ngưỡng cấu hình theo dự án.</p>
+    </div>
+
+    <div class="panel">
+      <h3 style="margin-bottom:12px">1. Kiến trúc theo tầng</h3>
+      <div class="layers">
+        <div class="layer"><div class="layer-name">Nguồn vào</div><div class="items">
+          <span class="item">Người dùng web (theo vai trò)</span><span class="item">Excel BOQ, dự toán dự thầu</span><span class="item">Excel chấm công, hoá đơn, phiếu nhập</span><span class="item">Phần mềm kế toán (sau MVP, nếu cần)</span></div></div>
+        <div class="down">↓ JSON qua REST</div>
+        <div class="layer"><div class="layer-name">Cổng API</div><div class="items">
+          <span class="item">Xác thực</span><span class="item">Phân quyền theo dự án + vai trò</span><span class="item"><code>audit_log</code> mọi lần ghi</span></div></div>
+        <div class="down">↓</div>
+        <div class="layer"><div class="layer-name">Services</div><div class="items">
+          <span class="item"><span class="chip" style="background:var(--b0)">B0</span><code>contract_service</code></span>
+          <span class="item"><span class="chip" style="background:var(--b1)">B1·B2</span><code>budget_service</code> baseline + version</span>
+          <span class="item"><span class="chip" style="background:var(--b3)">B3</span><code>actual_service</code> import Excel</span>
+          <span class="item"><span class="chip" style="background:var(--b4)">B4</span><code>variance_engine</code> EVM, EAC (chỉ đọc)</span>
+          <span class="item"><span class="chip" style="background:var(--b0)">B5·B6</span><code>change_control</code> luồng duyệt</span>
+          <span class="item"><span class="chip" style="background:var(--b7)">B7</span><code>closing_service</code> khoá kỳ, quyết toán</span></div></div>
+        <div class="down">↓</div>
+        <div class="layer"><div class="layer-name">Dữ liệu</div><div class="items">
+          <span class="item"><code>PROJECT</code> 1–1 <code>CONTRACT</code> → <code>BOQ_ITEM</code></span>
+          <span class="item"><code>COST_CODE</code> cây mã chi phí</span>
+          <span class="item"><code>BUDGET_VERSION</code> → <code>BUDGET_LINE</code> → <code>PLAN_PERIOD</code></span>
+          <span class="item"><code>ACTUAL_COST</code>, <code>PROGRESS</code></span>
+          <span class="item"><code>CHANGE_REQUEST</code> → <code>APPROVAL</code></span>
+          <span class="item"><code>PERIOD_CLOSE</code></span></div></div>
+      </div>
+    </div>
+
+    <div class="panel scroll">
+      <h3 style="margin-bottom:12px">2. Máy trạng thái dự án</h3>
+      <svg viewBox="0 0 960 300" role="img" aria-label="Máy trạng thái: B0 sang B1 sang B2 sang B3 sang B4; B4 trong ngưỡng quay lại B3; vượt ngưỡng sang B5 rồi về B1 với baseline mới; lệch tiến độ sang B6 rồi về B2; hoàn thành sang B7">
+        <path class="edge" d="M130 150 L 168 150" marker-end="url(#ah)"/>
+        <path class="edge" d="M290 150 L 328 150" marker-end="url(#ah)"/>
+        <path class="edge" d="M450 150 L 488 150" marker-end="url(#ah)"/>
+        <path class="edge" d="M610 150 L 648 150" marker-end="url(#ah)"/>
+        <path class="edge" d="M770 150 L 828 150" marker-end="url(#ah)"/>
+        <path class="edge" d="M680 178 Q 630 214 572 180" marker-end="url(#ah)"/>
+        <path class="edge hot" d="M710 122 Q 710 38 614 38" marker-end="url(#ahr)"/>
+        <path class="edge hot" d="M490 38 Q 230 38 230 120" marker-end="url(#ahr)"/>
+        <path class="edge warm" d="M740 178 Q 740 262 614 262" marker-end="url(#aho)"/>
+        <path class="edge warm" d="M490 262 Q 390 262 390 180" marker-end="url(#aho)"/>
+
+        <text class="lbl small" x="149" y="112" text-anchor="middle">bàn giao</text>
+        <text class="lbl small" x="309" y="112" text-anchor="middle">duyệt</text>
+        <text class="lbl small" x="469" y="112" text-anchor="middle">duyệt</text>
+        <text class="lbl small" x="629" y="112" text-anchor="middle">chốt kỳ</text>
+        <text class="lbl small" x="799" y="112" text-anchor="middle">100%</text>
+        <text class="lbl small" x="626" y="232" text-anchor="middle">trong ngưỡng</text>
+        <text class="lbl" x="722" y="80">⑤ vượt ngưỡng / đổi phạm vi</text>
+        <text class="lbl" x="300" y="28" text-anchor="middle">baseline vN+1</text>
+        <text class="lbl" x="752" y="232">⑥ lệch tiến độ, tổng không đổi</text>
+        <text class="lbl" x="420" y="290" text-anchor="middle">KH chi tiết vN+1</text>
+
+        <g class="box"><rect x="10" y="122" width="120" height="56" fill="var(--b0)"/><text class="st-title" x="22" y="146">B0</text><text class="st-sub" x="22" y="166">Hợp đồng</text></g>
+        <g class="box"><rect x="170" y="122" width="120" height="56" fill="var(--b1)"/><text class="st-title" x="182" y="146">B1</text><text class="st-sub" x="182" y="166">KH tổng thể</text></g>
+        <g class="box"><rect x="330" y="122" width="120" height="56" fill="var(--b2)"/><text class="st-title" x="342" y="146">B2</text><text class="st-sub" x="342" y="166">KH chi tiết</text></g>
+        <g class="box"><rect x="490" y="122" width="120" height="56" fill="var(--b3)"/><text class="st-title" x="502" y="146">B3</text><text class="st-sub" x="502" y="166">Thực tế</text></g>
+        <g class="box"><rect x="650" y="122" width="120" height="56" fill="var(--b4)"/><text class="st-title" x="662" y="146">B4</text><text class="st-sub" x="662" y="166">So sánh</text></g>
+        <g class="box"><rect x="830" y="122" width="120" height="56" fill="var(--b7)"/><text class="st-title" x="842" y="146">B7</text><text class="st-sub" x="842" y="166">Quyết toán</text></g>
+        <g class="box"><rect x="490" y="10" width="124" height="56" fill="var(--b0)"/><text class="st-title" x="502" y="34">B5</text><text class="st-sub" x="502" y="54">Đổi ngân sách</text></g>
+        <g class="box"><rect x="490" y="234" width="124" height="56" fill="var(--b4)"/><text class="st-title" x="502" y="258">B6</text><text class="st-sub" x="502" y="278">Chỉnh chi tiết</text></g>
+      </svg>
+    </div>
+
+    <div class="panel">
+      <h3 style="margin-bottom:12px">3. Quy tắc phải giữ từ ngày đầu</h3>
+      <div class="rules">
+        <div class="rule"><h3>Không sửa đè baseline</h3><p>Baseline đã duyệt chỉ đọc. B5/B6 tạo phiên bản mới để luôn so được v1 với vN.</p></div>
+        <div class="rule"><h3>Ngưỡng ⑤/⑥ cấu hình được</h3><p>Lưu theo dự án (ví dụ lệch &gt; 5% tổng hoặc đổi phạm vi → ⑤). Không viết cứng.</p></div>
+        <div class="rule"><h3>Khoá kỳ</h3><p>API từ chối ghi chi phí vào tháng đã chốt; sai sót điều chỉnh ở kỳ sau.</p></div>
+        <div class="rule"><h3>Chỉ số EVM</h3><p>CPI = EV/AC, SPI = EV/PV, EAC = BAC/CPI. <code>variance_engine</code> chỉ đọc.</p></div>
+        <div class="rule"><h3>Nhật ký &amp; thùng rác</h3><p>Mọi lần ghi vào <code>audit_log</code>; xoá là xoá mềm.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ LỘ TRÌNH ============ -->
+  <section id="lo-trinh" role="tabpanel" aria-labelledby="tab-lo-trinh" hidden>
+    <h2>Lộ trình</h2>
+    <div class="phases">
+      <div class="phase"><span class="eyebrow">Giai đoạn 0 · đang làm</span><h3>Chốt nghiệp vụ</h3><p>Mã chi phí chuẩn, mẫu Excel, ngưỡng ⑤/⑥, ai duyệt gì.</p></div>
+      <div class="phase"><span class="eyebrow">Giai đoạn 1</span><h3>MVP vòng thẳng</h3><p>B0 → B1 → B2 → B3 (nhập tay + Excel) → B4 bảng so sánh.</p></div>
+      <div class="phase"><span class="eyebrow">Giai đoạn 2</span><h3>Vòng lặp</h3><p>B5 phiếu thay đổi + duyệt + phiên bản, B6, cảnh báo, EVM/EAC.</p></div>
+      <div class="phase"><span class="eyebrow">Giai đoạn 3</span><h3>Đóng dự án</h3><p>B7 quyết toán, báo cáo lãi/lỗ, bài học, dashboard Ban GĐ.</p></div>
+    </div>
+
+    <div class="panel">
+      <h3 style="margin-bottom:8px">Câu hỏi cần team trả lời trước khi setup</h3>
+      <ol class="qs">
+        <li>Danh mục mã chi phí chuẩn của công ty gồm mấy cấp, nhóm nào?</li>
+        <li>Mẫu Excel BOQ / dự toán dự thầu đang dùng?</li>
+        <li>Lệch bao nhiêu thì phải xin đổi ngân sách (⑤) thay vì chỉ chỉnh kế hoạch chi tiết (⑥)?</li>
+        <li>Ai lập, ai duyệt ở B1, B5, B7? Duyệt mấy cấp?</li>
+        <li>Chốt kỳ theo tháng hay theo tuần?</li>
+        <li>Chi phí thực tế (B3) lấy từ nhập tay, Excel hay phần mềm kế toán?</li>
+      </ol>
+    </div>
+
+    <div class="panel">
+      <h3 style="margin-bottom:8px">Đề xuất tên dự án</h3>
+      <div class="tableWrap">
+      <table class="names">
+        <thead><tr><th>Tên</th><th>Vì sao</th></tr></thead>
+        <tbody>
+          <tr><td>CCM – Contractor Cost Management<span class="pick">khuyến nghị</span></td><td>Khớp tên thư mục đang dùng, rõ nghĩa, dễ mở rộng. Tên hiển thị: “CCM – Quản lý chi phí nhà thầu”.</td></tr>
+          <tr><td>CostLoop</td><td>Nhấn mạnh vòng lặp kiểm soát, dễ nhớ nếu muốn tên thương mại.</td></tr>
+          <tr><td>AZB CostControl</td><td>Gắn thương hiệu công ty.</td></tr>
+          <tr><td>QLCP Nhà thầu</td><td>Tiếng Việt thuần, người dùng hiểu ngay.</td></tr>
+        </tbody>
+      </table>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+(function(){
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
+  function show(id){
+    tabs.forEach(function(t){
+      var on = t.getAttribute('aria-controls') === id;
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+    });
+  }
+  tabs.forEach(function(t){ t.addEventListener('click', function(){ var id=t.getAttribute('aria-controls'); show(id); try{ history.replaceState(null,'','#'+id); }catch(e){ location.hash=id; } }); });
+  function fromHash(){ var h=(location.hash||'').slice(1); if(document.getElementById(h) && h!=='') show(h); }
+  window.addEventListener('hashchange', fromHash); fromHash();
+})();
+</script>

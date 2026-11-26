@@ -1,0 +1,32 @@
+# Đặc tả CCM (làm theo spec)
+
+Cập nhật: 26/11/2026. Trạng thái: **spec.md đợt 1 (000–008) đã được lão đại duyệt ngày 26/11/2026**, các câu hỏi Q1–Q16 chưa trả lời dùng giá trị mặc định ở spec 000 mục 14. `plan.md` của 001 đã duyệt 26/11/2026 (đồng thời là kiến trúc chung); `tasks.md` của 001 đã viết, chờ duyệt; plan 002 → 008 viết lần lượt sau; chưa có mã.
+
+## Quy trình bắt buộc
+`spec.md` → lão đại duyệt → `plan.md` → duyệt → `tasks.md` → duyệt → mới viết mã.
+- Chỉ code theo `tasks.md` đã duyệt. Hành vi đổi thì **sửa spec trước**, rồi ghi một dòng kèm ngày vào `docs/quyet-dinh.md`.
+- Mỗi tiêu chí chấp nhận `TC1, TC2…` trong spec có ít nhất một test mang mã đó, đặt trong `tests/test_<tính năng>.py` (ví dụ `test_tc3_reject_when_unallocated`; tên hàm và module bằng tiếng Anh, một tính năng có thể chia vài file `test_<số>_<nhóm>.py`). Mã TC lặp lại giữa các tính năng nên test luôn nằm đúng file của tính năng. Tiêu chí chung `TC-G1…` nằm ở spec 000.
+- Spec 000 là gốc: các spec còn lại kế thừa, chỉ ghi phần đặc thù. Hai nơi nói ngược nhau thì sửa ngay, không để tồn tại.
+- Spec viết cho cả lão đại và team không rành kỹ thuật đọc: nói **cái gì và vì sao**, không nói viết mã thế nào (phần đó thuộc `plan.md`).
+
+## Danh sách tính năng đợt 1
+| Số | Thư mục | Bước | Nội dung chính | Phụ thuộc |
+|---|---|---|---|---|
+| 000 | `000-tong-quan` | chung | Thuật ngữ, vai trò, quyền, quy tắc chung, giao diện azb.vn, bảo mật, câu hỏi còn mở | – |
+| 001 | `001-nen-tang` | nền | Đăng nhập, người dùng, vai trò, phân quyền, nhật ký, thùng rác, khung giao diện | 000 |
+| 002 | `002-du-an-ma-chi-phi` | nền | Dự án, phòng ban, cây mã chi phí 4 cấp, ánh xạ mã | 001 |
+| 003 | `003-b0-hop-dong` | B0 | Hợp đồng, BOQ, dự toán dự thầu, bàn giao | 002 |
+| 004 | `004-b1-ke-hoach-tong-the` | B1 | Ngân sách Rev01, lấy ý kiến phòng, duyệt 3 cấp | 003 |
+| 005 | `005-b2-ke-hoach-chi-tiet` | B2 | Phân bổ ngân sách theo tuần, kế hoạch cung ứng, duyệt PM/SM | 004 |
+| 006 | `006-b3-ghi-nhan-thuc-te` | B3 | Nhập thực tế, nhập Excel Bravo, sản lượng, kho, kiểm tra, chốt kỳ | 005 |
+| 007 | `007-b4-so-sanh-danh-gia` | B4 | Báo cáo kỳ, dự trù, cảnh báo, NCR | 006 |
+| 008 | `008-b6-dieu-chinh-ke-hoach-chi-tiet` | B6 (tối giản) | Phiên bản kế hoạch chi tiết mới, tổng ngân sách giữ nguyên | 005, 007 |
+
+## Thứ tự làm đề xuất
+001 → 002 → 003 → 004 → 005 → 006 → 007 → 008. Mỗi tính năng làm xong (test xanh, hướng dẫn viết) rồi mới sang tính năng sau. `plan.md` và `tasks.md` viết lần lượt theo thứ tự này, không viết hết một lượt.
+
+## Ngoài phạm vi đợt 1 (spec sau)
+B5 (Rev02, VO, phiếu thay đổi ngân sách), B7 (đóng dự án, quyết toán), EVM (EV, CPI, SPI), kết nối trực tiếp CSDL Bravo, thông báo qua email/Zalo, đa hợp đồng, ngoại tệ, đa ngôn ngữ. Mô hình dữ liệu vẫn chừa chỗ để thêm sau không phải đập đi làm lại.
+
+## Bộ hướng dẫn đi kèm
+Viết vào `docs/huong-dan/` khi từng tính năng chạy được (hướng dẫn người dùng theo vai trò, cài đặt và quản trị, dành cho lập trình viên, chuẩn bị file Excel). Mỗi spec có mục "Hướng dẫn cần viết" để không sót.

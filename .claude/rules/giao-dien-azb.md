@@ -1,0 +1,24 @@
+---
+paths:
+  - "frontend/**"
+  - "specs/**"
+---
+# Giao diện CCM theo azb.vn
+
+Bổ sung cho `rules/giao-dien.md` toàn máy (cấm hộp thoại gốc, dùng `confirmBox`, `ask`, `toast`). Nguồn đầy đủ: `specs/000-tong-quan/spec.md` mục 10. Đổi gì thì sửa spec trước, rồi sửa file này cho khớp.
+
+## Token (lấy từ azb.vn ngày 26/11/2026)
+- Chính `--azb-primary: #004c97` (nút chính, liên kết, tiêu đề trang); hover `#003a75`.
+- Nhấn `--azb-secondary: #f47a20` chỉ cho chấm/gạch báo mục đang chọn và nhấn lớn. Chữ cam cỡ nhỏ dùng `#b8500b` (cam gốc không đủ tương phản trên nền trắng).
+- Nhạt `--azb-info: #44a0dd` (đầu sáng gradient). Chữ `#393939`. Nền chân trang `#363839`. Nền nội dung `#f3f6fa`.
+- Trạng thái: ổn `#198754`, chú ý `#ffc107`, vượt `#dc3545`. **Luôn kèm chữ và biểu tượng**, không chỉ màu.
+- Font Roboto đặt cục bộ trong `frontend/static/fonts/`, **không gọi Google Fonts hay CDN** khi chạy.
+
+## Bố cục
+Thanh trên 40px gradient `#004c97 → #44a0dd` → thanh logo + menu in hoa (mục đang chọn chữ cam + chấm cam) → thanh dự án + thanh bước B0–B7 → nội dung → dải gradient mảnh → chân trang tối. Tiêu đề trang in hoa đậm xanh, phần phụ chữ thường nghiêng nhạt ("KẾ HOẠCH *tổng thể*").
+
+## Khi sửa giao diện
+- Nạp skill `ui-controls` trước khi thêm ô chọn, ô ngày, nút chọn tệp (control tuỳ biến, không lộ control gốc).
+- Chữ nút, lỗi, trạng thái rỗng viết theo skill `design:ux-copy`; nút ≥ 44px chạm; kiểm khổ 375px bằng skill `mobile-check`.
+- Chữ trắng trên gradient phải đạt tương phản 4.5:1; nếu không đạt, đổi điểm cuối gradient sang `#2e83c6`.
+- Sửa JS/CSS thì tăng `?v=` trong html.

@@ -1,0 +1,27 @@
+# Lộ trình CCM
+
+Cập nhật: 23/11/2026.
+
+## Các giai đoạn
+1. **Giai đoạn 0 – Chốt nghiệp vụ** *(gần xong, 26/11/2026)*: team đã điền mã code, chuỗi duyệt, kỳ 2 tuần, nguồn Bravo + Excel; đặc tả đợt 1 đã viết trong `specs/`, chờ lão đại duyệt.
+2. **Giai đoạn 1 – Đợt 1** (spec 001–008): nền tảng, dự án và mã chi phí, B0 → B4, và **B6 tối giản** (lão đại đưa vào ngày 26/11/2026).
+3. **Giai đoạn 2 – Vòng lặp**: B5 (Rev02, VO, phiếu thay đổi ngân sách), EVM/EAC (EV, CPI, SPI), thông báo email/Zalo. B6 bản tối giản đã nằm ở giai đoạn 1.
+4. **Giai đoạn 3 – Đóng**: B7 quyết toán, báo cáo lãi/lỗ, bài học kinh nghiệm, dashboard Ban GĐ.
+
+## Câu hỏi cần team trả lời (giai đoạn 0)
+Team trả lời trong bảng "Câu hỏi cần team chốt" của tài liệu chung: https://claude.ai/artifact/WE8kMYU2hcXQKouq33oe5v (lập 23/11/2026). Đến 26/11/2026 team đã trả lời mã code, chuỗi duyệt, kỳ 2 tuần và nguồn Bravo + Excel; lão đại chốt ngưỡng ⑤ mặc định 5%. **Danh sách câu hỏi còn mở hiện hành là Q1–Q16 ở `specs/000-tong-quan/spec.md` mục 14**; 6 câu bên dưới giữ để đối chiếu với bản đầu.
+
+- Danh mục mã chi phí chuẩn của công ty (bao nhiêu cấp, nhóm nào)?
+- Mẫu Excel BOQ / dự toán dự thầu hiện dùng (để làm import B0)?
+- Ngưỡng nào thì đi nhánh ⑤ (đổi ngân sách) thay vì ⑥ (chỉnh chi tiết)?
+- Ai lập, ai duyệt ở B1, B5, B7? Duyệt mấy cấp?
+- Kỳ báo cáo: theo tháng hay theo tuần?
+- B3 lấy số từ đâu: nhập tay, Excel, hay kết nối phần mềm kế toán (MISA…)?
+
+## Chưa chốt
+- ~~Stack kỹ thuật~~ đã chốt 26/11/2026: FastAPI, HTML/JS thuần, SQLite khi dev và PostgreSQL khi chạy thật (`docs/quyet-dinh.md`).
+- Tên hiển thị chính thức (đề xuất "CCM – Quản lý chi phí nhà thầu").
+
+## Rủi ro
+- Nhánh ⑤/⑥ mơ hồ → người dùng không biết khi nào phải xin duyệt; cần quy tắc rõ trước khi code.
+- Số liệu B3 nhập trễ → B4 so sánh sai; cần quy định hạn chốt kỳ.

@@ -1,0 +1,25 @@
+# CCM – Quản lý chi phí nhà thầu
+Phần mềm quản lý chi phí của nhà thầu xây dựng theo vòng lặp B0 → B7 (hợp đồng → kế hoạch tổng thể → kế hoạch chi tiết → ghi nhận thực tế → so sánh → điều chỉnh → quyết toán). Hướng dẫn người dùng: `README.md`.
+
+**Trạng thái (26/11/2026):** `spec.md` đợt 1 (000–008) **đã được lão đại duyệt** (câu hỏi Q1–Q16 chưa trả lời dùng giá trị mặc định). `specs/001-nen-tang/plan.md` đã duyệt, `tasks.md` của 001 đã viết (chờ duyệt); plan các tính năng sau viết lần lượt; chưa có mã. Làm theo `specs/README.md`: spec → plan → tasks → code, mỗi bước chờ duyệt. Câu hỏi còn mở (Q1–Q16) ở `specs/000-tong-quan/spec.md` mục 14.
+
+## Lệnh thường dùng
+- Chạy / test: chưa có (sẽ bổ sung khi chốt stack).
+- Stack đã chốt (26/11/2026): Python 3.12 + FastAPI, giao diện HTML/JS thuần, SQLAlchemy 2.0 + Alembic, máy chủ nội bộ AZB. Làm SQLite trước; PostgreSQL chưa quyết đặt ở đâu nên chuyển ở giai đoạn triển khai. Chi tiết ở `specs/001-nen-tang/plan.md`.
+
+## Cấu trúc
+- `specs/` – đặc tả theo tính năng `NNN-ten/` (spec.md → plan.md → tasks.md); `specs/README.md` là chỉ mục, `specs/000-tong-quan/spec.md` là gốc.
+- `docs/quyet-dinh.md` – quyết định có ngày; `docs/mau/` – file Excel mẫu đã ẩn số liệu thật; `docs/huong-dan/` – bộ hướng dẫn (viết khi từng tính năng chạy được).
+- `docs/nghiep-vu.md` – diễn giải từng bước B0–B7, vai trò, dữ liệu.
+- `docs/so-do-ky-thuat.md` – kiến trúc, mô hình dữ liệu, máy trạng thái (Mermaid) cho dev.
+- `docs/so-do-nguoi-dung.md` – sơ đồ tính năng cho người dùng không biết tech. Bản team cùng sửa nằm trên Claude Docs (link trong file); câu trả lời của team ở đó là nguồn chốt nghiệp vụ.
+- `docs/so-do-ccm.html` – trang HTML trình bày sơ đồ cho team (mở trực tiếp bằng trình duyệt).
+- `docs/lo-trinh.md` – lộ trình, việc còn dở, câu hỏi cần team trả lời.
+- Khi có code: `backend/`, `frontend/`, `tests/`, `scripts/`.
+
+## Quy ước
+- Nguyên tắc nghiệp vụ cốt lõi: không sửa đè baseline (mọi thay đổi tạo phiên bản mới); kỳ đã chốt thì khoá; ⑤ lệch lớn/đổi phạm vi → quay về KH tổng thể, ⑥ lệch nhỏ → chỉ chỉnh KH chi tiết.
+- Thông điệp commit và giao diện bằng tiếng Việt; tên module/hàm bằng tiếng Anh.
+- Thêm biến môi trường mới thì ghi vào `.env.example`.
+- Giao diện theo azb.vn: `.claude/rules/giao-dien-azb.md`. Hành vi đổi thì sửa spec trước rồi ghi `docs/quyet-dinh.md`.
+- Logo: sao chép cục bộ từ `azb-brain/frontend` (lão đại đồng ý 26/11/2026). Font Roboto: chỉ tải sau khi hỏi lại lão đại (tên tệp, nguồn, dung lượng). Cài thư viện bằng `pip` cũng là tải tệp, xin phép trước và nêu danh sách gói.

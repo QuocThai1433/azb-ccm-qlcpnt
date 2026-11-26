@@ -1,0 +1,8 @@
+.env
+data/
+_backup/
+.venv/
+__pycache__/
+node_modules/
+CLAUDE.local.md
+.claude/settings.local.json
