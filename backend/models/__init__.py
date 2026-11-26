@@ -1,5 +1,8 @@
 """Gom mọi mô hình để Alembic và test thấy đủ lược đồ.
 
-Mỗi lần thêm file mô hình mới, import nó ở đây.
+Mỗi lần thêm file mô hình mới, import nó ở đây rồi tạo migration (xem docs/huong-dan/04).
 """
 from .base import Base, BaseEntity, UTCDateTime  # noqa: F401
+from .session import UserSession  # noqa: F401
+from .throttle import LoginThrottle  # noqa: F401
+from .user import User, normalize_email  # noqa: F401

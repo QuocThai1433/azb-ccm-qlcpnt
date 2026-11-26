@@ -27,6 +27,22 @@ MESSAGES: dict[str, tuple[str, str]] = {
         "Bạn không có quyền làm việc này.",
         "Nếu cần, nhờ quản trị viên cấp quyền.",
     ),
+    "invalid_credentials": (
+        "Email hoặc mật khẩu chưa đúng.",
+        "Nếu quên mật khẩu hoặc bị khoá, hãy liên hệ quản trị viên.",
+    ),
+    "password_change_required": (
+        "Bạn cần đổi mật khẩu trước khi tiếp tục.",
+        "Vào trang đổi mật khẩu, đặt mật khẩu mới rồi làm tiếp.",
+    ),
+    "wrong_current_password": (
+        "Mật khẩu hiện tại chưa đúng.",
+        "Nhập lại mật khẩu đang dùng. Quên mật khẩu thì nhờ quản trị viên đặt lại.",
+    ),
+    "password_policy": (
+        "Mật khẩu mới chưa đạt yêu cầu.",
+        "Sửa theo các điểm nêu rồi gửi lại.",
+    ),
     "csrf": (
         "Yêu cầu không hợp lệ hoặc đã cũ.",
         "Tải lại trang rồi thử lại.",

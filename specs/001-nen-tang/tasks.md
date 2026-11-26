@@ -13,54 +13,55 @@
 
 ## Giai đoạn 0 – Chuẩn bị
 
-- [ ] **T001 Khởi tạo kho git và nhánh.** `git init` trong thư mục dự án; commit tài liệu và đặc tả hiện có lên `main` (thông điệp "Thêm đặc tả đợt 1 và tài liệu nền"); tạo nhánh `claude/001-nen-tang`. Chỉ kho cục bộ.
+- [x] **T001 Khởi tạo kho git và nhánh.** `git init` trong thư mục dự án; commit tài liệu và đặc tả hiện có lên `main` (thông điệp "Thêm đặc tả đợt 1 và tài liệu nền"); tạo nhánh `claude/001-nen-tang`. Chỉ kho cục bộ.
   *Xong khi:* `git status` sạch trên nhánh mới; `.gitignore` đã chặn `.env`, `data/`, `.venv/`, `__pycache__/`.
-- [ ] **T002 Tạo `.venv` và cài thư viện.** **Hỏi lão đại trước:** nêu danh sách gói (fastapi, uvicorn[standard], sqlalchemy, alembic, python-dotenv, python-multipart, openpyxl, pytest, httpx) và nguồn PyPI. Sau khi được phép: tạo `.venv`, cài, ghi số bản chính xác vào `requirements.txt` (chạy) và `requirements-dev.txt` (pytest, httpx).
+- [x] **T002 Tạo `.venv` và cài thư viện.** **Hỏi lão đại trước:** nêu danh sách gói (fastapi, uvicorn[standard], sqlalchemy, alembic, python-dotenv, python-multipart, openpyxl, pytest, httpx) và nguồn PyPI. Sau khi được phép: tạo `.venv`, cài, ghi số bản chính xác vào `requirements.txt` (chạy) và `requirements-dev.txt` (pytest, httpx).
   *Xong khi:* `.venv\Scripts\python -X utf8 -m pytest --version` chạy được; hai file requirements có số bản cố định.
 
 ## Giai đoạn A – Khung dự án
 
-- [ ] **T003 `backend/config.py`.** `Settings` đọc từ dict môi trường truyền vào (mặc định `os.environ`), có giá trị mặc định an toàn theo plan mục 10; `load_dotenv_file()` tách riêng, **chỉ `app.py` điểm vào chạy thật gọi**.
+- [x] **T003 `backend/config.py`.** `Settings` đọc từ dict môi trường truyền vào (mặc định `os.environ`), có giá trị mặc định an toàn theo plan mục 10; `load_dotenv_file()` tách riêng, **chỉ `app.py` điểm vào chạy thật gọi**.
   *Test:* `tests/test_001_common.py::test_env_isolation` (TC-G10): đặt biến giả, kiểm `.env` thật không bị đọc khi import hay khi chạy test.
   *Xong khi:* test xanh; `.env.example` đã liệt kê đủ biến ở plan mục 10.
-- [ ] **T004 `backend/clock.py`.** Hàm `now()` trả UTC, có chỗ thay bằng đồng hồ giả trong test; mọi mã sau chỉ gọi `clock.now()`.
+- [x] **T004 `backend/clock.py`.** Hàm `now()` trả UTC, có chỗ thay bằng đồng hồ giả trong test; mọi mã sau chỉ gọi `clock.now()`.
   *Xong khi:* test đơn vị cho đồng hồ giả xanh; tìm `datetime.now(` trong `backend/` chỉ còn trong `clock.py`.
-- [ ] **T005 `backend/db.py`.** Engine từ `Settings.database_url`; với SQLite bật `foreign_keys`, WAL, `busy_timeout`; hàm `session_scope()`; chuyển `StaleDataError` thành `AppError` 409.
+- [x] **T005 `backend/db.py`.** Engine từ `Settings.database_url`; với SQLite bật `foreign_keys`, WAL, `busy_timeout`; hàm `session_scope()`; chuyển `StaleDataError` thành `AppError` 409.
   *Xong khi:* test mở SQLite tạm, kiểm các PRAGMA đã bật.
-- [ ] **T006 `backend/models/base.py`, `errors.py`, `messages.py`.** Mixin `BaseEntity` (id, created_*, updated_*, `version` với `version_id_col`, deleted_*, delete_reason). `AppError(code, message, how_to_fix, status, fields)`; bộ xử lý lỗi trả `{code, message, how_to_fix, fields}`. `messages.py` chứa mọi câu lỗi tiếng Việt.
+- [x] **T006 `backend/models/base.py`, `errors.py`, `messages.py`.** Mixin `BaseEntity` (id, created_*, updated_*, `version` với `version_id_col`, deleted_*, delete_reason). `AppError(code, message, how_to_fix, status, fields)`; bộ xử lý lỗi trả `{code, message, how_to_fix, fields}`. `messages.py` chứa mọi câu lỗi tiếng Việt.
   *Test:* TC-G12 `test_optimistic_locking_conflict` (dùng mô hình giả trong test).
   *Xong khi:* test xanh, hai phiên cùng sửa một dòng thì phiên sau nhận 409 với thông báo "Người khác vừa sửa dòng này, hãy tải lại".
-- [ ] **T007 Alembic.** Khởi tạo, bật chế độ `batch`, `env.py` lấy URL từ `Settings`; `scripts\migrate.bat`; migration `0001` rỗng có khung.
+- [x] **T007 Alembic.** Khởi tạo, bật chế độ `batch`, `env.py` lấy URL từ `Settings`; `scripts\migrate.bat`; migration `0001` rỗng có khung.
   *Test:* `test_001_common.py::test_migrations_match_models`: chạy `upgrade head` trên SQLite trống rồi so lược đồ với mô hình, không được lệch.
   *Xong khi:* test xanh; chạy `scripts\migrate.bat` tạo được `data\ccm.db`.
-- [ ] **T008 `tests/conftest.py`.** Fixture: `settings` tạm, DB SQLite tạm theo phiên chạy, `clock` giả, `client` (httpx `TestClient`), hàm dựng người dùng và dự án mẫu **bằng dữ liệu giả**.
+- [x] **T008 `tests/conftest.py`.** Fixture: `settings` tạm, DB SQLite tạm theo phiên chạy, `clock` giả, `client` (httpx `TestClient`), hàm dựng người dùng và dự án mẫu **bằng dữ liệu giả**.
   *Xong khi:* một test mẫu dùng đủ các fixture chạy xanh; không đọc `.env` thật.
-- [ ] **T009 `backend/app.py`, `routes/health.py`, middleware.** Dựng app; `GET /api/health`; middleware tiêu đề bảo mật (CSP `default-src 'self'`, `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: same-origin`, `Cache-Control: no-cache` cho tệp tĩnh); bộ xử lý lỗi chung trả "Hệ thống gặp sự cố… mã `E-xxxxxxxx`" và ghi chi tiết vào log; phục vụ `frontend/`.
+- [x] **T009 `backend/app.py`, `routes/health.py`, middleware.** Dựng app; `GET /api/health`; middleware tiêu đề bảo mật (CSP `default-src 'self'`, `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: same-origin`, `Cache-Control: no-cache` cho tệp tĩnh); bộ xử lý lỗi chung trả "Hệ thống gặp sự cố… mã `E-xxxxxxxx`" và ghi chi tiết vào log; phục vụ `frontend/`.
   *Test:* TC-G11 `test_unhandled_error_is_vietnamese_without_internals`; `test_security_headers_present`.
   *Xong khi:* hai test xanh; lỗi ép ra không lộ đường dẫn, SQL hay vết hàm.
-- [ ] **T010 Hoàn tất giai đoạn A.** Chạy toàn bộ test; cập nhật `README.md` (cách cài và chạy), `CLAUDE.md` (lệnh thật), `.env.example`; `commit-merge` vào nhánh.
+- [x] **T010 Hoàn tất giai đoạn A.** Chạy toàn bộ test; cập nhật `README.md` (cách cài và chạy), `CLAUDE.md` (lệnh thật), `.env.example`; `commit-merge` vào nhánh.
   *Xong khi:* test toàn bộ xanh; commit A đã tạo.
 
 ## Giai đoạn B – Bảo mật lõi
 
-- [ ] **T011 `security/passwords.py` và `common_passwords.txt`.** `hash_password`, `verify_password` (scrypt N=2^15, r=8, p=3, `maxmem` 64 MiB, định dạng `scrypt$N$r$p$muối$băm`), `needs_rehash`, `validate_policy` (≥ 10 ký tự, không trùng email hay phần trước `@`, không nằm trong danh sách phổ biến, không toàn ký tự giống nhau hay dãy liên tiếp). Danh sách phổ biến do em soạn, không tải từ internet.
+- [x] **T011 `security/passwords.py` và `common_passwords.txt`.** `hash_password`, `verify_password` (scrypt N=2^15, r=8, p=3, `maxmem` 64 MiB, định dạng `scrypt$N$r$p$muối$băm`), `needs_rehash`, `validate_policy` (≥ 10 ký tự, không trùng email hay phần trước `@`, không nằm trong danh sách phổ biến, không toàn ký tự giống nhau hay dãy liên tiếp). Danh sách phổ biến do em soạn, không tải từ internet.
   *Test:* TC3 `test_tc3_password_policy` (từng mật khẩu vi phạm bị từ chối kèm lý do); `test_hash_roundtrip_and_rehash`.
   *Xong khi:* test xanh; đo một lần băm, ghi thời gian vào ghi chú commit; nếu > 300 ms thì chỉnh tham số và ghi lại.
-- [ ] **T012 Mô hình `User`, `Session`, `LoginThrottle` và migration.** Theo plan mục 3. Email chuẩn hoá chữ thường, duy nhất.
+  *Kết quả (26/11/2026):* đo được **315 ms** một lần băm trên máy phát triển, hơi vượt mốc 300 ms. Giữ nguyên tham số OWASP (N=2^15, r=8, p=3), nâng mốc chấp nhận lên 500 ms vì đăng nhập hiếm và an toàn quan trọng hơn vài chục mili giây; đo lại trên máy chủ thật khi triển khai.
+- [x] **T012 Mô hình `User`, `Session`, `LoginThrottle` và migration.** Theo plan mục 3. Email chuẩn hoá chữ thường, duy nhất.
   *Xong khi:* `test_migrations_match_models` xanh với các bảng mới.
-- [ ] **T013 `security/sessions.py`, `csrf.py`.** Tạo phiên (mã `token_urlsafe(32)`, DB giữ SHA-256), kiểm hết hạn hai mốc (60 phút không thao tác, 12 giờ tuyệt đối), cập nhật `last_seen_at` tối đa mỗi phút, thu hồi phiên, CSRF token theo phiên, so bằng `compare_digest`.
+- [x] **T013 `security/sessions.py`, `csrf.py`.** Tạo phiên (mã `token_urlsafe(32)`, DB giữ SHA-256), kiểm hết hạn hai mốc (60 phút không thao tác, 12 giờ tuyệt đối), cập nhật `last_seen_at` tối đa mỗi phút, thu hồi phiên, CSRF token theo phiên, so bằng `compare_digest`.
   *Test:* TC4 `test_tc4_session_idle_and_absolute_expiry` (đồng hồ giả); `test_csrf_required_on_post`.
   *Xong khi:* test xanh; DB không chứa mã phiên gốc.
-- [ ] **T014 `security/throttle.py` và `services/auth.py` (đăng nhập).** Chuẩn hoá email → kiểm khoá → băm giả khi email lạ → so sánh an toàn → cập nhật bộ đếm (5 lần trong 15 phút khoá 15 phút) → ghi nhật ký (tạm ghi qua hàm giữ chỗ, nối nhật ký thật ở T022).
+- [x] **T014 `security/throttle.py` và `services/auth.py` (đăng nhập).** Chuẩn hoá email → kiểm khoá → băm giả khi email lạ → so sánh an toàn → cập nhật bộ đếm (5 lần trong 15 phút khoá 15 phút) → ghi nhật ký (tạm ghi qua hàm giữ chỗ, nối nhật ký thật ở T022).
   *Test:* TC1 `test_tc1_same_message_for_wrong_email_or_password` (cùng nội dung, thời gian xấp xỉ); TC2 `test_tc2_lockout_after_5_failures_then_unlock` (lần 6 đúng mật khẩu vẫn bị từ chối, sau 15 phút vào được).
   *Xong khi:* hai test xanh.
-- [ ] **T015 `routes/auth.py` và các dependency.** `POST /api/auth/login`, `logout`, `GET /api/auth/me` (trả quyền, menu và `csrf_token`), `POST /api/auth/change-password` (cần mật khẩu cũ, thu hồi phiên khác, tắt `must_change_password`). Dependency `current_user`, `require_csrf`, `require_password_changed` (chặn mọi API ngoài `me`, `change-password`, `logout`). Cookie `ccm_session` `HttpOnly`, `SameSite=Lax`, `Secure` theo cấu hình.
-  *Test:* TC3 `test_tc3_forced_password_change_blocks_everything`; TC5 `test_tc5_change_password_revokes_other_sessions`; TC-G2 `test_every_api_requires_login` (duyệt `app.routes`, chỉ `health` và `login` được qua khi không cookie).
+- [x] **T015 `routes/auth.py` và các dependency.** `POST /api/auth/login`, `logout`, `GET /api/auth/me` (trả quyền, menu và `csrf_token`), `POST /api/auth/change-password` (cần mật khẩu cũ, thu hồi phiên khác, tắt `must_change_password`). Dependency `current_user`, `require_csrf`, `require_password_changed` (chặn mọi API ngoài `me`, `change-password`, `logout`). Cookie `ccm_session` `HttpOnly`, `SameSite=Lax`, `Secure` theo cấu hình.
+  *Test:* TC3 `test_tc3_forced_password_change_blocks_everything`; TC5 `test_tc5_change_password_revokes_other_sessions`; TC-G2 `test_every_api_requires_login` (duyệt mọi route lấy từ bảng OpenAPI bằng `api_operations()` trong `conftest.py`, vì FastAPI 0.162 gom route vào `_IncludedRouter` nên `app.routes` không đủ; chỉ `health` và `login` được qua khi không cookie).
   *Xong khi:* ba test xanh.
-- [ ] **T016 `backend/cli.py create-admin` và `scripts\create-admin.bat`.** Hỏi email, họ tên, mật khẩu bằng `getpass` (không nhận mật khẩu qua đối số), tạo vai trò QT; từ chối nếu đã có QT trừ khi có `--force`; không có tài khoản hay mật khẩu mặc định ở bất cứ đâu.
+- [ ] **T016 `backend/cli.py create-admin` và `scripts\create-admin.bat`.** *(Chuyển làm sau T018 ngày 26/11/2026, vì cần bảng vai trò của giai đoạn C để gán QT.)* Hỏi email, họ tên, mật khẩu bằng `getpass` (không nhận mật khẩu qua đối số), tạo vai trò QT; từ chối nếu đã có QT trừ khi có `--force`; không có tài khoản hay mật khẩu mặc định ở bất cứ đâu.
   *Test:* TC18 `test_tc18_create_admin_cli_rules` (chạy được khi chưa có QT, bị từ chối khi đã có, quét mã và tài liệu không có mật khẩu mặc định).
   *Xong khi:* test xanh; chạy tay lệnh trên DB tạm cho ra QT đăng nhập được.
-- [ ] **T017 Hoàn tất giai đoạn B.** Toàn bộ test xanh; `commit-merge`.
+- [x] **T017 Hoàn tất giai đoạn B.** Toàn bộ test xanh; commit trên nhánh (gộp `main` ở T046). *(Làm trước T016, xem ghi chú ở T016.)*
 
 ## Giai đoạn C – Người dùng, phòng ban, vai trò, phân quyền
 

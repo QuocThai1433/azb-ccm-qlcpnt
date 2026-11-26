@@ -173,7 +173,7 @@ Không có `DELETE` cho dữ liệu nghiệp vụ (TC-G9). Danh sách dùng phâ
 | TC8 | `test_tc8_department_scope_logic` | Hàm thuần `can()`/`get_scope()`; kiểm đầu cuối ở 002 TC7 |
 | TC9 | `test_tc9_revoke_takes_effect_next_request` | Phiên đang mở, gỡ quyền, yêu cầu kế tiếp bị chặn |
 | TC10 | `test_tc10_deactivate_keeps_data_and_names` | Nhật ký và bản ghi cũ còn nguyên, hiện đúng tên |
-| TC11 | `test_001_audit.py::test_tc11_filters_before_after_no_mutation_api` | Quét `app.routes` không có PUT/PATCH/DELETE trên nhật ký; thử UPDATE/DELETE trực tiếp bị trigger chặn |
+| TC11 | `test_001_audit.py::test_tc11_filters_before_after_no_mutation_api` | Quét bảng OpenAPI không có PUT/PATCH/DELETE trên nhật ký; thử UPDATE/DELETE trực tiếp bị trigger chặn |
 | TC12 | `test_001_trash.py::test_tc12_soft_delete_and_restore_with_permission` | Mô hình giả |
 | TC13 | `test_tc13_cannot_delete_when_in_use` | Mô hình giả có `usage_counters` |
 | TC14 | `test_001_inbox.py::test_tc14_only_permitted_items_count_matches` | Nhà cung cấp giả |
@@ -182,7 +182,7 @@ Không có `DELETE` cho dữ liệu nghiệp vụ (TC-G9). Danh sách dùng phâ
 | TC17 | `test_001_users_roles.py::test_tc17_cannot_remove_last_admin` | Vô hiệu hoá và gỡ vai trò |
 | TC18 | `test_tc18_create_admin_cli_rules` | Lệnh chạy được khi chưa có QT, bị từ chối khi đã có; quét mã tìm mật khẩu mặc định |
 | TC-G1 | `test_001_static_ui.py::test_no_native_dialogs` | Quét `alert(`, `confirm(`, `prompt(`, `window.confirm(` và hàm cục bộ trùng tên |
-| TC-G2 | `test_001_common.py::test_every_api_requires_login` | Duyệt `app.routes`, gọi không cookie, chỉ `health` và `login` được qua |
+| TC-G2 | `test_001_auth.py::test_every_api_requires_login` | Duyệt mọi route lấy từ bảng OpenAPI (`api_operations()`, vì FastAPI 0.162 gom route trong `_IncludedRouter`), gọi không cookie, chỉ `health` và `login` được qua. Vì vậy **mọi route phải để `include_in_schema=True`** |
 | TC-G5 | `test_001_static_ui.py::test_no_external_requests` | Quét HTML/CSS/JS không có `http(s)://` ngoài tên miền XML; kiểm tiêu đề CSP |
 | TC-G7 | `tests/js/fmt.test.mjs` (`node --test`) + bọc bằng pytest | Số tiền và ngày |
 | TC-G8 | `test_001_audit.py::test_every_write_records_audit` | Duyệt các thao tác ghi của 001 |
@@ -215,7 +215,7 @@ Mỗi giai đoạn một commit trên nhánh `claude/001-nen-tang`, test xanh m�
 | SQLite khoá khi nhiều người ghi cùng lúc | WAL, `busy_timeout`, giao dịch ngắn; quy mô đợt 1 nhỏ (000 mục 12). Chuyển PostgreSQL trước khi dùng thật nhiều người |
 | Khác biệt SQLite và PostgreSQL lộ muộn | Chỉ dùng kiểu và hàm SQLAlchemy; chạy lại toàn bộ trên PostgreSQL trước khi triển khai |
 | `ALTER` ở SQLite hạn chế (Alembic) | Dùng chế độ `batch` của Alembic ngay từ đầu |
-| scrypt tốn bộ nhớ, đăng nhập chậm khi nhiều người cùng lúc | Tham số 32 MiB mỗi lần băm; đo thời gian ở giai đoạn B, chỉnh nếu quá 300 ms |
+| scrypt tốn bộ nhớ, đăng nhập chậm khi nhiều người cùng lúc | Tham số 32 MiB mỗi lần băm. **Đo 26/11/2026: 315 ms** một lần băm trên máy phát triển; giữ tham số OWASP, mốc chấp nhận nâng lên 500 ms; đo lại trên máy chủ thật |
 | Mã tiếng Việt bị lỗi mã hoá trên Windows | Luôn `python -X utf8`, tệp `.bat` thuần ASCII |
 | Trình duyệt giữ JS/CSS cũ | `Cache-Control: no-cache` và tăng `?v=` |
 | Sửa nhật ký bằng tay trong DB | Trigger chặn UPDATE/DELETE; quyền ghi DB của tài khoản ứng dụng ở PostgreSQL chỉ nên có INSERT trên bảng này (ghi vào hướng dẫn cài đặt) |

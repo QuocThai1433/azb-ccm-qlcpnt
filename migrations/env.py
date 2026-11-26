@@ -27,6 +27,17 @@ def _database_url() -> str:
     return app_config.load_settings().database_url
 
 
+def render_item(type_, obj, autogen_context):
+    """Khi tự sinh migration, viết kiểu UTCDateTime của ứng dụng thành sa.DateTime() chuẩn.
+
+    Migration không được phụ thuộc mã ứng dụng (mã đổi thì migration cũ vẫn phải chạy được).
+    """
+    if type_ == "type" and obj.__class__.__name__ == "UTCDateTime":
+        autogen_context.imports.add("import sqlalchemy as sa")
+        return "sa.DateTime()"
+    return False
+
+
 def run_migrations_online() -> None:
     engine = make_engine(_database_url())
     with engine.connect() as connection:
@@ -35,6 +46,7 @@ def run_migrations_online() -> None:
             target_metadata=target_metadata,
             render_as_batch=True,
             compare_type=True,
+            render_item=render_item,
         )
         with context.begin_transaction():
             context.run_migrations()

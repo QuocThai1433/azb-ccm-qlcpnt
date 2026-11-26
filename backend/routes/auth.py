@@ -1,0 +1,69 @@
+"""Đăng nhập, đăng xuất, thông tin của tôi, đổi mật khẩu."""
+from fastapi import APIRouter, Depends, Request, Response
+from pydantic import BaseModel, Field
+from sqlalchemy.orm import Session
+
+from ..auth_deps import SESSION_COOKIE, AuthContext, require_user_allow_pending
+from ..config import Settings
+from ..deps import get_db, get_settings
+from ..models import User
+from ..services import auth as auth_service
+
+router = APIRouter(prefix="/auth")
+
+
+class LoginIn(BaseModel):
+    email: str = Field(max_length=254)
+    password: str = Field(max_length=256)
+
+
+class ChangePasswordIn(BaseModel):
+    current_password: str = Field(max_length=256)
+    new_password: str = Field(max_length=256)
+
+
+def user_payload(user: User) -> dict:
+    """Chỉ trả những trường an toàn: tuyệt đối không có mật khẩu hay mã băm."""
+    return {
+        "id": user.id,
+        "email": user.email,
+        "full_name": user.full_name,
+        "must_change_password": user.must_change_password,
+    }
+
+
+def _client_ip(request: Request) -> str | None:
+    return request.client.host if request.client else None
+
+
+@router.post("/login")
+def login(body: LoginIn, request: Request, response: Response, db: Session = Depends(get_db),
+          settings: Settings = Depends(get_settings)) -> dict:
+    result = auth_service.authenticate(db, settings, body.email, body.password, _client_ip(request))
+    response.set_cookie(
+        SESSION_COOKIE, result.token, max_age=settings.session_max_hours * 3600, path="/",
+        httponly=True, samesite="lax", secure=settings.cookie_secure,
+    )
+    return {"user": user_payload(result.user), "csrf_token": result.session.csrf_token}
+
+
+@router.post("/logout")
+def logout(request: Request, response: Response, db: Session = Depends(get_db),
+           ctx: AuthContext = Depends(require_user_allow_pending)) -> dict:
+    auth_service.logout(db, ctx.user, ctx.session, _client_ip(request))
+    response.delete_cookie(SESSION_COOKIE, path="/")
+    return {"ok": True}
+
+
+@router.get("/me")
+def me(ctx: AuthContext = Depends(require_user_allow_pending)) -> dict:
+    return {"user": user_payload(ctx.user), "csrf_token": ctx.session.csrf_token}
+
+
+@router.post("/change-password")
+def change_password(body: ChangePasswordIn, request: Request, db: Session = Depends(get_db),
+                    settings: Settings = Depends(get_settings),
+                    ctx: AuthContext = Depends(require_user_allow_pending)) -> dict:
+    auth_service.change_password(db, settings, ctx.user, ctx.session, body.current_password,
+                                 body.new_password, _client_ip(request))
+    return {"ok": True}
