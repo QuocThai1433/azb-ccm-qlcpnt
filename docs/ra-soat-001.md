@@ -1,4 +1,4 @@
-# Rà soát trợ năng và bảo mật – spec 001 (nền tảng)
+﻿# Rà soát trợ năng và bảo mật – spec 001 (nền tảng)
 
 Ngày: 26/11/2026 · Người rà: Claude Code (không phải kiểm toán độc lập) · Phạm vi: toàn bộ mã của spec 001 ở nhánh `claude/001-nen-tang`.
 Skill `security-review` không chạy được vì kho chưa có nhánh `origin`; phần bảo mật dưới đây là rà soát theo danh sách kiểm của em, không phải kết quả của công cụ quét tự động.
@@ -29,7 +29,7 @@ Ngôn ngữ trang `lang="vi"`; ảnh logo có `alt`; mọi ô nhập nằm trong
 
 ### Đã kiểm, không thấy vấn đề
 - **XSS:** giao diện dựng bằng DOM và `textContent`; chỉ có 2 chỗ dùng `innerHTML` (biểu tượng SVG viết sẵn, danh sách ô chọn có `esc()` cho mọi giá trị). CSP chặn script và style nội tuyến, chặn mọi nguồn ngoài (`default-src 'self'`); có test quét tĩnh.
-- **Chuyển hướng mở:** sau đăng nhập chỉ nhận `next` dạng `#/...`.
+- **Chuyển hướng mở:** sau đăng nhập chỉ nhận `next` là đường dẫn nội bộ dạng `/abc` (từ chối `//host`, `/\`, `/api/`).
 - **SQL:** mọi truy vấn qua SQLAlchemy có tham số; ký tự `%`, `_`, `\` trong ô tìm kiếm được escape (có test).
 - **Phân quyền ở máy chủ:** mọi API trừ `health` và `login` đòi đăng nhập (test duyệt toàn bộ route); dự án ngoài phạm vi trả 404 y hệt dự án không tồn tại; quyền tính lại mỗi yêu cầu nên gỡ quyền có hiệu lực ngay.
 - **Phiên:** mã phiên ngẫu nhiên 256 bit, DB chỉ giữ SHA-256; cookie `HttpOnly`, `SameSite=Lax`; mỗi lần đăng nhập đổi mã; đổi hoặc đặt lại mật khẩu thu hồi phiên khác; CSRF theo phiên cho mọi yêu cầu ghi.

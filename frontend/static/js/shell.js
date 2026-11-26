@@ -1,7 +1,7 @@
 // Khung giao diện chính: thanh trên, menu, thanh dự án + bước B0–B7, chân trang, định tuyến các trang.
 import { api } from "./api.js";
 import { h, icon, mount } from "./dom.js";
-import { link, parseHash, startRouter } from "./router.js";
+import { link, navigate, startRouter } from "./router.js";
 import { restoreProject, setProject, state, subscribe } from "./state.js";
 import { t } from "./texts.js";
 import { modal } from "./ui/dialogs.js";
@@ -31,7 +31,8 @@ const ROUTES = [
 const $ = (id) => document.getElementById(id);
 
 function redirectToLogin() {
-  const next = window.location.hash && window.location.hash.startsWith("#/") ? `?next=${encodeURIComponent(window.location.hash)}` : "";
+  const here = window.location.pathname + window.location.search;
+  const next = here !== "/" ? `?next=${encodeURIComponent(here)}` : "";
   window.location.replace(`/login.html${next}`);
 }
 
@@ -190,8 +191,6 @@ export async function boot() {
   subscribe(() => {
     if (state.projectId !== lastProject) { lastProject = state.projectId; router.reload(); }
   });
-  if (!window.location.hash) window.location.hash = "#/trang-chu";
+  if (window.location.pathname === "/") navigate("/trang-chu", { replace: true });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") $("nav")?.classList.remove("is-open"); });
-  // Giữ lại để các trang gọi khi cần cập nhật số việc chờ.
-  void parseHash;
 }

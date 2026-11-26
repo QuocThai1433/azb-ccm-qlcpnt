@@ -13,7 +13,8 @@ const errorBox = document.getElementById("login-error");
 
 function nextTarget() {
   const next = new URLSearchParams(window.location.search).get("next") || "";
-  return next.startsWith("#/") ? `/${next}` : "/";   // chỉ chấp nhận đường dẫn nội bộ dạng #/..., không cho chuyển ra trang ngoài
+  // Chỉ chấp nhận đường dẫn nội bộ dạng /abc (không "//host", không "/api/"), không cho chuyển ra trang ngoài.
+  return /^\/(?![/\\])/.test(next) && !next.startsWith("/api/") ? next : "/";
 }
 
 function showError(text) {

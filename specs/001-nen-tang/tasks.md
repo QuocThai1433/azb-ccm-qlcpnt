@@ -1,4 +1,4 @@
-# 001 – Danh sách việc: nền tảng
+﻿# 001 – Danh sách việc: nền tảng
 
 - Ngày lập: 26/11/2026 · Trạng thái: **đã duyệt 26/11/2026; đã làm xong trừ T042 (chờ lão đại xem ảnh) và T046 (gộp `main`)** · Căn cứ: `spec.md`, `plan.md` (đã duyệt 26/11/2026)
 - **Chỉ code theo danh sách này.** Cần làm việc nằm ngoài danh sách thì dừng, sửa tasks (và spec/plan nếu đổi hành vi) rồi mới làm.
@@ -104,7 +104,7 @@ Trước khi viết giao diện: **nạp skill `frontend-design` và `ui-control
 - [x] **T030 `texts.js`, `fmt.js` và test JS.** Chữ giao diện qua `t('khoa')`; `fmt.money`, `fmt.date`, `fmt.datetime` (vi-VN, Asia/Ho_Chi_Minh).
   *Test:* TC-G7 `tests/js/fmt.test.mjs` chạy bằng `node --test`, bọc bằng pytest `test_fmt_js`.
   *Xong khi:* `1234567` thành `1.234.567`, ngày thành `dd/mm/yyyy`.
-- [x] **T031 `api.js`, `router.js`, `a11y.js`.** `api.js` tự gắn `X-CSRF-Token`, xử lý 401 (về trang đăng nhập, giữ nội dung đang gõ), 409 (hiện thông báo tải lại), hiển thị lỗi tiếng Việt. `router.js` định tuyến hash. `a11y.js` có bẫy tiêu điểm và vùng `aria-live`.
+- [x] **T031 `api.js`, `router.js`, `a11y.js`.** `api.js` tự gắn `X-CSRF-Token`, xử lý 401 (về trang đăng nhập, giữ nội dung đang gõ), 409 (hiện thông báo tải lại), hiển thị lỗi tiếng Việt. `router.js` định tuyến bằng đường dẫn thật (đổi từ hash 26/11/2026). `a11y.js` có bẫy tiêu điểm và vùng `aria-live`.
   *Xong khi:* thử bằng trình duyệt trong app: hết phiên đưa về đăng nhập đúng.
 - [x] **T032 `ui/dialogs.js`.** `confirmBox`, `ask`, `askChoice`, `toast` bất đồng bộ, bẫy tiêu điểm, Esc, trả tiêu điểm, `aria-modal`, nút chính ghi động từ, `danger`.
   *Test:* TC-G1 `test_001_static_ui.py::test_no_native_dialogs`; TC16 `test_tc16_dialogs_are_awaited`.

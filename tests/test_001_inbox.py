@@ -1,4 +1,4 @@
-"""Việc chờ tôi (spec 001: TC14; spec 000: R13, R14)."""
+﻿"""Việc chờ tôi (spec 001: TC14; spec 000: R13, R14)."""
 from datetime import timedelta
 
 import pytest
@@ -22,13 +22,13 @@ def world(make_user, make_project, grant, put_in_department, dept_id, inbox_prov
 
     def provider(db, access, user):
         return [
-            InboxItem("rev_confirm", "Xác nhận phần code 30 của Rev01", now - timedelta(days=3), "#/p1/rev",
+            InboxItem("rev_confirm", "Xác nhận phần code 30 của Rev01", now - timedelta(days=3), "/p1/rev",
                       project_id=p1, from_name="QS A", code_department_ids=frozenset({vt_id})),
-            InboxItem("rev_confirm", "Xác nhận phần code 10 của Rev01", now - timedelta(days=2), "#/p1/rev",
+            InboxItem("rev_confirm", "Xác nhận phần code 10 của Rev01", now - timedelta(days=2), "/p1/rev",
                       project_id=p1, code_department_ids=frozenset({hsse_id})),
-            InboxItem("ncr", "NCR của dự án khác", now - timedelta(days=5), "#/p2/ncr", project_id=p2),
-            InboxItem("password", "Việc riêng của người dùng", now - timedelta(days=1), "#/tai-khoan"),
-            InboxItem("rev_approve", "Rev01 chờ duyệt", now - timedelta(days=4), "#/p1/rev", project_id=p1),
+            InboxItem("ncr", "NCR của dự án khác", now - timedelta(days=5), "/p2/ncr", project_id=p2),
+            InboxItem("password", "Việc riêng của người dùng", now - timedelta(days=1), "/tai-khoan"),
+            InboxItem("rev_approve", "Rev01 chờ duyệt", now - timedelta(days=4), "/p1/rev", project_id=p1),
         ]
 
     inbox_providers.register_provider("fake", provider)
@@ -45,7 +45,7 @@ def test_tc14_only_permitted_items_count_matches(world, login_as):
     assert data["count"] == len(data["items"]) == 3
     assert tp.get("/api/inbox/count").json() == {"count": 3}   # số trên menu khớp số dòng
     first = data["items"][0]
-    assert first["link"] == "#/p1/rev" and first["project_code"] == "P1" and first["since"]
+    assert first["link"] == "/p1/rev" and first["project_code"] == "P1" and first["since"]
 
 
 def test_tc14_sorted_oldest_first_and_links_present(world, login_as):

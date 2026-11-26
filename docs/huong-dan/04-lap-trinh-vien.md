@@ -1,4 +1,4 @@
-# Hướng dẫn 4: Dành cho lập trình viên (người mới học Python)
+﻿# Hướng dẫn 4: Dành cho lập trình viên (người mới học Python)
 
 Giải thích cách mã của CCM được tổ chức và cách thêm một chức năng mới đúng khuôn. Viết ngắn, có ví dụ.
 Cập nhật: 26/11/2026 · Phạm vi: spec 001. Đọc kèm `specs/001-nen-tang/plan.md` (kiến trúc) và `CLAUDE.md` (quy ước).
@@ -97,7 +97,7 @@ Trả về số nơi đang dùng > 0 thì `soft_delete` từ chối, đúng spec
 ```python
 def phieu_cho_duyet(db, access, user):
     # trả về danh sách InboxItem của người này; bộ gom tự lọc lại theo dự án và nhóm code
-    return [InboxItem("rev_approve", "Rev01 chờ duyệt", since, "#/du-an/3/ngan-sach", project_id=3)]
+    return [InboxItem("rev_approve", "Rev01 chờ duyệt", since, "/du-an/3/ngan-sach", project_id=3)]
 inbox.register_provider("rev_approve", phieu_cho_duyet)
 ```
 Đặt `code_department_ids` nếu việc gắn với code của một phòng, để người phòng khác không thấy.
@@ -109,7 +109,7 @@ inbox.register_provider("rev_approve", phieu_cho_duyet)
   ```
 - **Không** viết `style="..."`, `<script>` nội tuyến hay gọi tài nguyên ngoài (CSP chặn, có test quét). Màu, cỡ chữ lấy từ biến trong `css/tokens.css`.
 - Chữ hiển thị nằm trong `js/texts.js`, dùng `t("nhom.khoa")`. Thêm khoá mới thì thêm vào đó.
-- Muốn **thêm trang**: tạo `js/pages/ten.js` có `export async function render()` trả về phần tử, rồi thêm một dòng vào `ROUTES` trong `js/shell.js`.
+- Muốn **thêm trang**: tạo `js/pages/ten.js` có `export async function render()` trả về phần tử, rồi thêm một dòng vào `ROUTES` trong `js/shell.js`. Địa chỉ là đường dẫn thật (`path: "/ten-trang"`, không dấu `#`); liên kết viết `href: link("/ten-trang")` hoặc `"/ten-trang"`, bộ định tuyến tự chuyển trang không tải lại. Máy chủ trả `index.html` cho mọi đường dẫn không có đuôi tệp.
 - Dựng phần tử bằng `h("tag", {thuộc tính}, ...con)` trong `js/dom.js`; **không** ghép chuỗi HTML từ dữ liệu người dùng.
 - Sửa JS/CSS xong: tăng số `?v=` trong các file `.html` và kiểm khổ 375px (skill `mobile-check`).
 

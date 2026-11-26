@@ -7,6 +7,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI, Request
+from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.staticfiles import StaticFiles
 
 from .config import ROOT, Settings, load_settings
@@ -28,7 +29,16 @@ class NoCacheStaticFiles(StaticFiles):
     """Tệp giao diện luôn gửi `Cache-Control: no-cache` để trình duyệt không giữ bản JS/CSS cũ."""
 
     async def get_response(self, path: str, scope):
-        response = await super().get_response(path, scope)
+        try:
+            response = await super().get_response(path, scope)
+        except StarletteHTTPException as exc:
+            # Đường dẫn giao diện như /quan-tri/nhat-ky không phải tệp thật: trả index.html để JS tự định tuyến.
+            # Đường dẫn có đuôi tệp (.js, .css...) và /api/ vẫn 404 thật.
+            norm = path.replace("\\", "/")   # Windows: StaticFiles chuẩn hoá đường dẫn bằng dấu \
+            last = norm.rsplit("/", 1)[-1]
+            if exc.status_code != 404 or "." in last or norm.startswith(("api/", "static/")):
+                raise
+            response = await super().get_response("index.html", scope)
         response.headers["Cache-Control"] = "no-cache"
         return response
 

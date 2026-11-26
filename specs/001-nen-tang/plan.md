@@ -1,4 +1,4 @@
-# 001 – Kế hoạch triển khai: nền tảng
+﻿# 001 – Kế hoạch triển khai: nền tảng
 
 - Ngày lập: 26/11/2026 · Trạng thái: **đã duyệt 26/11/2026** · Căn cứ: `spec.md` cùng thư mục và `specs/000-tong-quan/spec.md`
 - Plan này cũng là **kiến trúc chung** của CCM. Các plan 002–008 chỉ ghi phần thêm, không lặp lại.
@@ -128,7 +128,7 @@ Không có `DELETE` cho dữ liệu nghiệp vụ (TC-G9). Danh sách dùng phâ
 ## 8. Giao diện
 
 - **Token và bố cục** theo `specs/000-tong-quan/spec.md` mục 10 và `.claude/rules/giao-dien-azb.md`. `tokens.css` giữ toàn bộ biến màu, chữ, khoảng cách; không có màu viết cứng ngoài file này.
-- **Khung:** `shell.js` dựng thanh trên, menu (mục hiện theo quyền, lấy từ `/api/auth/me`), thanh dự án và thanh bước B0–B7, chân trang. Định tuyến bằng hash (`#/trang-chu`, `#/viec-cho`, `#/quan-tri/nguoi-dung`, `#/quan-tri/nhat-ky`, `#/thung-rac`). Khi phiên hết hạn (401), `api.js` đưa về trang đăng nhập và **giữ nội dung đang gõ** nếu có.
+- **Khung:** `shell.js` dựng thanh trên, menu (mục hiện theo quyền, lấy từ `/api/auth/me`), thanh dự án và thanh bước B0–B7, chân trang. Định tuyến bằng đường dẫn thật (`/trang-chu`, `/viec-cho`, `/quan-tri/nguoi-dung`, `/quan-tri/nhat-ky`, `/thung-rac`; History API, không dấu `#`; máy chủ trả `index.html` cho mọi đường dẫn không phải tệp, đổi 26/11/2026). Khi phiên hết hạn (401), `api.js` đưa về trang đăng nhập và **giữ nội dung đang gõ** nếu có.
 - **Thành phần** (nạp skill `ui-controls` trước khi viết; tham khảo ý tưởng `azb-brain/frontend/ui-select.js`, **viết mã mới trong CCM, không nhập chéo dự án**):
   - `dialogs.js`: `confirmBox`, `ask`, `askChoice`, `toast`; bất đồng bộ, bẫy tiêu điểm, đóng bằng Esc, trả tiêu điểm về nơi gọi, `aria-modal`, nút chính ghi động từ cụ thể, việc không hoàn tác bật `danger`.
   - `select.js`, `datepicker.js`, `filepicker.js`: control tuỳ biến, có bàn phím và đọc được bằng trình đọc màn hình.

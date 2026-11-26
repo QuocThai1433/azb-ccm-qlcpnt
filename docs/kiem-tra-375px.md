@@ -1,4 +1,4 @@
-# Kiểm giao diện ở khổ điện thoại 375px
+﻿# Kiểm giao diện ở khổ điện thoại 375px
 
 Ngày kiểm: 26/11/2026 · Phạm vi: spec 001 (TC15, TC-G4) · Cách kiểm: trình duyệt trong ứng dụng Claude, giả lập khổ 375×812, dữ liệu thử giả trong CSDL phát triển.
 Quyết định ngày 26/11/2026: **chưa cài Playwright**; kiểm tay có đo bằng script như dưới đây. Mỗi lần sửa giao diện về sau, kiểm lại bằng skill `mobile-check` và cập nhật file này.
@@ -16,12 +16,12 @@ Quyết định ngày 26/11/2026: **chưa cài Playwright**; kiểm tay có đo 
 |---|---|---|---|
 | `login.html` | không (375/375) | 0 | 0 |
 | `change-password.html` (bắt buộc đổi mật khẩu tạm) | không | 0 | 0 |
-| `#/trang-chu` | không | 0 | 0 |
-| `#/viec-cho` (trạng thái rỗng) | không | 0 | – |
-| `#/thung-rac` (trạng thái rỗng) | không | 0 | – |
-| `#/quan-tri/phong-ban` | không | 0 | – |
-| `#/quan-tri/nguoi-dung` | không | 0 | – |
-| `#/quan-tri/nhat-ky` | không | 0 (sau khi sửa nút lịch) | – |
+| `/trang-chu` | không | 0 | 0 |
+| `/viec-cho` (trạng thái rỗng) | không | 0 | – |
+| `/thung-rac` (trạng thái rỗng) | không | 0 | – |
+| `/quan-tri/phong-ban` | không | 0 | – |
+| `/quan-tri/nguoi-dung` | không | 0 | – |
+| `/quan-tri/nhat-ky` | không | 0 (sau khi sửa nút lịch) | – |
 | Menu ☰ mở | không | 0 | – |
 | Hộp "Thêm người dùng" | không; hộp x 19–356, y 17–795 | 0 (ô tích 44px) | 0 |
 | Hộp "Quản lý người dùng" | không; hộp x 19–356, thân cuộn trong hộp | 0 | – |

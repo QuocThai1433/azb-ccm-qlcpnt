@@ -192,3 +192,25 @@ def test_fmt_js():
         pytest.skip("Không có Node")
     out = subprocess.run([node, "--test", "tests/js/*.test.mjs"], cwd=ROOT, capture_output=True, text=True)
     assert out.returncode == 0, out.stdout + out.stderr
+
+
+def test_clean_urls_serve_index_without_hash(web):
+    """Đường dẫn giao diện như /quan-tri/nhat-ky trả index.html để JS tự định tuyến; tệp thiếu và API thiếu vẫn 404."""
+    index = web.get("/").text
+    for page in ("/trang-chu", "/quan-tri/nhat-ky", "/thung-rac", "/quan-tri/nguoi-dung"):
+        r = web.get(page)
+        assert r.status_code == 200 and r.text == index, page
+        assert r.headers["cache-control"] == "no-cache"
+    assert web.get("/static/js/khong-co.js").status_code == 404
+    assert web.get("/static/khong-co").status_code == 404
+    assert web.get("/api/khong-co").status_code == 404
+
+
+def test_router_has_no_hash_routing():
+    """Giao diện không còn định tuyến bằng dấu # (hashchange, location.hash, href="#/...")."""
+    import re
+    from pathlib import Path
+    for path in (Path(__file__).resolve().parents[1] / "frontend").rglob("*.js"):
+        text = path.read_text(encoding="utf-8")
+        assert "hashchange" not in text and "location.hash" not in text, path.name
+        assert not re.search(r'["\']#/', text), path.name
