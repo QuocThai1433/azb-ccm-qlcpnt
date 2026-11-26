@@ -283,6 +283,8 @@ def make_widget(app, widget_type):
 def inbox_providers():
     """Chụp sổ nhà cung cấp việc chờ tôi, trả lại nguyên trạng sau test."""
     saved = inbox.providers()
+    for name in list(saved):          # bắt đầu từ sổ trống: nhà cung cấp thật của các tính năng không lẫn vào số đếm của test
+        inbox.unregister_provider(name)
     yield inbox
     for name in list(inbox.providers()):
         inbox.unregister_provider(name)

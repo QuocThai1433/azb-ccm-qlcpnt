@@ -137,6 +137,10 @@ AUDITED_WRITES = {
     ("POST", "/api/departments"): "department.create",
     ("PATCH", "/api/departments/{dept_id}"): "department.update",
     ("POST", "/api/trash/{type_name}/{obj_id}/restore"): "trash.restore",
+    # spec 002: dự án
+    ("POST", "/api/projects"): "project.create",
+    ("PATCH", "/api/projects/{project_id}"): "project.update",
+    ("POST", "/api/projects/{project_id}/pm"): "project.set_pm",
 }
 
 
@@ -158,6 +162,9 @@ def test_every_write_records_audit(app, client, make_user, make_project, grant, 
     c.post(f"/api/users/{uid}/roles/{role['user']['roles'][0]['id']}/revoke", headers=c.csrf)
     dept = c.post("/api/departments", headers=c.csrf, json={"code": "MOI", "name": "Phong moi"}).json()["department"]
     c.patch(f"/api/departments/{dept['id']}", headers=c.csrf, json={"name": "Phong moi 2"})
+    proj = c.post("/api/projects", headers=c.csrf, json={"code": "AUD-1", "name": "Du an nhat ky"}).json()["project"]
+    c.patch(f"/api/projects/{proj['id']}", headers=c.csrf, json={"name": "Du an nhat ky 2"})
+    c.post(f"/api/projects/{proj['id']}/pm", headers=c.csrf, json={"user_id": uid})
     w = make_widget(project_id=p1, deleted_by=admin)
     assert c.post(f"/api/trash/widget/{w}/restore", headers=c.csrf).status_code == 200
 

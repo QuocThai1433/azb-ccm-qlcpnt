@@ -56,25 +56,25 @@
 
 ## Giai đoạn C – Dự án, quyền, PM/SM
 
-- [ ] **T014 `permissions.py`: quyền danh mục chuẩn và phạm vi DT/KT/MH.** Thêm `catalog.edit` (QT, hoặc người thuộc P.CCM có vai trò TP/NV ở **ít nhất một** dự án); mở rộng `can()` cho quyền phạm vi `system` có `ccm_only_roles`; `get_scope()` coi DT, KT, MH là `all_codes` (A2, Q17). Cập nhật bảng so với spec 000 mục 7 (test đối chiếu quyền đã có từ 001 phải đỏ rồi xanh sau khi cập nhật cả hai).
+- [x] **T014 `permissions.py`: quyền danh mục chuẩn và phạm vi DT/KT/MH.** Thêm `catalog.edit` (QT, hoặc người thuộc P.CCM có vai trò TP/NV ở **ít nhất một** dự án); mở rộng `can()` cho quyền phạm vi `system` có `ccm_only_roles`; `get_scope()` coi DT, KT, MH là `all_codes` (A2, Q17). Cập nhật bảng so với spec 000 mục 7 (test đối chiếu quyền đã có từ 001 phải đỏ rồi xanh sau khi cập nhật cả hai).
   *Test* (`tests/test_002_projects.py`): TC18 (phần quyền) `test_tc18_catalog_permission` (QT và TP-CCM được; QS, PM/SM, TP phòng VT, TP phòng CCM chưa có vai trò TP nào đều bị từ chối); `test_scope_dt_kt_mh_see_all_codes` (và CT, TP, NV vẫn bị giới hạn); `test_001_permissions` cũ vẫn xanh (hồi quy).
   *Xong khi:* các test xanh.
-- [ ] **T015 `GET /api/auth/me` thêm `can_edit_catalog`.** Dùng cho menu.
+- [x] **T015 `GET /api/auth/me` thêm `can_edit_catalog`.** Dùng cho menu.
   *Test:* `test_me_exposes_can_edit_catalog` cho bốn kiểu người dùng.
   *Xong khi:* test xanh.
-- [ ] **T016 `services/projects.py`: kiểm tra dữ liệu dự án.** Chuẩn hoá và kiểm mã dự án (hoa, `A-Z 0-9 - _ .`, 2–20 ký tự, không phân biệt hoa thường, trùng cả dự án đang ở thùng rác), tên bắt buộc, ngày kết thúc không trước ngày bắt đầu, `period1_start` là thứ Hai, ngưỡng 0–10000 phần vạn (đổi qua lại với số thập phân 2 chữ số bằng `decimal`, không dùng số thực), hạn NCR 1–90. Thông báo nêu **tên trường**.
+- [x] **T016 `services/projects.py`: kiểm tra dữ liệu dự án.** Chuẩn hoá và kiểm mã dự án (hoa, `A-Z 0-9 - _ .`, 2–20 ký tự, không phân biệt hoa thường, trùng cả dự án đang ở thùng rác), tên bắt buộc, ngày kết thúc không trước ngày bắt đầu, `period1_start` là thứ Hai, ngưỡng 0–10000 phần vạn (đổi qua lại với số thập phân 2 chữ số bằng `decimal`, không dùng số thực), hạn NCR 1–90. Thông báo nêu **tên trường**.
   *Test:* TC1 `test_tc1_project_validation` (đủ các trường hợp ở bảng plan mục 12, kể cả "hn-01" với "HN-01").
   *Xong khi:* test xanh.
-- [ ] **T017 `services/projects.py`: tạo dự án, sửa, đặt PM/SM, khung chuyển trạng thái.** `create_project` (một giao dịch: kiểm → tạo `BAN_GIAO` → gán vai trò PM nếu có → ghi nhật ký; **việc sao cây mã thêm ở T024**), `update_project` (khoá lạc quan `version`, không nhận `code` và `status`), `set_pm` (người đang hoạt động; gán vai trò `PM` cùng giao dịch; **không gỡ PM cũ**), `transition()` với bảng chuyển hợp lệ theo spec 000 mục 8 (không route nào gọi), `register_period_guard`, chặn đổi `period1_start` khi guard báo đã có kỳ chốt.
+- [x] **T017 `services/projects.py`: tạo dự án, sửa, đặt PM/SM, khung chuyển trạng thái.** `create_project` (một giao dịch: kiểm → tạo `BAN_GIAO` → gán vai trò PM nếu có → ghi nhật ký; **việc sao cây mã thêm ở T024**), `update_project` (khoá lạc quan `version`, không nhận `code` và `status`), `set_pm` (người đang hoạt động; gán vai trò `PM` cùng giao dịch; **không gỡ PM cũ**), `transition()` với bảng chuyển hợp lệ theo spec 000 mục 8 (không route nào gọi), `register_period_guard`, chặn đổi `period1_start` khi guard báo đã có kỳ chốt.
   *Test:* TC14 `test_tc14_set_pm_assigns_role`; TC-G12 `test_tc_g12_project_edit_conflict`; `test_period_guard_blocks_period1_change`; `test_no_api_accepts_status` (quét OpenAPI không có trường `status` trong mọi body); TC2 (phần trạng thái và quyền tạo) `test_tc2_new_project_is_handover_and_only_admin_creates`.
   *Xong khi:* các test xanh.
-- [ ] **T018 Route dự án.** Mở rộng `routes/projects.py`: `POST /projects`, `PATCH /projects/{id}`, `POST /projects/{id}/pm`, `GET /projects/{id}` trả thêm trường mới và `permissions {edit, set_pm, edit_codes}`; `GET /users/lookup?q=` (chỉ id, tên, email người đang hoạt động, cho QT). Cập nhật `project_out`.
+- [x] **T018 Route dự án.** Mở rộng `routes/projects.py`: `POST /projects`, `PATCH /projects/{id}`, `POST /projects/{id}/pm`, `GET /projects/{id}` trả thêm trường mới và `permissions {edit, set_pm, edit_codes}`; `GET /users/lookup?q=` (chỉ id, tên, email người đang hoạt động, cho QT). Cập nhật `project_out`.
   *Test:* các test T016–T017 gọi qua HTTP; `test_every_api_requires_login` (TC-G2) và `test_every_write_records_audit` (TC-G8, khai `AUDITED_WRITES`) vẫn xanh; PM sửa được dự án mình nhưng không đặt được PM/SM, không sửa được dự án khác (404).
   *Xong khi:* các test xanh.
-- [ ] **T019 Việc chờ tôi: "Dự án chưa có PM/SM".** Một `InboxProvider` cho QT.
+- [x] **T019 Việc chờ tôi: "Dự án chưa có PM/SM".** Một `InboxProvider` cho QT.
   *Test:* `test_inbox_project_without_pm_for_admin_only` (TC14 của 001 vẫn xanh).
   *Xong khi:* test xanh.
-- [ ] **T020 Hoàn tất giai đoạn C.** Chạy toàn bộ test; cập nhật `docs/huong-dan/02-quan-tri-nguoi-dung.md` (đặt PM/SM ở hai nơi, ghi chú không tự gỡ PM cũ) và `docs/ra-soat-001.md` nếu `get_scope` đổi; commit C.
+- [x] **T020 Hoàn tất giai đoạn C.** Chạy toàn bộ test; cập nhật `docs/huong-dan/02-quan-tri-nguoi-dung.md` (đặt PM/SM ở hai nơi, ghi chú không tự gỡ PM cũ) và `docs/ra-soat-001.md` nếu `get_scope` đổi; commit C.
   *Xong khi:* test toàn bộ xanh; commit C đã tạo.
 
 ## Giai đoạn D – Danh mục chuẩn và cây mã dự án
@@ -82,7 +82,7 @@
 - [ ] **T021 `services/catalog.py` và route danh mục chuẩn.** Tạo, sửa, ngừng dùng, bật lại, vào thùng rác, gắn phòng mặc định (`PUT .../departments`), đọc cây (kèm `include_inactive`). Đăng ký `TrashType("catalog_code", ...)` (khôi phục: `catalog.edit`). Mỗi thao tác ghi nhật ký.
   *Test* (`tests/test_002_templates.py`): TC18 `test_tc18_catalog_routes_permission` (qua HTTP); `test_catalog_crud_and_audit`; TC17 (phần chuẩn) `test_tc17_catalog_trash_keeps_code_reserved`; `test_catalog_optimistic_lock`.
   *Xong khi:* các test xanh.
-- [ ] **T022 Sao cây mã khi tạo dự án.** Hoàn tất `create_project`: nhận `template_root_ids` (mặc định mọi nút cấp 1 đang dùng), sao các nút **đang dùng** của nhánh được chọn theo lô, giữ cấp, cha, đơn vị, thứ tự, sao phòng mặc định thành phòng khai riêng, ghi `source_template_id`; nhật ký ghi danh sách nhánh được sao.
+- [ ] **T022 Sao cây mã khi tạo dự án.** *(mã và test TC2, TC3 đã viết ở giai đoạn C; còn đo thời gian cây 3.000 nút)* Hoàn tất `create_project`: nhận `template_root_ids` (mặc định mọi nút cấp 1 đang dùng), sao các nút **đang dùng** của nhánh được chọn theo lô, giữ cấp, cha, đơn vị, thứ tự, sao phòng mặc định thành phòng khai riêng, ghi `source_template_id`; nhật ký ghi danh sách nhánh được sao.
   *Test:* TC2 `test_tc2_new_project_has_tree_copy` (số nút, phòng được sao, nút ngừng dùng không sao); TC3 `test_tc3_catalog_change_does_not_touch_existing_project` (sửa tên, mã, ngừng dùng, thêm nút ở chuẩn rồi so sánh nguyên cây dự án trước và sau).
   *Xong khi:* hai test xanh; cây 3.000 nút sao dưới một giây (đo, ghi vào ghi chú).
 - [ ] **T023 Route cây mã dự án.** `GET /projects/{id}/cost-codes` (lọc phạm vi ở máy chủ bằng T009, trả `context_only`), `POST`, `PATCH`, `deactivate`, `activate`, `trash`, `PUT .../{cid}/departments`, `GET .../pickable` (chỉ nút đang dùng thật và trong phạm vi). Mỗi route kiểm nút thuộc đúng dự án trong đường dẫn. Đăng ký `TrashType("project_code", ...)` (khôi phục: `codes.edit`, bộ đếm sử dụng từ T010).

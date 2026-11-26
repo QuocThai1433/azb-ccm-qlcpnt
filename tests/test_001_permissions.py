@@ -17,6 +17,7 @@ EXPECTED = {
     "users.manage": ("system", {"QT"}, False, set()),
     "projects.create": ("system", {"QT"}, False, set()),
     "projects.edit": ("project", {"QT", "PM"}, False, set()),
+    "catalog.edit": ("system", {"QT"}, False, {"TP", "NV"}),
     "codes.edit": ("project", {"QT", "QS"}, False, {"TP", "NV"}),
     "b0.edit": ("project", {"DT"}, False, set()),
     "b0.accept": ("project", {"PM"}, False, set()),
@@ -76,8 +77,10 @@ def test_tc8_department_scope_logic():
 
     ccm_staff = access({7: {"NV"}}, dept_ids={CCM_ID}, dept_codes={"CCM"})
     assert get_scope(ccm_staff, 7).all_codes is True  # P.CCM thấy mọi code
-    for role in ("QS", "PM", "CHT", "TGD"):
+    for role in ("QS", "PM", "CHT", "TGD", "DT", "KT", "MH"):     # DT, KT, MH thấy cả cây mã (spec 002 A2, Q17)
         assert get_scope(access({7: {role}}), 7).all_codes is True, role
+    for role in ("CT", "TP", "NV"):                                # chỉ thấy code của phòng mình
+        assert get_scope(access({7: {role}}, dept_ids={VT_ID}, dept_codes={"VT"}), 7).all_codes is False, role
     assert get_scope(access(system={"QT"}), 7).all_codes is True
     assert get_scope(access({7: {"CT"}}, dept_ids={VT_ID}, dept_codes={"VT"}), 7).all_codes is False
 

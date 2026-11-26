@@ -66,6 +66,7 @@ def me(db: Session = Depends(get_db), ctx: AuthContext = Depends(require_user_al
         "csrf_token": ctx.session.csrf_token,
         "is_admin": access.is_admin,
         "can_view_audit": access.is_admin or any(can(access, "audit.view", pid) for pid in access.project_roles),
+        "can_edit_catalog": can(access, "catalog.edit"),   # menu "Danh mục mã chuẩn" (spec 002 A3)
     }
 
 
