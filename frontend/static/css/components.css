@@ -277,3 +277,22 @@ dialog.cb-dlg::backdrop { background: rgba(10, 25, 45, 0.5); backdrop-filter: bl
 .stat { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: var(--s3) var(--s4); }
 .stat .stat-n { font-size: var(--fs-h2); font-weight: 700; font-variant-numeric: tabular-nums; }
 .legend { display: flex; gap: var(--s4); flex-wrap: wrap; font-size: var(--fs-sm); color: var(--muted); }
+
+/* ===== Lớp giao diện công nghệ (26/11/2026) ===== */
+.cb-btn.primary { background: linear-gradient(135deg, #0b5fb5, var(--azb-primary) 55%, #003b78); border-color: #003b78; box-shadow: 0 1px 2px rgba(0, 40, 90, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.18); }
+.cb-btn.primary:hover { background: linear-gradient(135deg, #1470c9, #0a5aa8 55%, #004a94); box-shadow: var(--glow); }
+.cb-field input:focus, .cb-field textarea:focus, .dd.open .dd-btn, .dd-btn:focus-visible { border-color: var(--brand-400); box-shadow: 0 0 0 4px rgba(43, 196, 255, 0.22); }
+.cb-badge { border: 1px solid transparent; }
+.cb-badge.ok { border-color: #bfe3cf; }
+.cb-badge.warn { border-color: #f0d98a; }
+.cb-badge.bad { border-color: #f2b8be; }
+.cb-badge.info { border-color: #bcd9f3; }
+.cb-table th { border-bottom: 2px solid var(--brand-200); }
+.cb-table tbody tr { transition: background-color 0.12s; }
+.cb-table tbody tr:hover td { background: #f0f7ff; box-shadow: inset 3px 0 0 var(--cyan); }
+.cb-table tbody tr:hover td:not(:first-child) { box-shadow: none; }
+.cb-dlg-head { border-bottom: 1px solid var(--line); margin-bottom: var(--s2); background: linear-gradient(180deg, #f6faff, var(--panel)); }
+.cb-toast { border: 1px solid rgba(43, 196, 255, 0.25); background: linear-gradient(135deg, var(--ink), var(--ink-2)); }
+.tree-row.is-selected { box-shadow: inset 4px 0 0 var(--azb-primary); background: #eaf6ff; }
+.tree-row.is-selected:focus-visible { box-shadow: inset 4px 0 0 var(--azb-primary), var(--focus-ring); }
+.cb-spinner { border-color: rgba(43, 196, 255, 0.25); border-top-color: var(--cyan); }

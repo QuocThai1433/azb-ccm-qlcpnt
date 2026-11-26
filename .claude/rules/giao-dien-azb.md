@@ -8,6 +8,7 @@ paths:
 Bổ sung cho `rules/giao-dien.md` toàn máy (cấm hộp thoại gốc, dùng `confirmBox`, `ask`, `toast`). Nguồn đầy đủ: `specs/000-tong-quan/spec.md` mục 10. Đổi gì thì sửa spec trước, rồi sửa file này cho khớp.
 
 ## Token (lấy từ azb.vn ngày 26/11/2026)
+- **Lớp công nghệ 26/11/2026:** thanh trên, đầu trang (`.page-head`), chân trang và trang đăng nhập dùng xanh mực `--ink`/`--ink-2` với lưới kỹ thuật mờ và điểm sáng lục lam `--cyan` (chỉ làm viền/điểm sáng, không làm chữ trên nền trắng; vạch chọn trong cây mã vẫn dùng xanh đậm để đủ tương phản). Mã chi phí dùng chữ đơn cách. Điểm nhấn duy nhất là khối đầu trang.
 - **Đổi diện mạo 26/11/2026 (hiện đại hơn):** bo góc 8px (thẻ/bảng 14px), bóng mềm, thanh menu dính đầu trang và mờ kính, mục đang chọn là viên thuốc xanh nhạt + chấm cam, nút chính gradient nhẹ, đầu bảng chữ hoa nhỏ, tiêu đề trang có gạch cam bên trái, thẻ đăng nhập có viền trên xanh. Chỉ đổi CSS, không đổi HTML/JS.
 - Chính `--azb-primary: #004c97` (nút chính, liên kết, tiêu đề trang); hover `#003a75`.
 - Nhấn `--azb-secondary: #f47a20` chỉ cho chấm/gạch báo mục đang chọn và nhấn lớn. Chữ cam cỡ nhỏ dùng `#b8500b` (cam gốc không đủ tương phản trên nền trắng).
