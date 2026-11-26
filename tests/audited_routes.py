@@ -37,4 +37,23 @@ B1 = {
     ("POST", f"{P}/revs/{{rev_id}}/import"): "import.rev",
 }
 
-EXTERNAL: dict = {**B0, **B1}
+B2 = {
+    ("POST", f"{P}/plan"): "plan.create",
+    ("POST", f"{P}/plan/next"): "plan.create_next",
+    ("PUT", f"{P}/plan/{{vid}}/cells"): "plan.cells",
+    ("POST", f"{P}/plan/{{vid}}/tools/even"): "plan.cells",
+    ("POST", f"{P}/plan/{{vid}}/tools/percent"): "plan.cells",
+    ("POST", f"{P}/plan/{{vid}}/tools/copy-row"): "plan.cells",
+    ("POST", f"{P}/plan/{{vid}}/tools/rebalance"): "plan.cells",
+    ("POST", f"{P}/plan/{{vid}}/add-weeks"): "plan.add_weeks",
+    ("POST", f"{P}/plan/{{vid}}/supply"): "plan.supply",
+    ("PUT", f"{P}/plan/{{vid}}/supply/{{line_id}}"): "plan.supply",
+    ("POST", f"{P}/plan/{{vid}}/supply/{{line_id}}/remove"): "plan.supply_remove",
+    ("POST", f"{P}/plan/{{vid}}/submit"): "plan.submit",
+    ("POST", f"{P}/plan/{{vid}}/approve"): "plan.approve",
+    ("POST", f"{P}/plan/{{vid}}/reject"): "plan.reject",
+    ("POST", f"{P}/plan/{{vid}}/discard"): "plan.discard",
+    ("POST", f"{P}/plan/{{vid}}/import"): "import.plan",
+}
+
+EXTERNAL: dict = {**B0, **B1, **B2}
