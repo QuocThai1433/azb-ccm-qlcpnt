@@ -1,4 +1,4 @@
-# CCM – Quản lý chi phí nhà thầu
+﻿# CCM – Quản lý chi phí nhà thầu
 
 > Biết trước sẽ tiêu bao nhiêu – biết ngay đang tiêu bao nhiêu – cảnh báo sớm khi sắp lỗ.
 
@@ -15,7 +15,7 @@ Phần mềm giúp nhà thầu theo dõi chi phí công trình từ lúc nhận 
 | B6 | Lệch nhỏ → điều chỉnh kế hoạch chi tiết (quay về B2) |
 | B7 | Đóng dự án & quyết toán |
 
-**Trạng thái (26/11/2026):** đặc tả đợt 1 đã duyệt (`specs/`). Spec 001 (nền tảng) đã làm xong, đang chờ nghiệm thu: đăng nhập, đổi mật khẩu, phân quyền, quản lý người dùng, phòng ban và vai trò, nhật ký, thùng rác, việc chờ tôi, kèm giao diện theo azb.vn và bộ hướng dẫn. Chưa có chức năng nghiệp vụ nào (dự án, ngân sách…); đó là việc của spec 002 trở đi. Đợt 1 gồm nền tảng, B0 đến B4 và B6 tối giản.
+**Trạng thái (26/11/2026):** đặc tả đợt 1 đã duyệt (`specs/`). Spec 001 (nền tảng) đã làm xong, đã nghiệm thu và gộp vào `main`: đăng nhập, đổi mật khẩu, phân quyền, quản lý người dùng, phòng ban và vai trò, nhật ký, thùng rác, việc chờ tôi, kèm giao diện theo azb.vn và bộ hướng dẫn. Chưa có chức năng nghiệp vụ nào (dự án, ngân sách…); đó là việc của spec 002 trở đi. Đợt 1 gồm nền tảng, B0 đến B4 và B6 tối giản.
 Xem sơ đồ: mở `docs/so-do-ccm.html` bằng trình duyệt, hoặc đọc `docs/so-do-nguoi-dung.md`.
 
 ## Cài đặt và chạy (Windows, PowerShell)
