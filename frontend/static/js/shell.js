@@ -39,6 +39,7 @@ const ROUTES = [
   { path: "/du-an/b0", load: () => import("./pages/b0.js") },
   { path: "/du-an/b1", load: () => import("./pages/b1.js") },
   { path: "/du-an/b2", load: () => import("./pages/b2.js") },
+  { path: "/du-an/b3", load: () => import("./pages/b3.js") },
 ];
 
 const $ = (id) => document.getElementById(id);
@@ -93,6 +94,7 @@ function navLinks() {
     { path: "/du-an/b0", label: t("nav.b0") },
     { path: "/du-an/b1", label: t("nav.b1") },
     { path: "/du-an/b2", label: t("nav.b2") },
+    { path: "/du-an/b3", label: t("nav.b3") },
   ];
   const admin = [
     state.isAdmin ? { path: "/quan-tri/nguoi-dung", label: t("nav.users") } : null,

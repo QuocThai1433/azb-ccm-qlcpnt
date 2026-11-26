@@ -56,4 +56,20 @@ B2 = {
     ("POST", f"{P}/plan/{{vid}}/import"): "import.plan",
 }
 
-EXTERNAL: dict = {**B0, **B1, **B2}
+B3 = {
+    ("POST", f"{P}/costs"): "cost.create",
+    ("POST", f"{P}/costs/verify"): "cost.verify",
+    ("PATCH", f"{P}/costs/{{line_id}}"): "cost.update",
+    ("POST", f"{P}/costs/{{line_id}}/remove"): "trash.delete",
+    ("POST", f"{P}/costs/{{line_id}}/adjust"): "cost.adjust",
+    ("PUT", f"{P}/cost-source-rules/{{root_id}}"): "b3.source_rule",
+    ("POST", f"{P}/stock-moves"): "stock.create",
+    ("PATCH", f"{P}/stock-moves/{{move_id}}"): "stock.update",
+    ("POST", f"{P}/stock-moves/{{move_id}}/remove"): "stock.remove",
+    ("POST", f"{P}/outputs"): "output.create",
+    ("POST", f"{P}/outputs/{{output_id}}/remove"): "output.remove",
+    ("POST", f"{P}/periods/{{k}}/close"): "period.close",
+    ("POST", f"{P}/costs/import"): "import.cost",
+}
+
+EXTERNAL: dict = {**B0, **B1, **B2, **B3}
