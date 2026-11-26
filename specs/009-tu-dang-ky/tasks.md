@@ -1,6 +1,6 @@
 # 009 – Danh sách việc: tự đăng ký, chờ Quản trị viên duyệt
 
-- Ngày lập: 26/11/2026 · Trạng thái: **đã duyệt 26/11/2026, làm xong, chờ nghiệm thu** (`nghiem-thu.md`) · Căn cứ: `spec.md`, `plan.md` (đã duyệt 26/11/2026)
+- Ngày lập: 26/11/2026 · Trạng thái: **đã duyệt, làm xong, nghiệm thu và gộp `main` ngày 26/11/2026** (`nghiem-thu.md`) · Căn cứ: `spec.md`, `plan.md` (đã duyệt 26/11/2026)
 - **Chỉ code theo danh sách này.** Cần làm việc nằm ngoài danh sách thì dừng, sửa tasks (và spec/plan nếu đổi hành vi) rồi mới làm.
 
 ## Cách làm chung

@@ -1,6 +1,6 @@
 # 009 – Tự đăng ký tài khoản, chờ Quản trị viên duyệt
 
-- Ngày lập: 26/11/2026 · Trạng thái: **đã duyệt 26/11/2026, đã làm xong, chờ nghiệm thu** · Phụ thuộc: 001
+- Ngày lập: 26/11/2026 · Trạng thái: **đã duyệt, làm xong, nghiệm thu và gộp `main` ngày 26/11/2026** · Phụ thuộc: 001
 - Lý do: lão đại (26/11/2026) thấy bất tiện khi chỉ Quản trị viên (QT) mới tạo được tài khoản; trang đăng nhập hiện không có lối nào cho người mới. Chọn kiểu "đăng ký rồi chờ duyệt" để vẫn giữ nguyên tắc phân quyền của 001 và 000 mục 6–7.
 - Sửa 001 mục 1 và mục 2: "Không có tự đăng ký" đổi thành "tự đăng ký chỉ tạo **yêu cầu**, không tạo quyền" (xem bên dưới).
 

@@ -1,6 +1,6 @@
 # 009 – Nghiệm thu: tự đăng ký, chờ Quản trị viên duyệt
 
-- Ngày lập: 26/11/2026 · Trạng thái: **chờ lão đại nghiệm thu** (chưa gộp `main`) · Nhánh: `claude/009-tu-dang-ky`
+- Ngày lập: 26/11/2026 · Trạng thái: **lão đại nghiệm thu và gộp `main` ngày 26/11/2026** · Nhánh: `claude/009-tu-dang-ky`
 - Kết quả chạy toàn bộ test: **154 test xanh** (115 của 001 và các test cũ, 39 mới: `tests/test_009_registration.py` 34 test, `tests/test_009_static_ui.py` 5 test; chạy `scripts\test.bat`).
 - Ba test quét của 001 được cập nhật vì có route mới: `test_every_api_requires_login` (thêm hai API đăng ký công khai vào danh sách công khai), `test_every_write_records_audit` (khai báo ba route ghi mới và chạy thử luồng đăng ký, duyệt, từ chối), `test_no_hard_delete_of_business_data` (cho phép `security/rate_limit.py` dọn bảng đếm kỹ thuật quá 24 giờ). Test giao diện của 001 đổi số trang HTML từ 3 lên 4.
 
