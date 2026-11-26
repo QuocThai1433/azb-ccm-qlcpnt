@@ -25,4 +25,16 @@ B0 = {
     ("POST", f"{P}/bid-estimates/import"): "import.bid",
 }
 
-EXTERNAL: dict = {**B0}
+B1 = {
+    ("POST", f"{P}/revs"): "rev.create",
+    ("PUT", f"{P}/revs/{{rev_id}}/lines"): "rev.line_create",
+    ("POST", f"{P}/revs/{{rev_id}}/lines/{{line_id}}/remove"): "rev.line_remove",
+    ("POST", f"{P}/revs/{{rev_id}}/submit"): "rev.submit",
+    ("POST", f"{P}/revs/{{rev_id}}/confirm"): "rev.dept_confirm",
+    ("POST", f"{P}/revs/{{rev_id}}/approve-pm"): "rev.approve_pm",
+    ("POST", f"{P}/revs/{{rev_id}}/approve-final"): "rev.approve_final",
+    ("POST", f"{P}/revs/{{rev_id}}/reject"): "rev.reject",
+    ("POST", f"{P}/revs/{{rev_id}}/import"): "import.rev",
+}
+
+EXTERNAL: dict = {**B0, **B1}

@@ -4,6 +4,7 @@ Mỗi lần thêm file mô hình mới, import nó ở đây rồi tạo migrati
 """
 from .audit import AuditLog  # noqa: F401
 from .b0 import (Attachment, BidEstimate, BoqLine, Contract, Handover, HandoverNote, ImportBatch)  # noqa: F401
+from .b1 import Rev, RevApproval, RevLine  # noqa: F401
 from .base import Base, BaseEntity, UTCDateTime  # noqa: F401
 from .cost_code import (CodeMapping, CostCodeTemplate, ProjectCodeDepartment, ProjectCostCode,  # noqa: F401
                         TemplateCodeDepartment)

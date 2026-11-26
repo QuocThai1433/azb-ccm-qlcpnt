@@ -37,6 +37,7 @@ const ROUTES = [
   { path: "/du-an/ma-chi-phi", load: () => import("./pages/cost-codes.js") },
   { path: "/du-an/anh-xa-ma", load: () => import("./pages/code-mappings.js") },
   { path: "/du-an/b0", load: () => import("./pages/b0.js") },
+  { path: "/du-an/b1", load: () => import("./pages/b1.js") },
 ];
 
 const $ = (id) => document.getElementById(id);
@@ -89,6 +90,7 @@ function navLinks() {
     { path: "/du-an/ma-chi-phi", label: t("nav.costCodes") },
     { path: "/du-an/anh-xa-ma", label: t("nav.codeMappings") },
     { path: "/du-an/b0", label: t("nav.b0") },
+    { path: "/du-an/b1", label: t("nav.b1") },
   ];
   const admin = [
     state.isAdmin ? { path: "/quan-tri/nguoi-dung", label: t("nav.users") } : null,
