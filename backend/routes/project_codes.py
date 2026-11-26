@@ -3,6 +3,7 @@ from fastapi import APIRouter, Depends, Query, Request
 from sqlalchemy.orm import Session
 
 from ..auth_deps import AuthContext, require_user
+from ..cost_codes import UNITS
 from ..deps import get_db
 from ..models import ProjectCostCode
 from ..permissions import PermittedContext, load_access, require_permission, require_project_visible
@@ -29,7 +30,7 @@ def list_codes(project_id: int, include_inactive: bool = Query(True), db: Sessio
                ctx: AuthContext = Depends(require_user)) -> dict:
     access = load_access(db, ctx.user)
     require_project_visible(db, access, project_id)
-    return {"items": view.tree_out(db, Model, project_id, access, include_inactive=include_inactive)}
+    return {"items": view.tree_out(db, Model, project_id, access, include_inactive=include_inactive), "units": list(UNITS)}
 
 
 @router.get("/projects/{project_id}/cost-codes/pickable")

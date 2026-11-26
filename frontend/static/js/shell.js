@@ -2,7 +2,7 @@
 import { api } from "./api.js";
 import { h, icon, mount } from "./dom.js";
 import { link, navigate, startRouter } from "./router.js";
-import { restoreProject, setProject, state, subscribe } from "./state.js";
+import { notify, restoreProject, setProject, state, subscribe } from "./state.js";
 import { t } from "./texts.js";
 import { modal } from "./ui/dialogs.js";
 import { initDates } from "./ui/datepicker.js";
@@ -18,6 +18,10 @@ const auditAccess = (loader) => async () => {
   if (!state.canViewAudit) throw new ApiError(403, {});
   return loader();
 };
+const catalogAccess = (loader) => async () => {
+  if (!state.canEditCatalog) throw new ApiError(403, {});
+  return loader();
+};
 
 const ROUTES = [
   { path: "/trang-chu", load: () => import("./pages/home.js") },
@@ -26,6 +30,11 @@ const ROUTES = [
   { path: "/quan-tri/nguoi-dung", load: adminOnly(() => import("./pages/users.js")) },
   { path: "/quan-tri/phong-ban", load: adminOnly(() => import("./pages/departments.js")) },
   { path: "/quan-tri/nhat-ky", load: auditAccess(() => import("./pages/audit.js")) },
+  { path: "/quan-tri/danh-muc-ma", load: catalogAccess(() => import("./pages/catalog.js")) },
+  { path: "/du-an", load: () => import("./pages/projects.js") },
+  { path: "/du-an/thong-tin", load: () => import("./pages/project-info.js") },
+  { path: "/du-an/ma-chi-phi", load: () => import("./pages/cost-codes.js") },
+  { path: "/du-an/anh-xa-ma", load: () => import("./pages/code-mappings.js") },
 ];
 
 const $ = (id) => document.getElementById(id);
@@ -68,33 +77,43 @@ function renderTopbar() {
 function navLinks() {
   const items = [
     { path: "/trang-chu", label: t("nav.home") },
+    { path: "/du-an", label: t("nav.projects") },
     { path: "/viec-cho", label: t("nav.inbox"), count: true },
     { path: "/thung-rac", label: t("nav.trash") },
+  ];
+  // Nhóm "Dự án đang chọn": thông tin, mã chi phí, ánh xạ mã (cần có dự án để chọn).
+  const project = [
+    { path: "/du-an/thong-tin", label: t("nav.projectInfo") },
+    { path: "/du-an/ma-chi-phi", label: t("nav.costCodes") },
+    { path: "/du-an/anh-xa-ma", label: t("nav.codeMappings") },
   ];
   const admin = [
     state.isAdmin ? { path: "/quan-tri/nguoi-dung", label: t("nav.users") } : null,
     state.isAdmin ? { path: "/quan-tri/phong-ban", label: t("nav.departments") } : null,
+    state.canEditCatalog ? { path: "/quan-tri/danh-muc-ma", label: t("nav.catalog") } : null,
     state.canViewAudit ? { path: "/quan-tri/nhat-ky", label: t("nav.audit") } : null,
   ].filter(Boolean);
-  return { items, admin };
+  return { items, project, admin };
+}
+
+/** Một nhóm menu xổ xuống (dùng cho "Dự án đang chọn" và "Quản trị"). */
+function navGroup(label, links) {
+  const sub = h("div", { class: "nav-sub", hidden: true }, ...links.map((i) => h("a", { href: link(i.path), dataset: { path: i.path } }, i.label)));
+  const toggle = h("button", { type: "button", class: "nav-link", "aria-expanded": "false", "aria-haspopup": "true" }, label, icon("chevron", 14));
+  toggle.addEventListener("click", () => { sub.hidden = !sub.hidden; toggle.setAttribute("aria-expanded", String(!sub.hidden)); });
+  sub.addEventListener("click", () => { sub.hidden = true; toggle.setAttribute("aria-expanded", "false"); $("nav").classList.remove("is-open"); });
+  closeOnOutside(toggle, sub);
+  return h("div", { class: "nav-group" }, toggle, sub);
 }
 
 function renderNavbar() {
-  const { items, admin } = navLinks();
+  const { items, project, admin } = navLinks();
   const countBadge = h("span", { class: "nav-count", hidden: true });
   const links = items.map((i) => h("a", { class: "nav-link", href: link(i.path), dataset: { path: i.path } }, i.label, i.count ? countBadge : null));
 
-  let group = null;
-  if (admin.length) {
-    const sub = h("div", { class: "nav-sub", hidden: true }, ...admin.map((i) => h("a", { href: link(i.path), dataset: { path: i.path } }, i.label)));
-    const toggle = h("button", { type: "button", class: "nav-link", "aria-expanded": "false", "aria-haspopup": "true" }, t("nav.admin"), icon("chevron", 14));
-    toggle.addEventListener("click", () => { sub.hidden = !sub.hidden; toggle.setAttribute("aria-expanded", String(!sub.hidden)); });
-    sub.addEventListener("click", () => { sub.hidden = true; toggle.setAttribute("aria-expanded", "false"); $("nav").classList.remove("is-open"); });
-    closeOnOutside(toggle, sub);
-    group = h("div", { class: "nav-group" }, toggle, sub);
-  }
+  const groups = [navGroup(t("nav.currentProject"), project), admin.length ? navGroup(t("nav.admin"), admin) : null];
 
-  const nav = h("nav", { class: "nav", id: "nav", "aria-label": t("app.short") }, ...links, group);
+  const nav = h("nav", { class: "nav", id: "nav", "aria-label": t("app.short") }, ...links, ...groups);
   const toggleBtn = h("button", { type: "button", class: "menu-toggle", "aria-label": t("nav.menu"), "aria-controls": "nav", "aria-expanded": "false" }, "☰");
   toggleBtn.addEventListener("click", () => { const open = nav.classList.toggle("is-open"); toggleBtn.setAttribute("aria-expanded", String(open)); });
   nav.addEventListener("click", (e) => { if (e.target.closest("a")) nav.classList.remove("is-open"); });
@@ -117,8 +136,9 @@ function markActive(path) {
   document.querySelectorAll("#nav a[data-path], .nav-sub a[data-path]").forEach((a) => {
     if (a.dataset.path === path) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
   });
-  const group = document.querySelector(".nav-group > .nav-link");
-  group?.classList.toggle("is-active", !!document.querySelector(".nav-sub a[aria-current='page']"));
+  document.querySelectorAll(".nav-group").forEach((group) => {
+    group.querySelector(".nav-link")?.classList.toggle("is-active", !!group.querySelector(".nav-sub a[aria-current='page']"));
+  });
 }
 
 // ---------- thanh dự án + bước B0–B7 ----------
@@ -169,8 +189,12 @@ export async function boot() {
   state.csrf = me.csrf_token;
   state.isAdmin = me.is_admin;
   state.canViewAudit = me.can_view_audit;
+  state.canEditCatalog = !!me.can_edit_catalog;
   try { state.projects = (await api.get("/projects", { page_size: 200 })).items; } catch { state.projects = []; }
   restoreProject();
+  // Địa chỉ có ?project=ID (ví dụ bấm từ việc chờ tôi) thì mở thẳng dự án đó nếu người này thấy được.
+  const wantedProject = Number(new URLSearchParams(window.location.search).get("project")) || null;
+  if (wantedProject && state.projects.some((p) => p.id === wantedProject)) setProject(wantedProject);
   try { state.inboxCount = (await api.get("/inbox/count")).count; } catch { state.inboxCount = 0; }
 
   renderTopbar();
@@ -187,9 +211,23 @@ export async function boot() {
   });
 
   let lastProject = state.projectId;
-  const router = startRouter($("view"), ROUTES, { onRoute: ({ path }) => markActive(path) });
+  const router = startRouter($("view"), ROUTES, {
+    onRoute: ({ path, query }) => {
+      markActive(path);
+      // Địa chỉ có ?project=ID (ví dụ từ việc chờ tôi) thì chuyển sang dự án đó nếu người này thấy được.
+      const wanted = Number(query?.project) || null;
+      if (wanted && wanted !== state.projectId && state.projects.some((p) => p.id === wanted)) setProject(wanted);
+    },
+  });
+  // Trang tạo hoặc sửa dự án báo "danh sách dự án đã đổi": đọc lại và vẽ lại thanh dự án.
+  window.addEventListener("ccm:projects-changed", async () => {
+    try { state.projects = (await api.get("/projects", { page_size: 200 })).items; } catch { return; }
+    if (!state.projects.some((p) => p.id === state.projectId)) restoreProject();
+    renderProjectbar();
+    notify();
+  });
   subscribe(() => {
-    if (state.projectId !== lastProject) { lastProject = state.projectId; router.reload(); }
+    if (state.projectId !== lastProject) { lastProject = state.projectId; renderProjectbar(); router.reload(); }   // vẽ lại để ô chọn dự án khớp dự án mới (đổi từ danh sách hay từ ?project=)
   });
   if (window.location.pathname === "/") navigate("/trang-chu", { replace: true });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") $("nav")?.classList.remove("is-open"); });

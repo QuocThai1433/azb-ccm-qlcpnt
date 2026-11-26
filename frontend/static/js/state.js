@@ -8,6 +8,7 @@ export const state = {
   csrf: null,        // mã CSRF của phiên, gửi kèm mọi yêu cầu ghi
   isAdmin: false,    // có vai trò quản trị hệ thống
   canViewAudit: false,
+  canEditCatalog: false,   // sửa danh mục mã chuẩn (QT, TP/NV của P.CCM)
   inboxCount: 0,
   projects: [],      // dự án người này thấy
   projectId: null,   // dự án đang chọn ở thanh dự án

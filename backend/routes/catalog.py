@@ -3,6 +3,7 @@ from fastapi import APIRouter, Depends, Query, Request
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
+from ..cost_codes import UNITS
 from ..deps import get_db
 from ..errors import AppError
 from ..models import CostCodeTemplate
@@ -66,7 +67,7 @@ def _node(db: Session, node_id: int) -> dict:
 @router.get("/cost-code-catalog")
 def list_catalog(include_inactive: bool = Query(True), db: Session = Depends(get_db),
                  ctx: PermittedContext = Depends(editor)) -> dict:
-    return {"items": view.tree_out(db, Model, include_inactive=include_inactive)}
+    return {"items": view.tree_out(db, Model, include_inactive=include_inactive), "units": list(UNITS)}
 
 
 @router.post("/cost-code-catalog")

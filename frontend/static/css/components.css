@@ -207,3 +207,52 @@ dialog.cb-dlg::backdrop { background: rgba(10, 25, 45, 0.5); }
   .cb-toasts { left: var(--s3); right: var(--s3); bottom: var(--s3); width: auto; }
   .cb-table th, .cb-table td { padding: var(--s3); }
 }
+
+/* ===== Cây mã chi phí và nhập Excel (spec 002) ===== */
+.h3 { font-size: var(--fs-lg); font-weight: 700; color: var(--azb-primary); margin: 0; }
+.cb-fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+.cb-fieldset > legend { padding: 0; margin-bottom: 6px; }
+.warn-text { color: var(--warn-text); }
+.warn-box { display: flex; gap: var(--s3); align-items: flex-start; background: var(--warn-bg); color: var(--warn-text); border: 1px solid var(--warn); border-radius: var(--radius); padding: var(--s3) var(--s4); }
+.warn-box .title { font-weight: 700; margin: 0; }
+.warn-box .hint { margin: 2px 0 0; }
+.plain-list { margin: 0; padding-left: 1.1em; }
+.import-errors { max-height: 280px; overflow: auto; }
+.import-ok { color: var(--ok-text); font-weight: 500; margin: 0; }
+
+.code-split { display: grid; grid-template-columns: minmax(280px, 5fr) minmax(0, 6fr); gap: var(--s4); align-items: start; }
+.code-tree-panel { padding: var(--s2); max-height: 70vh; overflow: auto; min-width: 0; }
+.code-detail { min-width: 0; }
+.tree { display: flex; flex-direction: column; }
+.tree-row { display: flex; gap: var(--s2); align-items: flex-start; min-height: 36px; padding: 6px var(--s2); border: 1px solid transparent; border-radius: var(--radius); cursor: pointer; }
+.tree-row:hover { background: var(--brand-soft); }
+.tree-row:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.tree-row.is-selected { background: var(--brand-soft); border-color: var(--brand-200); }
+.tree-row.is-context { color: var(--text-2); font-style: italic; }
+.tree-row.is-inactive .tree-main { color: var(--text-2); }
+.tree-row.lv2 { padding-left: calc(var(--s2) + 20px); }
+.tree-row.lv3 { padding-left: calc(var(--s2) + 40px); }
+.tree-row.lv4 { padding-left: calc(var(--s2) + 60px); }
+.tree-caret { width: 16px; flex: none; text-align: center; color: var(--text-2); user-select: none; }
+.tree-main { display: flex; flex-wrap: wrap; gap: 2px var(--s2); align-items: baseline; min-width: 0; }
+.tree-code { font-weight: 700; font-variant-numeric: tabular-nums; }
+.tree-name { overflow-wrap: anywhere; }
+.tree-badges { display: inline-flex; gap: var(--s1); flex-wrap: wrap; }
+.tree-tag { font-size: var(--fs-xs); }
+.tree-path { display: none; width: 100%; font-size: var(--fs-xs); color: var(--text-2); }
+.kv { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--s2) var(--s4); margin: 0; }
+.kv dt { color: var(--text-2); font-size: var(--fs-sm); }
+.kv dd { margin: 0; overflow-wrap: anywhere; }
+
+@media (max-width: 768px) {
+  .code-split { grid-template-columns: minmax(0, 1fr); }
+  .code-tree-panel { max-height: 55vh; }
+  .tree-row { min-height: var(--tap-h); align-items: center; }
+  /* Khổ hẹp: cấp 3 và 4 không thụt thêm, thay bằng đường dẫn ở dòng phụ để khỏi tràn ngang. */
+  .tree-row.lv2, .tree-row.lv3, .tree-row.lv4 { padding-left: calc(var(--s2) + 18px); }
+  .tree-row.lv3 .tree-path, .tree-row.lv4 .tree-path { display: block; }
+}
+@media (max-width: 480px) {
+  .kv { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .kv dd { margin-bottom: var(--s2); }
+}
