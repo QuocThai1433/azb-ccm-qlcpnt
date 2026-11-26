@@ -1,4 +1,4 @@
-﻿# CCM – Quản lý chi phí nhà thầu
+# CCM – Quản lý chi phí nhà thầu
 
 > Biết trước sẽ tiêu bao nhiêu – biết ngay đang tiêu bao nhiêu – cảnh báo sớm khi sắp lỗ.
 
@@ -15,7 +15,7 @@ Phần mềm giúp nhà thầu theo dõi chi phí công trình từ lúc nhận 
 | B6 | Lệch nhỏ → điều chỉnh kế hoạch chi tiết (quay về B2) |
 | B7 | Đóng dự án & quyết toán |
 
-**Trạng thái (26/11/2026):** đặc tả đợt 1 đã duyệt (`specs/`). Spec 001 (nền tảng) đã làm xong, đã nghiệm thu và gộp vào `main`: đăng nhập, đổi mật khẩu, phân quyền, quản lý người dùng, phòng ban và vai trò, nhật ký, thùng rác, việc chờ tôi, kèm giao diện theo azb.vn và bộ hướng dẫn. Spec 009 (tự đăng ký, chờ Quản trị viên duyệt) đã làm xong, đã nghiệm thu và gộp vào `main`. Chưa có chức năng nghiệp vụ nào (dự án, ngân sách…); đó là việc của spec 002 trở đi. Đợt 1 gồm nền tảng, B0 đến B4 và B6 tối giản.
+**Trạng thái (26/11/2026):** đặc tả đợt 1 đã duyệt (`specs/`). Spec 001 (nền tảng) và spec 009 (tự đăng ký, chờ Quản trị viên duyệt) đã gộp vào `main`. **Spec 002 đã gộp vào `main`**: tạo và sửa dự án, danh mục mã chi phí chuẩn, cây mã 4 cấp của từng dự án, ánh xạ mã nguồn khác và nhập từ Excel. Hợp đồng, ngân sách, kế hoạch, thực tế là việc của spec 003 trở đi. Đợt 1 gồm nền tảng, B0 đến B4 và B6 tối giản.
 Xem sơ đồ: mở `docs/so-do-ccm.html` bằng trình duyệt, hoặc đọc `docs/so-do-nguoi-dung.md`.
 
 ## Cài đặt và chạy (Windows, PowerShell)
@@ -43,8 +43,10 @@ Cấu hình (cổng, thời hạn phiên, số lần sai mật khẩu…) đặt
 | Quản trị viên (người dùng, phòng ban, vai trò, nhật ký) | `02-quan-tri-nguoi-dung.md` |
 | Người quản lý máy chủ (cài đặt, sao lưu, cập nhật, sự cố) | `03-cai-dat-may-chu.md` |
 | Lập trình viên (cách thêm quyền, bảng, trang…) | `04-lap-trinh-vien.md` |
+| QT, PM/SM, QS, P.CCM (dự án, cây mã chi phí, ánh xạ mã) | `05-du-an-va-ma-chi-phi.md` |
+| QT, QS, P.CCM (nhập cây mã và ánh xạ từ Excel; cột tạm) | `06-nhap-excel-ma-chi-phi.md` |
 
-Kết quả kiểm: `specs/001-nen-tang/nghiem-thu.md` (đối chiếu tiêu chí), `docs/ra-soat-001.md` (trợ năng, bảo mật), `docs/kiem-tra-375px.md` (khổ điện thoại).
+Kết quả kiểm: `specs/001-nen-tang/nghiem-thu.md` và `specs/002-du-an-ma-chi-phi/nghiem-thu.md` (đối chiếu tiêu chí), `docs/ra-soat-001.md` và `docs/ra-soat-002.md` (trợ năng, bảo mật), `docs/kiem-tra-375px.md` (khổ điện thoại).
 
 ## Cho người đóng góp mã
 Làm theo `specs/README.md`: spec → plan → tasks → code, mỗi bước chờ duyệt. Quy ước và cấu trúc thư mục ở `CLAUDE.md`.

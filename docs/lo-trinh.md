@@ -4,7 +4,7 @@ Cập nhật: 23/11/2026.
 
 ## Các giai đoạn
 1. **Giai đoạn 0 – Chốt nghiệp vụ** *(gần xong, 26/11/2026)*: team đã điền mã code, chuỗi duyệt, kỳ 2 tuần, nguồn Bravo + Excel; đặc tả đợt 1 đã viết trong `specs/`, chờ lão đại duyệt.
-2. **Giai đoạn 1 – Đợt 1** (spec 001–008): nền tảng, dự án và mã chi phí, B0 → B4, và **B6 tối giản** (lão đại đưa vào ngày 26/11/2026).
+2. **Giai đoạn 1 – Đợt 1** (spec 001–008): nền tảng, dự án và mã chi phí, B0 → B4, và **B6 tối giản** (lão đại đưa vào ngày 26/11/2026). **Spec 001 đã xong và gộp `main`; spec 002 (dự án, cây mã chi phí, ánh xạ, nhập Excel) đã làm xong, chờ nghiệm thu** (26/11/2026).
 3. **Giai đoạn 2 – Vòng lặp**: B5 (Rev02, VO, phiếu thay đổi ngân sách), EVM/EAC (EV, CPI, SPI), thông báo email/Zalo. B6 bản tối giản đã nằm ở giai đoạn 1.
 4. **Giai đoạn 3 – Đóng**: B7 quyết toán, báo cáo lãi/lỗ, bài học kinh nghiệm, dashboard Ban GĐ.
 

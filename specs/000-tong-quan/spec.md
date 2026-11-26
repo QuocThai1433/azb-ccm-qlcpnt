@@ -91,7 +91,9 @@ Người dùng có thể có nhiều vai trò ở các dự án khác nhau. Quy�
 | Quản lý người dùng, phòng ban, vai trò | QT |
 | Tạo dự án, gán PM/SM | QT |
 | Sửa thông tin dự án, ngưỡng, kỳ | QT, PM/SM |
-| Sửa cây mã chi phí, ánh xạ mã | QT, QS, TP/NV của P.CCM |
+| Sửa danh mục mã chuẩn của công ty | QT, TP/NV của P.CCM |
+| Sửa cây mã chi phí của dự án, ánh xạ mã | QT, QS, TP/NV của P.CCM |
+| Xem cây mã của dự án | Mọi người có vai trò ở dự án: QT, QS, PM/SM, CHT, TGĐ, DT, KT, MH, người P.CCM thấy toàn bộ (chỉ tên mã); TP/NV/CT khác chỉ thấy code của phòng mình |
 | B0: nhập hợp đồng, BOQ, dự toán dự thầu, gửi bàn giao | DT |
 | B0: nhận bàn giao hoặc trả lại | PM/SM |
 | B1: lập Rev, gửi lấy ý kiến | QS |
@@ -220,3 +222,5 @@ Giá trị "Mặc định" là điều em sẽ làm nếu lão đại chưa tr�
 | Q14 | Cho phép Tổng GĐ xem tổng quan nhiều dự án trên một trang? | Có, trang "Trang chủ" gom cảnh báo mọi dự án được xem | 007 |
 | Q15 | Với các code ngoài 30 (nhân công, máy, thầu phụ, chung…), nguồn chính tính chi phí là Bravo hay Excel công trường? Nguồn còn lại chỉ để đối chiếu | Bravo là nguồn chính, Excel công trường để đối chiếu; code 30 tính theo phiếu xuất kho | 006, 007 |
 | Q16 | Ngưỡng ⑤/⑥ và NCR tính ở code cấp 1 hay sâu hơn? | Cấp 1 (10–80); cấp dưới chỉ hiển thị mức, không mở NCR | 007 |
+| Q17 | DT, KT, MH không thuộc phòng nào: có thấy toàn bộ cây mã không? | Có, chỉ thấy tên mã; số liệu vẫn theo quyền riêng. **Đã duyệt 26/11/2026** | 002 |
+| Q18 | Danh sách nguồn ánh xạ và đơn vị tính ban đầu | Nguồn: Bravo, Excel công trường, mã cũ, khác. Đơn vị: m, m2, m3, kg, tấn, cái, bộ, ca, giờ, công, tháng, trọn gói. Đã duyệt kèm plan 26/11/2026, thêm bớt được | 002 |

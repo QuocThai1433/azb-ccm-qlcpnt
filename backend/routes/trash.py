@@ -6,7 +6,7 @@ from ..auth_deps import AuthContext, require_user
 from ..deps import get_db
 from ..errors import AppError
 from ..pagination import PageParams, page_params
-from ..permissions import load_access, require_project_visible
+from ..permissions import can, load_access, require_project_visible
 from ..services import trash as svc
 
 router = APIRouter()
@@ -16,11 +16,11 @@ router = APIRouter()
 def list_trash(project_id: int | None = None, q: str | None = Query(None, max_length=100),
                params: PageParams = Depends(page_params), db: Session = Depends(get_db),
                ctx: AuthContext = Depends(require_user)) -> dict:
-    """Theo dự án (người dùng phải thấy dự án đó). Không chọn dự án thì chỉ QT xem được."""
+    """Theo dự án (người dùng phải thấy dự án đó). Không chọn dự án thì chỉ QT và người sửa danh mục chuẩn xem được."""
     access = load_access(db, ctx.user)
     if project_id is not None:
         require_project_visible(db, access, project_id)
-    elif not access.is_admin:
+    elif not (access.is_admin or can(access, "catalog.edit")):   # người sửa danh mục chuẩn xem được mục chuẩn đã xoá
         raise AppError.from_key("project_needed", status=422, fields={"project_id": "Chọn dự án."})
     items, total = svc.list_trash(db, access, params, project_id, q)
     return {"items": items, "total": total, "page": params.page, "page_size": params.page_size}

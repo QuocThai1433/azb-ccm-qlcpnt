@@ -34,7 +34,8 @@ PERMISSIONS: dict[str, Permission] = {
     "users.manage": _p(R.QT, scope="system"),            # quản lý người dùng, phòng ban, vai trò
     "projects.create": _p(R.QT, scope="system"),
     "projects.edit": _p(R.QT, R.PM),                     # sửa thông tin dự án, ngưỡng, kỳ
-    "codes.edit": _p(R.QT, R.QS, ccm_only=(R.TP, R.NV)),  # sửa cây mã chi phí, ánh xạ mã
+    "catalog.edit": _p(R.QT, scope="system", ccm_only=(R.TP, R.NV)),  # sửa danh mục mã chuẩn của công ty (không gồm QS)
+    "codes.edit": _p(R.QT, R.QS, ccm_only=(R.TP, R.NV)),  # sửa cây mã chi phí của dự án, ánh xạ mã
     "b0.edit": _p(R.DT),                                 # nhập hồ sơ hợp đồng, gửi bàn giao
     "b0.accept": _p(R.PM),                               # nhận hoặc trả lại bàn giao
     "b1.draft": _p(R.QS),                                # lập Rev, gửi lấy ý kiến
@@ -124,6 +125,10 @@ def can(access: Access, action: str, project_id: int | None = None) -> bool:
     perm = PERMISSIONS[action]
     if perm.scope == "system":
         roles = access.system_roles
+        if perm.ccm_only_roles and access.in_ccm:
+            # Quyền toàn hệ thống dành cho TP/NV của P.CCM: vai trò TP/NV là vai trò theo dự án, nên chỉ cần có
+            # vai trò đó ở **ít nhất một** dự án (catalog.edit, spec 002 A3).
+            roles = roles | frozenset().union(*access.project_roles.values()) if access.project_roles else roles
     else:
         if project_id is None:
             raise ValueError(f"Hành động '{action}' thuộc phạm vi dự án, cần truyền project_id.")
@@ -134,9 +139,13 @@ def can(access: Access, action: str, project_id: int | None = None) -> bool:
 
 
 def get_scope(access: Access, project_id: int) -> Scope:
-    """`all_codes` đúng nếu thấy mọi code: QT, QS, PM/SM, CHT, TGĐ, hoặc người thuộc phòng CCM."""
+    """`all_codes` đúng nếu thấy mọi code: QT, QS, PM/SM, CHT, TGĐ, DT, KT, MH, hoặc người thuộc phòng CCM.
+
+    DT, KT, MH không thuộc phòng nào nhưng cần chọn mã khi nhập hợp đồng và chi phí, nên thấy cả cây (chỉ tên mã;
+    số liệu vẫn theo quyền riêng). CT, TP, NV chỉ thấy code của phòng mình (spec 000 mục 7, Q17 duyệt 26/11/2026).
+    """
     roles = access.roles_in(project_id)
-    all_codes = bool(roles & {R.QT, R.QS, R.PM, R.CHT, R.TGD}) or access.in_ccm
+    all_codes = bool(roles & {R.QT, R.QS, R.PM, R.CHT, R.TGD, R.DT, R.KT, R.MH}) or access.in_ccm
     return Scope(roles=roles, department_ids=access.department_ids, all_codes=all_codes)
 
 

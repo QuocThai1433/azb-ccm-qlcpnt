@@ -140,6 +140,30 @@ AUDITED_WRITES = {
     ("POST", "/api/departments"): "department.create",
     ("PATCH", "/api/departments/{dept_id}"): "department.update",
     ("POST", "/api/trash/{type_name}/{obj_id}/restore"): "trash.restore",
+    # spec 002: dự án
+    ("POST", "/api/projects"): "project.create",
+    ("PATCH", "/api/projects/{project_id}"): "project.update",
+    ("POST", "/api/projects/{project_id}/pm"): "project.set_pm",
+    # spec 002: danh mục mã chuẩn và cây mã dự án
+    ("POST", "/api/cost-code-catalog"): "catalog_code.create",
+    ("PATCH", "/api/cost-code-catalog/{node_id}"): "catalog_code.update",
+    ("POST", "/api/cost-code-catalog/{node_id}/deactivate"): "catalog_code.deactivate",
+    ("POST", "/api/cost-code-catalog/{node_id}/activate"): "catalog_code.activate",
+    ("POST", "/api/cost-code-catalog/{node_id}/trash"): "trash.delete",
+    ("PUT", "/api/cost-code-catalog/{node_id}/departments"): "catalog_code.departments",
+    ("POST", "/api/projects/{project_id}/cost-codes"): "project_code.create",
+    ("PATCH", "/api/projects/{project_id}/cost-codes/{node_id}"): "project_code.update",
+    ("POST", "/api/projects/{project_id}/cost-codes/{node_id}/deactivate"): "project_code.deactivate",
+    ("POST", "/api/projects/{project_id}/cost-codes/{node_id}/activate"): "project_code.activate",
+    ("POST", "/api/projects/{project_id}/cost-codes/{node_id}/trash"): "trash.delete",
+    ("PUT", "/api/projects/{project_id}/cost-codes/{node_id}/departments"): "project_code.departments",
+    # spec 002: ánh xạ mã và nhập Excel
+    ("POST", "/api/projects/{project_id}/code-mappings"): "code_mapping.create",
+    ("PATCH", "/api/projects/{project_id}/code-mappings/{mapping_id}"): "code_mapping.update",
+    ("POST", "/api/projects/{project_id}/code-mappings/{mapping_id}/remove"): "code_mapping.remove",
+    ("POST", "/api/cost-code-catalog/import"): "import.cost_tree",
+    ("POST", "/api/projects/{project_id}/cost-codes/import"): "import.cost_tree",
+    ("POST", "/api/projects/{project_id}/code-mappings/import"): "import.mappings",
 }
 
 
@@ -162,6 +186,48 @@ def test_every_write_records_audit(app, client, make_user, make_project, grant, 
     c.post(f"/api/users/{uid}/roles/{role['user']['roles'][0]['id']}/revoke", headers=c.csrf)
     dept = c.post("/api/departments", headers=c.csrf, json={"code": "MOI", "name": "Phong moi"}).json()["department"]
     c.patch(f"/api/departments/{dept['id']}", headers=c.csrf, json={"name": "Phong moi 2"})
+    proj = c.post("/api/projects", headers=c.csrf, json={"code": "AUD-1", "name": "Du an nhat ky"}).json()["project"]
+    c.patch(f"/api/projects/{proj['id']}", headers=c.csrf, json={"name": "Du an nhat ky 2"})
+    c.post(f"/api/projects/{proj['id']}/pm", headers=c.csrf, json={"user_id": uid})
+    cat = c.post("/api/cost-code-catalog", headers=c.csrf, json={"code": "91", "name": "Chuan moi", "allow_out_of_range": True}).json()["node"]
+    c.patch(f"/api/cost-code-catalog/{cat['id']}", headers=c.csrf, json={"name": "Chuan moi 2"})
+    c.post(f"/api/cost-code-catalog/{cat['id']}/deactivate", headers=c.csrf, json={})
+    c.post(f"/api/cost-code-catalog/{cat['id']}/activate", headers=c.csrf, json={})
+    c.put(f"/api/cost-code-catalog/{cat['id']}/departments", headers=c.csrf, json={"department_ids": []})
+    assert c.post(f"/api/cost-code-catalog/{cat['id']}/trash", headers=c.csrf, json={"reason": "thu"}).status_code == 200
+    base = f"/api/projects/{proj['id']}/cost-codes"
+    root30 = next(n["id"] for n in c.get(base).json()["items"] if n["code"] == "30")
+    node = c.post(base, headers=c.csrf, json={"parent_id": root30, "code": "30.01", "name": "Xi mang"}).json()["node"]
+    c.patch(f"{base}/{node['id']}", headers=c.csrf, json={"name": "Xi mang PC40"})
+    c.post(f"{base}/{node['id']}/deactivate", headers=c.csrf, json={})
+    c.post(f"{base}/{node['id']}/activate", headers=c.csrf, json={})
+    c.put(f"{base}/{node['id']}/departments", headers=c.csrf, json={"department_ids": []})
+    assert c.post(f"{base}/{node['id']}/trash", headers=c.csrf, json={}).status_code == 200
+    mp = c.post(f"/api/projects/{proj['id']}/code-mappings", headers=c.csrf,
+                json={"source": "BRAVO", "source_code": "AUD1", "project_code_id": root30}).json()["mapping"]
+    c.patch(f"/api/projects/{proj['id']}/code-mappings/{mp['id']}", headers=c.csrf, json={"source_code": "AUD2"})
+    assert c.post(f"/api/projects/{proj['id']}/code-mappings/{mp['id']}/remove", headers=c.csrf).status_code == 200
+
+    def excel_import(url, rows, head):
+        from io import BytesIO
+
+        from openpyxl import Workbook
+        wb = Workbook()
+        wb.active.append(head)
+        for r in rows:
+            wb.active.append(list(r))
+        buf = BytesIO()
+        wb.save(buf)
+        data = buf.getvalue()
+        files = {"file": ("nhat-ky.xlsx", data, "application/octet-stream")}
+        sha = c.post(url, headers=c.csrf, files=files, data={"mode": "preview"}).json()["sha256"]
+        files = {"file": ("nhat-ky.xlsx", data, "application/octet-stream")}
+        assert c.post(url, headers=c.csrf, files=files, data={"mode": "commit", "expected_sha256": sha}).status_code == 200
+
+    tree_head = ["Mã", "Tên", "Mã cha", "Đơn vị tính", "Phòng"]
+    excel_import("/api/cost-code-catalog/import", [("30.88", "Nhap", "30", "", "")], tree_head)
+    excel_import(f"{base}/import", [("30.88", "Nhap", "30", "", "")], tree_head)
+    excel_import(f"/api/projects/{proj['id']}/code-mappings/import", [("Bravo", "AUD9", "30")], ["Nguồn", "Mã nguồn", "Mã chi phí của dự án"])
     w = make_widget(project_id=p1, deleted_by=admin)
     assert c.post(f"/api/trash/widget/{w}/restore", headers=c.csrf).status_code == 200
 

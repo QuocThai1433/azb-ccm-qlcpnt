@@ -67,6 +67,8 @@ Cách gán: chọn **vai trò** (ô bắt đầu trống để tránh bấm nh�
 - Gán **Quản trị hệ thống** phải qua một hộp xác nhận, vì đó là quyền cao nhất.
 - **Gỡ** một vai trò: bấm **Gỡ** rồi xác nhận. Người đó mất quyền **ngay ở thao tác kế tiếp**, kể cả đang đăng nhập; bạn có thể gán lại sau.
 - Một người có thể có nhiều vai trò, ở nhiều dự án. Gán trùng cùng vai trò cùng dự án bị từ chối.
+- **PM/SM của dự án** gán được ở **hai nơi**: ở trang này (gán vai trò PM/SM cho một dự án), hoặc khi **tạo dự án / sửa thông tin dự án** (chọn "PM/SM phụ trách"; hệ thống tự gán luôn vai trò PM/SM ở dự án đó). Đổi "PM/SM phụ trách" sang người khác **không tự gỡ** vai trò của PM/SM cũ (có thể người đó vẫn cần quyền duyệt). Muốn gỡ, vào trang này bấm **Gỡ**.
+- Vai trò DT (dự thầu), KT (kế toán), MH (mua hàng) thấy **toàn bộ cây mã chi phí** của dự án (chỉ tên mã). CT, trưởng phòng và nhân viên phòng ban chỉ thấy code của **phòng mình**; người thuộc phòng CCM thấy tất cả.
 
 > Danh sách dự án để gán sẽ có khi spec 002 (tạo dự án) hoàn thành. Hiện dự án chỉ được tạo trực tiếp trong cơ sở dữ liệu khi thử nghiệm.
 

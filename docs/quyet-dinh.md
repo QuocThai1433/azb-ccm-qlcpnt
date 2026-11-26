@@ -52,5 +52,30 @@ Duyệt `specs/001-nen-tang/plan.md`, gồm băm mật khẩu bằng scrypt chu�
 | (26/11/2026) Thêm spec 009: tự đăng ký tài khoản, chờ QT duyệt (chưa có vai trò, email đúng tên miền công ty); sửa 001 mục 2 "không có tự đăng ký" | Lão đại thấy chỉ QT tạo tài khoản là bất tiện; chọn kiểu "đăng ký rồi chờ duyệt" để giữ phân quyền | Lão đại (duyệt 26/11/2026) |
 | (26/11/2026) Plan 009: yêu cầu đăng ký ở bảng riêng `registration_requests` (chưa tạo `users` tới khi duyệt); phản hồi trung tính khi email đã có; giới hạn 5 lần/giờ theo IP; yêu cầu bị từ chối không tự đăng ký lại | Không đường nào để tài khoản chưa duyệt vào hệ thống, không lộ email nào có trong hệ thống, chống nộp hàng loạt | Em (plan duyệt 26/11/2026) |
 
+## 26/11/2026: lão đại duyệt plan 002
+Duyệt `specs/002-du-an-ma-chi-phi/plan.md` cùng sáu điểm sửa spec. Đã sửa `specs/002-du-an-ma-chi-phi/spec.md` và `specs/000-tong-quan/spec.md` trước khi viết `tasks.md`.
+| Quyết định | Lý do | Ai quyết |
+|---|---|---|
+| A1: nút danh mục chuẩn có **phòng phụ trách mặc định**, sao sang dự án khi tạo | Spec nói mỗi nút dự án gắn phòng nhưng không nói gắn từ đâu; không có mặc định thì mỗi dự án phải gắn tay hàng chục code | Lão đại duyệt |
+| A2/Q17: **DT, KT, MH thấy toàn bộ cây mã** (chỉ tên mã); CT, TP, NV chỉ thấy code của phòng mình | Họ không thuộc phòng nào nên nếu không sẽ thấy cây rỗng, không nhập được hợp đồng và chi phí. Cần đổi `get_scope()` của 001 | Lão đại duyệt |
+| A3: quyền sửa **danh mục chuẩn** (QT, TP/NV của P.CCM) tách khỏi **cây mã dự án và ánh xạ** (QT, QS, TP/NV của P.CCM); thêm hàng "Xem cây mã của dự án" ở bảng quyền 000 mục 7 | Spec 002 đã nói hai mức khác nhau, bảng quyền chỉ có một hàng | Lão đại duyệt |
+| A4: cột Excel là **cột tạm** cho tới khi có file mẫu (Q4); máy chủ tự sinh tệp mẫu | Không đoán cột của công ty; đổi cột chỉ sửa một bảng khai | Lão đại duyệt |
+| A5: thêm TC13–TC18 vào spec 002 | Giới hạn tệp, đặt PM/SM, ngừng dùng nhánh, chuyển nút, thùng rác, quyền danh mục cần tiêu chí đo được | Lão đại duyệt |
+| A6/Q12: mã dự án chữ hoa, `A-Z 0-9 - _ .`, 2–20 ký tự, không phân biệt hoa thường; phần trăm lưu số nguyên "phần vạn" | Q12 chưa có trả lời; tránh sai số số thực khi so ngưỡng | Lão đại duyệt |
+| Q18: nguồn ánh xạ (Bravo, Excel công trường, mã cũ, khác) và đơn vị tính (m, m2, m3, kg, tấn, cái, bộ, ca, giờ, công, tháng, trọn gói) dùng đề xuất của em | Thêm bớt được bằng cách sửa một hằng số | Lão đại duyệt |
+| D1: PM/SM vừa là cột `pm_user_id` vừa là vai trò PM; **đổi PM/SM không tự gỡ PM cũ** | Quyền vẫn có một nguồn; tránh làm mất quyền duyệt của PM phụ | Em (chờ duyệt cùng plan, đã duyệt) |
+
+## 26/11/2026: quyết định trong lúc làm spec 002
+| Quyết định | Lý do | Ai quyết |
+|---|---|---|
+| Mã (dự án, nút, mã nguồn) tự `strip` khoảng trắng đầu cuối, không từ chối | Thân thiện hơn khi nhập từ Excel; mã rỗng, quá dài, có ký tự điều khiển vẫn bị từ chối | Em |
+| Mã cấp 1 là số 71 đến 80 không có con cấp 2; gốc ngoài dải 10–80 (do QT cho phép) không bị hạn chế cấp 2 và cấp 4 | Đúng chữ của spec ("cấp 2 dưới code 10–70"); spec chưa nói ý nghĩa của gốc ngoài dải | Em |
+| Ánh xạ và nút con chỉ chặn **xoá**, không coi là "số liệu" khoá đổi mã | Ánh xạ trỏ vào nút theo id, đổi mã nút không làm hỏng ánh xạ | Em |
+| Hộp thoại tạo dự án là một hộp ba mục cuộn được, không phải ba bước | Đơn giản hơn cho bàn phím và trình đọc màn hình, không đổi hành vi | Em |
+| Nhập Excel ghi hàng loạt không qua kiểm từng dòng lần hai | `create_node` từng dòng đọc lại cả cây, chậm; đã kiểm đủ ở bước xem trước và chạy lại ở bước nhập | Em |
+| Thùng rác thêm `restore_guard` và quyền khôi phục cho loại không thuộc dự án; người sửa danh mục chuẩn xem thùng rác không cần chọn dự án | Không khôi phục nút con khi nút cha còn trong thùng rác; mã chuẩn không thuộc dự án nào | Em |
+| Hàng được chọn ở cây có thanh xanh đậm bên trái | Viền nhạt chỉ 1,5:1, chưa đạt 3:1 của WCAG 1.4.11 | Em (đo) |
+| `defusedxml` chưa cài; ghi vào rủi ro còn lại của `docs/ra-soat-002.md` | Không thêm gói khi chưa được phép; có giới hạn giải nén làm lớp chặn | Em |
+
 ## Giả định em chọn, **chưa được lão đại xác nhận**
 Danh sách Q1–Q16 và giá trị mặc định ở `specs/000-tong-quan/spec.md` mục 14. Ví dụ: chỉ tiếng Việt, ngưỡng ⑥ riêng cùng mặc định 5%, ngưỡng tính ở code cấp 1, nguồn chi phí chính là Bravo, không mở lại kỳ đã chốt, dòng chưa kiểm tra vẫn tính vào báo cáo. Lão đại trả lời xong thì sửa spec và chuyển dòng tương ứng lên bảng trên.

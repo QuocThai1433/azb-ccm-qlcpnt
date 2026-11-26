@@ -119,6 +119,123 @@ MESSAGES: dict[str, tuple[str, str]] = {
         "Tính năng tự đăng ký đang tắt.",
         "Nhờ quản trị viên tạo tài khoản cho bạn.",
     ),
+    # ---- spec 002: dự án, cây mã chi phí, ánh xạ, nhập Excel ----
+    "code_format": (
+        "Mã chưa hợp lệ.",
+        "Mã cần từ 1 đến {max} ký tự và không chứa ký tự điều khiển.",
+    ),
+    "code_duplicate": (
+        "Mã '{code}' đã có (có thể đang nằm trong thùng rác).",
+        "Dùng mã khác, hoặc khôi phục nút cũ từ thùng rác.",
+    ),
+    "tree_depth": (
+        "Cây mã chỉ có tối đa 4 cấp.",
+        "Hãy thêm vào nút ở cấp cao hơn.",
+    ),
+    "level1_range": (
+        "Mã cấp 1 phải là số từ 10 đến 80.",
+        "Nhập số trong khoảng này. Cần mã ngoài dải thì quản trị viên tích \"cho phép mã ngoài dải\".",
+    ),
+    "placement_l2": (
+        "Nút cấp 2 chỉ thuộc các code từ 10 đến 70.",
+        "Chọn nút cha nằm trong code 10 đến 70.",
+    ),
+    "placement_l4": (
+        "Vật tư, thiết bị (cấp 4) chỉ thuộc các code từ 10 đến 60.",
+        "Chọn nút cha nằm trong code 10 đến 60.",
+    ),
+    "unit_invalid": (
+        "Đơn vị tính '{unit}' chưa có trong danh sách.",
+        "Chọn đơn vị có sẵn hoặc nhờ quản trị viên thêm.",
+    ),
+    "unit_level": (
+        "Đơn vị tính chỉ dùng cho nút cấp 3 và cấp 4.",
+        "Bỏ đơn vị tính, hoặc chọn nút ở cấp 3 hay 4.",
+    ),
+    "tree_cycle": (
+        "Không thể chuyển nút vào chính nhánh của nó.",
+        "Chọn một nút cha khác.",
+    ),
+    "code_locked": (
+        "Mã này đã có số liệu nên không đổi mã hay chuyển sang nhánh khác được.",
+        "Bạn có thể đổi tên hoặc ngừng dùng mã này.",
+    ),
+    "import_not_xlsx": (
+        "Tệp tải lên không phải tệp Excel .xlsx.",
+        "Mở tệp bằng Excel, chọn Lưu thành, định dạng Excel Workbook (.xlsx) rồi tải lại. Không nhận .xls, .xlsm hay .csv.",
+    ),
+    "import_too_big": (
+        "Tệp lớn quá {max_mb} MB.",
+        "Tách tệp thành nhiều phần nhỏ hơn rồi nhập từng phần.",
+    ),
+    "import_unzipped_big": (
+        "Nội dung bên trong tệp quá lớn để đọc an toàn.",
+        "Chỉ giữ lại bảng cần nhập, bỏ ảnh và các trang tính không cần, rồi lưu lại.",
+    ),
+    "import_too_many_rows": (
+        "Tệp có hơn {max_rows} dòng dữ liệu.",
+        "Tách thành nhiều tệp, mỗi tệp tối đa {max_rows} dòng.",
+    ),
+    "import_bad_file": (
+        "Không đọc được tệp Excel này.",
+        "Kiểm tra tệp mở được bằng Excel, rồi lưu lại bằng Excel và tải lên lần nữa.",
+    ),
+    "import_header_missing": (
+        "Hàng tiêu đề thiếu cột: {missing}.",
+        "Hàng đầu tiên của trang tính đầu phải có đủ các cột này. Bấm Tải tệp mẫu để lấy mẫu đúng.",
+    ),
+    "import_hash_mismatch": (
+        "Tệp đã khác với bản bạn vừa xem trước.",
+        "Chọn tệp và xem trước lại, rồi mới nhập.",
+    ),
+    "import_has_errors": (
+        "Tệp còn {count} lỗi nên chưa nhập được.",
+        "Sửa các dòng báo lỗi trong tệp rồi xem trước lại. Chưa có dòng nào được ghi.",
+    ),
+    "import_mode": (
+        "Chế độ nhập không hợp lệ.",
+        "Dùng xem trước (preview) hoặc nhập (commit).",
+    ),
+    "level1_fixed": (
+        "Dự án không thêm được nút cấp 1.",
+        "Cấp 1 lấy từ danh mục mã chuẩn của công ty. Hãy thêm nút vào một nhánh có sẵn.",
+    ),
+    "restore_blocked": (
+        "Không khôi phục được vì nút cha đang nằm trong thùng rác.",
+        "Khôi phục nút cha trước, rồi khôi phục nút này.",
+    ),
+    "parent_invalid": (
+        "Nút cha không tồn tại trong cây này.",
+        "Chọn nút cha trong danh sách.",
+    ),
+    "source_unmapped": (
+        "Mã nguồn '{source_code}' ({source}) chưa được ánh xạ tới mã chi phí nào.",
+        "Thêm mã này vào bảng ánh xạ mã của dự án rồi làm lại.",
+    ),
+    "mapping_duplicate": (
+        "Mã nguồn '{source_code}' ({source}) đã được ánh xạ.",
+        "Sửa ánh xạ cũ, hoặc dùng mã nguồn khác. Một mã nguồn chỉ về một mã chi phí.",
+    ),
+    "source_invalid": (
+        "Nguồn '{source}' không có trong danh sách.",
+        "Chọn một nguồn trong danh sách.",
+    ),
+    "target_invalid": (
+        "Mã chi phí đích không tồn tại hoặc đã ngừng dùng.",
+        "Chọn mã chi phí trong danh sách của dự án.",
+    ),
+    "project_code_taken": (
+        "Mã dự án '{code}' đã được dùng.",
+        "Chọn mã khác. Mã của dự án đã chuyển vào thùng rác vẫn được giữ chỗ.",
+    ),
+    "pm_invalid": (
+        "Người này không dùng được làm PM/SM.",
+        "Chọn một người đang hoạt động.",
+    ),
+    "period_locked": (
+        "Dự án đã có kỳ được chốt nên không đổi được ngày bắt đầu kỳ 1.",
+        "Giữ nguyên ngày hiện tại.",
+    ),
     "csrf": (
         "Yêu cầu không hợp lệ hoặc đã cũ.",
         "Tải lại trang rồi thử lại.",

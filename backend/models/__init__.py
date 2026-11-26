@@ -4,6 +4,8 @@ Mỗi lần thêm file mô hình mới, import nó ở đây rồi tạo migrati
 """
 from .audit import AuditLog  # noqa: F401
 from .base import Base, BaseEntity, UTCDateTime  # noqa: F401
+from .cost_code import (CodeMapping, CostCodeTemplate, ProjectCodeDepartment, ProjectCostCode,  # noqa: F401
+                        TemplateCodeDepartment)
 from .department import Department, UserDepartment  # noqa: F401
 from .project import Project  # noqa: F401
 from .registration import RegistrationAttempt, RegistrationRequest  # noqa: F401

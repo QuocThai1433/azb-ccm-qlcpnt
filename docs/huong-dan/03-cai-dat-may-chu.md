@@ -97,6 +97,8 @@ Copy-Item -Recurse data "D:\SaoLuu\ccm-$(Get-Date -Format yyyyMMdd-HHmm)"
 5. Chạy `scripts\migrate.bat`.
 6. Chạy lại phần mềm, kiểm `/api/health` và đăng nhập thử.
 
+**Lên spec 002 (dự án và mã chi phí):** bắt buộc chạy `scripts\migrate.bat` (bản `0006`). Bản này thêm cột cho bảng dự án (dự án đang có giữ nguyên, nhận mặc định: ngưỡng 5 %, hạn NCR 7 ngày, bước Bàn giao), thêm 5 bảng mã chi phí và nạp sẵn **8 code cấp 1** kèm phòng mặc định vào danh mục chuẩn. Dự án đang có **chưa có cây mã**: vào từng dự án, mục Mã chi phí, bấm Nhập từ Excel (hoặc nhờ lập trình viên sao chép từ danh mục chuẩn). Cần quay về bản cũ thì chạy `alembic downgrade 0005` (mất các bảng mã chi phí mới).
+
 ## 9. Chuyển sang PostgreSQL (chưa làm)
 Chưa quyết đặt PostgreSQL ở đâu nên đợt 1 chạy SQLite. Khi chuyển:
 1. Đặt `CCM_DATABASE_URL=postgresql+psycopg://nguoidung:matkhau@maychu:5432/ccm` và cài thêm trình điều khiển `psycopg`.
@@ -123,3 +125,4 @@ Phần mềm chạy HTTP. Trong HTTP, mật khẩu và mật khẩu tạm đi qu
 ## 12. Điều cần biết về dữ liệu
 - Phần mềm **không gửi dữ liệu ra ngoài** và không gọi internet khi chạy (font và logo lưu cục bộ). Không có dịch vụ AI nào được gọi.
 - Không có dữ liệu thật trong kho mã. Thư mục `data\`, tệp `.env` và `.venv\` không được commit.
+- **Tải tệp Excel lên (nhập mã chi phí, ánh xạ):** giới hạn 10 MB mỗi tệp, 5.000 dòng, 100 MB khi giải nén; chỉ nhận `.xlsx`. Phần mềm không ghi tệp tải lên ra đĩa. Đọc tệp 10 MB tốn bộ nhớ của tiến trình trong lúc xử lý; máy chủ nhỏ có nhiều người nhập cùng lúc nên theo dõi. Giới hạn nằm ở `backend\cost_codes.py` (`IMPORT_*`).

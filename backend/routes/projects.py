@@ -1,5 +1,8 @@
-"""Danh sách dự án người dùng được thấy (bản tối thiểu của spec 001; spec 002 thêm tạo và sửa dự án)."""
-from fastapi import APIRouter, Depends, Query
+"""Dự án: danh sách, xem, tạo, sửa, đặt PM/SM (spec 001 mục 3, spec 002 mục 2)."""
+from datetime import date
+
+from fastapi import APIRouter, Depends, Query, Request
+from pydantic import BaseModel, Field
 from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
@@ -7,13 +10,49 @@ from ..auth_deps import AuthContext, require_user
 from ..deps import get_db
 from ..models import Project
 from ..pagination import PageParams, like_pattern, page_params, paginate
-from ..permissions import load_access, require_project_visible, visible_project_ids
+from ..permissions import PermittedContext, load_access, require_permission, require_project_visible, visible_project_ids
+from ..services import projects as svc
 
 router = APIRouter()
 
 
-def project_out(p: Project) -> dict:
-    return {"id": p.id, "code": p.code, "name": p.name}
+def _ip(request: Request) -> str | None:
+    return request.client.host if request.client else None
+
+
+class ProjectCreateIn(BaseModel):
+    code: str = Field(max_length=40)
+    name: str = Field(max_length=400)
+    location: str | None = Field(default=None, max_length=400)
+    investor: str | None = Field(default=None, max_length=400)
+    start_date: date | None = None
+    end_date: date | None = None
+    pm_user_id: int | None = None
+    period1_start: date | None = None
+    threshold5: float | str | None = None
+    threshold6: float | str | None = None
+    ncr_explain_days: int = 7
+    template_root_ids: list[int] | None = Field(default=None, max_length=200)
+
+
+class ProjectUpdateIn(BaseModel):
+    """Chỉ những trường được gửi mới đổi (`model_fields_set`). Không có `code`, `status`, `pm_user_id`."""
+
+    name: str | None = Field(default=None, max_length=400)
+    location: str | None = Field(default=None, max_length=400)
+    investor: str | None = Field(default=None, max_length=400)
+    start_date: date | None = None
+    end_date: date | None = None
+    period1_start: date | None = None
+    threshold5: float | str | None = None
+    threshold6: float | str | None = None
+    ncr_explain_days: int | None = None
+    version: int | None = None
+
+
+class PmIn(BaseModel):
+    user_id: int
+    version: int | None = None
 
 
 @router.get("/projects")
@@ -29,12 +68,48 @@ def list_projects(q: str | None = Query(None, max_length=100), params: PageParam
     if visible is not None:
         stmt = stmt.where(Project.id.in_(visible or {-1}))
     rows, total = paginate(db, stmt.order_by(Project.code), params)
-    return {"items": [project_out(p) for p in rows], "total": total, "page": params.page,
+    names = svc.pm_names_of(db, rows)
+    return {"items": [svc.project_out(p, pm_names=names) for p in rows], "total": total, "page": params.page,
             "page_size": params.page_size}
+
+
+@router.post("/projects")
+def create_project(body: ProjectCreateIn, request: Request, db: Session = Depends(get_db),
+                   ctx: PermittedContext = Depends(require_permission("projects.create"))) -> dict:
+    project = svc.create_project(
+        db, ctx.auth.user, code=body.code, name=body.name, location=body.location, investor=body.investor,
+        start_date=body.start_date, end_date=body.end_date, pm_user_id=body.pm_user_id,
+        period1_start=body.period1_start, threshold5=body.threshold5, threshold6=body.threshold6,
+        ncr_explain_days=body.ncr_explain_days, template_root_ids=body.template_root_ids, ip=_ip(request))
+    return {"project": svc.project_out(project, db, ctx.access)}
 
 
 @router.get("/projects/{project_id}")
 def get_project(project_id: int, db: Session = Depends(get_db), ctx: AuthContext = Depends(require_user)) -> dict:
     """Dự án không thấy được trả 404, không phân biệt với dự án không tồn tại."""
     access = load_access(db, ctx.user)
-    return {"project": project_out(require_project_visible(db, access, project_id))}
+    return {"project": svc.project_out(require_project_visible(db, access, project_id), db, access)}
+
+
+@router.patch("/projects/{project_id}")
+def update_project(project_id: int, body: ProjectUpdateIn, request: Request, db: Session = Depends(get_db),
+                   ctx: PermittedContext = Depends(require_permission("projects.edit", "project_id"))) -> dict:
+    sent = body.model_fields_set - {"version"}
+    changes = {name: getattr(body, name) for name in sent}
+    project = svc.update_project(db, ctx.auth.user, project_id, version=body.version, ip=_ip(request), **changes)
+    return {"project": svc.project_out(project, db, ctx.access)}
+
+
+@router.post("/projects/{project_id}/pm")
+def set_pm(project_id: int, body: PmIn, request: Request, db: Session = Depends(get_db),
+           ctx: PermittedContext = Depends(require_permission("projects.create"))) -> dict:
+    """Đặt hoặc đổi PM/SM phụ trách (chỉ QT). Gán luôn vai trò PM/SM ở dự án; không tự gỡ PM cũ."""
+    project = svc.set_pm(db, ctx.auth.user, project_id, body.user_id, version=body.version, ip=_ip(request))
+    return {"project": svc.project_out(project, db, ctx.access)}
+
+
+@router.get("/user-lookup")
+def user_lookup(q: str | None = Query(None, max_length=100), db: Session = Depends(get_db),
+                ctx: PermittedContext = Depends(require_permission("projects.create"))) -> dict:
+    """Gợi ý người đang hoạt động để chọn PM/SM (chỉ id, tên, email)."""
+    return {"items": svc.lookup_users(db, q)}

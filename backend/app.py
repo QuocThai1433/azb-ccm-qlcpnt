@@ -13,7 +13,8 @@ from starlette.staticfiles import StaticFiles
 from .config import ROOT, Settings, load_settings
 from .db import make_engine, make_session_factory
 from .errors import install_error_handlers
-from .routes import audit, auth, health, inbox, projects, registration, trash, users
+from .routes import (audit, auth, catalog, code_imports, code_mappings, health, inbox, project_codes, projects,
+                     registration, trash, users)
 
 FRONTEND_DIR = ROOT / "frontend"
 mimetypes.add_type("font/woff2", ".woff2")   # Windows và Python không luôn biết kiểu tệp font
@@ -80,6 +81,10 @@ def create_app(settings: Settings | None = None, frontend_dir: Path | None = FRO
     app.include_router(users.router, prefix="/api")
     app.include_router(registration.router, prefix="/api")
     app.include_router(projects.router, prefix="/api")
+    app.include_router(code_imports.router, prefix="/api")    # trước project_codes: /cost-codes/import không bị nuốt bởi /{node_id}
+    app.include_router(project_codes.router, prefix="/api")
+    app.include_router(catalog.router, prefix="/api")
+    app.include_router(code_mappings.router, prefix="/api")
     app.include_router(audit.router, prefix="/api")
     app.include_router(trash.router, prefix="/api")
     app.include_router(inbox.router, prefix="/api")

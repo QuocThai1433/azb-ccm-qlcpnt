@@ -13,7 +13,7 @@ Quy ước: **Test** = có test tự động mang mã tiêu chí; **Tay** = ki�
 | TC5 | Đổi mật khẩu thu hồi phiên khác | Test | Đạt | `test_tc5_change_password_revokes_other_sessions` |
 | TC6 | QT quản lý người dùng; người khác bị từ chối; không API nào trả mật khẩu hay mã băm | Test + Tay | Đạt | `test_001_users_roles.py::test_tc6_*` (8 test) |
 | TC7 | Dự án ngoài phạm vi không thấy (danh sách, tìm kiếm, gọi thẳng id) | Test + Tay | Đạt | `test_001_permissions.py::test_tc7_*`; thanh chọn dự án của QS chỉ có dự án được gán (xem trên trình duyệt) |
-| TC8 | Phòng VT chỉ thấy code của phòng VT | Một phần | **Một phần** | `test_tc8_*` kiểm hàm thuần `get_scope`/`can_access_code`. **Kiểm đầu cuối cần bảng mã chi phí của spec 002 (002 TC7)** |
+| TC8 | Phòng VT chỉ thấy code của phòng VT | Test | Đạt (đầu cuối ở spec 002) | `test_tc8_*` kiểm hàm thuần; **kiểm đầu cuối ở `test_002_project_codes.py::test_tc7_department_scope_end_to_end`** (26/11/2026, spec 002 TC7) với bảng mã chi phí thật |
 | TC9 | Gỡ quyền có hiệu lực ngay | Test | Đạt | `test_tc9_revoke_takes_effect_next_request` |
 | TC10 | Vô hiệu hoá giữ nguyên dữ liệu và tên | Test | Đạt | `test_tc10_deactivate_keeps_data_and_names` |
 | TC11 | Nhật ký lọc được, có trước/sau, không sửa không xoá | Test + Tay | Đạt (SQLite) | `test_001_audit.py::test_tc11_*`. Trigger **PostgreSQL chưa chạy thử** |

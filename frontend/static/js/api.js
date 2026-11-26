@@ -16,18 +16,19 @@ export class ApiError extends Error {
   }
 }
 
-async function request(method, path, { params, body, expect401 = false } = {}) {
+async function request(method, path, { params, body, form, expect401 = false } = {}) {
   const url = new URL(`/api${path}`, window.location.origin);
   for (const [key, value] of Object.entries(params || {})) {
     if (value !== null && value !== undefined && value !== "") url.searchParams.set(key, value);
   }
   const headers = { Accept: "application/json" };
-  if (body !== undefined) headers["Content-Type"] = "application/json";
+  if (body !== undefined && !form) headers["Content-Type"] = "application/json";   // tải tệp: trình duyệt tự đặt Content-Type kèm ranh giới
   if (method !== "GET" && state.csrf) headers["X-CSRF-Token"] = state.csrf;
 
   let response;
   try {
-    response = await fetch(url, { method, headers, body: body === undefined ? undefined : JSON.stringify(body), credentials: "same-origin" });
+    const payload = form ? body : (body === undefined ? undefined : JSON.stringify(body));
+    response = await fetch(url, { method, headers, body: payload, credentials: "same-origin" });
   } catch {
     throw new ApiError(0, { code: "network", message: t("common.networkError") });
   }
@@ -44,4 +45,7 @@ export const api = {
   get: (path, params, options) => request("GET", path, { params, ...options }),
   post: (path, body = {}, options) => request("POST", path, { body, ...options }),
   patch: (path, body = {}, options) => request("PATCH", path, { body, ...options }),
+  put: (path, body = {}, options) => request("PUT", path, { body, ...options }),
+  /** Tải tệp lên: `formData` là FormData (có trường file). Mã CSRF vẫn được gắn như mọi yêu cầu ghi. */
+  upload: (path, formData, options) => request("POST", path, { body: formData, form: true, ...options }),
 };

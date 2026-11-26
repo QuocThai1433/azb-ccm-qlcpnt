@@ -1,4 +1,4 @@
-﻿# Kiểm giao diện ở khổ điện thoại 375px
+# Kiểm giao diện ở khổ điện thoại 375px
 
 Ngày kiểm: 26/11/2026 · Phạm vi: spec 001 (TC15, TC-G4) · Cách kiểm: trình duyệt trong ứng dụng Claude, giả lập khổ 375×812, dữ liệu thử giả trong CSDL phát triển.
 Quyết định ngày 26/11/2026: **chưa cài Playwright**; kiểm tay có đo bằng script như dưới đây. Mỗi lần sửa giao diện về sau, kiểm lại bằng skill `mobile-check` và cập nhật file này.
@@ -54,3 +54,19 @@ Kiểm bằng trình duyệt trong ứng dụng, giả lập 375×812, CSDL tạ
 | `login.html`, dòng "Chưa có tài khoản? Đăng ký" | Đạt | Liên kết nằm trong dòng chữ phụ như dòng "Quên mật khẩu" cũ | Giống bố cục sẵn có |
 
 Trên khổ máy tính đã thử trọn luồng: gửi tên miền sai (lỗi ở ô email) → gửi đúng → đăng nhập báo "đang chờ duyệt" → QT thấy ở trang duyệt và ở Việc chờ tôi → bấm Duyệt, hộp xác nhận hiện → thông báo nhắc gán vai trò. **Chưa kiểm:** điện thoại thật, trình đọc màn hình, hộp từ chối ở khổ 375px (hộp `ask` dùng chung đã đạt ở 001).
+
+## Bổ sung 26/11/2026: spec 002 (dự án, mã chi phí, ánh xạ, nhập Excel)
+Kiểm bằng script chạy trong trình duyệt của ứng dụng ở khổ 375x812 (dữ liệu thử), đo: cuộn ngang của trang, mọi nút, ô nhập và ô chọn thấp hơn 44 px, bề rộng hộp thoại.
+
+| Trang hoặc hộp thoại | Cuộn ngang | Điều khiển < 44 px | Ghi chú |
+|---|---|---|---|
+| `/du-an` (danh sách dự án) | không | 0 | |
+| `/du-an/thong-tin` | không | 0 | |
+| `/du-an/ma-chi-phi` (cây + chi tiết) | không | 0 | Chi tiết nằm **dưới** cây; cấp 3 và 4 không thụt thêm, hiện đường dẫn ở dòng phụ |
+| `/du-an/anh-xa-ma` | không | 0 | |
+| `/quan-tri/danh-muc-ma` | không | 0 | |
+| Hộp thoại tạo dự án | không | 0 | Rộng 337 px, vừa màn hình, thân hộp cuộn được |
+| Hộp thoại thêm mã con, đổi phòng, chuyển nhánh, thêm ánh xạ, nhập Excel | không | 0 | Rộng 337 px, vừa màn hình |
+
+Kiểm bàn phím cây mã bằng sự kiện phím trong trình duyệt: ↑ ↓ → ← Home End Enter chạy đúng, chỉ một hàng có `tabindex=0` (roving tabindex).
+**Chưa kiểm:** điện thoại thật, trình đọc màn hình, màn hình ngang.
