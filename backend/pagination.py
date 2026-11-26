@@ -15,10 +15,14 @@ class PageParams:
     page_size: int = DEFAULT_PAGE_SIZE
 
 
+def escape_like(text: str) -> str:
+    """Escape %, _ và \\ để chúng được hiểu đúng nghĩa đen trong LIKE. Dùng kèm `escape="\\\\"`."""
+    return text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+
+
 def like_pattern(q: str) -> str:
-    """Mẫu tìm 'chứa' cho LIKE, đã escape %, _ và \\ để người dùng gõ ký tự đó vẫn tìm đúng nghĩa đen.
-    Dùng kèm `.ilike(like_pattern(q), escape="\\\\")`."""
-    return "%" + q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
+    """Mẫu tìm 'chứa' cho LIKE. Dùng: `.ilike(like_pattern(q), escape="\\\\")`."""
+    return "%" + escape_like(q) + "%"
 
 
 def page_params(page: int = Query(1, ge=1), page_size: int = Query(DEFAULT_PAGE_SIZE, ge=1, le=MAX_PAGE_SIZE)) -> PageParams:

@@ -21,10 +21,12 @@ from backend.app import create_app
 from backend.auth_deps import AuthContext, require_user
 from backend.config import ROOT, load_settings
 from backend.db import session_scope
-from sqlalchemy import select
+from sqlalchemy import Integer, String, select
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
-from backend.models import Department, Project, RoleAssignment, User, UserDepartment
+from backend.models import BaseEntity, Department, Project, RoleAssignment, User, UserDepartment
 from backend.security import passwords
+from backend.services import inbox, trash
 
 GOOD_PASSWORD = "Mat-khau-du-manh-1"
 
@@ -141,6 +143,17 @@ def put_in_department(app):
 
 
 @pytest.fixture()
+def dept_id(app):
+    """Tra id phòng ban theo mã (ví dụ "VT")."""
+
+    def _id(code):
+        with session_scope(app.state.session_factory) as db:
+            return db.scalar(select(Department.id).where(Department.code == code))
+
+    return _id
+
+
+@pytest.fixture()
 def login_as(app):
     """Trả về một TestClient đã đăng nhập (mỗi người một client, cookie riêng) kèm header CSRF."""
     clients = []
@@ -156,6 +169,56 @@ def login_as(app):
     yield _login
     for c in clients:
         c.close()
+
+
+class _FakeBase(DeclarativeBase):
+    pass
+
+
+class Widget(BaseEntity, _FakeBase):
+    """Mô hình giả cho test thùng rác (bản 001 chưa có bảng nghiệp vụ thật)."""
+
+    __tablename__ = "widgets"
+    project_id: Mapped[int | None] = mapped_column(Integer, default=None)
+    name: Mapped[str] = mapped_column(String(50))
+    used_count: Mapped[int] = mapped_column(Integer, default=0)   # số nơi đang dùng, để kiểm TC13
+
+
+@pytest.fixture()
+def widget_type(app):
+    """Đăng ký mô hình giả vào thùng rác, tạo bảng trong CSDL tạm của test."""
+    _FakeBase.metadata.create_all(app.state.engine)
+    trash.register(trash.TrashType(
+        name="widget", label="Vật thử", model=Widget, describe=lambda o: o.name,
+        project_column=Widget.project_id, restore_action="b2.edit",
+        usage_counters=lambda db, o: [("dòng thực tế", o.used_count)]))
+    yield "widget"
+    trash.unregister("widget")
+
+
+@pytest.fixture()
+def make_widget(app, widget_type):
+    def _make(project_id=None, name="Cai A", used=0, deleted_by=None):
+        with session_scope(app.state.session_factory) as db:
+            w = Widget(project_id=project_id, name=name, used_count=used)
+            if deleted_by is not None:
+                w.deleted_at, w.deleted_by = clock.now(), deleted_by
+            db.add(w)
+            db.flush()
+            return w.id
+
+    return _make
+
+
+@pytest.fixture()
+def inbox_providers():
+    """Chụp sổ nhà cung cấp việc chờ tôi, trả lại nguyên trạng sau test."""
+    saved = inbox.providers()
+    yield inbox
+    for name in list(inbox.providers()):
+        inbox.unregister_provider(name)
+    for name, fn in saved.items():
+        inbox.register_provider(name, fn)
 
 
 @pytest.fixture()

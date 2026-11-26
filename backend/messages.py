@@ -47,6 +47,14 @@ MESSAGES: dict[str, tuple[str, str]] = {
         "Không thể làm việc này vì đây là quản trị viên đang hoạt động cuối cùng.",
         "Hãy tạo hoặc gán vai trò quản trị cho một người khác trước, rồi làm lại.",
     ),
+    "in_use": (
+        "Không thể xoá vì mục này đang được dùng ở {count} nơi ({detail}).",
+        "Chỉ có thể ngừng dùng, hoặc gỡ các nơi đang dùng trước rồi xoá lại.",
+    ),
+    "project_needed": (
+        "Cần chọn một dự án.",
+        "Chọn dự án rồi xem lại.",
+    ),
     "admin_exists": (
         "Hệ thống đã có quản trị viên.",
         "Dùng tài khoản quản trị hiện có để tạo thêm người. Nếu thật sự cần tạo thêm bằng lệnh này, thêm cờ --force.",

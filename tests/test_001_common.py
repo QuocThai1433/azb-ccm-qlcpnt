@@ -1,4 +1,5 @@
 """Kiểm các cơ chế chung của nền tảng (spec 000: TC-G10, TC-G11, TC-G12; spec 001 mục khung)."""
+import re
 import subprocess
 import sys
 from datetime import datetime, timedelta, timezone
@@ -134,6 +135,28 @@ def test_migrations_match_models(tmp_path):
         diff = compare_metadata(ctx, Base.metadata)
     engine.dispose()
     assert diff == [], f"Mô hình và di trú đang lệch nhau: {diff}"
+
+
+# ---------- không xoá cứng dữ liệu nghiệp vụ (TC-G9) ----------
+
+def test_no_hard_delete_of_business_data(app):
+    from tests.conftest import api_operations
+    assert [op for op in api_operations(app) if op[0] == "DELETE"] == []   # không có route DELETE nào
+
+    # Mã nguồn không được gọi xoá cứng. Bảng kỹ thuật (phiên, bộ đếm đăng nhập) hiện cũng chỉ được
+    # thu hồi/đặt lại, không xoá dòng; nếu sau này cần dọn phiên hết hạn thì thêm đúng tệp đó vào danh sách.
+    allowed: set[str] = set()
+    forbidden = [re.compile(r"\.delete\("), re.compile(r"(?<![\w.])delete\("), re.compile(r"DELETE\s+FROM", re.I)]
+    offenders = []
+    for path in (ROOT / "backend").rglob("*.py"):
+        rel = path.relative_to(ROOT).as_posix()
+        if rel in allowed:
+            continue
+        source = path.read_text(encoding="utf-8")
+        for pattern in forbidden:
+            if pattern.search(source):
+                offenders.append((rel, pattern.pattern))
+    assert offenders == [], f"Có chỗ xoá cứng: {offenders}"
 
 
 # ---------- ứng dụng (TC-G11, tiêu đề bảo mật) ----------

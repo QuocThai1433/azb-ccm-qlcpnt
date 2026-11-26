@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 from backend import cli
 from backend.config import ROOT
 from backend.db import make_engine
-from backend.models import RoleAssignment, User
+from backend.models import AuditLog, RoleAssignment, User
 from tests.conftest import login
 
 STRONG = "Mat-khau-tam-Manh-9"
@@ -35,6 +35,9 @@ def test_tc18_create_admin_cli_rules(settings, app, client):
     with Session(engine) as db:
         assert db.scalar(select(RoleAssignment.role).join(User, User.id == RoleAssignment.user_id)
                          .where(User.email == "boss@azb.test")) == "QT"
+        logged = db.scalars(select(AuditLog).where(AuditLog.action == "admin.create_first")).all()
+        assert len(logged) == 1 and logged[0].email_snapshot == "boss@azb.test"   # có nhật ký, không có mật khẩu
+        assert STRONG not in (logged[0].summary or "") + (logged[0].after_json or "")
     engine.dispose()
 
     # Khi đã có QT thì từ chối, trừ khi có cờ --force.

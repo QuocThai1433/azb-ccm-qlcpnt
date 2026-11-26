@@ -1,0 +1,177 @@
+"""Nhật ký hoạt động (spec 001: TC2 phần nhật ký, TC11; spec 000: TC-G8)."""
+import json
+from datetime import timedelta
+
+import pytest
+from sqlalchemy import select, text
+
+from backend import clock
+from backend.db import session_scope
+from backend.models import AuditLog
+from backend.services import audit
+from tests.conftest import GOOD_PASSWORD, api_operations, login
+
+SECRET_MARKERS = ("scrypt$", "password_hash", GOOD_PASSWORD, "Mat-khau-moi-manh-2")
+
+
+def all_entries(app):
+    with session_scope(app.state.session_factory) as db:
+        return db.scalars(select(AuditLog).order_by(AuditLog.id)).all()
+
+
+# ---------- TC11: chỉ thêm, không sửa hay xoá ----------
+
+def test_tc11_database_triggers_block_update_and_delete(app):
+    with session_scope(app.state.session_factory) as db:
+        audit.record(db, action="test.one", email="a@azb.test", summary="gốc")
+    for sql in ("UPDATE audit_log SET summary = 'đã sửa'", "DELETE FROM audit_log"):
+        with pytest.raises(Exception) as err:
+            with session_scope(app.state.session_factory) as db:
+                db.execute(text(sql))
+        assert "Nhật ký chỉ được thêm" in str(err.value)
+    rows = all_entries(app)
+    assert len(rows) == 1 and rows[0].summary == "gốc"
+
+
+def test_tc11_no_mutation_api_on_audit_log(app):
+    ops = [op for op in api_operations(app) if op[1].startswith("/api/audit-log")]
+    assert ops == [("GET", "/api/audit-log")]
+
+
+def test_audit_entries_are_timestamped_with_fake_clock(app, fake_clock):
+    with session_scope(app.state.session_factory) as db:
+        audit.record(db, action="test.one")
+    assert all_entries(app)[0].at == fake_clock.current
+
+
+def test_audit_redacts_sensitive_fields(app):
+    with session_scope(app.state.session_factory) as db:
+        audit.record(db, action="test.secret", before={"password_hash": "scrypt$x", "name": "A"},
+                     after={"nested": {"temp_password": "abc", "token": "t"}, "list": [{"CSRF_token": "z"}], "ok": 1})
+    entry = all_entries(app)[0]
+    assert json.loads(entry.before_json) == {"name": "A", "password_hash": "***"}
+    after = json.loads(entry.after_json)
+    assert after["nested"] == {"temp_password": "***", "token": "***"} and after["list"] == [{"CSRF_token": "***"}]
+    assert after["ok"] == 1
+
+
+# ---------- TC2: mỗi lần đăng nhập thành công, thất bại, bị chặn đều có nhật ký ----------
+
+def test_tc2_every_login_attempt_is_logged(app, client, make_user, fake_clock):
+    make_user("a@azb.test", GOOD_PASSWORD)
+    for _ in range(5):
+        login(client, password="sai-mat-khau-1")
+    login(client)  # lần 6 đúng mật khẩu nhưng đang khoá
+    fake_clock.advance(minutes=16)
+    login(client)  # vào được
+    actions = [e.action for e in all_entries(app)]
+    assert actions == ["auth.login_failed"] * 5 + ["auth.login_blocked", "auth.login"]
+    failed = all_entries(app)[0]
+    assert failed.user_id is None and failed.email_snapshot == "a@azb.test"  # chưa biết ai, vẫn ghi email gõ vào
+
+
+# ---------- TC11: bộ lọc, trước/sau, quyền xem ----------
+
+@pytest.fixture()
+def audit_world(app, fake_clock, make_user, make_project, grant, login_as):  # đồng hồ giả phải có trước khi đăng nhập
+    p1, p2 = make_project("P1", "A"), make_project("P2", "B")
+    admin = make_user("admin@azb.test")
+    grant(admin, "QT")
+    pm1 = make_user("pm1@azb.test")
+    grant(pm1, "PM", p1)
+    qs = make_user("qs@azb.test")
+    grant(qs, "QS", p1)
+    c = login_as("admin@azb.test")
+    uid = make_user("nv@azb.test", full_name="Goc")
+    c.patch(f"/api/users/{uid}", headers=c.csrf, json={"full_name": "Moi"})
+    c.post(f"/api/users/{uid}/roles", headers=c.csrf, json={"role": "QS", "project_id": p1})
+    c.post(f"/api/users/{uid}/roles", headers=c.csrf, json={"role": "QS", "project_id": p2})
+    return dict(c=c, p1=p1, p2=p2, uid=uid, admin=admin, pm1=pm1, qs=qs)
+
+
+def test_tc11_filters_before_after_and_paging(audit_world, fake_clock):
+    c, w = audit_world["c"], audit_world
+    allr = c.get("/api/audit-log").json()
+    assert allr["total"] >= 4 and allr["items"][0]["id"] > allr["items"][-1]["id"]  # mới nhất trước
+
+    upd = c.get("/api/audit-log?action=user.update").json()["items"]
+    assert len(upd) == 1 and upd[0]["before"]["full_name"] == "Goc" and upd[0]["after"]["full_name"] == "Moi"
+    assert upd[0]["user_name"] and upd[0]["object_type"] == "user" and upd[0]["object_id"] == w["uid"]
+    assert all(i["action"].startswith("role.") for i in c.get("/api/audit-log?action=role").json()["items"])
+    assert c.get(f"/api/audit-log?project_id={w['p1']}").json()["total"] == 1
+    assert c.get(f"/api/audit-log?user_id={w['admin']}").json()["total"] >= 3
+    assert c.get("/api/audit-log?q=Gán vai trò").json()["total"] == 2
+    assert c.get("/api/audit-log?object_type=role_assignment").json()["total"] == 2
+    assert len(c.get("/api/audit-log?page_size=2").json()["items"]) == 2
+
+    far = (fake_clock.current + timedelta(days=1)).isoformat()
+    assert c.get("/api/audit-log", params={"date_from": far}).json()["total"] == 0
+    assert c.get("/api/audit-log", params={"date_to": far}).json()["total"] >= 4
+
+
+def test_tc11_pm_sees_only_own_project_others_forbidden(audit_world, login_as, client):
+    w = audit_world
+    pm = login_as("pm1@azb.test")
+    mine = pm.get("/api/audit-log").json()
+    assert mine["total"] == 1 and mine["items"][0]["project_id"] == w["p1"]   # không thấy nhật ký hệ thống hay dự án khác
+    assert pm.get(f"/api/audit-log?project_id={w['p2']}").status_code == 404
+    assert login_as("qs@azb.test").get("/api/audit-log").status_code == 403
+    assert client.get("/api/audit-log").status_code == 401
+
+
+# ---------- TC-G8: mọi thao tác ghi đều để lại nhật ký ----------
+
+# Mỗi thao tác ghi của API phải có mặt ở đây kèm hành động nhật ký mong đợi. Thêm route ghi mới mà quên
+# khai báo (và quên ghi nhật ký) thì test này đỏ.
+AUDITED_WRITES = {
+    ("POST", "/api/auth/login"): "auth.login",
+    ("POST", "/api/auth/logout"): "auth.logout",
+    ("POST", "/api/auth/change-password"): "auth.change_password",
+    ("POST", "/api/users"): "user.create",
+    ("PATCH", "/api/users/{user_id}"): "user.update",
+    ("POST", "/api/users/{user_id}/reset-password"): "user.reset_password",
+    ("POST", "/api/users/{user_id}/deactivate"): "user.deactivate",
+    ("POST", "/api/users/{user_id}/activate"): "user.activate",
+    ("POST", "/api/users/{user_id}/roles"): "role.grant",
+    ("POST", "/api/users/{user_id}/roles/{assignment_id}/revoke"): "role.revoke",
+    ("POST", "/api/departments"): "department.create",
+    ("PATCH", "/api/departments/{dept_id}"): "department.update",
+    ("POST", "/api/trash/{type_name}/{obj_id}/restore"): "trash.restore",
+}
+
+
+def test_every_write_records_audit(app, client, make_user, make_project, grant, login_as, make_widget, widget_type):
+    writes = {op for op in api_operations(app) if op[0] != "GET"}
+    assert writes <= set(AUDITED_WRITES), f"Route ghi chưa khai báo nhật ký: {sorted(writes - set(AUDITED_WRITES))}"
+
+    admin = make_user("admin@azb.test")
+    grant(admin, "QT")
+    p1 = make_project("P1", "A")
+    c = login_as("admin@azb.test")
+    created = c.post("/api/users", headers=c.csrf, json={"email": "moi@azb.test", "full_name": "Moi"}).json()
+    uid, temp = created["user"]["id"], created["temp_password"]
+    c.patch(f"/api/users/{uid}", headers=c.csrf, json={"full_name": "Moi 2"})
+    reset = c.post(f"/api/users/{uid}/reset-password", headers=c.csrf).json()["temp_password"]
+    c.post(f"/api/users/{uid}/deactivate", headers=c.csrf)
+    c.post(f"/api/users/{uid}/activate", headers=c.csrf)
+    role = c.post(f"/api/users/{uid}/roles", headers=c.csrf, json={"role": "QS", "project_id": p1}).json()
+    c.post(f"/api/users/{uid}/roles/{role['user']['roles'][0]['id']}/revoke", headers=c.csrf)
+    dept = c.post("/api/departments", headers=c.csrf, json={"code": "MOI", "name": "Phong moi"}).json()["department"]
+    c.patch(f"/api/departments/{dept['id']}", headers=c.csrf, json={"name": "Phong moi 2"})
+    w = make_widget(project_id=p1, deleted_by=admin)
+    assert c.post(f"/api/trash/widget/{w}/restore", headers=c.csrf).status_code == 200
+
+    new_pw = "Mat-khau-moi-manh-2"
+    u = login_as("moi@azb.test", reset)   # auth.login
+    assert u.post("/api/auth/change-password", headers=u.csrf,
+                  json={"current_password": reset, "new_password": new_pw}).status_code == 200
+    assert u.post("/api/auth/logout", headers=u.csrf).status_code == 200
+
+    entries = all_entries(app)
+    recorded = {e.action for e in entries}
+    missing = set(AUDITED_WRITES.values()) - recorded
+    assert not missing, f"Thiếu nhật ký cho: {sorted(missing)}"
+    for e in entries:
+        blob = " ".join(str(x) for x in (e.summary, e.before_json, e.after_json, e.email_snapshot))
+        assert not any(m in blob for m in SECRET_MARKERS + (temp, reset)), f"Nhật ký {e.action} lộ bí mật"
+    assert all(e.at is not None and e.action for e in entries)

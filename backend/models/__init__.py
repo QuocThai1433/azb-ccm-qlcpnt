@@ -2,6 +2,7 @@
 
 Mỗi lần thêm file mô hình mới, import nó ở đây rồi tạo migration (xem docs/huong-dan/04).
 """
+from .audit import AuditLog  # noqa: F401
 from .base import Base, BaseEntity, UTCDateTime  # noqa: F401
 from .department import Department, UserDepartment  # noqa: F401
 from .project import Project  # noqa: F401

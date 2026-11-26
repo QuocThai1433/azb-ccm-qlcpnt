@@ -77,21 +77,21 @@
 
 ## Giai đoạn D – Nhật ký, thùng rác, việc chờ tôi
 
-- [ ] **T022 `Mô hình AuditLog`, trigger chặn sửa/xoá, `services/audit.py`.** `record(action, obj, before, after, project_id)` chạy **trong cùng giao dịch** với thay đổi; danh sách trường bị che (`password_hash`, mã phiên, mã băm tệp). Migration có trigger cho SQLite và PostgreSQL. Nối vào đăng nhập (T014), người dùng, vai trò, đổi mật khẩu.
+- [x] **T022 `Mô hình AuditLog`, trigger chặn sửa/xoá, `services/audit.py`.** `record(action, obj, before, after, project_id)` chạy **trong cùng giao dịch** với thay đổi; danh sách trường bị che (`password_hash`, mã phiên, mã băm tệp). Migration có trigger cho SQLite và PostgreSQL. Nối vào đăng nhập (T014), người dùng, vai trò, đổi mật khẩu.
   *Test:* TC-G8 `test_every_write_records_audit`; TC11 `test_tc11_filters_before_after_no_mutation_api` (UPDATE hoặc DELETE trực tiếp trên bảng bị trigger chặn; không có PUT/PATCH/DELETE trên nhật ký).
   *Xong khi:* hai test xanh; thử tìm `password_hash` trong mọi `before_json`/`after_json` không thấy.
-- [ ] **T023 `routes/audit.py`.** `GET /api/audit-log` lọc theo người, dự án, thời gian, hành động, phân trang 50; QT xem toàn bộ, PM/SM chỉ trong dự án của mình.
+- [x] **T023 `routes/audit.py`.** `GET /api/audit-log` lọc theo người, dự án, thời gian, hành động, phân trang 50; QT xem toàn bộ, PM/SM chỉ trong dự án của mình.
   *Test:* tiếp TC11 (bộ lọc đúng, PM/SM không thấy dự án khác).
   *Xong khi:* test xanh.
-- [ ] **T024 `services/trash.py` và `routes/trash.py`.** Sổ đăng ký mô hình (`trash_label`, `restore_permission`, `usage_counters`); `soft_delete` từ chối khi đang được dùng và nêu số nơi dùng; `restore` kiểm quyền sửa loại bản ghi; chỉ liệt kê theo dự án được thấy.
+- [x] **T024 `services/trash.py` và `routes/trash.py`.** Sổ đăng ký mô hình (`trash_label`, `restore_permission`, `usage_counters`); `soft_delete` từ chối khi đang được dùng và nêu số nơi dùng; `restore` kiểm quyền sửa loại bản ghi; chỉ liệt kê theo dự án được thấy.
   *Test:* TC12 `test_001_trash.py::test_tc12_soft_delete_and_restore_with_permission`; TC13 `test_tc13_cannot_delete_when_in_use` (mô hình giả đăng ký trong test).
   *Xong khi:* hai test xanh.
-- [ ] **T025 `services/inbox.py` và `routes/inbox.py`.** Sổ đăng ký `InboxProvider`; `GET /api/inbox` và `/api/inbox/count`; chỉ gom việc thuộc dự án và nhóm code người đó có quyền.
+- [x] **T025 `services/inbox.py` và `routes/inbox.py`.** Sổ đăng ký `InboxProvider`; `GET /api/inbox` và `/api/inbox/count`; chỉ gom việc thuộc dự án và nhóm code người đó có quyền.
   *Test:* TC14 `test_001_inbox.py::test_tc14_only_permitted_items_count_matches` (nhà cung cấp giả; số đếm khớp số dòng).
   *Xong khi:* test xanh.
-- [ ] **T026 Quét quy tắc chung của backend.** TC-G9 `test_no_hard_delete_of_business_data` (không có route `DELETE` nghiệp vụ; quét mã không có `session.delete(` ngoài `sessions` và `login_throttle`).
+- [x] **T026 Quét quy tắc chung của backend.** TC-G9 `test_no_hard_delete_of_business_data` (không có route `DELETE` nghiệp vụ; quét mã không có `session.delete(` ngoài `sessions` và `login_throttle`).
   *Xong khi:* test xanh.
-- [ ] **T027 Hoàn tất giai đoạn D.** Toàn bộ test xanh; `commit-merge`.
+- [x] **T027 Hoàn tất giai đoạn D.** Toàn bộ test xanh; commit trên nhánh (gộp `main` ở T046).
 
 ## Giai đoạn E – Giao diện
 
