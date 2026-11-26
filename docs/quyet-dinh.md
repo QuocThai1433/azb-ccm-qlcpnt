@@ -77,5 +77,10 @@ Duyệt `specs/002-du-an-ma-chi-phi/plan.md` cùng sáu điểm sửa spec. Đã
 | Hàng được chọn ở cây có thanh xanh đậm bên trái | Viền nhạt chỉ 1,5:1, chưa đạt 3:1 của WCAG 1.4.11 | Em (đo) |
 | `defusedxml` chưa cài; ghi vào rủi ro còn lại của `docs/ra-soat-002.md` | Không thêm gói khi chưa được phép; có giới hạn giải nén làm lớp chặn | Em |
 
+## 26/11/2026: quản trị hệ thống có toàn quyền
+| Quyết định | Lý do | Spec |
+|---|---|---|
+| QT làm được mọi hành động ở mọi dự án (`can()` trả đúng cho QT); bỏ câu "không có quyền duyệt nghiệp vụ" ở spec 000 mục 6 | Admin vào B3 bị báo "chưa có quyền"; lão đại muốn admin toàn quyền. Việc duyệt vẫn ghi nhật ký kiểm toán | Lão đại |
+
 ## Giả định em chọn, **chưa được lão đại xác nhận**
 Danh sách Q1–Q16 và giá trị mặc định ở `specs/000-tong-quan/spec.md` mục 14. Ví dụ: chỉ tiếng Việt, ngưỡng ⑥ riêng cùng mặc định 5%, ngưỡng tính ở code cấp 1, nguồn chi phí chính là Bravo, không mở lại kỳ đã chốt, dòng chưa kiểm tra vẫn tính vào báo cáo. Lão đại trả lời xong thì sửa spec và chuyển dòng tương ứng lên bảng trên.

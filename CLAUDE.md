@@ -25,6 +25,8 @@ Phần mềm quản lý chi phí của nhà thầu xây dựng theo vòng lặp 
 ## Quy ước
 - Nguyên tắc nghiệp vụ cốt lõi: không sửa đè baseline (mọi thay đổi tạo phiên bản mới); kỳ đã chốt thì khoá; ⑤ lệch lớn/đổi phạm vi → quay về KH tổng thể, ⑥ lệch nhỏ → chỉ chỉnh KH chi tiết.
 - Thông điệp commit và giao diện bằng tiếng Việt; tên module/hàm bằng tiếng Anh.
+- Phân quyền: vai trò QT (quản trị) làm được **mọi hành động ở mọi dự án** (`can()` trong `backend/permissions.py`, lão đại quyết 26/11/2026); các vai trò khác theo bảng ở spec 000 mục 7. Thêm quyền mới thì kiểm tra cả hai.
+- Quy trình (lão đại dặn 26/11/2026): làm xong một việc thì dùng skill `commit-merge` **ngay**, không chờ hỏi lại; test lỗi hoặc xung đột thật thì dừng và báo.
 - Thêm biến môi trường mới thì ghi vào `.env.example`.
 - Giao diện theo azb.vn: `.claude/rules/giao-dien-azb.md`. Hành vi đổi thì sửa spec trước rồi ghi `docs/quyet-dinh.md`.
 - Logo: sao chép cục bộ từ `azb-brain/frontend` (lão đại đồng ý 26/11/2026). Font Roboto: chỉ tải sau khi hỏi lại lão đại (tên tệp, nguồn, dung lượng). Cài thư viện bằng `pip` cũng là tải tệp, xin phép trước và nêu danh sách gói.

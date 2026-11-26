@@ -73,7 +73,7 @@ Người dùng có thể có nhiều vai trò ở các dự án khác nhau. Quy�
 
 | Vai trò | Ghi chú |
 |---|---|
-| Quản trị hệ thống (QT) | Quản lý người dùng, phòng ban, danh mục. Không có quyền duyệt nghiệp vụ |
+| Quản trị hệ thống (QT) | Quản lý người dùng, phòng ban, danh mục và **làm được mọi hành động ở mọi dự án** (xem, nhập, duyệt, chốt kỳ; lão đại quyết 26/11/2026). Mọi thao tác vẫn ghi nhật ký kiểm toán |
 | Phòng dự thầu (DT) | Lập hồ sơ bàn giao ở B0 |
 | QS dự án (QS) | Lập ngân sách, kế hoạch, chốt kỳ |
 | Chỉ huy trưởng (CHT) | Lập và điều chỉnh kế hoạch chi tiết, nhập thực tế |
@@ -84,7 +84,7 @@ Người dùng có thể có nhiều vai trò ở các dự án khác nhau. Quy�
 | Tổng Giám đốc (TGD) | Duyệt cuối Rev, xem tổng quan nhiều dự án |
 
 ## 7. Quyền theo hành động (đợt 1)
-`*` nghĩa là chỉ trên code của phòng mình.
+`*` nghĩa là chỉ trên code của phòng mình. QT được phép mọi hàng trong bảng này, không bị giới hạn code.
 
 | Hành động | Vai trò được phép |
 |---|---|

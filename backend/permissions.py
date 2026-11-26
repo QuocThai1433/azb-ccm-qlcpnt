@@ -123,6 +123,10 @@ def can(access: Access, action: str, project_id: int | None = None) -> bool:
     việc giới hạn theo code của phòng làm bằng `get_scope()` và `can_access_code()`.
     """
     perm = PERMISSIONS[action]
+    if perm.scope == "project" and project_id is None:
+        raise ValueError(f"Hành động '{action}' thuộc phạm vi dự án, cần truyền project_id.")
+    if access.is_admin:
+        return True   # QT làm được mọi hành động ở mọi dự án (lão đại quyết 26/11/2026, sửa spec 000 mục 6)
     if perm.scope == "system":
         roles = access.system_roles
         if perm.ccm_only_roles and access.in_ccm:

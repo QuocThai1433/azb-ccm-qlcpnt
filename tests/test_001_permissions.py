@@ -107,6 +107,14 @@ def test_system_permissions_ignore_project_roles():
     assert can(access(system={"QT"}), "users.manage")
 
 
+def test_admin_has_every_permission():
+    """QT làm được mọi hành động ở mọi dự án (lão đại quyết 26/11/2026); người không phải QT thì không."""
+    qt = access(system={"QT"})
+    for action, perm in PERMISSIONS.items():
+        assert can(qt, action, None if perm.scope == "system" else 7), action
+    assert not can(access({7: {"CT"}}), "period.close", 7)
+
+
 def test_project_permission_needs_project_id():
     with pytest.raises(ValueError):
         can(access(system={"QT"}), "projects.edit")
