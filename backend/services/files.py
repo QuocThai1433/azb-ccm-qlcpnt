@@ -1,0 +1,94 @@
+"""Tệp đính kèm (spec 000 R10): chỉ nhận pdf, xlsx, xls, docx, doc, dwg, png, jpg; tối đa 50 MB.
+
+- Loại tệp kiểm **theo nội dung** (chữ ký đầu tệp), không chỉ theo đuôi: đổi đuôi `.exe` thành `.pdf` bị từ chối.
+- Tên gốc không được chứa ký tự đường dẫn; tệp lưu ngoài thư mục web với **tên ngẫu nhiên**, kèm mã băm SHA-256.
+- Tải về chỉ qua API có kiểm quyền (route gọi `open_path` sau khi tự kiểm quyền).
+"""
+import hashlib
+import io
+import re
+import secrets
+import zipfile
+from pathlib import Path
+
+from ..errors import AppError
+
+MAX_BYTES = 50 * 1024 * 1024
+ALLOWED_EXT = ("pdf", "xlsx", "xls", "docx", "doc", "dwg", "png", "jpg", "jpeg")
+CONTENT_TYPES = {
+    "pdf": "application/pdf", "png": "image/png", "jpg": "image/jpeg", "jpeg": "image/jpeg",
+    "xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    "docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    "xls": "application/vnd.ms-excel", "doc": "application/msword", "dwg": "application/acad",
+}
+_OLE = b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1"
+_NAME_BAD = re.compile(r"[\\/\x00-\x1f:*?\"<>|]|\.\.")
+
+
+def _fail(key: str, status: int = 422, **fmt) -> AppError:
+    return AppError.from_key(key, status=status, **fmt)
+
+
+def safe_name(name: str | None) -> str:
+    """Tên tệp gốc để hiển thị: không chứa ký tự đường dẫn, không rỗng, tối đa 200 ký tự."""
+    raw = (name or "").strip()
+    if not raw or _NAME_BAD.search(raw) or len(raw) > 200:
+        raise _fail("file_name_bad")
+    return raw
+
+
+def detect_type(ext: str, head: bytes, data: bytes) -> bool:
+    """Chữ ký đầu tệp có khớp với đuôi tệp không?"""
+    if ext == "pdf":
+        return head.startswith(b"%PDF-")
+    if ext == "png":
+        return head.startswith(b"\x89PNG\r\n\x1a\n")
+    if ext in ("jpg", "jpeg"):
+        return head.startswith(b"\xff\xd8\xff")
+    if ext in ("xls", "doc"):
+        return head.startswith(_OLE)
+    if ext == "dwg":
+        return head.startswith(b"AC10") or head.startswith(b"AC1")
+    if ext in ("xlsx", "docx"):
+        if not head.startswith(b"PK\x03\x04"):
+            return False
+        try:
+            with zipfile.ZipFile(io.BytesIO(data)) as z:
+                names = z.namelist()
+                if len(names) > 5000:
+                    return False
+                return any(n.startswith("xl/") for n in names) if ext == "xlsx" else any(n.startswith("word/") for n in names)
+        except zipfile.BadZipFile:
+            return False
+    return False
+
+
+def validate_upload(filename: str | None, data: bytes) -> tuple[str, str]:
+    """Trả về (tên hiển thị, loại nội dung) nếu hợp lệ; nếu không thì ném lỗi tiếng Việt nêu cách sửa."""
+    if len(data) > MAX_BYTES:
+        raise _fail("file_too_big", 413, max_mb=MAX_BYTES // (1024 * 1024))
+    name = safe_name(filename)
+    ext = name.rsplit(".", 1)[-1].lower() if "." in name else ""
+    if ext not in ALLOWED_EXT:
+        raise _fail("file_type_bad", types=", ".join(ALLOWED_EXT))
+    if not data or not detect_type(ext, data[:16], data):
+        raise _fail("file_content_bad", ext=ext)
+    return name, CONTENT_TYPES[ext]
+
+
+def store_bytes(files_dir: str, data: bytes) -> tuple[str, str]:
+    """Ghi tệp với tên ngẫu nhiên, trả về (tên đã lưu, SHA-256)."""
+    root = Path(files_dir)
+    root.mkdir(parents=True, exist_ok=True)
+    stored = secrets.token_hex(24)
+    (root / stored).write_bytes(data)
+    return stored, hashlib.sha256(data).hexdigest()
+
+
+def open_path(files_dir: str, stored_name: str) -> Path:
+    if not re.fullmatch(r"[0-9a-f]{48}", stored_name or ""):
+        raise AppError.from_key("not_found", status=404)
+    path = Path(files_dir) / stored_name
+    if not path.is_file():
+        raise AppError.from_key("not_found", status=404)
+    return path

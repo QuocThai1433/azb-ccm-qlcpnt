@@ -8,12 +8,18 @@ from collections.abc import Callable
 from datetime import datetime, timedelta, timezone
 
 _override: Callable[[], datetime] | None = None
+VN_TZ = timezone(timedelta(hours=7))   # Asia/Ho_Chi_Minh (không có giờ mùa hè)
 
 
 def now() -> datetime:
     if _override is not None:
         return _override()
     return datetime.now(timezone.utc)
+
+
+def today():
+    """Ngày hôm nay theo giờ Việt Nam (dùng cho 'không nhập ngày ở tương lai', chốt kỳ...)."""
+    return now().astimezone(VN_TZ).date()
 
 
 def set_clock(fn: Callable[[], datetime]) -> None:

@@ -1,0 +1,82 @@
+"""Các route ghi của spec 003 trở đi và hành động nhật ký tương ứng (TC-G8).
+
+`test_001_audit.py::test_every_write_records_audit` đòi mọi route ghi phải được khai báo ở đây hoặc ở danh sách của nó;
+mỗi file test tính năng có một test chạy thật quy trình rồi kiểm các hành động này có trong nhật ký.
+"""
+P = "/api/projects/{project_id}"
+
+B0 = {
+    ("POST", f"{P}/contract"): "contract.create",
+    ("PATCH", f"{P}/contract"): "contract.update",
+    ("POST", f"{P}/boq-lines"): "boq.create",
+    ("PATCH", f"{P}/boq-lines/{{line_id}}"): "boq.update",
+    ("POST", f"{P}/boq-lines/{{line_id}}/remove"): "boq.remove",
+    ("PUT", f"{P}/bid-estimates"): "bid.create",
+    ("POST", f"{P}/bid-estimates/{{bid_id}}/remove"): "bid.remove",
+    ("POST", f"{P}/handover-notes"): "note.create",
+    ("POST", f"{P}/handover-notes/{{note_id}}/remove"): "note.remove",
+    ("PUT", f"{P}/handover/no-notes"): "handover.no_notes",
+    ("POST", f"{P}/attachments"): "attachment.create",
+    ("POST", f"{P}/attachments/{{attachment_id}}/remove"): "attachment.remove",
+    ("POST", f"{P}/handover/submit"): "handover.submit",
+    ("POST", f"{P}/handover/accept"): "handover.accept",
+    ("POST", f"{P}/handover/return"): "handover.return",
+    ("POST", f"{P}/boq/import"): "import.boq",
+    ("POST", f"{P}/bid-estimates/import"): "import.bid",
+}
+
+B1 = {
+    ("POST", f"{P}/revs"): "rev.create",
+    ("PUT", f"{P}/revs/{{rev_id}}/lines"): "rev.line_create",
+    ("POST", f"{P}/revs/{{rev_id}}/lines/{{line_id}}/remove"): "rev.line_remove",
+    ("POST", f"{P}/revs/{{rev_id}}/submit"): "rev.submit",
+    ("POST", f"{P}/revs/{{rev_id}}/confirm"): "rev.dept_confirm",
+    ("POST", f"{P}/revs/{{rev_id}}/approve-pm"): "rev.approve_pm",
+    ("POST", f"{P}/revs/{{rev_id}}/approve-final"): "rev.approve_final",
+    ("POST", f"{P}/revs/{{rev_id}}/reject"): "rev.reject",
+    ("POST", f"{P}/revs/{{rev_id}}/import"): "import.rev",
+}
+
+B2 = {
+    ("POST", f"{P}/plan"): "plan.create",
+    ("POST", f"{P}/plan/next"): "plan.create_next",
+    ("PUT", f"{P}/plan/{{vid}}/cells"): "plan.cells",
+    ("POST", f"{P}/plan/{{vid}}/tools/even"): "plan.cells",
+    ("POST", f"{P}/plan/{{vid}}/tools/percent"): "plan.cells",
+    ("POST", f"{P}/plan/{{vid}}/tools/copy-row"): "plan.cells",
+    ("POST", f"{P}/plan/{{vid}}/tools/rebalance"): "plan.cells",
+    ("POST", f"{P}/plan/{{vid}}/add-weeks"): "plan.add_weeks",
+    ("POST", f"{P}/plan/{{vid}}/supply"): "plan.supply",
+    ("PUT", f"{P}/plan/{{vid}}/supply/{{line_id}}"): "plan.supply",
+    ("POST", f"{P}/plan/{{vid}}/supply/{{line_id}}/remove"): "plan.supply_remove",
+    ("POST", f"{P}/plan/{{vid}}/submit"): "plan.submit",
+    ("POST", f"{P}/plan/{{vid}}/approve"): "plan.approve",
+    ("POST", f"{P}/plan/{{vid}}/reject"): "plan.reject",
+    ("POST", f"{P}/plan/{{vid}}/discard"): "plan.discard",
+    ("POST", f"{P}/plan/{{vid}}/import"): "import.plan",
+}
+
+B3 = {
+    ("POST", f"{P}/costs"): "cost.create",
+    ("POST", f"{P}/costs/verify"): "cost.verify",
+    ("PATCH", f"{P}/costs/{{line_id}}"): "cost.update",
+    ("POST", f"{P}/costs/{{line_id}}/remove"): "trash.delete",
+    ("POST", f"{P}/costs/{{line_id}}/adjust"): "cost.adjust",
+    ("PUT", f"{P}/cost-source-rules/{{root_id}}"): "b3.source_rule",
+    ("POST", f"{P}/stock-moves"): "stock.create",
+    ("PATCH", f"{P}/stock-moves/{{move_id}}"): "stock.update",
+    ("POST", f"{P}/stock-moves/{{move_id}}/remove"): "stock.remove",
+    ("POST", f"{P}/outputs"): "output.create",
+    ("POST", f"{P}/outputs/{{output_id}}/remove"): "output.remove",
+    ("POST", f"{P}/periods/{{k}}/close"): "period.close",
+    ("POST", f"{P}/costs/import"): "import.cost",
+}
+
+B4 = {
+    ("PUT", f"{P}/vo-flags/{{node_id}}"): "vo.flag",
+    ("POST", f"{P}/ncrs/{{ncr_id}}/explain"): "ncr.explain",
+    ("POST", f"{P}/ncrs/{{ncr_id}}/close"): "ncr.close",
+    ("POST", f"{P}/ncrs/{{ncr_id}}/return"): "ncr.return",
+}
+
+EXTERNAL: dict = {**B0, **B1, **B2, **B3, **B4}

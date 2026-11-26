@@ -29,6 +29,8 @@ from backend.models import (BaseEntity, CostCodeTemplate, Department, Project, P
 from backend.security import passwords
 from backend.services import inbox, trash
 
+pytest_plugins = ["tests.world"]   # fixture `biz`: dự án thử đủ vai trò cho test B0 đến B6
+
 GOOD_PASSWORD = "Mat-khau-du-manh-1"
 
 
@@ -66,7 +68,8 @@ def settings(tmp_path, template_db):
     db_path = tmp_path / "ccm.db"
     shutil.copy(template_db, db_path)
     return load_settings({"CCM_DATABASE_URL": f"sqlite:///{db_path.as_posix()}",
-                          "CCM_REGISTER_EMAIL_DOMAIN": "azb.test"})
+                          "CCM_REGISTER_EMAIL_DOMAIN": "azb.test",
+                          "CCM_FILES_DIR": str(tmp_path / "files")})
 
 
 @pytest.fixture()

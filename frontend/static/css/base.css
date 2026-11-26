@@ -3,7 +3,7 @@
 html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0; font-family: var(--font); font-size: var(--fs-base); line-height: 1.5; color: var(--text);
-  background: var(--bg); min-height: 100vh; display: flex; flex-direction: column;
+  background: var(--bg); min-height: 100vh; -webkit-font-smoothing: antialiased; display: flex; flex-direction: column;
   font-variant-numeric: tabular-nums; /* chữ số đều chiều rộng để cột số thẳng hàng */
 }
 h1, h2, h3 { margin: 0; line-height: 1.25; text-wrap: balance; }
@@ -27,8 +27,9 @@ code { font-family: Consolas, "Courier New", monospace; font-size: 0.92em; backg
 /* Tiêu đề trang theo azb.vn: phần chính in hoa đậm màu xanh, phần phụ chữ thường nghiêng nhạt */
 .page-title {
   font-size: var(--fs-h1); font-weight: 700; text-transform: uppercase; color: var(--azb-primary);
-  letter-spacing: 0.01em;
+  letter-spacing: 0.02em; display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 var(--s2);
 }
+.page-title::before { content: ""; width: 5px; height: 1.05em; border-radius: 3px; background: var(--azb-secondary); align-self: center; margin-right: var(--s1); }
 .page-title em { font-weight: 300; font-style: italic; text-transform: none; color: var(--azb-primary); }
 .page-lead { color: var(--text-2); max-width: 70ch; margin-top: var(--s2); }
 
@@ -44,3 +45,13 @@ code { font-family: Consolas, "Courier New", monospace; font-size: 0.92em; backg
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
 }
+
+/* ===== Lớp giao diện công nghệ (26/11/2026) ===== */
+body {
+  background-color: var(--bg);
+  background-image: radial-gradient(circle at 1px 1px, rgba(0, 76, 151, 0.07) 1px, transparent 0);
+  background-size: 22px 22px;
+}
+.mono, .tree-code, .cell-code { font-family: "Cascadia Mono", Consolas, "Courier New", monospace; font-variant-ligatures: none; letter-spacing: -0.01em; }
+::selection { background: rgba(43, 196, 255, 0.35); }
+:focus-visible { outline-color: var(--cyan); }

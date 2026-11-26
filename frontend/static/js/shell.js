@@ -36,6 +36,12 @@ const ROUTES = [
   { path: "/du-an/thong-tin", load: () => import("./pages/project-info.js") },
   { path: "/du-an/ma-chi-phi", load: () => import("./pages/cost-codes.js") },
   { path: "/du-an/anh-xa-ma", load: () => import("./pages/code-mappings.js") },
+  { path: "/du-an/b0", load: () => import("./pages/b0.js") },
+  { path: "/du-an/b1", load: () => import("./pages/b1.js") },
+  { path: "/du-an/b2", load: () => import("./pages/b2.js") },
+  { path: "/du-an/b3", load: () => import("./pages/b3.js") },
+  { path: "/du-an/b4", load: () => import("./pages/b4.js") },
+  { path: "/du-an/ncr", load: () => import("./pages/ncr.js") },
 ];
 
 const $ = (id) => document.getElementById(id);
@@ -87,6 +93,12 @@ function navLinks() {
     { path: "/du-an/thong-tin", label: t("nav.projectInfo") },
     { path: "/du-an/ma-chi-phi", label: t("nav.costCodes") },
     { path: "/du-an/anh-xa-ma", label: t("nav.codeMappings") },
+    { path: "/du-an/b0", label: t("nav.b0") },
+    { path: "/du-an/b1", label: t("nav.b1") },
+    { path: "/du-an/b2", label: t("nav.b2") },
+    { path: "/du-an/b3", label: t("nav.b3") },
+    { path: "/du-an/b4", label: t("nav.b4") },
+    { path: "/du-an/ncr", label: t("nav.ncr") },
   ];
   const admin = [
     state.isAdmin ? { path: "/quan-tri/nguoi-dung", label: t("nav.users") } : null,

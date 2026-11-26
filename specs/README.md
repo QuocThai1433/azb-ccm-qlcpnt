@@ -1,6 +1,6 @@
 # Đặc tả CCM (làm theo spec)
 
-Cập nhật: 26/11/2026. Trạng thái: **spec.md đợt 1 (000–008) đã được lão đại duyệt ngày 26/11/2026**, các câu hỏi Q1–Q16 chưa trả lời dùng giá trị mặc định ở spec 000 mục 14. **Spec 001 đã làm xong** theo `tasks.md` (113 test xanh; đối chiếu tiêu chí ở `001-nen-tang/nghiem-thu.md`), lão đại đã nghiệm thu và gộp `main` (26/11/2026); `plan.md` của 001 đồng thời là kiến trúc chung. **Spec 002 đã làm xong theo `tasks.md` (218 test xanh; đối chiếu tiêu chí ở `002-du-an-ma-chi-phi/nghiem-thu.md`), chờ lão đại nghiệm thu rồi gộp `main`**; plan 003 → 008 viết lần lượt sau.
+Cập nhật: 26/11/2026. Trạng thái: **spec.md đợt 1 (000–008) đã được lão đại duyệt ngày 26/11/2026**, các câu hỏi Q1–Q16 chưa trả lời dùng giá trị mặc định ở spec 000 mục 14. **Spec 001 đã làm xong** theo `tasks.md` (113 test xanh; đối chiếu tiêu chí ở `001-nen-tang/nghiem-thu.md`), lão đại đã nghiệm thu và gộp `main` (26/11/2026); `plan.md` của 001 đồng thời là kiến trúc chung. **Spec 002 đã làm xong theo `tasks.md` (218 test xanh; đối chiếu tiêu chí ở `002-du-an-ma-chi-phi/nghiem-thu.md`), chờ lão đại nghiệm thu rồi gộp `main`**; **Spec 003–008 đã làm xong trên nhánh `claude/003-008-b0-den-b6`** (plan/tasks mỗi spec, test xanh, hướng dẫn 07–11), chờ lão đại xem lại và gộp `main`; việc còn dở ghi ở `tasks.md` từng spec.
 
 ## Quy trình bắt buộc
 `spec.md` → lão đại duyệt → `plan.md` → duyệt → `tasks.md` → duyệt → mới viết mã.

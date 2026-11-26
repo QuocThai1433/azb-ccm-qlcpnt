@@ -9,6 +9,7 @@ export class ApiError extends Error {
     this.code = body?.code || "";
     this.howToFix = body?.how_to_fix || "";
     this.fields = body?.fields || {};
+    this.data = body || {};
   }
   /** Câu hiển thị cho người dùng: lỗi + cách sửa. */
   get display() {
