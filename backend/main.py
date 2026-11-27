@@ -10,5 +10,8 @@ load_dotenv_file()
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 
 from .app import create_app  # noqa: E402  (phải import sau khi nạp .env)
+from .schema_check import ensure_schema  # noqa: E402
 
-app = create_app(load_settings())
+_settings = load_settings()
+ensure_schema(_settings)   # CSDL trống/cũ: SQLite tự nâng cấp, loại khác dừng và nói rõ (xem schema_check.py)
+app = create_app(_settings)

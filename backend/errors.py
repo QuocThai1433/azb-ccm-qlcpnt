@@ -84,6 +84,13 @@ def install_error_handlers(app: FastAPI) -> None:
 
     @app.exception_handler(Exception)
     async def _unhandled(request: Request, exc: Exception):
+        from .schema_check import is_schema_error   # import tại chỗ: schema_check kéo theo db, db import errors
+
+        if is_schema_error(exc):
+            # CSDL thiếu bảng/cột = chưa nâng cấp: nói thẳng nguyên nhân thay vì "sự cố" mơ hồ.
+            log.error("CSDL chưa nâng cấp %s %s: %s", request.method, request.url.path, exc)
+            message, how_to_fix = messages.text("schema_outdated")
+            return _json(503, payload("schema_outdated", message, how_to_fix))
         ref = "E-" + secrets.token_hex(4).upper()
         # Chi tiết (kể cả vết gọi hàm) chỉ ghi vào log máy chủ, không trả cho người dùng.
         log.error("Lỗi chưa lường trước [%s] %s %s", ref, request.method, request.url.path, exc_info=exc)

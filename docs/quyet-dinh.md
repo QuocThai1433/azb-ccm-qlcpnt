@@ -114,3 +114,10 @@ Danh sách Q1–Q16 và giá trị mặc định ở `specs/000-tong-quan/spec.m
 - 27/11/2026: Bỏ BOQ và dự toán dự thầu nhập tay khỏi B0 (giao diện, điều kiện gửi bàn giao, lãi sơ bộ, nhập Excel) vì khách gửi file đính kèm. Tệp đính kèm thành phần chính: nhiều tệp một lượt, thêm loại BOQ hợp đồng. Danh sách kiểm còn 3 mục. B1 bỏ lựa chọn lấy từ dự toán. Dữ liệu và API cũ giữ lại, không xoá.
 - 28/11/2026: Thêm đính kèm bằng đường link ở B0 (nút "Thêm đường link" cạnh "Đính kèm tệp"; Drive, SharePoint...). Chỉ nhận http/https, cột mới `attachments.url` (migration 0010), tính như tệp cùng loại khi kiểm bàn giao, không tải nội dung link. Lão đại yêu cầu.
 - 28/11/2026: Link đính kèm B0 bỏ ô tên hiển thị và ghi chú; thay bằng bảng tích các loại tài liệu có trong link (cột `link_kinds`, migration 0012), vì link trỏ tới nơi đã chứa hồ sơ tổng hợp. Lão đại yêu cầu.
+
+## 27/11/2026: chống lỗi "Hệ thống gặp sự cố" do CSDL cũ/trống
+| Quyết định | Lý do |
+|---|---|
+| Máy chủ kiểm bản CSDL lúc khởi động; SQLite tự sao lưu rồi nâng cấp, CSDL khác dừng và báo chạy `migrate.bat` (`backend/schema_check.py`) | Lỗi 500 mã E-... lặp lại vì CSDL thiếu bảng/cột (worktree mới, quên migrate); lão đại yêu cầu sửa gốc và lập rule |
+| Lỗi thiếu bảng/cột giữa chừng trả 503 `schema_outdated` thay vì "sự cố" mơ hồ | Người dùng và quản trị thấy ngay nguyên nhân và cách sửa |
+| Quy tắc ghi ở `.claude/rules/co-so-du-lieu.md`; test giữ: `tests/test_schema_check.py` | Tránh lặp lại |
