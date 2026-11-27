@@ -6,7 +6,7 @@ import { state } from "../state.js";
 import { t } from "../texts.js";
 import { badge } from "../ui/badge.js";
 import { ask, askChoice, confirmBox, modal, toast } from "../ui/dialogs.js";
-import { dateField, field } from "../ui/forms.js";
+import { dateField, field, moneyInput, moneyValue } from "../ui/forms.js";
 import { openImport } from "../ui/import-dialog.js";
 import { pageHead, panel, reportError } from "../ui/page.js";
 import { emptyState, errorState, loadingState } from "../ui/states.js";
@@ -66,23 +66,23 @@ export async function render() {
     const dt = dateField(t("b3.colDate"), "date");
     const f = { type: h("select", { name: "doc_type" }, ...DOC_TYPES.map((k) => h("option", { value: k }, t(`b3.doc_${k}`)))),
       no: h("input", { type: "text", name: "doc_no", autocomplete: "off" }), party: h("input", { type: "text", name: "party", autocomplete: "off" }),
-      amount: h("input", { type: "text", name: "amount", inputmode: "numeric", autocomplete: "off" }), days: h("input", { type: "text", name: "work_days", inputmode: "decimal", autocomplete: "off" }),
+      amount: moneyInput("amount"), days: h("input", { type: "text", name: "work_days", inputmode: "decimal", autocomplete: "off" }),
       desc: h("input", { type: "text", name: "description", autocomplete: "off" }) };
     const done = await modal({ title: t("b3.addLine"), okText: t("common.add"),
       body: h("div", { class: "stack" }, dt.element, field(t("b3.colCode"), code), field(t("b3.colDoc"), f.type), field(t("b3.colDocNo"), f.no),
         field(t("b3.colParty"), f.party), field(t("b3.colAmount"), f.amount), field(t("b3.workDays"), f.days, t("b3.workDaysHint")), field(t("b3.colDesc"), f.desc)),
       onSubmit: () => api.post(`${base}/costs`, { date: dt.read().iso, project_code_id: Number(code.value) || null, doc_type: f.type.value, doc_no: f.no.value || null,
-        party: f.party.value || null, amount: f.amount.value, work_days: f.days.value || null, description: f.desc.value || null }) });
+        party: f.party.value || null, amount: moneyValue(f.amount), work_days: f.days.value || null, description: f.desc.value || null }) });
     if (done) { toast(t("b3.added"), { type: "ok" }); await load(); }
   }
 
   async function adjustDialog(line) {
-    const amount = h("input", { type: "text", name: "amount", inputmode: "numeric", autocomplete: "off" });
+    const amount = moneyInput("amount", "", { negative: true });
     const reason = h("textarea", { name: "reason", rows: 3 });
     const code = await codeSelect("move_to_code_id");
     const done = await modal({ title: t("b3.adjustTitle", { code: line.code }), okText: t("b3.adjustOk"),
       body: h("div", { class: "stack" }, h("p", { class: "muted small" }, t("b3.adjustHint")), field(t("b3.adjustAmount"), amount), field(t("b3.moveTo"), code, t("b3.moveToHint")), field(t("b3.reason"), reason)),
-      onSubmit: () => api.post(`${base}/costs/${line.id}/adjust`, { amount: amount.value || null, reason: reason.value, move_to_code_id: Number(code.value) || null }) });
+      onSubmit: () => api.post(`${base}/costs/${line.id}/adjust`, { amount: moneyValue(amount) || null, reason: reason.value, move_to_code_id: Number(code.value) || null }) });
     if (done) { toast(t("b3.adjusted"), { type: "ok" }); await load(); }
   }
 
@@ -143,10 +143,10 @@ export async function render() {
     const code = await codeSelect();
     const dt = dateField(t("b3.colDate"), "date");
     const f = { qty: h("input", { type: "text", name: "qty", inputmode: "decimal", autocomplete: "off" }),
-      price: h("input", { type: "text", name: "unit_price", inputmode: "numeric", autocomplete: "off" }), no: h("input", { type: "text", name: "doc_no", autocomplete: "off" }) };
+      price: moneyInput("unit_price"), no: h("input", { type: "text", name: "doc_no", autocomplete: "off" }) };
     const done = await modal({ title: t(kind === "XUAT" ? "b3.issue" : "b3.receive"), okText: t("common.add"),
       body: h("div", { class: "stack" }, dt.element, field(t("b3.material"), code), field(t("b3.qty"), f.qty), field(t("b3.unitPrice"), f.price), field(t("b3.docNo"), f.no)),
-      onSubmit: () => api.post(`${base}/stock-moves`, { kind, date: dt.read().iso, project_code_id: Number(code.value) || null, qty: f.qty.value, unit_price: f.price.value, doc_no: f.no.value || null }) });
+      onSubmit: () => api.post(`${base}/stock-moves`, { kind, date: dt.read().iso, project_code_id: Number(code.value) || null, qty: f.qty.value, unit_price: moneyValue(f.price), doc_no: f.no.value || null }) });
     if (done) { (done.warnings || []).forEach((w) => toast(w, { type: "info", ms: 9000 })); toast(t("b3.added"), { type: "ok" }); await load(); }
   }
 

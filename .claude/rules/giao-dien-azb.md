@@ -33,3 +33,5 @@ Bổ sung cho `rules/giao-dien.md` toàn máy (cấm hộp thoại gốc, dùng 
 Bảng B2 để cả ba nút "Sửa", "Chia đều", "Chia lại phần còn lại" ngoài dòng (lão đại chọn, bỏ menu "⋯"). Ô chứa nút dùng `.cell-actions.nowrap` để chữ không gãy dòng.
 
 **Số tiền khi chỉ xem (27/11/2026):** bảng kế hoạch B2 hiện dạng chữ gọn bằng `moneyWords()` ở `fmt.js` ("14 tỷ", "875 triệu", "3,4375 tỷ"; dưới 1 triệu giữ số đầy đủ), rê chuột ra số đầy đủ (`title`). Khi nhập hoặc sửa (hộp thoại Sửa, ô nhập) luôn dùng số đầy đủ `money()` để dễ chỉnh.
+
+**Ô nhập tiền (27/11/2026):** gõ tới đâu chèn dấu chấm ngăn nghìn tới đó (`1234567` → `1.234.567`). Dùng `moneyInput(name, giá trị, { negative })` ở `ui/forms.js` thay vì tự dựng `<input>`; lấy số gửi máy chủ bằng `moneyValue(input)` (bỏ dấu chấm). Hàm thuần `groupDigits`/`rawDigits` ở `fmt.js`, có test ở `tests/js/fmt.test.mjs`. Áp dụng cho B0 (giá trị hợp đồng), B1, B2 (ô tuần), B3, B5, B7; `negative: true` cho ô cho phép số âm (B1 số tiền, B3 điều chỉnh, B5 chênh lệch). Ô phần trăm, số ngày, số lượng vẫn dùng dấu phẩy thập phân, không chèn chấm.

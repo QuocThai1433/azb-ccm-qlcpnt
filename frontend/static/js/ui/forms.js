@@ -4,6 +4,7 @@ import { h } from "../dom.js";
 import { t } from "../texts.js";
 import { debounce } from "./page.js";
 import { readDate } from "./datepicker.js";
+import { groupDigits, rawDigits } from "../fmt.js";
 
 export function field(label, control, hint = "") {
   return h("label", { class: "cb-field" }, h("span", {}, label), control, hint ? h("div", { class: "hint" }, hint) : null);
@@ -50,6 +51,30 @@ export function dateField(label, name, value = "", hint = "") {
   const input = h("input", { name, "data-date": "", value, autocomplete: "off" });
   return { element: field(label, input, hint), input, read: () => readDate(input) };
 }
+
+/** Ô nhập tiền: gõ tới đâu chèn dấu chấm ngăn nghìn tới đó (1234567 -> 1.234.567), con trỏ giữ đúng chỗ.
+ *  Giá trị gửi máy chủ lấy bằng `moneyValue(input)` (bỏ dấu chấm). Cho phép dấu - đầu khi `negative`. */
+export function moneyInput(name, value = "", { negative = false, disabled = false } = {}) {
+  const input = h("input", { type: "text", name, inputmode: negative ? "text" : "numeric", autocomplete: "off", disabled });
+  // Giá trị từ máy chủ có thể là "5000000.00": đổi sang số nguyên đồng trước khi chèn dấu chấm.
+  const n = Number(value);
+  input.value = value === "" || Number.isNaN(n) ? groupDigits(value) : groupDigits(String(Math.round(n)));
+  input.addEventListener("input", () => {
+    const before = input.value;
+    const caret = input.selectionStart ?? before.length;
+    const digitsLeft = before.slice(0, caret).replace(/[^\d-]/g, "").length;
+    let next = groupDigits(negative ? before : before.replace(/-/g, ""));
+    if (next === before) return;
+    input.value = next;
+    let pos = 0, seen = 0;
+    while (pos < next.length && seen < digitsLeft) { if (/[\d-]/.test(next[pos])) seen += 1; pos += 1; }
+    input.setSelectionRange(pos, pos);
+  });
+  return input;
+}
+
+/** Giá trị số thật của ô tiền: "1.234.567" -> "1234567". */
+export const moneyValue = (input) => rawDigits(input.value);
 
 /** Số phần trăm nhập kiểu "5" hoặc "5,25". Máy chủ kiểm lại khoảng và số chữ số thập phân. */
 export function percentInput(name, value) {

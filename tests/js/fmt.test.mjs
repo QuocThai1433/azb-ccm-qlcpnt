@@ -1,7 +1,7 @@
 // Kiểm định dạng số, tiền, ngày giờ (spec 000 TC-G7). Chạy: node --test tests/js
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { date, datetime, endOfDayIso, money, moneyWords, number, parseDate, percent, startOfDayIso, waited } from "../../frontend/static/js/fmt.js";
+import { date, datetime, endOfDayIso, groupDigits, rawDigits, money, moneyWords, number, parseDate, percent, startOfDayIso, waited } from "../../frontend/static/js/fmt.js";
 
 test("tiền có dấu chấm ngăn nghìn, làm tròn đồng", () => {
   assert.equal(money(1234567), "1.234.567");
@@ -65,4 +65,18 @@ test("tiền đọc gọn: tỷ, triệu, dưới triệu giữ nguyên", () => 
   assert.equal(moneyWords(950000), "950.000");
   assert.equal(moneyWords(0), "0");
   assert.equal(moneyWords(null), "");
+});
+
+test("ô nhập tiền: chèn dấu chấm khi gõ, đọc lại số thật", () => {
+  assert.equal(groupDigits("1234567"), "1.234.567");
+  assert.equal(groupDigits("1.234.5678"), "12.345.678");
+  assert.equal(groupDigits("-5000"), "-5.000");
+  assert.equal(groupDigits("abc12"), "12");
+  assert.equal(groupDigits("007"), "7");
+  assert.equal(groupDigits("0"), "0");
+  assert.equal(groupDigits(""), "");
+  assert.equal(rawDigits("1.234.567"), "1234567");
+  assert.equal(rawDigits("-5.000"), "-5000");
+  assert.equal(rawDigits("1.234,5"), "1234.5");
+  assert.equal(rawDigits(""), "");
 });

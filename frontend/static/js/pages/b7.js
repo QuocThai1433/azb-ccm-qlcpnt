@@ -6,7 +6,7 @@ import { state } from "../state.js";
 import { t } from "../texts.js";
 import { badge } from "../ui/badge.js";
 import { ask, confirmBox, modal, toast } from "../ui/dialogs.js";
-import { dateField, field } from "../ui/forms.js";
+import { dateField, field, moneyInput, moneyValue } from "../ui/forms.js";
 import { pageHead, panel, reportError } from "../ui/page.js";
 import { emptyState, errorState, loadingState } from "../ui/states.js";
 import { dataTable } from "../ui/table.js";
@@ -38,14 +38,14 @@ export async function render() {
   }
 
   function form(s = null) {
-    const value = h("input", { type: "text", name: "settle_value", inputmode: "numeric", autocomplete: "off", value: s?.settle_value != null ? String(s.settle_value) : "" });
+    const value = moneyInput("settle_value", s?.settle_value != null ? String(s.settle_value) : "");
     const when = dateField(t("b7.settleDate"), "settle_date", s?.settle_date ? date(s.settle_date) : "");
     const lessons = h("textarea", { name: "lessons", rows: 4 }, s?.lessons || "");
     const note = h("input", { type: "text", name: "note", value: s?.note || "", maxlength: "1000", autocomplete: "off" });
     const body = h("div", { class: "stack" }, field(t("b7.settleValue"), value), when.element, field(t("b7.lessons"), lessons), field(t("b7.note"), note));
     const values = () => {
       const d = when.read();
-      return { settle_value: value.value || 0, settle_date: d.iso, lessons: lessons.value, note: note.value };
+      return { settle_value: moneyValue(value) || 0, settle_date: d.iso, lessons: lessons.value, note: note.value };
     };
     return { body, values };
   }

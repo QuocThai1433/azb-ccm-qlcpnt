@@ -6,7 +6,7 @@ import { state } from "../state.js";
 import { t } from "../texts.js";
 import { badge } from "../ui/badge.js";
 import { ask, confirmBox, modal, toast } from "../ui/dialogs.js";
-import { dateField, field } from "../ui/forms.js";
+import { dateField, field, moneyInput, moneyValue } from "../ui/forms.js";
 import { pageHead, panel, reportError } from "../ui/page.js";
 import { createFilePicker } from "../ui/filepicker.js";
 import { emptyState, errorState, loadingState } from "../ui/states.js";
@@ -53,7 +53,8 @@ export async function render() {
     const c = data.contract;
     const f = (name, val = "") => h("input", { type: "text", name, value: val ?? "", autocomplete: "off", readonly: !mode() });
     const number = f("number", c?.number), name = f("name", c?.name), investor = f("investor", c?.investor);
-    const value = f("value", c ? String(c.value) : ""), vat = f("vat", c?.vat ?? ""), duration = f("duration_days", c?.duration_days ?? "");
+    const value = moneyInput("value", c ? String(c.value) : ""), vat = f("vat", c?.vat ?? ""), duration = f("duration_days", c?.duration_days ?? "");
+    value.readOnly = !mode();
     const signed = dateField(t("b0.fSigned"), "signed_date", isoToView(c?.signed_date));
     const completion = dateField(t("b0.fCompletion"), "completion_date", isoToView(c?.completion_date));
     const payment = h("textarea", { name: "payment_terms", rows: 2, readonly: !mode() }, c?.payment_terms || "");
@@ -62,7 +63,7 @@ export async function render() {
       const reason = await reasonIfNeeded();
       if (reason === null) return;
       const body = {
-        number: number.value, name: name.value, investor: investor.value, value: value.value.trim() === "" ? null : value.value,
+        number: number.value, name: name.value, investor: investor.value, value: moneyValue(value) === "" ? null : moneyValue(value),
         signed_date: signed.read().iso, completion_date: completion.read().iso, vat: vat.value || null,
         duration_days: duration.value ? Number(duration.value) : null, payment_terms: payment.value, notes: notes.value, reason,
       };

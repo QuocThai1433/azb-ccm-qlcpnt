@@ -15,6 +15,21 @@ export function money(value) {
   return moneyFmt.format(Math.round(Number(value)));
 }
 
+/** Ô nhập tiền: "1234567" -> "1.234.567" (giữ dấu - đầu và phần lẻ sau dấu phẩy nếu có). Chữ khác bị bỏ. */
+export function groupDigits(text) {
+  const s = String(text ?? "");
+  const neg = s.trim().startsWith("-");
+  const [intPart, ...rest] = s.replace(/[^\d,]/g, "").split(",");
+  const grouped = intPart.replace(/^0+(?=\d)/, "").replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  return (neg ? "-" : "") + grouped + (rest.length ? "," + rest.join("") : "");
+}
+
+/** Ngược lại: "1.234.567" -> "1234567", "1.234,5" -> "1234.5" (dạng gửi cho máy chủ). */
+export function rawDigits(text) {
+  const s = String(text ?? "").trim();
+  return (s.startsWith("-") ? "-" : "") + s.replace(/[^\d,]/g, "").replace(",", ".");
+}
+
 /** Tiền đọc cho gọn khi chỉ xem: 14.000.000.000 -> "14 tỷ", 875.000.000 -> "875 triệu", 3.437.500.000 -> "3,4375 tỷ".
  *  Dưới 1 triệu giữ nguyên số đầy đủ. Khi nhập/sửa số thì dùng money() để thấy đủ chữ số. */
 export function moneyWords(value) {

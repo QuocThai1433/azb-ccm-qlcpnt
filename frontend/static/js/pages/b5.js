@@ -7,7 +7,7 @@ import { state } from "../state.js";
 import { t } from "../texts.js";
 import { badge } from "../ui/badge.js";
 import { ask, confirmBox, modal, toast } from "../ui/dialogs.js";
-import { field } from "../ui/forms.js";
+import { field, moneyInput, moneyValue } from "../ui/forms.js";
 import { pageHead, panel, reportError } from "../ui/page.js";
 import { emptyState, errorState, loadingState } from "../ui/states.js";
 import { dataTable } from "../ui/table.js";
@@ -54,13 +54,13 @@ export async function render() {
     const title = h("input", { type: "text", name: "title", value: c?.title || "", maxlength: "200", autocomplete: "off" });
     const reason = h("textarea", { name: "reason", rows: 3 }, c?.reason || "");
     const note = h("input", { type: "text", name: "link_note", value: c?.link_note || "", maxlength: "500", autocomplete: "off" });
-    const delta = h("input", { type: "text", name: "contract_delta", inputmode: "numeric", autocomplete: "off", value: String(c?.contract_delta ?? 0) });
+    const delta = moneyInput("contract_delta", String(c?.contract_delta ?? 0), { negative: true });
     const deltaField = field(t("b5.contractDelta"), delta, t("b5.contractHint"));
     const sync = () => { deltaField.hidden = kind.value !== "VO"; };
     kind.addEventListener("change", sync);
     sync();
     const body = h("div", { class: "stack" }, field(t("b5.kind"), kind), field(t("b5.titleLabel"), title), field(t("b5.reasonLabel"), reason), deltaField, field(t("b5.linkNote"), note));
-    const values = () => ({ kind: kind.value, title: title.value, reason: reason.value, link_note: note.value || null, contract_delta: kind.value === "VO" ? delta.value : 0 });
+    const values = () => ({ kind: kind.value, title: title.value, reason: reason.value, link_note: note.value || null, contract_delta: kind.value === "VO" ? moneyValue(delta) : 0 });
     return { body, values };
   }
 
@@ -87,14 +87,14 @@ export async function render() {
 
   async function editLine(c, l = null) {
     const code = await codeSelect(l?.project_code_id || null);
-    const delta = h("input", { type: "text", name: "delta", inputmode: "numeric", autocomplete: "off", value: l ? String(l.delta) : "" });
+    const delta = moneyInput("delta", l ? String(l.delta) : "", { negative: true });
     const note = h("input", { type: "text", name: "note", value: l?.note || "", autocomplete: "off" });
     const done = await modal({ title: t("b5.lineTitle"), message: t("b5.lineHint"), okText: t("common.save"),
       body: h("div", { class: "stack" }, field(t("b5.colCode"), code), field(t("b5.delta"), delta), field(t("b5.note"), note)),
       onSubmit: () => {
         const nodeId = l ? l.project_code_id : Number(code.value);
         if (!nodeId) { code.focus(); return false; }
-        return api.put(`${base}/change-requests/${c.id}/lines`, { project_code_id: nodeId, delta: delta.value, note: note.value || null, version: l?.version ?? null });
+        return api.put(`${base}/change-requests/${c.id}/lines`, { project_code_id: nodeId, delta: moneyValue(delta), note: note.value || null, version: l?.version ?? null });
       } });
     if (done) { toast(t("b5.saved"), { type: "ok" }); await load(); }
   }
