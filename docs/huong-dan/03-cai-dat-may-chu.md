@@ -162,4 +162,4 @@ ingress:
 ## 13. Điều cần biết về dữ liệu
 - Phần mềm **không gửi dữ liệu ra ngoài** và không gọi internet khi chạy (font và logo lưu cục bộ). Không có dịch vụ AI nào được gọi.
 - Không có dữ liệu thật trong kho mã. Thư mục `data\`, tệp `.env` và `.venv\` không được commit.
-- **Tải tệp Excel lên (nhập mã chi phí, ánh xạ):** giới hạn 10 MB mỗi tệp, 5.000 dòng, 100 MB khi giải nén; chỉ nhận `.xlsx`. Phần mềm không ghi tệp tải lên ra đĩa. Đọc tệp 10 MB tốn bộ nhớ của tiến trình trong lúc xử lý; máy chủ nhỏ có nhiều người nhập cùng lúc nên theo dõi. Giới hạn nằm ở `backend\cost_codes.py` (`IMPORT_*`).
+- **Tải tệp Excel lên (nhập mã chi phí, ánh xạ):** giới hạn 25 MB mỗi tệp (nâng từ 10 MB ngày 27/11/2026), 5.000 dòng, 100 MB khi giải nén; nhận `.xlsx` và `.xlsm`. Phần mềm không ghi tệp tải lên ra đĩa. Đọc tệp 25 MB tốn bộ nhớ của tiến trình trong lúc xử lý; máy chủ nhỏ có nhiều người nhập cùng lúc nên theo dõi. Giới hạn nằm ở `backend\cost_codes.py` (`IMPORT_*`).

@@ -301,7 +301,7 @@ export const TEXTS = {
   },
   imp: {
     title: "Nhập từ Excel", stepFile: "1. Chọn tệp", stepPreview: "2. Xem trước", stepDone: "3. Kết quả",
-    fileHint: "Tệp Excel .xlsx hoặc .xlsm, tối đa 10 MB, trang tính đầu tiên, hàng 1 là tiêu đề cột. Chưa có tệp? Tải tệp mẫu.",
+    fileHint: "Tệp Excel .xlsx hoặc .xlsm, tối đa 25 MB, trang tính đầu tiên, hàng 1 là tiêu đề cột. Chưa có tệp? Tải tệp mẫu.",
     columns: "Các cột cần có", pick: "Chọn tệp để xem trước.", reading: "Đang đọc tệp…",
     preview: "Xem trước", previewing: "Đang kiểm tra…",
     summaryOk: "Đọc được {rows} dòng, không có lỗi. Bấm Nhập để ghi vào hệ thống.", summaryErrors: "Đọc được {rows} dòng, có {errors} lỗi. Chưa có dòng nào được ghi.",

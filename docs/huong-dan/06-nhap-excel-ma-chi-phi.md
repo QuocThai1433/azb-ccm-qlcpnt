@@ -66,7 +66,7 @@ Sửa tệp trong Excel, lưu lại, rồi **chọn lại tệp** để xem trư
 | Giới hạn | Giá trị | Nếu vượt |
 |---|---|---|
 | Loại tệp | `.xlsx` hoặc `.xlsm` (macro chỉ bị bỏ qua, không chạy); không nhận `.xls`, `.csv` | "Tệp tải lên không phải tệp Excel .xlsx hoặc .xlsm": mở bằng Excel, Lưu thành `.xlsx` |
-| Dung lượng | Tối đa 10 MB | "Tệp lớn quá 10 MB": tách thành nhiều tệp |
+| Dung lượng | Tối đa 25 MB | "Tệp lớn quá 25 MB": tách thành nhiều tệp |
 | Số dòng dữ liệu | Tối đa 5.000 dòng mỗi tệp | Tách thành nhiều tệp |
 | Nội dung bên trong tệp | Tối đa 100 MB khi giải nén | Bỏ ảnh và các trang tính thừa rồi lưu lại |
 
