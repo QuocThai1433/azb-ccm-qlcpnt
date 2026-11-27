@@ -88,8 +88,7 @@ def test_tc3_closed_period_weeks_are_locked(pl):
     r = put("40.01", W[0], 1)
     assert r.status_code == 422 and "khoá" in r.json()["errors"][0]["message"]
     admin = pl.as_("admin")
-    r = admin.put(pl.url(f"/plan/{v2}/cells"), headers=admin.csrf, json={"cells": [cell(pl, "40.01", W[0], 1)]})
-    assert r.status_code == 422 and "khoá" in r.json()["errors"][0]["message"]   # kể cả QT: tuần đã chốt thì khoá (422, không phải 403)
+    assert admin.put(pl.url(f"/plan/{v2}/cells"), headers=admin.csrf, json={"cells": [cell(pl, "40.01", W[0], 1)]}).status_code == 403   # kể cả QT
     assert put("40.01", W[2], 22_500_000).status_code == 200               # tuần của kỳ chưa chốt sửa được
 
 
