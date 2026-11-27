@@ -158,23 +158,24 @@ def test_many_attachments_and_boq_kind_without_manual_boq(biz):
 
 
 def test_tc17_attach_by_link(biz):
-    """TC17 (28/11/2026): đính kèm bằng đường link; chỉ nhận http/https; link loại Hợp đồng tính vào mục kiểm."""
+    """TC17 (28/11/2026): link tới nơi chứa hồ sơ tổng hợp, tích nhiều loại; chỉ nhận http/https; tính vào mục kiểm."""
     dt = biz.as_("dt")
     contract(dt, biz)
 
     def link(**over):
-        body = {"kind": "HOP_DONG", "url": "https://drive.example.com/file/abc", "title": "Hợp đồng ký", **over}
+        body = {"kinds": ["HOP_DONG", "BAN_VE", "BOQ"], "url": "https://drive.example.com/folder/abc", **over}
         return dt.post(biz.url("/attachments/link"), headers=dt.csrf, json=body)
 
     assert link().status_code == 200
     for bad in ("javascript:alert(1)", "ftp://x.com/a", "khong-phai-link", "https://"):
         assert link(url=bad).status_code == 422, bad
-    assert link(kind="KHONG_CO").status_code == 422
+    assert link(kinds=[]).status_code == 422 and link(kinds=["KHONG_CO"]).status_code == 422
     data = get(dt, biz)
     assert len(data["attachments"]) == 1
     a = data["attachments"][0]
-    assert a["url"] == "https://drive.example.com/file/abc" and a["name"] == "Hợp đồng ký" and a["kind_name"] == "Hợp đồng"
-    assert next(c for c in data["checklist"] if c["key"] == "contract")["ok"]
+    assert a["url"] == "https://drive.example.com/folder/abc" and a["kind_name"] == "Hợp đồng, Bản vẽ, BOQ hợp đồng"
+    checks = {c["key"]: c["ok"] for c in data["checklist"]}
+    assert checks["contract"] and checks["drawings"]                       # một link đủ cả Hợp đồng lẫn Bản vẽ
     assert dt.get(biz.url(f"/attachments/{a['id']}/download")).status_code == 404     # link không có tệp để tải
     assert dt.post(biz.url(f"/attachments/{a['id']}/remove"), headers=dt.csrf, json={}).status_code == 200
     assert get(dt, biz)["attachments"] == []
@@ -433,7 +434,7 @@ def test_every_b0_write_is_audited(biz, app):
     dt.post(biz.url(f"/handover-notes/{nid}/remove"), headers=dt.csrf, json={})
     aid = upload(dt, biz, "KHAC", "k.pdf").json()["id"]
     dt.post(biz.url(f"/attachments/{aid}/remove"), headers=dt.csrf, json={})
-    dt.post(biz.url("/attachments/link"), headers=dt.csrf, json={"kind": "KHAC", "url": "https://example.com/a"})
+    dt.post(biz.url("/attachments/link"), headers=dt.csrf, json={"kinds": ["KHAC"], "url": "https://example.com/a"})
     bid(dt, biz, "30", 1)
     send(dt, biz.url("/bid-estimates/import"), xlsx([("50", 7, None)], BID_HEAD), "preview", None, "b.xlsx")
     data = xlsx([("50", 7, None)], BID_HEAD)

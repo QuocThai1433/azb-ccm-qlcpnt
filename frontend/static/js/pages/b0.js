@@ -161,24 +161,25 @@ export async function render() {
     await load();
   }
 
-  /** Đính kèm bằng đường link (Drive, SharePoint...): dán link, chọn loại, đặt tên hiển thị (không bắt buộc). */
+  /** Đính kèm bằng đường link tới nơi chứa hồ sơ tổng hợp (Drive, SharePoint...): dán link, tích các loại tài liệu có trong đó. */
   async function linkDialog() {
     const onlyOther = data.project.status !== "BAN_GIAO";
     const kinds = onlyOther ? KINDS.filter(([k]) => k === "KHAC") : KINDS;
     const url = h("input", { type: "url", name: "url", autocomplete: "off", placeholder: "https://" });
-    const title = h("input", { type: "text", name: "title", autocomplete: "off" });
-    const note = h("input", { type: "text", name: "note", autocomplete: "off" });
-    const sel = h("select", { name: "kind" }, ...kinds.map(([k, l]) => h("option", { value: k }, l)));
-    url.addEventListener("input", () => { if (!onlyOther) sel.value = guessKind(url.value); });
+    const boxes = kinds.map(([k, l]) => ({ k, input: h("input", { type: "checkbox", name: "kinds", value: k, checked: onlyOther }), l }));
+    const list = h("div", { class: "cb-check-list", role: "group", "aria-label": t("b0.linkKinds") },
+      ...boxes.map((b) => h("label", { class: "cb-check" }, b.input, b.l)));
     const reason = await reasonIfNeeded();
     if (reason === null) return;
     const ok = await modal({
       title: t("b0.addLink"), okText: t("b0.addLinkOk"),
       message: onlyOther ? t("b0.afterHandoverHint") : t("b0.linkHint"),
-      body: h("div", { class: "stack" }, field(t("b0.linkUrl"), url), field(t("b0.linkTitle"), title), field(t("b0.kind"), sel), field(t("b0.colNote"), note)),
+      body: h("div", { class: "stack" }, field(t("b0.linkUrl"), url), h("div", { class: "stack" }, h("span", { class: "cell-title" }, t("b0.linkKinds")), list)),
       onSubmit: async () => {
         if (!url.value.trim()) { url.focus(); return false; }
-        await api.post(`${base}/attachments/link`, { kind: sel.value, url: url.value, title: title.value || null, note: note.value || null, reason: reason || null });
+        const picked = boxes.filter((b) => b.input.checked).map((b) => b.k);
+        if (!picked.length) { toast(t("b0.linkPickKind"), { type: "error" }); return false; }
+        await api.post(`${base}/attachments/link`, { kinds: picked, url: url.value, reason: reason || null });
         return true;
       } });
     if (!ok) return;
