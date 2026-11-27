@@ -37,6 +37,8 @@ EXPECTED = {
     "contract_value.view": ("project", {"DT", "QS", "PM", "TGD"}, False, {"TP", "NV"}),
     "profit.view": ("project", {"QS", "PM", "TGD"}, False, {"TP", "NV"}),
     "audit.view": ("project", {"QT", "PM"}, False, set()),
+    "library.view": ("system", {"QT"}, False, set()),     # + CCM và mọi người có vai trò (cờ riêng, test_010)
+    "library.edit": ("system", {"QT"}, False, set()),     # + CCM và DT ở bất kỳ dự án (cờ riêng, test_010)
 }
 
 

@@ -23,10 +23,16 @@ class Permission:
     scope: str                                  # "system" hoặc "project"
     code_scoped: bool = False                   # dấu * ở spec: TP/NV/CT chỉ trên code của phòng mình
     ccm_only_roles: frozenset[str] = frozenset()  # vai trò chỉ được nếu thuộc phòng CCM
+    # Ba cờ dành cho quyền phạm vi "system" nhưng không gắn dự án (spec 010 thư viện mẫu):
+    anywhere_roles: frozenset[str] = frozenset()  # vai trò theo dự án, chỉ cần có ở BẤT KỲ dự án nào
+    ccm_members: bool = False                     # mọi người thuộc phòng CCM đều được (không cần vai trò)
+    any_role: bool = False                        # mọi người có ít nhất một vai trò (hệ thống hoặc dự án)
 
 
-def _p(*roles: str, scope: str = "project", code_scoped: bool = False, ccm_only: tuple[str, ...] = ()) -> Permission:
-    return Permission(frozenset(roles), scope, code_scoped, frozenset(ccm_only))
+def _p(*roles: str, scope: str = "project", code_scoped: bool = False, ccm_only: tuple[str, ...] = (),
+       anywhere: tuple[str, ...] = (), ccm_members: bool = False, any_role: bool = False) -> Permission:
+    return Permission(frozenset(roles), scope, code_scoped, frozenset(ccm_only), frozenset(anywhere),
+                      ccm_members, any_role)
 
 
 # Mỗi dòng của bảng ở specs/000-tong-quan/spec.md mục 7. Sửa quyền = sửa spec trước, rồi sửa ở đây.
@@ -54,6 +60,9 @@ PERMISSIONS: dict[str, Permission] = {
     "contract_value.view": _p(R.DT, R.QS, R.PM, R.TGD, ccm_only=(R.TP, R.NV)),   # giá trị hợp đồng
     "profit.view": _p(R.QS, R.PM, R.TGD, ccm_only=(R.TP, R.NV)),                  # lãi dự kiến
     "audit.view": _p(R.QT, R.PM),                        # QT thấy toàn hệ thống, PM/SM trong dự án mình
+    # Thư viện mẫu dùng chung cả hệ thống (spec 010, lão đại chốt 27/11/2026)
+    "library.view": _p(R.QT, scope="system", ccm_members=True, any_role=True),
+    "library.edit": _p(R.QT, scope="system", ccm_members=True, anywhere=(R.DT,)),
 }
 
 
@@ -129,6 +138,12 @@ def can(access: Access, action: str, project_id: int | None = None) -> bool:
         return True   # QT làm được mọi hành động ở mọi dự án (lão đại quyết 26/11/2026, sửa spec 000 mục 6)
     if perm.scope == "system":
         roles = access.system_roles
+        if perm.ccm_members and access.in_ccm:
+            return True
+        if perm.any_role and (access.system_roles or any(access.project_roles.values())):
+            return True
+        if perm.anywhere_roles and any(r & perm.anywhere_roles for r in access.project_roles.values()):
+            return True
         if perm.ccm_only_roles and access.in_ccm:
             # Quyền toàn hệ thống dành cho TP/NV của P.CCM: vai trò TP/NV là vai trò theo dự án, nên chỉ cần có
             # vai trò đó ở **ít nhất một** dự án (catalog.edit, spec 002 A3).

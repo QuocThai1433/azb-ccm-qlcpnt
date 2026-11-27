@@ -45,7 +45,7 @@ Chỉ cần email và mật khẩu của bạn.
 | Vùng | Dùng để |
 |---|---|
 | Thanh xanh trên cùng | Tên của bạn. Bấm vào để **đổi mật khẩu** hoặc **đăng xuất** |
-| Thanh logo và menu | TRANG CHỦ, VIỆC CHỜ TÔI, THÙNG RÁC. Mục đang xem có **chữ cam và chấm cam**. Quản trị viên còn có mục QUẢN TRỊ |
+| Thanh logo và menu | TRANG CHỦ, VIỆC CHỜ TÔI, THƯ VIỆN MẪU (nơi chung để xem và tải file mẫu, xem hướng dẫn 12), THÙNG RÁC. Mục đang xem có **chữ cam và chấm cam**. Quản trị viên còn có mục QUẢN TRỊ |
 | Ô "Dự án" | Chọn công trình đang làm việc. Chỉ hiện các dự án bạn được gán |
 | Thanh bước B0 đến B7 | Các bước quản lý chi phí. Bước chưa mở có nền xám; B5 và B7 ghi "Sắp có". Các bước sẽ mở dần khi phần mềm có thêm tính năng |
 
@@ -68,6 +68,8 @@ Khi ai đó **xoá** một mục trong CCM, mục đó **không mất hẳn**: n
 3. Bấm **Khôi phục** ở mục cần lấy lại, xác nhận. Mục quay về đúng chỗ cũ với nội dung như trước khi xoá.
 
 Bạn chỉ **thấy và khôi phục** được những mục thuộc phần việc mình có quyền sửa. Mục thuộc phần việc của phòng khác sẽ không hiện với bạn. **Không có xoá vĩnh viễn** trong phần mềm.
+
+Người được ghi vào **Thư viện mẫu** (quản trị viên, Phòng dự thầu, phòng CCM) còn thấy thêm mục **Thư viện mẫu đã xoá**; xem hướng dẫn 12.
 
 Một mục đang được nơi khác dùng sẽ **không xoá được**; hệ thống báo mục đó đang được dùng ở bao nhiêu nơi và chỉ cho phép "ngừng dùng".
 

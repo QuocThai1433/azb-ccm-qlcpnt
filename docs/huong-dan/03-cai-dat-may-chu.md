@@ -86,6 +86,7 @@ Copy-Item -Recurse data "D:\SaoLuu\ccm-$(Get-Date -Format yyyyMMdd-HHmm)"
 
 **Phục hồi:** dừng phần mềm, chép thư mục sao lưu về thành `data\`, chạy lại.
 
+- Thư mục `datailes` (hoặc `CCM_FILES_DIR`) chứa **mọi file người dùng tải lên** (tệp đính kèm B0, file của Thư viện mẫu) với tên ngẫu nhiên: sao lưu **cùng lúc** với cơ sở dữ liệu, thiếu một trong hai thì file không tìm lại được. Mỗi file tối đa 50 MB, mỗi lần tải tối đa 20 file; nếu có phần mềm trung gian (proxy) phía trước, cho phép thân yêu cầu ít nhất 1 GB.
 - Nên sao lưu **hằng ngày** và giữ ít nhất 30 bản; đặt bản sao ở **máy khác**.
 - Bản sao chứa dữ liệu nhạy cảm (ngân sách, hợp đồng, nhật ký): bảo vệ như chính hệ thống.
 - Chưa có sao lưu tự động trong phần mềm.

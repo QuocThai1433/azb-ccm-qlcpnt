@@ -23,10 +23,16 @@ const catalogAccess = (loader) => async () => {
   return loader();
 };
 
+const libraryAccess = (loader) => async () => {
+  if (!state.canViewLibrary) throw new ApiError(403, {});
+  return loader();
+};
+
 const ROUTES = [
   { path: "/trang-chu", load: () => import("./pages/home.js") },
   { path: "/viec-cho", load: () => import("./pages/inbox.js") },
   { path: "/thung-rac", load: () => import("./pages/trash.js") },
+  { path: "/thu-vien-mau", load: libraryAccess(() => import("./pages/library.js")) },
   { path: "/quan-tri/nguoi-dung", load: adminOnly(() => import("./pages/users.js")) },
   { path: "/quan-tri/yeu-cau-dang-ky", load: adminOnly(() => import("./pages/registrations.js")) },
   { path: "/quan-tri/phong-ban", load: adminOnly(() => import("./pages/departments.js")) },
@@ -97,8 +103,9 @@ function navLinks() {
     { path: "/trang-chu", label: t("nav.home"), ic: "home" },
     { path: "/du-an", label: t("nav.projects"), ic: "folder" },
     { path: "/viec-cho", label: t("nav.inbox"), ic: "inbox", count: true },
+    state.canViewLibrary ? { path: "/thu-vien-mau", label: t("nav.library"), ic: "library" } : null,
     { path: "/thung-rac", label: t("nav.trash"), ic: "trash" },
-  ];
+  ].filter(Boolean);
   // Các bước nghiệp vụ B0–B4 nằm thành một đường ray riêng ở thanh bên (27/11/2026); B5–B7 chưa có trang.
   const flow = { B0: "/du-an/b0", B1: "/du-an/b1", B2: "/du-an/b2", B3: "/du-an/b3", B4: "/du-an/b4" };
   // Nhóm "Dự án đang chọn": thông tin, mã chi phí, ánh xạ mã, NCR.
@@ -213,6 +220,8 @@ export async function boot() {
   state.isAdmin = me.is_admin;
   state.canViewAudit = me.can_view_audit;
   state.canEditCatalog = !!me.can_edit_catalog;
+  state.canViewLibrary = !!me.can_view_library;
+  state.canEditLibrary = !!me.can_edit_library;
   try { state.projects = (await api.get("/projects", { page_size: 200 })).items; } catch { state.projects = []; }
   restoreProject();
   // Địa chỉ có ?project=ID (ví dụ bấm từ việc chờ tôi) thì mở thẳng dự án đó nếu người này thấy được.

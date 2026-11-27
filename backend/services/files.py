@@ -19,6 +19,7 @@ CONTENT_TYPES = {
     "pdf": "application/pdf", "png": "image/png", "jpg": "image/jpeg", "jpeg": "image/jpeg",
     "xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
     "docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    "xlsm": "application/vnd.ms-excel.sheet.macroEnabled.12",
     "xls": "application/vnd.ms-excel", "doc": "application/msword", "dwg": "application/acad",
 }
 _OLE = b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1"
@@ -49,7 +50,7 @@ def detect_type(ext: str, head: bytes, data: bytes) -> bool:
         return head.startswith(_OLE)
     if ext == "dwg":
         return head.startswith(b"AC10") or head.startswith(b"AC1")
-    if ext in ("xlsx", "docx"):
+    if ext in ("xlsx", "xlsm", "docx"):
         if not head.startswith(b"PK\x03\x04"):
             return False
         try:
@@ -57,20 +58,32 @@ def detect_type(ext: str, head: bytes, data: bytes) -> bool:
                 names = z.namelist()
                 if len(names) > 5000:
                     return False
-                return any(n.startswith("xl/") for n in names) if ext == "xlsx" else any(n.startswith("word/") for n in names)
+                return any(n.startswith("xl/") for n in names) if ext in ("xlsx", "xlsm") else any(n.startswith("word/") for n in names)
         except zipfile.BadZipFile:
             return False
     return False
 
 
-def validate_upload(filename: str | None, data: bytes) -> tuple[str, str]:
-    """Trả về (tên hiển thị, loại nội dung) nếu hợp lệ; nếu không thì ném lỗi tiếng Việt nêu cách sửa."""
+def read_upload(file) -> bytes:
+    """Đọc tệp tải lên, dừng sau MAX_BYTES + 1 byte (đủ để `validate_upload` báo quá lớn, không đọc cả tệp khổng lồ)."""
+    try:
+        return file.file.read(MAX_BYTES + 1)
+    finally:
+        file.file.close()
+
+
+def validate_upload(filename: str | None, data: bytes, extra_ext: tuple[str, ...] = ()) -> tuple[str, str]:
+    """Trả về (tên hiển thị, loại nội dung) nếu hợp lệ; nếu không thì ném lỗi tiếng Việt nêu cách sửa.
+
+    `extra_ext`: đuôi nhận thêm ngoài R10, chỉ nơi nào được spec cho phép mới truyền (thư viện mẫu: `xlsm`).
+    """
     if len(data) > MAX_BYTES:
         raise _fail("file_too_big", 413, max_mb=MAX_BYTES // (1024 * 1024))
     name = safe_name(filename)
     ext = name.rsplit(".", 1)[-1].lower() if "." in name else ""
-    if ext not in ALLOWED_EXT:
-        raise _fail("file_type_bad", types=", ".join(ALLOWED_EXT))
+    allowed = ALLOWED_EXT + tuple(extra_ext)
+    if ext not in allowed:
+        raise _fail("file_type_bad", types=", ".join(allowed))
     if not data or not detect_type(ext, data[:16], data):
         raise _fail("file_content_bad", ext=ext)
     return name, CONTENT_TYPES[ext]

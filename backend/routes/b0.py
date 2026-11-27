@@ -7,7 +7,6 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from ..cost_codes import IMPORT_MAX_BYTES
 from ..deps import get_db, get_settings
 from ..config import Settings
 from ..errors import AppError
@@ -77,10 +76,7 @@ def _view(c: PCtx) -> None:
 
 
 def _read_upload(file: UploadFile) -> bytes:
-    try:
-        return file.file.read(IMPORT_MAX_BYTES * 5 + 1)
-    finally:
-        file.file.close()
+    return files.read_upload(file)
 
 
 def _contract_out(c) -> dict | None:

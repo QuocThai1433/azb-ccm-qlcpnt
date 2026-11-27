@@ -79,4 +79,14 @@ B4 = {
     ("POST", f"{P}/ncrs/{{ncr_id}}/return"): "ncr.return",
 }
 
-EXTERNAL: dict = {**B0, **B1, **B2, **B3, **B4}
+LIB = "/api/library"
+LIBRARY = {
+    ("POST", f"{LIB}/folders"): "library.folder.create",
+    ("PATCH", f"{LIB}/folders/{{folder_id}}"): "library.folder.rename",
+    ("POST", f"{LIB}/folders/{{folder_id}}/delete"): "library.folder.delete",
+    ("POST", f"{LIB}/folders/{{folder_id}}/files"): "library.file.upload",
+    ("PATCH", f"{LIB}/files/{{file_id}}"): "library.file.note",
+    ("POST", f"{LIB}/files/{{file_id}}/delete"): "library.file.delete",
+}
+
+EXTERNAL: dict = {**B0, **B1, **B2, **B3, **B4, **LIBRARY}

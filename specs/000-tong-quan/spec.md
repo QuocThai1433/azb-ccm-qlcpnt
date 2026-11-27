@@ -109,6 +109,8 @@ Người dùng có thể có nhiều vai trò ở các dự án khác nhau. Quy�
 | NCR: giải trình | TP/NV* |
 | NCR: duyệt đóng hoặc trả lại | PM/SM |
 | Xem giá trị hợp đồng và lãi dự kiến | DT (chỉ hợp đồng), QS, PM/SM, TP/NV của P.CCM, TGD |
+| Thư viện mẫu: xem cây thư mục, tải file mẫu (spec 010) | QT, mọi người có ít nhất một vai trò, mọi người thuộc P.CCM |
+| Thư viện mẫu: tạo, đổi tên, xoá thư mục; tải lên, xoá file (spec 010) | QT, DT (ở ít nhất một dự án), mọi người thuộc P.CCM (phòng ban, không cần vai trò) |
 
 ## 8. Vòng đời dự án
 `BAN_GIAO` (B0) → `LAP_NGAN_SACH` (B1) → `LAP_KE_HOACH` (B2) → `THUC_HIEN` (B3, B4 lặp theo kỳ; B6 khi cần). Trạng thái sau (`DONG`) thuộc B7, đợt sau.
@@ -132,7 +134,7 @@ Không có đường quay ngược trạng thái dự án. Việc điều chỉn
 - **R7 Xoá mềm:** không có chức năng xoá cứng. Xoá = chuyển vào thùng rác, khôi phục được.
 - **R8 Nhật ký:** mọi thao tác ghi lưu ai, lúc nào, làm gì, trên đối tượng nào, giá trị trước và sau. Không sửa, không xoá được.
 - **R9 Sửa đồng thời:** mỗi bản ghi có số phiên bản. Hai người cùng sửa, người lưu sau bị từ chối kèm thông báo "Người khác vừa sửa dòng này, hãy tải lại" và không mất dữ liệu đang gõ.
-- **R10 Tệp đính kèm:** chỉ nhận pdf, xlsx, xls, docx, doc, dwg, png, jpg; tối đa 50 MB mỗi tệp; kiểm tra loại theo nội dung, không chỉ đuôi tệp; lưu ngoài thư mục phục vụ web, tên ngẫu nhiên, ghi mã băm SHA-256; tải về qua API có kiểm quyền.
+- **R10 Tệp đính kèm:** chỉ nhận pdf, xlsx, xls, docx, doc, dwg, png, jpg (riêng Thư viện mẫu của spec 010 nhận thêm xlsm, chỉ lưu và cho tải về, máy chủ không chạy macro); tối đa 50 MB mỗi tệp; kiểm tra loại theo nội dung, không chỉ đuôi tệp; lưu ngoài thư mục phục vụ web, tên ngẫu nhiên, ghi mã băm SHA-256; tải về qua API có kiểm quyền.
 - **R11 Lỗi:** tiếng Việt, nói rõ sai gì và cách sửa ("Mã 3050 chưa có trong dự án. Thêm mã ở mục Mã chi phí hoặc dùng bảng ánh xạ.").
 - **R12 Danh sách:** 50 dòng mỗi trang, có tìm kiếm và lọc. Xuất Excel luôn kiểm quyền như xem.
 - **R13 Việc chờ tôi:** đợt 1 chưa gửi email. Mỗi người có trang "Việc chờ tôi" liệt kê phiếu đang đợi họ duyệt, giải trình, kiểm tra.

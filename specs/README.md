@@ -22,6 +22,7 @@ Cập nhật: 26/11/2026. Trạng thái: **spec.md đợt 1 (000–008) đã đ�
 | 007 | `007-b4-so-sanh-danh-gia` | B4 | Báo cáo kỳ, dự trù, cảnh báo, NCR | 006 |
 | 008 | `008-b6-dieu-chinh-ke-hoach-chi-tiet` | B6 (tối giản) | Phiên bản kế hoạch chi tiết mới, tổng ngân sách giữ nguyên | 005, 007 |
 | 009 | `009-tu-dang-ky` | nền (bổ sung 26/11/2026) | Tự đăng ký tài khoản, chờ QT duyệt; sửa "không tự đăng ký" của 001. **Đã làm xong, nghiệm thu và gộp `main` 26/11/2026** (`nghiem-thu.md`) | 001 |
+| 010 | `010-thu-vien-mau` | nền (bổ sung 27/11/2026) | Thư viện mẫu dùng chung: cây thư mục B0–B7 + thư mục con tự tạo, tải file mẫu, QT, DT và phòng CCM được ghi. **Đã duyệt và làm xong 27/11/2026** (`nghiem-thu.md`, 12 test TC1–TC12), chờ gộp `main` | 001 |
 
 ## Thứ tự làm đề xuất
 001 → 002 → 003 → 004 → 005 → 006 → 007 → 008. Mỗi tính năng làm xong (test xanh, hướng dẫn viết) rồi mới sang tính năng sau. `plan.md` và `tasks.md` viết lần lượt theo thứ tự này, không viết hết một lượt.

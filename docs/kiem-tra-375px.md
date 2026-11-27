@@ -70,3 +70,12 @@ Kiểm bằng script chạy trong trình duyệt của ứng dụng ở khổ 37
 
 Kiểm bàn phím cây mã bằng sự kiện phím trong trình duyệt: ↑ ↓ → ← Home End Enter chạy đúng, chỉ một hàng có `tabindex=0` (roving tabindex).
 **Chưa kiểm:** điện thoại thật, trình đọc màn hình, màn hình ngang.
+
+## 27/11/2026: Thư viện mẫu (spec 010)
+Kiểm bằng trình duyệt trong ứng dụng, giả lập 375×812, CSDL thử giả, tài khoản QT.
+
+| Trang | Cuộn ngang | Điều khiển < 44 px | Ghi chú |
+|---|---|---|---|
+| `/thu-vien-mau` | không (375/375) | 0 | Cây thư mục gọn thành **ô chọn thư mục** (9 mục, tự thay bằng menu tuỳ biến); bảng file cuộn ngang trong khung riêng; không còn ô chọn gốc hay `<input type=file>` nhìn thấy |
+
+Kiểm thêm: giao diện sáng và tối đều đọc rõ; tài khoản chỉ có quyền xem thấy duy nhất nút **Tải về**; hộp thoại tạo thư mục báo lỗi tên ngay dưới ô nhập.

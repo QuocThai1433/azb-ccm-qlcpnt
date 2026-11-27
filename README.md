@@ -46,6 +46,7 @@ Cấu hình (cổng, thời hạn phiên, số lần sai mật khẩu…) đặt
 | Lập trình viên (cách thêm quyền, bảng, trang…) | `04-lap-trinh-vien.md` |
 | QT, PM/SM, QS, P.CCM (dự án, cây mã chi phí, ánh xạ mã) | `05-du-an-va-ma-chi-phi.md` |
 | QT, QS, P.CCM (nhập cây mã và ánh xạ từ Excel; cột tạm) | `06-nhap-excel-ma-chi-phi.md` |
+| Mọi người dùng xem file mẫu; QT, Phòng dự thầu, P.CCM thêm, sửa, xoá (thư viện mẫu theo bước B0–B7) | `12-thu-vien-mau.md` |
 
 Kết quả kiểm: `specs/001-nen-tang/nghiem-thu.md` và `specs/002-du-an-ma-chi-phi/nghiem-thu.md` (đối chiếu tiêu chí), `docs/ra-soat-001.md` và `docs/ra-soat-002.md` (trợ năng, bảo mật), `docs/kiem-tra-375px.md` (khổ điện thoại).
 

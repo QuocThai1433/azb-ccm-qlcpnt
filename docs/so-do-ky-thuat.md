@@ -68,6 +68,15 @@ erDiagram
 ```
 Quy ước: mã so khớp không phân biệt hoa thường qua cột `code_key`; ngưỡng ⑤/⑥ lưu số nguyên "phần vạn" (5,00 % = 500); ánh xạ gỡ bằng `deleted_at` với chỉ mục duy nhất từng phần.
 
+### 2b. Thư viện mẫu (spec 010, bảng thật trong CSDL)
+File mẫu dùng chung cả hệ thống, **không thuộc dự án nào**. 8 thư mục gốc B0–B7 (cột `step_code`) tạo trong migration `0010`.
+```mermaid
+erDiagram
+  LIBRARY_FOLDERS ||--o{ LIBRARY_FOLDERS : "cha - con (tối đa 4 cấp)"
+  LIBRARY_FOLDERS ||--o{ LIBRARY_FILES : "chứa"
+```
+Quy ước: tên thư mục không trùng trong cùng cha (cột `name_key` viết thường, chỉ mục duy nhất từng phần theo `deleted_at IS NULL`); xoá thư mục là xoá mềm **cả cây** trong một giao dịch, các nút con mang `deleted_with_id` = id thư mục gốc của lần xoá để khôi phục dây chuyền; file lưu ngoài thư mục web, tên ngẫu nhiên, có SHA-256 (nhận thêm `xlsm`, chỉ lưu và phát lại byte).
+
 ## 3. Máy trạng thái (quyết định nhánh ⑤/⑥)
 ```mermaid
 stateDiagram-v2

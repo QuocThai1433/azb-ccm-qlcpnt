@@ -19,6 +19,8 @@ Một **vòng lặp kiểm soát**: Kế hoạch → Thực hiện → Đo → S
 | B6 Điều chỉnh KH chi tiết | Phân bổ lại trong ngân sách cũ | KH chi tiết phiên bản mới | Chỉ huy trưởng |
 | B7 Đóng dự án & quyết toán | Khoá số liệu, quyết toán, bài học | Quyết toán HĐ, báo cáo lãi/lỗ cuối | Kế toán, GĐ |
 
+**Thư viện mẫu (spec 010, 27/11/2026):** ngoài luồng B0–B7 còn có một **thư viện file mẫu dùng chung** chia theo từng bước (BOQ của chủ đầu tư, điều kiện thanh toán, hợp đồng mẫu...). Người của Phòng dự thầu, phòng CCM và quản trị viên tải lên; mọi người dùng xem và tải về. Không thuộc dự án nào; hồ sơ thật của từng dự án vẫn là tệp đính kèm ở B0.
+
 ## Quyết định nghiệp vụ đã thống nhất trong thiết kế
 - **Không sửa đè baseline**: mọi thay đổi ở B5/B6 tạo phiên bản mới để luôn so được v1 với vN. Lý do: biết được dự án "trượt" bao nhiêu so với cam kết ban đầu.
 - **Ngưỡng phân nhánh ⑤/⑥ cấu hình được** theo dự án, mặc định 5% (lão đại chốt 26/11/2026). Công thức và ví dụ số ở `specs/007-b4-so-sanh-danh-gia/spec.md`.

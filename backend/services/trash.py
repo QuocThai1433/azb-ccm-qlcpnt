@@ -31,6 +31,10 @@ class TrashType:
     # usage_counters(db, obj) trả về các nơi đang dùng bản ghi: [("dòng thực tế", 12), ...]
     restore_guard: Callable[[Session, Any], None] | None = None
     # restore_guard(db, obj) ném AppError nếu chưa nên khôi phục (ví dụ nút cha vẫn nằm trong thùng rác)
+    after_restore: Callable[[Session, Any], None] | None = None
+    # after_restore(db, obj) chạy trong cùng giao dịch sau khi bỏ dấu xoá (ví dụ khôi phục luôn cây con, spec 010)
+    hide_cascaded: bool = False
+    # True: danh sách Thùng rác bỏ qua bản ghi có `deleted_with_id` (xoá dây chuyền theo một thư mục cha)
 
 
 _REGISTRY: dict[str, TrashType] = {}
@@ -95,10 +99,13 @@ def _can_restore(access: Access, t: TrashType, project_id: int | None) -> bool:
     return can(access, t.restore_action, project_id)
 
 
-def list_trash(db: Session, access: Access, params: PageParams, project_id: int | None, q: str | None = None):
+def list_trash(db: Session, access: Access, params: PageParams, project_id: int | None, q: str | None = None,
+               type_prefix: str | None = None):
     """Liệt kê mục đã xoá mà người này **có quyền khôi phục** (người khác không thấy nội dung đã xoá)."""
     rows: list[dict] = []
     for t in _REGISTRY.values():
+        if type_prefix and not t.name.startswith(type_prefix):
+            continue
         stmt = select(t.model).where(t.model.deleted_at.is_not(None))
         if t.project_column is not None:
             if project_id is not None:
@@ -106,6 +113,8 @@ def list_trash(db: Session, access: Access, params: PageParams, project_id: int 
         elif project_id is not None:
             continue  # loại không thuộc dự án thì chỉ hiện khi không lọc theo dự án
         for obj in db.scalars(stmt):
+            if t.hide_cascaded and getattr(obj, "deleted_with_id", None) is not None:
+                continue
             pid = _project_of(t, obj)
             if not _can_restore(access, t, pid):
                 continue
@@ -139,6 +148,8 @@ def restore(db: Session, actor: User, access: Access, type_name: str, obj_id: in
     obj.deleted_at = None
     obj.deleted_by = None
     obj.delete_reason = None
+    if t.after_restore is not None:
+        t.after_restore(db, obj)
     audit.record(db, action="trash.restore", user_id=actor.id, email=actor.email, object_type=t.name,
                  object_id=obj.id, project_id=pid, summary=f"Khôi phục {t.label}: {t.describe(obj)}", ip=ip)
     db.commit()
