@@ -83,3 +83,6 @@ Kiểm thêm: giao diện sáng và tối đều đọc rõ; tài khoản chỉ 
 
 ## Thanh bên tách nhóm (27/11/2026)
 Thanh bên chia Chung / Dự án đang chọn / Thiết lập dữ liệu nền / Các bước quản lý chi phí (NCR thụt vào dưới B4) / Quản trị. Đã thử tài khoản PM, chủ đề tối, 375px: không tràn ngang, NCR sáng khi đang mở, mục con cao đủ 44px sau khi sửa. Chưa thử chủ đề sáng ở 375px.
+
+## B2 Kế hoạch chi tiết (27/11/2026)
+Trang `/du-an/b2` ở 375px (chủ đề sáng, dự án có kế hoạch v1 chờ duyệt): không tràn ngang (rộng nội dung = 375), các ô chọn phiên bản/chế độ, nút Xuất Excel và các cảnh báo cung ứng xếp dọc đủ rộng. Chưa thử bảng tuần khi cuộn ngang và các hộp Sửa số ở khổ này.

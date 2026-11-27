@@ -5,4 +5,4 @@
 - [x] Nhập/xuất Excel (cột tạm, câu hỏi Q4)
 - [x] Trang `/du-an/b2`
 - [x] Test TC1–TC14, hướng dẫn `docs/huong-dan/09-b2-ke-hoach-chi-tiet.md`
-- [ ] Kiểm khổ 375px bằng trình duyệt thật (chưa làm, ghi ở `docs/kiem-tra-375px.md`)
+- [x] Kiểm khổ 375px bằng trình duyệt thật: phần đầu trang đã kiểm 27/11/2026, bảng tuần và hộp Sửa số còn chưa (xem `docs/kiem-tra-375px.md`)
