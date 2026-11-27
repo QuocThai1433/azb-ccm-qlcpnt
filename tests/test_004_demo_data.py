@@ -68,3 +68,13 @@ def test_seed_full_approval_flow(settings, app, client):
     assert post(as_("tgd"), "approve-final").status_code == 200
     with session_scope(app.state.session_factory) as db:
         assert db.get(Project, pid).status == "LAP_KE_HOACH"
+
+
+def test_seed_rev_nodes_in_tree_order(settings, app):
+    """Màn B1 hiện cha rồi tới các con (không xếp phẳng theo sort_order của từng cấp)."""
+    from backend.services.budget_common import load_tree
+    run_seed(settings)
+    with session_scope(app.state.session_factory) as db:
+        pid = db.scalar(select(Project.id).where(Project.code == DEMO_PROJECT_CODE))
+        codes = [n.code for n in load_tree(db, pid).by_id.values()]
+    assert codes[:6] == ["10", "10.01", "10.02", "20", "20.01", "20.02"]

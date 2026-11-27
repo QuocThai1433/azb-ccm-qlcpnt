@@ -49,7 +49,15 @@ class Tree:
 
 def load_tree(db: Session, project_id: int) -> Tree:
     rows = ct.load_rows(db, ProjectCostCode, project_id)
-    by_id = ct.index(ct.to_node(r) for r in rows)
+    flat = ct.index(ct.to_node(r) for r in rows)
+    kids = ct.children_map(flat)
+    # Xếp theo thứ tự cây (cha rồi tới các con, anh em theo sort_order): màn hình và file xuất đi theo thứ tự này.
+    by_id: dict[int, ct.Node] = {}
+    stack = list(reversed(kids.get(None, [])))
+    while stack:
+        n = stack.pop()
+        by_id[n.id] = n
+        stack.extend(reversed(kids.get(n.id, [])))
     own = ct.own_departments(db, ProjectCostCode, by_id)
-    return Tree(by_id=by_id, kids=ct.children_map(by_id), eff=ct.effective_departments(by_id, own),
+    return Tree(by_id=by_id, kids=kids, eff=ct.effective_departments(by_id, own),
                 rows={r.id: r for r in rows})
