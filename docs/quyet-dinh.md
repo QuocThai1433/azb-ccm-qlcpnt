@@ -115,3 +115,10 @@ Danh sách Q1–Q16 và giá trị mặc định ở `specs/000-tong-quan/spec.m
 - 27/11/2026: Thanh bước B0–B7 ở thanh bên hiện đủ cho mọi người nhưng theo vai trò: bước mà vai trò của người này ở dự án đang chọn có việc làm thì sáng; bước chỉ xem thì chữ mờ nhẹ, ghi "Chỉ xem", vẫn bấm vào xem được (hướng C, lão đại chọn). QT thấy sáng hết. Quyền theo bước (`step_access`, `STEP_ACTIONS` ở `backend/services/projects.py`) tính từ ma trận quyền ở `permissions.py`, trả kèm danh sách và chi tiết dự án. Chưa làm: chấm "đang chờ bạn xử lý" (cần dữ liệu việc đang chờ ai duyệt, để đợt sau); chưa có dữ liệu "dự án đang ở bước nào" nên dấu cam vẫn là trang đang mở.
 - 28/11/2026: Thêm đính kèm bằng đường link ở B0 (nút "Thêm đường link" cạnh "Đính kèm tệp"; Drive, SharePoint...). Chỉ nhận http/https, cột mới `attachments.url` (migration 0010), tính như tệp cùng loại khi kiểm bàn giao, không tải nội dung link. Lão đại yêu cầu.
 - 28/11/2026: Link đính kèm B0 bỏ ô tên hiển thị và ghi chú; thay bằng bảng tích các loại tài liệu có trong link (cột `link_kinds`, migration 0012), vì link trỏ tới nơi đã chứa hồ sơ tổng hợp. Lão đại yêu cầu.
+
+## 27/11/2026: chống lỗi "Hệ thống gặp sự cố" do CSDL cũ/trống
+| Quyết định | Lý do |
+|---|---|
+| Máy chủ kiểm bản CSDL lúc khởi động; SQLite tự sao lưu rồi nâng cấp, CSDL khác dừng và báo chạy `migrate.bat` (`backend/schema_check.py`) | Lỗi 500 mã E-... lặp lại vì CSDL thiếu bảng/cột (worktree mới, quên migrate); lão đại yêu cầu sửa gốc và lập rule |
+| Lỗi thiếu bảng/cột giữa chừng trả 503 `schema_outdated` thay vì "sự cố" mơ hồ | Người dùng và quản trị thấy ngay nguyên nhân và cách sửa |
+| Quy tắc ghi ở `.claude/rules/co-so-du-lieu.md`; test giữ: `tests/test_schema_check.py` | Tránh lặp lại |

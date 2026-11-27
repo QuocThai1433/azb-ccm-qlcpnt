@@ -30,6 +30,7 @@ Phần mềm quản lý chi phí của nhà thầu xây dựng theo vòng lặp 
 - Phân quyền: vai trò QT (quản trị) làm được **mọi hành động ở mọi dự án** (`can()` trong `backend/permissions.py`, lão đại quyết 26/11/2026); các vai trò khác theo bảng ở spec 000 mục 7. Thêm quyền mới thì kiểm tra cả hai.
 - Quy trình (lão đại dặn 26/11/2026): làm xong một việc thì dùng skill `commit-merge` **ngay**, không chờ hỏi lại; test lỗi hoặc xung đột thật thì dừng và báo.
 - Thêm biến môi trường mới thì ghi vào `.env.example`.
+- **Thêm/sửa bảng hay cột phải qua migration**, và gặp lỗi "Hệ thống gặp sự cố mã E-..." thì đọc log tìm mã trước khi đoán: `.claude/rules/co-so-du-lieu.md` (máy chủ SQLite tự nâng cấp CSDL khi khởi động, `backend/schema_check.py`; lão đại dặn 27/11/2026).
 - **Trước khi code giao diện phải qua cổng `.claude/rules/truoc-khi-code-giao-dien.md`** (tra skill dùng được, đọc mẫu có sẵn, chốt kế hoạch, tự soi sáng/tối/375px rồi mới báo xong; lão đại dặn 27/11/2026).
 - Giao diện theo azb.vn: `.claude/rules/giao-dien-azb.md`; **quy trình thiết kế (dùng skill `frontend-design`, `ui-ux-pro-max`, `ui-design-system`, `3d-web-experience` trong `.claude/skills/`) và diện mạo "Bản vẽ thi công": `.claude/rules/thiet-ke-giao-dien.md`**. Hành vi đổi thì sửa spec trước rồi ghi `docs/quyet-dinh.md`.
 - Logo: sao chép cục bộ từ `azb-brain/frontend` (lão đại đồng ý 26/11/2026). Font Roboto: chỉ tải sau khi hỏi lại lão đại (tên tệp, nguồn, dung lượng). Cài thư viện bằng `pip` cũng là tải tệp, xin phép trước và nêu danh sách gói.
