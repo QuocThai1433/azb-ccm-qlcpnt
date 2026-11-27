@@ -69,8 +69,9 @@ def list_projects(q: str | None = Query(None, max_length=100), params: PageParam
         stmt = stmt.where(Project.id.in_(visible or {-1}))
     rows, total = paginate(db, stmt.order_by(Project.code), params)
     names = svc.pm_names_of(db, rows)
-    return {"items": [svc.project_out(p, pm_names=names) for p in rows], "total": total, "page": params.page,
-            "page_size": params.page_size}
+    # step_access: thanh bước B0–B7 ở thanh bên cần quyền theo bước của từng dự án trong danh sách (27/11/2026).
+    items = [{**svc.project_out(p, pm_names=names), "step_access": svc.step_access_of(access, p.id)} for p in rows]
+    return {"items": items, "total": total, "page": params.page, "page_size": params.page_size}
 
 
 @router.post("/projects")

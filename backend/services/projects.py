@@ -117,6 +117,24 @@ def pm_names_of(db: Session, projects: list[Project]) -> dict[int, str]:
     return {u.id: u.full_name for u in db.scalars(select(User).where(User.id.in_(ids)))}
 
 
+# Hành động "làm được" ở từng bước B0–B4 (27/11/2026, thanh bước theo vai trò). Có ít nhất một hành động
+# trong danh sách thì bước đó là "edit" (sáng, có việc để làm); không thì "view" (mờ, chỉ xem, vẫn bấm vào được).
+# B5–B7 chưa có trang nên không nằm ở đây. Thêm bước mới thì thêm một dòng.
+STEP_ACTIONS: dict[str, tuple[str, ...]] = {
+    "B0": ("b0.edit", "b0.accept"),
+    "B1": ("b1.draft", "b1.confirm", "b1.approve_pm", "b1.approve_final"),
+    "B2": ("b2.edit", "b2.approve"),
+    "B3": ("b3.enter", "b3.import", "b3.verify"),
+    "B4": ("period.close", "ncr.explain", "ncr.close"),
+}
+
+
+def step_access_of(access: Access, project_id: int) -> dict[str, str]:
+    """Quyền của người này ở từng bước: "edit" nếu có việc làm, "view" nếu chỉ xem."""
+    return {code: ("edit" if any(can(access, a, project_id) for a in actions) else "view")
+            for code, actions in STEP_ACTIONS.items()}
+
+
 def project_out(project: Project, db: Session | None = None, access: Access | None = None,
                 pm_names: dict[int, str] | None = None) -> dict:
     out = {
@@ -141,6 +159,7 @@ def project_out(project: Project, db: Session | None = None, access: Access | No
             "set_pm": access.is_admin,
             "edit_codes": can(access, "codes.edit", project.id),
         }
+        out["step_access"] = step_access_of(access, project.id)
     return out
 
 

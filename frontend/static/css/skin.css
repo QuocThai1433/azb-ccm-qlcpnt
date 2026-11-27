@@ -158,6 +158,10 @@ a.side-link:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
 .flow-code { flex: none; min-width: 22px; font-size: var(--fs-xs); font-weight: 700; color: var(--side-dim); font-variant-numeric: tabular-nums; }
 .flow a.side-link[aria-current="page"] .flow-code { color: #ffa564; }
 .flow-item .soon { flex: none; font-size: 0.6875rem; font-style: italic; color: var(--side-dim); }
+/* Bước chỉ xem (vai trò không có việc ở bước này): chữ mờ nhẹ + ghi chú, vẫn bấm vào được; rê chuột/đang mở thì sáng lại */
+.flow-item.is-view .side-label { color: var(--side-dim); font-size: 0.875rem; }
+.flow-item.is-view a.side-link:hover .side-label, .flow-item.is-view a.side-link[aria-current="page"] .side-label { color: #fff; }
+.flow-note { flex: none; font-size: 0.6875rem; color: var(--side-dim); }
 .flow-item.is-off .side-link { color: var(--side-dim); cursor: default; }
 .flow-item.is-soon .side-link::after { border-style: dotted; }
 

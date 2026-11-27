@@ -42,7 +42,7 @@ export const TEXTS = {
   account: { menu: "Tài khoản", changePassword: "Đổi mật khẩu", logout: "Đăng xuất", signedInAs: "Đăng nhập với" },
   project: {
     label: "Dự án", pick: "Chọn dự án", none: "Chưa có dự án nào",
-    stepsLabel: "Các bước quản lý chi phí", soon: "Sắp có", locked: "Chưa mở", done: "Đã xong", current: "Đang làm",
+    stepsLabel: "Các bước quản lý chi phí", soon: "Sắp có", viewOnly: "Chỉ xem", locked: "Chưa mở", done: "Đã xong", current: "Đang làm",
     steps: [
       { code: "B0", name: "Hợp đồng & bàn giao" },
       { code: "B1", name: "Kế hoạch tổng thể" },

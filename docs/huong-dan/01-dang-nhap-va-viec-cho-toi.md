@@ -47,7 +47,7 @@ Chỉ cần email và mật khẩu của bạn.
 | Thanh xanh trên cùng | Tên của bạn. Bấm vào để **đổi mật khẩu** hoặc **đăng xuất** |
 | Thanh logo và menu | TRANG CHỦ, VIỆC CHỜ TÔI, THÙNG RÁC. Mục đang xem có **chữ cam và chấm cam**. Quản trị viên còn có mục QUẢN TRỊ |
 | Ô "Dự án" | Chọn công trình đang làm việc. Chỉ hiện các dự án bạn được gán |
-| Thanh bước B0 đến B7 | Các bước quản lý chi phí. Bước chưa mở có nền xám; B5 và B7 ghi "Sắp có". Các bước sẽ mở dần khi phần mềm có thêm tính năng |
+| Thanh bước B0 đến B7 | Các bước quản lý chi phí. Bước chưa mở có nền xám; B5 và B7 ghi "Sắp có". Các bước sẽ mở dần khi phần mềm có thêm tính năng. Bước nào chữ mờ và ghi "Chỉ xem" nghĩa là vai trò của bạn ở dự án này không có việc phải làm ở bước đó; bạn vẫn bấm vào để xem được |
 
 Đổi dự án ở ô "Dự án" thì mọi trang đổi theo dự án đó.
 

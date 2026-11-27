@@ -128,22 +128,42 @@ function sideSection(title, ...children) {
   return h("section", { class: "side-sec" }, h("h2", { class: "side-title" }, title), ...children);
 }
 
+/**
+ * Các bước B0–B7 của đường ray (27/11/2026). Ai cũng thấy đủ; bước mà vai trò của người này ở dự án đang chọn
+ * chỉ được xem thì mờ nhẹ, kèm chữ "Chỉ xem" nhưng vẫn bấm vào được. Quyền lấy từ `step_access` của dự án (backend).
+ * Chưa chọn dự án hoặc dự án không có dữ liệu quyền thì mọi bước hiện như nhau.
+ */
+function flowSteps(flow) {
+  const access = state.projects.find((p) => p.id === state.projectId)?.step_access || {};
+  return t("project.steps").map((s) => {
+    const path = flow[s.code];
+    const viewOnly = !!path && access[s.code] === "view";
+    const body = [h("span", { class: "flow-code" }, s.code), h("span", { class: "side-label" }, s.name),
+      s.soon ? h("span", { class: "soon" }, t("project.soon")) : null,
+      viewOnly ? h("span", { class: "flow-note" }, t("project.viewOnly")) : null];
+    return path
+      ? h("li", { class: `flow-item${viewOnly ? " is-view" : ""}` }, h("a", { class: "side-link", href: link(path), dataset: { path } }, ...body))
+      : h("li", { class: `flow-item is-off${s.soon ? " is-soon" : ""}`, "aria-label": `${s.code} ${s.name}: ${s.soon ? t("project.soon") : t("project.locked")}` }, h("span", { class: "side-link" }, ...body));
+  });
+}
+
+/** Vẽ lại đường ray khi đổi dự án hoặc danh sách dự án (quyền khác nhau theo dự án), giữ dấu "đang mở". */
+function paintFlow() {
+  const ol = $("flow");
+  if (!ol) return;
+  const { flow } = navLinks();
+  mount(ol, flowSteps(flow));
+  markActive(window.location.pathname);
+}
+
 /** Thanh bên: logo, mục chung, đường ray quy trình B0–B7, mục của dự án đang chọn, quản trị. */
 function renderNavbar() {
   const { items, flow, project, admin } = navLinks();
   const countBadge = h("span", { class: "nav-count", hidden: true });
 
-  const steps = t("project.steps").map((s) => {
-    const path = flow[s.code];
-    const body = [h("span", { class: "flow-code" }, s.code), h("span", { class: "side-label" }, s.name), s.soon ? h("span", { class: "soon" }, t("project.soon")) : null];
-    return path
-      ? h("li", { class: "flow-item" }, h("a", { class: "side-link", href: link(path), dataset: { path } }, ...body))
-      : h("li", { class: `flow-item is-off${s.soon ? " is-soon" : ""}`, "aria-label": `${s.code} ${s.name}: ${s.soon ? t("project.soon") : t("project.locked")}` }, h("span", { class: "side-link" }, ...body));
-  });
-
   const nav = h("nav", { class: "side-nav", id: "nav", "aria-label": t("app.short") },
     sideSection(t("nav.general"), ...items.map((i) => sideLink(i, countBadge))),
-    sideSection(t("project.stepsLabel"), h("div", { id: "side-project", class: "side-project" }), h("ol", { class: "flow" }, ...steps)),
+    sideSection(t("project.stepsLabel"), h("div", { id: "side-project", class: "side-project" }), h("ol", { class: "flow", id: "flow" }, ...flowSteps(flow))),
     sideSection(t("nav.currentProject"), ...project.map((i) => sideLink(i))),
     admin.length ? sideSection(t("nav.admin"), ...admin.map((i) => sideLink(i))) : null);
   nav.addEventListener("click", (e) => { if (e.target.closest("a")) setNavOpen(false); });
@@ -185,6 +205,7 @@ function renderProjectbar() {
   if (card) mount(card, current
     ? [h("strong", { class: "proj-code-line" }, current.code), h("span", { class: "proj-name-line" }, current.name)]
     : h("span", { class: "proj-name-line" }, t("project.none")));
+  paintFlow();
 }
 
 function renderFooter() {
