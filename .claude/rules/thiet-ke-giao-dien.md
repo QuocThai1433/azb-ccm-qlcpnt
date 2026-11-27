@@ -22,4 +22,8 @@ HTML/JS/CSS thuần, không build, không CDN, font Roboto cục bộ (đổi fo
 - Xong thì cập nhật `giao-dien-azb.md` (mô tả diện mạo hiện tại), chạy toàn bộ test, rồi `commit-merge`.
 
 ## Diện mạo hiện tại: "Bản vẽ thi công" (27/11/2026)
-Phẳng, viền mảnh, nền giấy kẻ ô mờ. **Cam an toàn `#f47a20` = "bạn đang ở đây"**: gạch dưới mục menu hiện tại, bước B hiện tại, thanh bên trái của khung tên đầu trang. Không dùng cam làm nền nút hay chữ nhỏ. Thanh bước B0–B7 là một đường ray liền (xanh lá = xong, cam = đang làm, nét đứt = sắp có). Tiêu đề chữ thường, không chữ hoa toàn bộ. Bỏ vệt sáng lục lam, kính mờ, chuyển động nền. Chuyển động duy nhất: đường ray bước vẽ ra một lần khi tải trang.
+Phẳng, viền mảnh, nền giấy kẻ ô mờ. **Cam an toàn `#f47a20` = "bạn đang ở đây"**: thanh cam bên trái mục thanh bên đang mở, chấm cam trên đường ray bước hiện tại, thanh bên trái khung tên đầu trang. Không dùng cam làm nền nút hay chữ nhỏ. Tiêu đề chữ thường, không chữ hoa toàn bộ. Bỏ vệt sáng lục lam, kính mờ, chuyển động nền.
+
+**Bố cục (27/11/2026, bản thanh bên):** thanh bên trái cố định, luôn tối, chia nhóm: *Chung* (Trang chủ, Dự án, Việc chờ tôi, Thùng rác) → *Các bước quản lý chi phí* (thẻ dự án đang chọn + đường ray B0–B7, B5/B7 nét đứt "Sắp có") → *Dự án đang chọn* (Thông tin, Mã chi phí, Ánh xạ mã, NCR) → *Quản trị*. Thanh trên chỉ có ô chọn dự án, nút đổi giao diện, tài khoản. Điện thoại (≤ 860px): thanh bên trượt ra từ trái bằng nút ☰, có lớp mờ, Esc hoặc bấm ra ngoài để đóng. Mã ở `shell.js` (`renderNavbar`, `renderTopbar`, `renderProjectbar`), CSS ở cuối `skin.css`. Thêm trang mới thì thêm mục vào đúng nhóm trong `navLinks()`.
+
+**Chuyển động (chỉ những chỗ đáp lại thao tác):** nội dung trang hiện nhẹ 0,22s khi chuyển trang; đường ray quy trình vẽ xuống một lần khi tải; thanh cam mục đang mở trượt vào; thanh bên điện thoại trượt 0,25s. Tự tắt khi hệ điều hành bật "giảm chuyển động" (`base.css`).

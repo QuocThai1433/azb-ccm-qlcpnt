@@ -21,7 +21,7 @@ Bổ sung cho `rules/giao-dien.md` toàn máy (cấm hộp thoại gốc, dùng 
 - Font Roboto đặt cục bộ trong `frontend/static/fonts/`, **không gọi Google Fonts hay CDN** khi chạy.
 
 ## Bố cục
-Thanh trên 40px gradient `#004c97 → #44a0dd` → thanh logo + menu in hoa (mục đang chọn chữ cam + chấm cam) → thanh dự án + thanh bước B0–B7 → nội dung → dải gradient mảnh → chân trang tối. Tiêu đề trang chữ thường đậm, phần phụ mảnh ("B2 *kế hoạch chi tiết*") — đổi từ chữ hoa 27/11/2026.
+**Từ 27/11/2026:** thanh bên trái (logo, nhóm mục, đường ray quy trình B0–B7) + vùng phải gồm thanh trên gọn (ô chọn dự án, đổi giao diện, tài khoản) → nội dung → chân trang mảnh. Chi tiết ở `thiet-ke-giao-dien.md`. (Bố cục cũ gồm thanh gradient trên, thanh menu ngang và thanh bước ngang đã bỏ.)
 
 ## Khi sửa giao diện
 - Nạp skill `ui-controls` trước khi thêm ô chọn, ô ngày, nút chọn tệp (control tuỳ biến, không lộ control gốc).

@@ -1,7 +1,7 @@
 # Hướng dẫn 7: B0 hợp đồng và bàn giao
 
 Dành cho **Phòng dự thầu (DT)** lập hồ sơ, **PM/SM** nhận hoặc trả lại, **QS, Tổng GĐ, P.CCM** chỉ xem. Phiên bản phần mềm: spec 003 (26/11/2026).
-Trang: thanh menu chính, mục **B0 Hợp đồng**.
+Trang: thanh bên trái, nhóm **Các bước quản lý chi phí**, mục **B0 Hợp đồng**.
 
 ## 1. DT lập hồ sơ (phiếu ở trạng thái Nháp)
 | Phần | Làm gì | Quy tắc |

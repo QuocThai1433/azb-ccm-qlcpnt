@@ -42,16 +42,16 @@
 [data-theme="dark"] .cb-btn.primary, [data-theme="dark"] .cb-btn.primary:hover, [data-theme="dark"] .cb-btn.danger { color: #fff; }
 [data-theme="dark"] .page-head .page-title, [data-theme="dark"] .tile, [data-theme="dark"] a.tile:hover { color: #fff; }
 [data-theme="dark"] .page-head .page-title em { color: var(--cyan-soft); }
-[data-theme="dark"] .nav-link { color: var(--text); }
+
 [data-theme="dark"] .cb-btn { border-color: var(--line-2); }
 [data-theme="dark"] .cb-btn:hover { border-color: var(--brand-400); }
 [data-theme="dark"] .cb-btn.primary { border-color: #003b78; }
 [data-theme="dark"] .cb-btn.danger { border-color: var(--bad-strong); }
 
 /* Khung */
-[data-theme="dark"] .navbar { background: rgba(15, 29, 51, 0.9); }
+
 [data-theme="dark"] .logo { content: url("/static/img/logo-white.png"); }
-[data-theme="dark"] .step.is-done { border-color: #1f5b40; }
+
 [data-theme="dark"] .auth-wrap { background-color: #050d1a; }
 
 /* Bảng, nhãn, hộp thoại, cây mã, ô nhập */

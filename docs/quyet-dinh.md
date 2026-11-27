@@ -102,3 +102,4 @@ Danh sách Q1–Q16 và giá trị mặc định ở `specs/000-tong-quan/spec.m
 | Chưa làm: NCR đính kèm tệp, khôi phục phiếu kho từ Thùng rác, TC23/TC24 hiệu năng | Ghi ở `tasks.md` từng spec | Em |
 - 27/11/2026: đưa B0–B4 và NCR ra thanh menu chính (nhãn ngắn: B0 Hợp đồng, B1 Ngân sách, B2 Kế hoạch...); nhóm "Dự án đang chọn" chỉ còn Thông tin dự án, Mã chi phí, Ánh xạ mã. Lão đại yêu cầu.
 - 27/11/2026: Đổi diện mạo sang "Bản vẽ thi công" (skin.css), cam = vị trí hiện tại; thêm quy trình thiết kế dùng skill (rules/thiet-ke-giao-dien.md). Lý do: lão đại thấy giao diện cũ kiểu kính + lục lam chung chung.
+- 27/11/2026: Đổi bố cục sang thanh bên trái (nhóm Chung / Các bước quản lý chi phí / Dự án đang chọn / Quản trị), thanh trên chỉ còn ô chọn dự án; bỏ thanh bước B0–B7 nằm ngang vì đường ray ở thanh bên đã thay thế. Lý do: menu ngang 13 mục chật, các bước nghiệp vụ lẫn với mục chung. Thêm hiệu ứng chuyển trang nhẹ.

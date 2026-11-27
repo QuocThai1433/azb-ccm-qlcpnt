@@ -75,7 +75,7 @@ Một mục đang được nơi khác dùng sẽ **không xoá được**; hệ 
 Bấm tên bạn ở thanh xanh trên cùng, chọn **Đổi mật khẩu**. Đổi xong, các thiết bị khác của bạn đang đăng nhập sẽ bị đăng xuất; thiết bị đang dùng giữ nguyên.
 
 ## 8. Dùng trên điện thoại
-CCM dùng được trên điện thoại. Menu thu vào nút **☰** ở góc phải; thanh bước và các bảng rộng **vuốt ngang** để xem hết. Nút bấm đủ lớn cho ngón tay.
+CCM dùng được trên điện thoại. Thanh bên trái thu vào nút **☰** ở góc trái, bấm để mở menu; các bảng rộng **vuốt ngang** để xem hết. Nút bấm đủ lớn cho ngón tay.
 
 ## 9. Khi gặp sự cố
 | Thấy gì | Làm gì |

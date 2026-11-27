@@ -68,75 +68,89 @@ function closeOnOutside(button, panel) {
   panel.addEventListener("keydown", (e) => { if (e.key === "Escape") { panel.hidden = true; button.setAttribute("aria-expanded", "false"); button.focus(); } });
 }
 
+function setNavOpen(open) {
+  document.body.classList.toggle("nav-open", open);
+  document.getElementById("menu-toggle")?.setAttribute("aria-expanded", String(open));
+}
+
+/** Thanh trên gọn: nút mở menu (điện thoại), ô chọn dự án, nút đổi giao diện, tài khoản. */
 function renderTopbar() {
   const menu = h("div", { class: "account-menu", hidden: true },
     h("div", { class: "who" }, h("strong", {}, state.user.full_name), h("span", { class: "small muted" }, state.user.email)),
     h("a", { href: "/change-password.html" }, t("account.changePassword")),
     h("button", { type: "button", onclick: logout }, t("account.logout")));
-  const button = h("button", { type: "button", class: "account-btn", "aria-expanded": "false", "aria-haspopup": "true" }, icon("lock", 15), state.user.full_name, icon("chevron", 14));
+  const button = h("button", { type: "button", class: "account-btn", "aria-expanded": "false", "aria-haspopup": "true" }, icon("lock", 15), h("span", { class: "account-name" }, state.user.full_name), icon("chevron", 14));
   button.addEventListener("click", () => { menu.hidden = !menu.hidden; button.setAttribute("aria-expanded", String(!menu.hidden)); if (!menu.hidden) menu.querySelector("a")?.focus(); });
   closeOnOutside(button, menu);
+  const toggleBtn = h("button", { type: "button", class: "menu-toggle", id: "menu-toggle", "aria-label": t("nav.menu"), "aria-controls": "nav", "aria-expanded": "false" }, icon("menu", 20));
+  toggleBtn.addEventListener("click", () => setNavOpen(!document.body.classList.contains("nav-open")));
   mount($("topbar"), h("div", { class: "topbar" }, h("div", { class: "topbar-inner" },
-    h("span", { class: "topbar-brand" }, t("app.company")),
+    toggleBtn,
+    h("div", { class: "project-pick", id: "projectbar" }),
     h("div", { class: "topbar-right" }, window.ccmTheme ? window.ccmTheme.makeButton() : null, h("div", { class: "account" }, button, menu)))));
 }
 
 function navLinks() {
   const items = [
-    { path: "/trang-chu", label: t("nav.home") },
-    { path: "/du-an", label: t("nav.projects") },
-    { path: "/viec-cho", label: t("nav.inbox"), count: true },
-    { path: "/thung-rac", label: t("nav.trash") },
-    // Các bước nghiệp vụ chính đưa ra ngoài thanh menu (27/11/2026), nhãn ngắn cho vừa hàng.
-    { path: "/du-an/b0", label: t("nav.b0") },
-    { path: "/du-an/b1", label: t("nav.b1") },
-    { path: "/du-an/b2", label: t("nav.b2") },
-    { path: "/du-an/b3", label: t("nav.b3") },
-    { path: "/du-an/b4", label: t("nav.b4") },
-    { path: "/du-an/ncr", label: t("nav.ncr") },
+    { path: "/trang-chu", label: t("nav.home"), ic: "home" },
+    { path: "/du-an", label: t("nav.projects"), ic: "folder" },
+    { path: "/viec-cho", label: t("nav.inbox"), ic: "inbox", count: true },
+    { path: "/thung-rac", label: t("nav.trash"), ic: "trash" },
   ];
-  // Nhóm "Dự án đang chọn": chỉ còn thông tin, mã chi phí, ánh xạ mã.
+  // Các bước nghiệp vụ B0–B4 nằm thành một đường ray riêng ở thanh bên (27/11/2026); B5–B7 chưa có trang.
+  const flow = { B0: "/du-an/b0", B1: "/du-an/b1", B2: "/du-an/b2", B3: "/du-an/b3", B4: "/du-an/b4" };
+  // Nhóm "Dự án đang chọn": thông tin, mã chi phí, ánh xạ mã, NCR.
   const project = [
     { path: "/du-an/thong-tin", label: t("nav.projectInfo") },
     { path: "/du-an/ma-chi-phi", label: t("nav.costCodes") },
     { path: "/du-an/anh-xa-ma", label: t("nav.codeMappings") },
+    { path: "/du-an/ncr", label: t("nav.ncr") },
   ];
   const admin = [
-    state.isAdmin ? { path: "/quan-tri/nguoi-dung", label: t("nav.users") } : null,
-    state.isAdmin ? { path: "/quan-tri/yeu-cau-dang-ky", label: t("nav.registrations") } : null,
-    state.isAdmin ? { path: "/quan-tri/phong-ban", label: t("nav.departments") } : null,
-    state.canEditCatalog ? { path: "/quan-tri/danh-muc-ma", label: t("nav.catalog") } : null,
-    state.canViewAudit ? { path: "/quan-tri/nhat-ky", label: t("nav.audit") } : null,
+    state.isAdmin ? { path: "/quan-tri/nguoi-dung", label: t("nav.users"), ic: "users" } : null,
+    state.isAdmin ? { path: "/quan-tri/yeu-cau-dang-ky", label: t("nav.registrations"), ic: "inbox" } : null,
+    state.isAdmin ? { path: "/quan-tri/phong-ban", label: t("nav.departments"), ic: "folder" } : null,
+    state.canEditCatalog ? { path: "/quan-tri/danh-muc-ma", label: t("nav.catalog"), ic: "grid" } : null,
+    state.canViewAudit ? { path: "/quan-tri/nhat-ky", label: t("nav.audit"), ic: "clock" } : null,
   ].filter(Boolean);
-  return { items, project, admin };
+  return { items, flow, project, admin };
 }
 
-/** Một nhóm menu xổ xuống (dùng cho "Dự án đang chọn" và "Quản trị"). */
-function navGroup(label, links) {
-  const sub = h("div", { class: "nav-sub", hidden: true }, ...links.map((i) => h("a", { href: link(i.path), dataset: { path: i.path } }, i.label)));
-  const toggle = h("button", { type: "button", class: "nav-link", "aria-expanded": "false", "aria-haspopup": "true" }, label, icon("chevron", 14));
-  toggle.addEventListener("click", () => { sub.hidden = !sub.hidden; toggle.setAttribute("aria-expanded", String(!sub.hidden)); });
-  sub.addEventListener("click", () => { sub.hidden = true; toggle.setAttribute("aria-expanded", "false"); $("nav").classList.remove("is-open"); });
-  closeOnOutside(toggle, sub);
-  return h("div", { class: "nav-group" }, toggle, sub);
+/** Một mục ở thanh bên: biểu tượng (nếu có), nhãn, số đếm (nếu có). */
+function sideLink(i, countBadge) {
+  return h("a", { class: "side-link", href: link(i.path), dataset: { path: i.path } },
+    i.ic ? icon(i.ic, 18) : null, h("span", { class: "side-label" }, i.label), i.count ? countBadge : null);
 }
 
+function sideSection(title, ...children) {
+  return h("section", { class: "side-sec" }, h("h2", { class: "side-title" }, title), ...children);
+}
+
+/** Thanh bên: logo, mục chung, đường ray quy trình B0–B7, mục của dự án đang chọn, quản trị. */
 function renderNavbar() {
-  const { items, project, admin } = navLinks();
+  const { items, flow, project, admin } = navLinks();
   const countBadge = h("span", { class: "nav-count", hidden: true });
-  const links = items.map((i) => h("a", { class: "nav-link", href: link(i.path), dataset: { path: i.path } }, i.label, i.count ? countBadge : null));
 
-  const groups = [navGroup(t("nav.currentProject"), project), admin.length ? navGroup(t("nav.admin"), admin) : null];
+  const steps = t("project.steps").map((s) => {
+    const path = flow[s.code];
+    const body = [h("span", { class: "flow-code" }, s.code), h("span", { class: "side-label" }, s.name), s.soon ? h("span", { class: "soon" }, t("project.soon")) : null];
+    return path
+      ? h("li", { class: "flow-item" }, h("a", { class: "side-link", href: link(path), dataset: { path } }, ...body))
+      : h("li", { class: `flow-item is-off${s.soon ? " is-soon" : ""}`, "aria-label": `${s.code} ${s.name}: ${s.soon ? t("project.soon") : t("project.locked")}` }, h("span", { class: "side-link" }, ...body));
+  });
 
-  const nav = h("nav", { class: "nav", id: "nav", "aria-label": t("app.short") }, ...links, ...groups);
-  const toggleBtn = h("button", { type: "button", class: "menu-toggle", "aria-label": t("nav.menu"), "aria-controls": "nav", "aria-expanded": "false" }, "☰");
-  toggleBtn.addEventListener("click", () => { const open = nav.classList.toggle("is-open"); toggleBtn.setAttribute("aria-expanded", String(open)); });
-  nav.addEventListener("click", (e) => { if (e.target.closest("a")) nav.classList.remove("is-open"); });
+  const nav = h("nav", { class: "side-nav", id: "nav", "aria-label": t("app.short") },
+    sideSection(t("nav.general"), ...items.map((i) => sideLink(i, countBadge))),
+    sideSection(t("project.stepsLabel"), h("div", { id: "side-project", class: "side-project" }), h("ol", { class: "flow" }, ...steps)),
+    sideSection(t("nav.currentProject"), ...project.map((i) => sideLink(i))),
+    admin.length ? sideSection(t("nav.admin"), ...admin.map((i) => sideLink(i))) : null);
+  nav.addEventListener("click", (e) => { if (e.target.closest("a")) setNavOpen(false); });
 
-  mount($("navbar"), h("div", { class: "navbar" }, h("div", { class: "navbar-inner" },
+  const scrim = h("div", { class: "scrim", onclick: () => setNavOpen(false) });
+  mount($("navbar"), h("div", { class: "sidebar" },
     h("a", { class: "logo-link", href: link("/trang-chu"), "aria-label": t("app.name") },
-      h("img", { class: "logo", src: "/static/img/logo.png", alt: "AZB – Build Trust on Discipline" })),
-    toggleBtn, nav)));
+      h("img", { class: "logo", src: "/static/img/logo-white.png", alt: "AZB – Build Trust on Discipline" })),
+    nav), scrim);
 
   const paintCount = () => {
     countBadge.hidden = !state.inboxCount;
@@ -148,15 +162,12 @@ function renderNavbar() {
 }
 
 function markActive(path) {
-  document.querySelectorAll("#nav a[data-path], .nav-sub a[data-path]").forEach((a) => {
+  document.querySelectorAll("#nav a[data-path]").forEach((a) => {
     if (a.dataset.path === path) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
-  });
-  document.querySelectorAll(".nav-group").forEach((group) => {
-    group.querySelector(".nav-link")?.classList.toggle("is-active", !!group.querySelector(".nav-sub a[aria-current='page']"));
   });
 }
 
-// ---------- thanh dự án + bước B0–B7 ----------
+// ---------- ô chọn dự án (thanh trên) và thẻ dự án (thanh bên) ----------
 
 function renderProjectbar() {
   const select = h("select", { "aria-label": t("project.pick"), "data-search": state.projects.length > 8 ? "" : null },
@@ -164,24 +175,19 @@ function renderProjectbar() {
   select.value = state.projectId == null ? "" : String(state.projectId);
   select.disabled = !state.projects.length;
   select.addEventListener("change", () => setProject(Number(select.value) || null));
+  mount($("projectbar"), h("span", { class: "label" }, `${t("project.label")}:`), select);
 
-  // Trạng thái từng bước do các tính năng sau cấp (spec 002 trở đi). Hiện chưa có dự án nào có tiến trình, nên các bước chưa mở đều xám.
-  const steps = t("project.steps").map((s) => h(
-    "li", { class: `step${s.soon ? " is-soon" : " is-locked"}`, "aria-label": `${s.code} ${s.name}: ${s.soon ? t("project.soon") : t("project.locked")}` },
-    h("span", { class: "code" }, s.code),
-    h("span", { class: "name" }, s.name),
-    s.soon ? h("span", { class: "soon" }, t("project.soon")) : null,
-  ));
-  mount($("projectbar"), h("div", { class: "projectbar" }, h("div", { class: "projectbar-inner" },
-    h("div", { class: "project-pick" }, h("span", { class: "label" }, `${t("project.label")}:`), select),
-    // tabindex=0: vùng cuộn ngang phải focus được thì người dùng bàn phím mới cuộn tới các bước cuối (WCAG 2.1.1)
-    h("ol", { class: "stepper", tabindex: "0", "aria-label": t("project.stepsLabel") }, ...steps))));
+  // Thẻ dự án đang chọn trên đầu đường ray quy trình.
+  const current = state.projects.find((p) => p.id === state.projectId);
+  const card = $("side-project");
+  if (card) mount(card, current
+    ? [h("strong", { class: "proj-code-line" }, current.code), h("span", { class: "proj-name-line" }, current.name)]
+    : h("span", { class: "proj-name-line" }, t("project.none")));
 }
 
 function renderFooter() {
-  mount($("footer"), h("div", {}, h("div", { class: "footer-line" }),
-    h("footer", { class: "footer" }, h("div", { class: "footer-inner" },
-      h("span", {}, t("app.footer")), h("span", { class: "dim" }, t("app.name"))))));
+  mount($("footer"), h("footer", { class: "footer" }, h("div", { class: "footer-inner" },
+    h("span", {}, t("app.footer")), h("span", { class: "dim" }, t("app.name")))));
 }
 
 // ---------- khởi động ----------
@@ -214,7 +220,7 @@ export async function boot() {
 
   renderTopbar();
   renderNavbar();
-  renderProjectbar();
+  renderProjectbar();   // sau thanh trên và thanh bên vì ghi vào cả hai
   renderFooter();
 
   let expiredShown = false;
@@ -245,5 +251,5 @@ export async function boot() {
     if (state.projectId !== lastProject) { lastProject = state.projectId; renderProjectbar(); router.reload(); }   // vẽ lại để ô chọn dự án khớp dự án mới (đổi từ danh sách hay từ ?project=)
   });
   if (window.location.pathname === "/") navigate("/trang-chu", { replace: true });
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape") $("nav")?.classList.remove("is-open"); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") setNavOpen(false); });
 }

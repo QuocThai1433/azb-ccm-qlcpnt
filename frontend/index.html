@@ -12,15 +12,18 @@
   <link rel="stylesheet" href="/static/css/layout.css?v=15">
   <link rel="stylesheet" href="/static/css/components.css?v=14">
   <link rel="stylesheet" href="/static/css/dark.css?v=1">
-  <link rel="stylesheet" href="/static/css/skin.css?v=1">
+  <link rel="stylesheet" href="/static/css/skin.css?v=5">
 </head>
 <body>
   <noscript><p class="page">Phần mềm CCM cần bật JavaScript trong trình duyệt để chạy.</p></noscript>
-  <div id="topbar"></div>
-  <div id="navbar"></div>
-  <div id="projectbar"></div>
-  <main id="view" class="page" tabindex="-1"></main>
-  <div id="footer"></div>
-  <script type="module" src="/static/js/main.js?v=10"></script>
+  <div class="app">
+    <aside id="navbar" class="sidebar-slot"></aside>
+    <div class="app-main">
+      <div id="topbar"></div>
+      <main id="view" class="page" tabindex="-1"></main>
+      <div id="footer"></div>
+    </div>
+  </div>
+  <script type="module" src="/static/js/main.js?v=11"></script>
 </body>
 </html>

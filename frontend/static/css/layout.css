@@ -6,12 +6,7 @@
 main.page:focus { outline: none; }
 
 /* 1. Thanh trên (gradient xanh azb.vn) */
-.topbar { background: var(--grad-top); color: #fff; min-height: 40px; }
-.topbar-inner {
-  max-width: var(--page-max); margin: 0 auto; padding: 0 var(--s4); min-height: 40px;
-  display: flex; align-items: center; justify-content: space-between; gap: var(--s3);
-}
-.topbar-brand { font-size: var(--fs-sm); font-weight: 500; }
+
 .account { position: relative; }
 .account-btn {
   display: inline-flex; align-items: center; gap: var(--s2); min-height: 40px; padding: 0 var(--s2);
@@ -33,62 +28,21 @@ main.page:focus { outline: none; }
 .account-menu button:hover, .account-menu a:hover { background: var(--brand-soft); color: var(--azb-primary); }
 
 /* 2. Thanh logo và menu */
-.navbar { background: rgba(255, 255, 255, 0.92); backdrop-filter: saturate(1.4) blur(10px); border-bottom: 1px solid var(--line); box-shadow: var(--shadow-sm); position: sticky; top: 0; z-index: 20; }
-.navbar-inner {
-  max-width: var(--page-max); margin: 0 auto; padding: var(--s2) var(--s4);
-  display: flex; align-items: center; justify-content: space-between; gap: var(--s4);
-}
+
 .logo-link { display: inline-flex; flex: none; }
 .logo { height: 52px; width: auto; display: block; }
-.nav { display: flex; align-items: center; gap: var(--s1); }
-.nav-link {
-  position: relative; display: inline-flex; align-items: center; gap: var(--s2); min-height: 40px;
-  text-transform: uppercase; font-weight: 500; font-size: 0.875rem; letter-spacing: 0.03em; color: var(--text); text-decoration: none;
-  background: none; border: 0; padding: 0 var(--s3); border-radius: 999px; transition: background-color 0.15s, color 0.15s;
-}
-.nav-link:hover { color: var(--azb-primary); background: var(--brand-soft); }
-.nav-link[aria-current="page"], .nav-link.is-active { color: var(--azb-primary); background: var(--brand-soft); font-weight: 700; }
-.nav-link[aria-current="page"]::after, .nav-link.is-active::after {
-  content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--azb-secondary); flex: none;
-}
+
 .nav-count {
   min-width: 20px; padding: 0 6px; height: 20px; border-radius: 10px; background: var(--azb-primary); color: #fff;
   font-size: var(--fs-xs); font-weight: 700; display: inline-flex; align-items: center; justify-content: center;
   text-transform: none;
 }
-.nav-group { position: relative; }
-.nav-sub {
-  position: absolute; left: 0; top: calc(100% + 6px); z-index: 1500; min-width: 220px; padding: var(--s2);
-  background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg);
-}
-.nav-sub a {
-  display: flex; align-items: center; min-height: 40px; padding: 0 var(--s3); border-radius: var(--radius);
-  color: var(--text); text-decoration: none; font-size: var(--fs-base);
-}
-.nav-sub a:hover { background: var(--brand-soft); color: var(--azb-primary); }
-.nav-sub a[aria-current="page"] { color: var(--azb-primary); background: var(--brand-soft); font-weight: 600; }
-.menu-toggle {
-  display: none; align-items: center; justify-content: center; width: var(--tap-h); height: var(--tap-h);
-  border: 1px solid var(--line-2); border-radius: var(--radius); background: var(--panel); font-size: 1.4rem; line-height: 1;
-}
 
 /* 3. Thanh dự án và bước B0–B7 */
-.projectbar { background: var(--panel); border-bottom: 1px solid var(--line); }
-.projectbar-inner { max-width: var(--page-max); margin: 0 auto; padding: var(--s3) var(--s4); display: flex; flex-direction: column; gap: var(--s3); }
+
 .project-pick { display: flex; align-items: center; gap: var(--s3); flex-wrap: wrap; }
 .project-pick .label { font-size: var(--fs-sm); color: var(--text-2); font-weight: 500; }
 .project-pick .dd { min-width: 260px; max-width: 100%; }
-.stepper { display: flex; gap: var(--s2); margin: 0; padding: 0 0 var(--s1); list-style: none; overflow-x: auto; -webkit-overflow-scrolling: touch; }
-.step {
-  flex: 1 0 118px; min-width: 118px; padding: var(--s2) var(--s3); border: 1px solid var(--line); border-radius: var(--radius);
-  background: var(--bg); color: var(--muted); display: flex; flex-direction: column; gap: 2px;
-}
-.step .code { font-weight: 700; font-size: var(--fs-sm); display: flex; align-items: center; gap: var(--s1); }
-.step .name { font-size: var(--fs-xs); line-height: 1.3; }
-.step .soon { font-size: var(--fs-xs); font-weight: 500; font-style: italic; }
-.step.is-current { background: linear-gradient(135deg, var(--azb-primary), var(--azb-grad-end)); border-color: var(--azb-primary); color: #fff; box-shadow: var(--shadow-sm); }
-.step.is-done { background: var(--ok-bg); border-color: #b7dcc7; color: var(--ok-text); }
-.step.is-soon { border-style: dashed; }
 
 /* 4. Nội dung */
 .page { flex: 1 0 auto; width: 100%; max-width: var(--page-max); margin: 0 auto; padding: var(--s6) var(--s4) var(--s7); }
@@ -112,16 +66,13 @@ main.page:focus { outline: none; }
 /* Khổ điện thoại: menu thu thành nút ☰, thanh bước cuộn ngang */
 @media (max-width: 768px) {
   .logo { height: 44px; }
-  .menu-toggle { display: inline-flex; }
-  .nav {
-    display: none; position: absolute; left: 0; right: 0; top: 100%; background: var(--panel); flex-direction: column;
-    align-items: stretch; gap: 0; padding: var(--s2) var(--s4) var(--s4); box-shadow: var(--shadow-md); border-top: 1px solid var(--line);
-  }
-  .nav.is-open { display: flex; }
-  .nav-link { min-height: var(--tap-h); justify-content: space-between; border-bottom: 1px solid var(--line); }
-  .nav-sub { position: static; box-shadow: none; border: 0; padding: 0 0 0 var(--s4); }
-  .nav-sub a { min-height: var(--tap-h); }
-  .topbar-brand { display: none; }
+  
+  
+  
+  
+  
+  
+  
   .account-btn { min-height: var(--tap-h); }
   .account-menu button, .account-menu a { min-height: var(--tap-h); display: flex; align-items: center; }
   .project-pick .dd { min-width: 0; flex: 1 1 100%; }
@@ -132,10 +83,6 @@ main.page:focus { outline: none; }
 
 /* ===== Lớp giao diện công nghệ (26/11/2026) ===== */
 /* Thanh trên: xanh mực, lưới kỹ thuật mờ, đường sáng lục lam ở đáy */
-.topbar { position: relative; background: var(--grad-top); border-bottom: 1px solid rgba(43, 196, 255, 0.45); overflow: hidden; }
-.topbar::before { content: ""; position: absolute; inset: 0; background: var(--grid); background-size: 28px 28px; mask-image: linear-gradient(90deg, transparent, #000 40%, #000); pointer-events: none; }
-.topbar-inner { position: relative; }
-.topbar-brand::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: var(--s2); border-radius: 50%; background: var(--cyan); box-shadow: 0 0 10px var(--cyan); vertical-align: 1px; }
 
 /* Đầu trang: khối tối nổi bật, đây là điểm nhấn duy nhất của giao diện */
 .page-head {
@@ -151,9 +98,6 @@ main.page:focus { outline: none; }
 .page-head .page-lead { color: #c9dcf3; }
 
 /* Thanh bước B0–B7: bước đang làm phát sáng */
-.step { transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s; }
-.step.is-current { background: linear-gradient(135deg, var(--ink-2), var(--azb-primary)); border-color: var(--cyan); box-shadow: var(--glow); }
-.step.is-done { background: var(--panel); border-color: #b7dcc7; }
 
 /* Thẻ nổi nhẹ khi rê chuột */
 .panel { transition: box-shadow 0.2s, border-color 0.2s; }
@@ -177,9 +121,8 @@ main.page:focus { outline: none; }
 .auth-card .page-head .page-title, .auth-card .page-head .page-title em { color: var(--azb-primary); }
 .auth-card .page-head .page-lead { color: var(--text-2); }
 /* Menu không xuống dòng; khổ vừa thì thu nhỏ khoảng đệm */
-.nav-link { white-space: nowrap; }
-@media (max-width: 1360px) and (min-width: 769px) { .nav { flex-wrap: wrap; justify-content: flex-end; row-gap: 2px; } .nav-link { padding: 0 var(--s2); font-size: 0.8125rem; letter-spacing: 0; } .logo { height: 44px; } }
-.stepper { scrollbar-width: thin; scrollbar-color: var(--brand-200) transparent; }
+
+@media (max-width: 1360px) and (min-width: 769px) {   .logo { height: 44px; } }
 
 /* ===== Động và dải số liệu trong khối đầu trang (26/11/2026) ===== */
 .page-head h1:focus, .page-head :focus:not(:focus-visible), main.page :focus:not(:focus-visible) { outline: none; }
