@@ -385,3 +385,11 @@ def test_inbox_items_for_b1(rv, inbox_providers):
     confirm_all(rv, rid)
     pm = rv.as_("pm").get("/api/inbox").json()
     assert any(i["kind"] == "rev_approve_pm" for i in (pm["items"] if "items" in pm else pm))
+
+
+def test_tree_nodes_in_parent_child_order(rv):
+    """Màn B1 hiện cha rồi tới các con (không xếp phẳng theo sort_order của từng cấp)."""
+    from backend.services.budget_common import load_tree
+    with session_scope(rv.app.state.session_factory) as db:
+        codes = [n.code for n in load_tree(db, rv.pid).by_id.values()]
+    assert codes.index("30.01") < codes.index("30.01.01") < codes.index("30.01.02") < codes.index("30.02") < codes.index("40")
