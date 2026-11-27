@@ -4,4 +4,4 @@
 - [x] Nhập Excel hai nguồn (cột tạm)
 - [x] Trang `/du-an/b3`
 - [x] Test TC1–TC22; hướng dẫn `docs/huong-dan/10-b3-thuc-te.md`
-- [ ] TC23 đo hiệu năng 20.000 dòng; kiểm khổ 375px; khôi phục phiếu kho từ Thùng rác
+- [ ] TC23 đo hiệu năng 20.000 dòng; kiểm khổ 375px (tab Chi phí đã kiểm 27/11/2026, các tab còn lại chưa); khôi phục phiếu kho từ Thùng rác
