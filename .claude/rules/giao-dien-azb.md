@@ -33,3 +33,5 @@ Bổ sung cho `rules/giao-dien.md` toàn máy (cấm hộp thoại gốc, dùng 
 Bảng B2 để cả ba nút "Sửa", "Chia đều", "Chia lại phần còn lại" ngoài dòng (lão đại chọn, bỏ menu "⋯"). Ô chứa nút dùng `.cell-actions.nowrap` để chữ không gãy dòng.
 
 **Số tiền khi chỉ xem (27/11/2026):** bảng kế hoạch B2 hiện dạng chữ gọn bằng `moneyWords()` ở `fmt.js` ("14 tỷ", "875 triệu", "3,4375 tỷ"; dưới 1 triệu giữ số đầy đủ), rê chuột ra số đầy đủ (`title`). Khi nhập hoặc sửa (hộp thoại Sửa, ô nhập) luôn dùng số đầy đủ `money()` để dễ chỉnh.
+
+**Biểu đồ và thẻ số liệu B4 (27/11/2026, làm lại theo skill `dataviz` và `ui-ux-behaves:ui-ux-chart`):** `ui/charts.js` vẽ có trục số bắt đầu từ 0, lưới nét đứt mờ, nhãn trục gọn bằng `moneyAxis()` ("284 tỷ", "500 tr"), nhãn trực tiếp ở kỳ cuối và trên đầu cột (chữ dùng màu chữ, không dùng màu dãy số), viền nền 2px quanh chấm, chú giải có mẫu nét/ô màu (`.lg-pv`, `.lg-ac`, `.lg-ok/warn/bad`). Thẻ số `.stat` có `min-width: 0`, số tiền hiện `moneyWords()` (rê chuột ra số đầy đủ), thẻ đếm mã có vạch màu kèm nhãn chữ. Mới có một kỳ chốt thì ghi chú `b4.lineHint` vì chưa nối được đường.
