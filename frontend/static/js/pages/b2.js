@@ -47,6 +47,16 @@ export async function render(ctx = {}) {
     }
   }
 
+  // Thêm 1 tuần: cột mới nằm cuối bảng, nên báo rõ ngày tuần mới và cuộn bảng tới cột đó để người dùng thấy ngay.
+  async function addWeek() {
+    const ok = await run(() => api.post(`${base}/plan/${data.current.id}/add-weeks`, { count: 1 }), null);
+    if (ok === null) return;
+    const last = data.current.weeks[data.current.weeks.length - 1];
+    toast(t("b2.weekAdded", { week: date(last) }), { type: "ok" });
+    const wrap = box.querySelector(".cb-table-wrap");
+    if (wrap) wrap.scrollLeft = wrap.scrollWidth;
+  }
+
   async function createFirst() { const r = await run(() => api.post(`${base}/plan`), t("b2.created")); if (r) versionId = r.id; await load(); }
 
   async function createNext() {
@@ -138,7 +148,7 @@ export async function render(ctx = {}) {
       h("div", { class: "row" }, picker, modeSel, badge("info", cur.status_name)),
       h("div", { class: "row" },
         editable ? h("button", { type: "button", class: "cb-btn sm", onclick: () => importExcel(cur) }, t("b2.import")) : null,
-        editable ? h("button", { type: "button", class: "cb-btn sm", onclick: async () => { await run(() => api.post(`${base}/plan/${cur.id}/add-weeks`, { count: 1 }), t("b2.saved")); } }, t("b2.addWeek")) : null,
+        editable ? h("button", { type: "button", class: "cb-btn sm", onclick: addWeek }, t("b2.addWeek")) : null,
         cur.number > 1 ? h("button", { type: "button", class: "cb-btn sm", onclick: () => compare(cur) }, t("b2.compare")) : null,
         h("a", { class: "cb-btn sm", href: `/api${base}/plan/${cur.id}/export?mode=${mode}` }, t("b2.export")),
         data.can_create_next ? h("button", { type: "button", class: "cb-btn sm primary", onclick: createNext }, t("b2.createNext")) : null));
