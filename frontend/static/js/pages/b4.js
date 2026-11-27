@@ -1,7 +1,7 @@
 // B4: so sánh kế hoạch với thực tế (spec 007): bảng điều khiển, báo cáo kỳ, dòng cấu thành, cờ VO.
 import { api } from "../api.js";
 import { h, icon, mount } from "../dom.js";
-import { date, datetime, money } from "../fmt.js";
+import { date, datetime, money, moneyWords } from "../fmt.js";
 import { link } from "../router.js";
 import { state } from "../state.js";
 import { t } from "../texts.js";
@@ -59,7 +59,9 @@ export async function render() {
 
   function view(dash, reports, rep) {
     const s = dash.summary;
-    const stat = (label, value) => h("div", { class: "stat" }, h("div", { class: "muted small" }, label), h("div", { class: "stat-n" }, String(value)));
+    // Số tiền hiện chữ gọn ("284 tỷ") cho vừa thẻ; rê chuột ra số đầy đủ. Số mã (ổn/chú ý/vượt) có vạch màu và nhãn chữ.
+    const stat = (label, value, kind) => h("div", { class: `stat${kind ? ` stat-${kind}` : ""}` }, h("div", { class: "muted small" }, label), h("div", { class: "stat-n" }, String(value)));
+    const sum = (label, v) => { const el = stat(label, moneyWords(v)); el.title = `${money(v)} đ`; return el; };
     const picker = h("select", { "aria-label": t("b4.pickReport"), onchange: (e) => { chosen = e.target.value; load(); } },
       h("option", { value: "" }, t("b4.latest")), ...reports.map((r) => h("option", { value: String(r.period), selected: String(r.period) === chosen }, `${t("b3.period")} ${r.period}`)));
     const columns = [
@@ -83,11 +85,11 @@ export async function render() {
       rep.provisional
         ? h("p", { class: "warn-box", role: "status" }, icon("alert", 16), t("b4.provisionalHint"))
         : h("p", { class: "muted small" }, t("b4.basis", { rev: rep.rev, plan: rep.plan_version, at: datetime(rep.generated_at), t5: rep.thresholds.t5_bp / 100, t6: rep.thresholds.t6_bp / 100 })),
-      h("div", { class: "stat-grid" }, stat(t("b4.statOn"), s.counts.ON), stat(t("b4.statWarn"), s.counts.CHU_Y), stat(t("b4.statBad"), s.counts.VUOT),
-        stat(t("b4.bac"), money(s.bac)), stat(t("b4.pv"), money(s.pv)), stat(t("b4.ac"), money(s.ac)), stat(t("b4.fc"), money(s.fc))),
+      h("div", { class: "stat-grid" }, stat(t("b4.statOn"), s.counts.ON, "ok"), stat(t("b4.statWarn"), s.counts.CHU_Y, "warn"), stat(t("b4.statBad"), s.counts.VUOT, "bad"),
+        sum(t("b4.bac"), s.bac), sum(t("b4.pv"), s.pv), sum(t("b4.ac"), s.ac), sum(t("b4.fc"), s.fc)),
       h("div", { class: "cb-cols" },
-        panel(h("h3", {}, t("b4.chartLine")), lineChart(dash.series, t("b4.chartLine")), h("div", { class: "legend" }, h("span", {}, t("b4.legendPv")), h("span", {}, t("b4.legendAc")))),
-        panel(h("h3", {}, t("b4.chartBar")), barChart(dash.bars, t("b4.chartBar")), h("p", { class: "muted small" }, t("b4.barHint")))),
+        panel(h("h3", {}, t("b4.chartLine")), lineChart(dash.series, t("b4.chartLine")), dash.series.length < 2 ? h("p", { class: "muted small chart-note" }, t("b4.lineHint")) : null, h("div", { class: "legend" }, h("span", { class: "lg lg-pv" }, t("b4.legendPv")), h("span", { class: "lg lg-ac" }, t("b4.legendAc")))),
+        panel(h("h3", {}, t("b4.chartBar")), barChart(dash.bars, t("b4.chartBar")), h("div", { class: "legend" }, h("span", { class: "lg lg-ok" }, t("b4.statOn")), h("span", { class: "lg lg-warn" }, t("b4.statWarn")), h("span", { class: "lg lg-bad" }, t("b4.statBad"))), h("p", { class: "muted small chart-note" }, t("b4.barHint")))),
       panel(dataTable({ caption: t("b4.title"), stickyFirst: true, rows: rep.rows, empty: { title: t("b4.noRows"), hint: rep.message || "", iconName: "inbox" }, columns })),
       dash.ncrs.length ? panel(h("h3", {}, t("b4.openNcr")), ...dash.ncrs.map((n) => h("div", { class: "row between" }, h("a", { href: "/du-an/ncr" }, `${n.number} · ${n.code}`),
         n.overdue_days ? badge("bad", t("b4.overdue", { n: n.overdue_days })) : badge("info", n.status_name)))) : null,
