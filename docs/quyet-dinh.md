@@ -117,3 +117,10 @@ Danh sách Q1–Q16 và giá trị mặc định ở `specs/000-tong-quan/spec.m
 - 28/11/2026: Link đính kèm B0 bỏ ô tên hiển thị và ghi chú; thay bằng bảng tích các loại tài liệu có trong link (cột `link_kinds`, migration 0012), vì link trỏ tới nơi đã chứa hồ sơ tổng hợp. Lão đại yêu cầu.
 - 27/11/2026: Thêm spec 012 Thư viện mẫu (thư mục và file mẫu theo bước B0–B7, làm ngay trên giao diện). Lão đại chốt: dùng chung cả hệ thống; có sẵn 8 thư mục B0–B7 và tự tạo thêm thư mục con; chỉ QT, Phòng dự thầu và phòng CCM được ghi (lão đại bổ sung CCM 27/11/2026), người khác chỉ xem. Lý do: chị Phòng dự thầu cần bỏ file mẫu theo từng bước (BOQ CĐT .xlsm, điều kiện thanh toán, HĐ + BOQ) để lão đại biết dựng theo mục nào. Spec chờ duyệt; đề xuất nhận thêm `.xlsm` (chỉ ở thư viện mẫu).
 - 27/11/2026: Duyệt plan và tasks spec 012; bắt đầu code. Sửa spec 000 mục 7 (thêm quyền xem và ghi thư viện mẫu) và R10 (ngoại lệ `.xlsm` chỉ ở thư viện mẫu). Cơ chế quyền thêm 3 cờ (`anywhere_roles`, `ccm_members`, `any_role`) cho quyền hệ thống không gắn dự án.
+
+## 27/11/2026: chống lỗi "Hệ thống gặp sự cố" do CSDL cũ/trống
+| Quyết định | Lý do |
+|---|---|
+| Máy chủ kiểm bản CSDL lúc khởi động; SQLite tự sao lưu rồi nâng cấp, CSDL khác dừng và báo chạy `migrate.bat` (`backend/schema_check.py`) | Lỗi 500 mã E-... lặp lại vì CSDL thiếu bảng/cột (worktree mới, quên migrate); lão đại yêu cầu sửa gốc và lập rule |
+| Lỗi thiếu bảng/cột giữa chừng trả 503 `schema_outdated` thay vì "sự cố" mơ hồ | Người dùng và quản trị thấy ngay nguyên nhân và cách sửa |
+| Quy tắc ghi ở `.claude/rules/co-so-du-lieu.md`; test giữ: `tests/test_schema_check.py` | Tránh lặp lại |

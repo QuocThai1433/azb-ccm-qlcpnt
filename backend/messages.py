@@ -260,6 +260,10 @@ MESSAGES: dict[str, tuple[str, str]] = {
         "Người khác vừa sửa dòng này, hãy tải lại.",
         "Tải lại trang để xem bản mới nhất rồi sửa lại.",
     ),
+    "schema_outdated": (
+        "Cơ sở dữ liệu chưa được nâng cấp lên bản mới nhất.",
+        "Báo quản trị viên chạy scripts\\migrate.bat (hoặc khởi động lại máy chủ) rồi tải lại trang.",
+    ),
     "internal": (
         "Hệ thống gặp sự cố, hãy thử lại. Nếu còn lỗi, báo quản trị viên kèm mã {ref}.",
         "",
