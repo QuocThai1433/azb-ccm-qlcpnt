@@ -124,3 +124,8 @@ Danh sách Q1–Q16 và giá trị mặc định ở `specs/000-tong-quan/spec.m
 | Máy chủ kiểm bản CSDL lúc khởi động; SQLite tự sao lưu rồi nâng cấp, CSDL khác dừng và báo chạy `migrate.bat` (`backend/schema_check.py`) | Lỗi 500 mã E-... lặp lại vì CSDL thiếu bảng/cột (worktree mới, quên migrate); lão đại yêu cầu sửa gốc và lập rule |
 | Lỗi thiếu bảng/cột giữa chừng trả 503 `schema_outdated` thay vì "sự cố" mơ hồ | Người dùng và quản trị thấy ngay nguyên nhân và cách sửa |
 | Quy tắc ghi ở `.claude/rules/co-so-du-lieu.md`; test giữ: `tests/test_schema_check.py` | Tránh lặp lại |
+
+## 27/11/2026: B0 cho tệp tích nhiều loại
+| Quyết định | Lý do | Spec |
+|---|---|---|
+| Mỗi tệp đính kèm ở B0 tích được một hoặc nhiều loại (như link), tái dùng cột `link_kinds`, không cần migration; máy chủ nhận `kind` là danh sách cách nhau bằng dấu phẩy | Khách gửi một PDF tổng hợp hợp đồng và BOQ; chọn một loại thì thiếu mục kiểm, phải đính kèm hai lần (lão đại yêu cầu 27/11/2026) | 003 |

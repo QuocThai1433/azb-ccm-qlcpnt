@@ -181,6 +181,32 @@ def test_tc17_attach_by_link(biz):
     assert get(dt, biz)["attachments"] == []
 
 
+def test_tc18_file_multiple_kinds(biz):
+    """TC18 (27/11/2026): một tệp tích nhiều loại (HĐ + BOQ) tính vào đủ mục kiểm; loại sai hoặc rỗng bị từ chối; nhận bàn giao rồi chỉ nhận Khác."""
+    dt, pm = biz.as_("dt"), biz.as_("pm")
+    contract(dt, biz)
+    assert upload(dt, biz, kind="HOP_DONG,BOQ", name="hd-boq.pdf").status_code == 200
+    data = get(dt, biz)
+    a = data["attachments"][0]
+    assert a["kinds"] == ["HOP_DONG", "BOQ"] and a["kind_name"] == "Hợp đồng, BOQ hợp đồng" and a["kind"] == "HOP_DONG"
+    checks = {c["key"]: c["ok"] for c in data["checklist"]}
+    assert checks["contract"] and not checks["drawings"]                  # tệp này là HĐ + BOQ, chưa có bản vẽ
+    assert upload(dt, biz, kind="BOQ,BAN_VE,BOQ", name="bv.pdf").status_code == 200      # trùng được gộp, thứ tự theo chuẩn
+    kinds = [x["kinds"] for x in get(dt, biz)["attachments"]]
+    assert kinds[1] == ["BAN_VE", "BOQ"]
+    assert {c["key"]: c["ok"] for c in get(dt, biz)["checklist"]}["drawings"]
+    for bad in ("", ",", "HOP_DONG,ZZZ", "ZZZ"):                           # loại lạ hoặc rỗng: 422
+        assert upload(dt, biz, kind=bad, name="x.pdf").status_code == 422, bad
+    assert len(get(dt, biz)["attachments"]) == 2
+    assert upload(dt, biz, kind="BOQ", name="mot.pdf").status_code == 200  # một loại đơn như cũ
+    assert get(dt, biz)["attachments"][2]["kinds"] == ["BOQ"]
+    assert dt.put(biz.url("/handover/no-notes"), headers=dt.csrf, json={"value": True}).status_code == 200
+    assert dt.post(biz.url("/handover/submit"), headers=dt.csrf).status_code == 200      # đủ 3 mục kiểm nhờ tệp tích nhiều loại
+    assert pm.post(biz.url("/handover/accept"), headers=pm.csrf).status_code == 200
+    assert upload(pm, biz, kind="KHAC,BOQ", name="y.pdf", note="bo sung").status_code == 409     # sau nhận: mọi loại phải là Khác
+    assert upload(pm, biz, kind="KHAC", name="z.pdf", note="bo sung").status_code == 200
+
+
 # ---------- TC7, TC8, TC9: nhận, trả lại ----------
 
 def test_tc7_accept_moves_project_and_locks_dt(biz, app):

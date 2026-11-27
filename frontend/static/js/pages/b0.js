@@ -105,35 +105,37 @@ export async function render() {
         h("label", { class: "cb-check" }, h("input", { type: "checkbox", checked: data.handover.no_notes, onchange: (e) => run(() => api.put(`${base}/handover/no-notes`, { value: e.target.checked })) }), t("b0.noNotes"))) : null));
   }
 
-  // Loại tệp đoán theo tên để người dùng đỡ phải chọn lại từng tệp (vẫn sửa được).
-  const guessKind = (name) => {
+  // Loại tệp đoán theo tên để người dùng đỡ phải chọn lại từng tệp (vẫn sửa được). Tên có cả "HĐ" và "BOQ" thì tích cả hai.
+  const guessKinds = (name) => {
     const n = name.toLowerCase();
-    if (/boq|khoi luong|khối lượng/.test(n)) return "BOQ";
-    if (/du toan|dự toán|dutoan/.test(n)) return "DU_TOAN";
-    if (/ban ve|bản vẽ|banve|\.dwg$/.test(n)) return "BAN_VE";
-    if (/hop dong|hợp đồng|hopdong|\bhd\b/.test(n)) return "HOP_DONG";
-    return "KHAC";
+    const found = [];
+    if (/(^|[^a-z])h[đd]([^a-z]|$)|hop dong|hợp đồng|hopdong/.test(n)) found.push("HOP_DONG");
+    if (/ban[ _-]?ve|bản[ _-]?vẽ|\.dwg$/.test(n)) found.push("BAN_VE");
+    if (/boq|khoi luong|khối lượng/.test(n)) found.push("BOQ");
+    if (/du toan|dự toán|dutoan/.test(n)) found.push("DU_TOAN");
+    return found.length ? found : ["KHAC"];
   };
   const KINDS = [["HOP_DONG", "Hợp đồng"], ["BAN_VE", "Bản vẽ"], ["BOQ", "BOQ hợp đồng"], ["DU_TOAN", "Dự toán dự thầu"], ["KHAC", "Khác"]];
   const sizeText = (n) => (n >= 1048576 ? `${(n / 1048576).toFixed(1).replace(".", ",")} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
 
-  /** Đính kèm nhiều tệp một lượt: chọn hoặc kéo thả, mỗi tệp một loại (tự đoán theo tên, sửa được). */
+  /** Đính kèm nhiều tệp một lượt: chọn hoặc kéo thả, mỗi tệp tích một hoặc nhiều loại (tự đoán theo tên, sửa được). */
   async function fileDialog(dropped = []) {
     // Sau khi PM/SM nhận bàn giao chỉ thêm được loại Khác kèm ghi chú (spec 003 mục 5).
     const onlyOther = data.project.status !== "BAN_GIAO";
     const kinds = onlyOther ? KINDS.filter(([k]) => k === "KHAC") : KINDS;
     const note = h("input", { type: "text", name: "note", autocomplete: "off" });
     const list = h("div", { class: "file-rows" });
-    const selects = new Map();
+    const boxes = new Map();                     // tệp -> các ô tích loại
     const picker = createFilePicker({
       multiple: true, accept: [".pdf", ".xlsx", ".xls", ".docx", ".doc", ".dwg", ".png", ".jpg", ".jpeg"], maxBytes: 50 * 1024 * 1024,
       onChange: (files) => {
-        selects.clear();
+        boxes.clear();
         mount(list, files.map((f) => {
-          const sel = h("select", { "aria-label": `${t("b0.kind")}: ${f.name}` }, ...kinds.map(([k, l]) => h("option", { value: k }, l)));
-          sel.value = onlyOther ? "KHAC" : guessKind(f.name);
-          selects.set(f, sel);
-          return h("div", { class: "file-row" }, h("div", { class: "file-row-name" }, h("span", { class: "cell-title" }, f.name), h("span", { class: "cell-sub" }, sizeText(f.size))), sel);
+          const guess = onlyOther ? ["KHAC"] : guessKinds(f.name);
+          const own = kinds.map(([k, l]) => ({ k, input: h("input", { type: "checkbox", name: "kinds", value: k, checked: guess.includes(k) }), l }));
+          boxes.set(f, own);
+          return h("div", { class: "file-row" }, h("div", { class: "file-row-name" }, h("span", { class: "cell-title" }, f.name), h("span", { class: "cell-sub" }, sizeText(f.size))),
+            h("div", { class: "cb-check-list", role: "group", "aria-label": `${t("b0.kind")}: ${f.name}` }, ...own.map((b) => h("label", { class: "cb-check" }, b.input, b.l))));
         }));
       },
     });
@@ -147,10 +149,13 @@ export async function render() {
       onSubmit: async () => {
         const files = picker.files;
         if (!files.length) return false;
+        const pickedOf = (f) => (boxes.get(f) || []).filter((b) => b.input.checked).map((b) => b.k);
+        const empty = files.find((f) => !pickedOf(f).length);
+        if (empty) { toast(t("b0.fileKindPick", { name: empty.name }), { type: "error" }); return false; }
         const failed = []; let ok = 0;
         for (const f of files) {      // lần lượt từng tệp để báo đúng tệp nào lỗi
           const fd = new FormData();
-          fd.append("kind", selects.get(f)?.value || "KHAC"); if (note.value) fd.append("note", note.value); if (reason) fd.append("reason", reason); fd.append("file", f);
+          fd.append("kind", pickedOf(f).join(",")); if (note.value) fd.append("note", note.value); if (reason) fd.append("reason", reason); fd.append("file", f);
           try { await api.upload(`${base}/attachments`, fd); ok += 1; } catch (error) { failed.push(`${f.name}: ${error.message}`); }
         }
         return { ok, failed };
