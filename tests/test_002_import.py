@@ -238,8 +238,8 @@ def test_tc13_excel_upload_limits(world, tmp_path, monkeypatch):
         r = send(qs, url, data, name=name)
         assert r.status_code == 422 and r.json()["code"] == "import_not_xlsx", name
         assert r.json()["how_to_fix"]                                               # có cách sửa
-    # Quá 10 MB.
-    r = send(qs, url, b"PK\x03\x04" + b"0" * (10 * 1024 * 1024))
+    # Quá 25 MB.
+    r = send(qs, url, b"PK\x03\x04" + b"0" * (25 * 1024 * 1024))
     assert r.status_code == 413 and r.json()["code"] == "import_too_big"
     # ZIP phình to: nén nhỏ nhưng giải nén vượt 100 MB.
     bomb = raw_zip({"xl/workbook.xml": "<x/>", "xl/worksheets/sheet1.xml": "0" * (101 * 1024 * 1024)})

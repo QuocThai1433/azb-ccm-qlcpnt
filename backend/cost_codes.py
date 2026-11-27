@@ -48,6 +48,6 @@ THRESHOLD_DEFAULT_BP = 500
 NCR_DAYS_MIN, NCR_DAYS_MAX, NCR_DAYS_DEFAULT = 1, 90, 7
 
 # Nhập Excel (plan 002 mục 6).
-IMPORT_MAX_BYTES = 10 * 1024 * 1024          # 10 MB
+IMPORT_MAX_BYTES = 25 * 1024 * 1024          # 25 MB (nâng từ 10 MB ngày 27/11/2026: tệp ngân sách "in ký" nặng hơn 10 MB)
 IMPORT_MAX_UNCOMPRESSED = 100 * 1024 * 1024  # 100 MB sau khi giải nén (chặn "zip bomb")
 IMPORT_MAX_ROWS = 5000
