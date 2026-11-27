@@ -5,6 +5,8 @@ paths:
 ---
 # Giao diện CCM theo azb.vn
 
+> **27/11/2026: diện mạo "Bản vẽ thi công"** (`static/css/skin.css`, nạp cuối) ghi đè các mục "Lớp công nghệ" và "Đổi diện mạo 26/11" bên dưới về hình dáng: phẳng, bo 6/8px, menu chữ thường gạch cam, đường ray bước B0–B7, khung tên đầu trang, bỏ vệt sáng lục lam. Token màu thương hiệu giữ nguyên. Quy trình thiết kế và nguyên tắc dùng màu cam: `.claude/rules/thiet-ke-giao-dien.md`.
+
 Bổ sung cho `rules/giao-dien.md` toàn máy (cấm hộp thoại gốc, dùng `confirmBox`, `ask`, `toast`). Nguồn đầy đủ: `specs/000-tong-quan/spec.md` mục 10. Đổi gì thì sửa spec trước, rồi sửa file này cho khớp.
 
 ## Token (lấy từ azb.vn ngày 26/11/2026)
@@ -19,7 +21,7 @@ Bổ sung cho `rules/giao-dien.md` toàn máy (cấm hộp thoại gốc, dùng 
 - Font Roboto đặt cục bộ trong `frontend/static/fonts/`, **không gọi Google Fonts hay CDN** khi chạy.
 
 ## Bố cục
-Thanh trên 40px gradient `#004c97 → #44a0dd` → thanh logo + menu in hoa (mục đang chọn chữ cam + chấm cam) → thanh dự án + thanh bước B0–B7 → nội dung → dải gradient mảnh → chân trang tối. Tiêu đề trang in hoa đậm xanh, phần phụ chữ thường nghiêng nhạt ("KẾ HOẠCH *tổng thể*").
+Thanh trên 40px gradient `#004c97 → #44a0dd` → thanh logo + menu in hoa (mục đang chọn chữ cam + chấm cam) → thanh dự án + thanh bước B0–B7 → nội dung → dải gradient mảnh → chân trang tối. Tiêu đề trang chữ thường đậm, phần phụ mảnh ("B2 *kế hoạch chi tiết*") — đổi từ chữ hoa 27/11/2026.
 
 ## Khi sửa giao diện
 - Nạp skill `ui-controls` trước khi thêm ô chọn, ô ngày, nút chọn tệp (control tuỳ biến, không lộ control gốc).
