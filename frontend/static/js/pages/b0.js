@@ -11,6 +11,7 @@ import { pageHead, panel, reportError } from "../ui/page.js";
 import { createFilePicker } from "../ui/filepicker.js";
 import { emptyState, errorState, loadingState } from "../ui/states.js";
 import { dataTable } from "../ui/table.js";
+import { fileLink } from "../ui/filelink.js";
 
 const isoToView = (iso) => (iso ? iso.split("-").reverse().join("/") : "");
 
@@ -195,7 +196,7 @@ export async function render() {
         h("button", { type: "button", class: "cb-btn", onclick: linkDialog }, icon("plus", 14), t("b0.addLink")),
         h("span", { class: "muted small" }, t("files.dropHint"))),
       dataTable({ caption: t("b0.attachments"), rows: data.attachments, empty: { title: t("b0.empty"), iconName: "inbox" }, columns: [
-        { key: "name", label: t("b0.attachments"), render: (a) => h("div", {}, h("div", { class: "cell-title" }, a.name), h("div", { class: "cell-sub" }, a.url ? `${a.kind_name} · ${t("b0.linkTag")}` : `${a.kind_name} · ${sizeText(a.size)}`)) },
+        { key: "name", label: t("b0.attachments"), render: (a) => h("div", {}, (a.url ? h("div", { class: "cell-title" }, a.name) : fileLink(a.name, `/api${base}/attachments/${a.id}/download`)), h("div", { class: "cell-sub" }, a.url ? `${a.kind_name} · ${t("b0.linkTag")}` : `${a.kind_name} · ${sizeText(a.size)}`)) },
         { key: "note", label: t("b0.colNote"), render: (a) => a.note || "" },
         { key: "x", label: "", render: (a) => h("div", { class: "row" }, a.url ? h("a", { class: "cb-btn sm", href: a.url, target: "_blank", rel: "noopener noreferrer" }, t("b0.openLink"))
             : h("a", { class: "cb-btn sm", href: `/api${base}/attachments/${a.id}/download` }, t("b0.download")),

@@ -82,12 +82,11 @@ def upload(folder_id: int, request: Request, upload_files: list[UploadFile] = Fi
 
 
 @router.get("/library/files/{file_id}/download")
-def download(file_id: int, db: Session = Depends(get_db), ctx: PermittedContext = Depends(viewer),
+def download(file_id: int, view: bool = False, db: Session = Depends(get_db), ctx: PermittedContext = Depends(viewer),
              settings: Settings = Depends(get_settings)) -> FileResponse:
     path, name, _ = svc.download(db, file_id, settings.files_dir)
-    # Luôn tải về (attachment), không để trình duyệt tự mở/chạy; .xlsm có macro chỉ phát lại byte.
-    return FileResponse(path, media_type="application/octet-stream", filename=name,
-                        headers={"X-Content-Type-Options": "nosniff", "Cache-Control": "no-store"})
+    # Mặc định tải về; `?view=1` chỉ mở xem PDF/ảnh, loại khác (.xlsm có macro...) vẫn tải về (xem files.serve).
+    return files.serve(path, name, view)
 
 
 @router.patch("/library/files/{file_id}")

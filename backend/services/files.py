@@ -22,6 +22,22 @@ CONTENT_TYPES = {
     "xlsm": "application/vnd.ms-excel.sheet.macroEnabled.12",
     "xls": "application/vnd.ms-excel", "doc": "application/msword", "dwg": "application/acad",
 }
+VIEWABLE_EXT = ("pdf", "png", "jpg", "jpeg")   # trình duyệt mở xem được; loại khác (xlsm, dwg...) luôn tải về
+
+
+def serve(path: Path, name: str, view: bool = False):
+    """Trả tệp cho trình duyệt. `view=True` + đuôi xem được (PDF, ảnh) → mở trong tab (inline) với kiểu nội dung
+    cố định theo đuôi; còn lại luôn là tải về dạng `octet-stream` để không tự mở/chạy (.xlsm có macro chỉ phát lại byte).
+    Không bao giờ cho xem HTML/SVG vì chạy được script (CSP của app vẫn chặn thêm một lớp)."""
+    from fastapi.responses import FileResponse
+    ext = name.rsplit(".", 1)[-1].lower() if "." in name else ""
+    headers = {"X-Content-Type-Options": "nosniff", "Cache-Control": "no-store"}
+    if view and ext in VIEWABLE_EXT:
+        return FileResponse(path, media_type=CONTENT_TYPES[ext], filename=name,
+                            content_disposition_type="inline", headers=headers)
+    return FileResponse(path, media_type="application/octet-stream", filename=name, headers=headers)
+
+
 _OLE = b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1"
 _NAME_BAD = re.compile(r"[\\/\x00-\x1f:*?\"<>|]|\.\.")
 

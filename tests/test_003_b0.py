@@ -373,6 +373,10 @@ def test_tc14_file_rules(biz, app):
         assert a.sha256 == hashlib.sha256(pdf_bytes()).hexdigest()
     ok = qs.get(biz.url(f"/attachments/{aid}/download"))
     assert ok.status_code == 200 and ok.content == pdf_bytes() and "attachment" in ok.headers["content-disposition"]
+    # bấm tên tệp để xem: PDF mở trong tab (inline), có kiểu nội dung đúng; vẫn kiểm quyền như tải về
+    v = qs.get(biz.url(f"/attachments/{aid}/download?view=1"))
+    assert v.status_code == 200 and v.headers["content-disposition"].startswith("inline") and v.headers["content-type"] == "application/pdf"
+    assert biz.as_("mh").get(biz.url(f"/attachments/{aid}/download?view=1")).status_code == 403
     assert biz.as_("cht").get(biz.url(f"/attachments/{aid}/download")).status_code == 403
     assert biz.as_("mh").get(biz.url(f"/attachments/{aid}/download")).status_code == 403
 

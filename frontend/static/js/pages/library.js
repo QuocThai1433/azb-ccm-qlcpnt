@@ -10,6 +10,7 @@ import { createFilePicker } from "../ui/filepicker.js";
 import { pageHead, reportError } from "../ui/page.js";
 import { errorState, loadingState } from "../ui/states.js";
 import { dataTable } from "../ui/table.js";
+import { fileLink } from "../ui/filelink.js";
 
 const ACCEPT = [".pdf", ".xlsx", ".xlsm", ".xls", ".docx", ".doc", ".dwg", ".png", ".jpg", ".jpeg"];   // R10 + xlsm của thư viện mẫu
 const MAX_BYTES = 50 * 1024 * 1024;
@@ -229,7 +230,7 @@ export async function render() {
       dataTable({
         caption: folder.name,
         columns: [
-          { key: "name", label: t("library.colName"), render: (r) => h("span", { class: "cell-title lib-file-name" }, r.name) },
+          { key: "name", label: t("library.colName"), render: (r) => fileLink(r.name, `/api/library/files/${r.id}/download`, "lib-file-name") },
           { key: "ext", label: t("library.colType"), render: (r) => r.ext.toUpperCase() },
           { key: "size", label: t("library.colSize"), align: "right", render: (r) => fileSize(r.size) },
           { key: "note", label: t("library.colNote"), render: (r) => r.note || "–" },

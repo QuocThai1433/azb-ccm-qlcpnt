@@ -225,15 +225,14 @@ def add_link(body: LinkIn, c: PCtx = Depends(project_ctx), db: Session = Depends
 
 
 @router.get("/projects/{project_id}/attachments/{attachment_id}/download")
-def download(attachment_id: int, c: PCtx = Depends(project_ctx), db: Session = Depends(get_db),
+def download(attachment_id: int, view: bool = False, c: PCtx = Depends(project_ctx), db: Session = Depends(get_db),
              settings: Settings = Depends(get_settings)) -> FileResponse:
     _view(c)
     a = db.get(Attachment, attachment_id)
     if a is None or a.project_id != c.project.id or a.deleted_at is not None:
         raise AppError.from_key("not_found", status=404)
     path = files.open_path(settings.files_dir, a.stored_name)
-    return FileResponse(path, media_type="application/octet-stream", filename=a.original_name,
-                        headers={"X-Content-Type-Options": "nosniff", "Cache-Control": "no-store"})
+    return files.serve(path, a.original_name, view)
 
 
 @router.post("/projects/{project_id}/attachments/{attachment_id}/remove")

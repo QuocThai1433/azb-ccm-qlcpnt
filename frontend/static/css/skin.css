@@ -252,3 +252,7 @@ body, .topbar, .panel, .page-head, .cb-table-wrap, .footer, .tile { transition: 
 .file-row-name .cell-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .panel.is-drop { border: 2px dashed var(--azb-secondary); background: var(--brand-soft); }
 @media (max-width: 860px) { .file-row { grid-template-columns: 1fr; } }
+
+/* Tên tệp đính kèm bấm được để mở xem: giữ dáng chữ đậm như tiêu đề ô, chỉ gạch chân khi rê/chọn */
+a.file-link { color: var(--link, var(--azb-primary)); text-decoration: none; overflow-wrap: anywhere; }
+a.file-link:hover { text-decoration: underline; text-underline-offset: 3px; }

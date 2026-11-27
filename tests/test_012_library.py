@@ -193,6 +193,8 @@ def test_tc7_download_is_permission_checked_and_not_in_web_dir(lib, client):
     r = c.get(f"/api/library/files/{fid}/download")
     assert r.status_code == 200 and r.content == data
     assert "attachment" in r.headers["content-disposition"] and r.headers["x-content-type-options"] == "nosniff"
+    # ?view=1 chỉ mở xem PDF/ảnh; .xlsm (có thể có macro) vẫn bị ép tải về
+    assert "attachment" in c.get(f"/api/library/files/{fid}/download?view=1").headers["content-disposition"]
     assert lib.login("qs").get(f"/api/library/files/{fid}/download").status_code == 200       # có vai trò: tải được
     assert lib.login("norole").get(f"/api/library/files/{fid}/download").status_code == 403
     assert client.get(f"/api/library/files/{fid}/download").status_code == 401

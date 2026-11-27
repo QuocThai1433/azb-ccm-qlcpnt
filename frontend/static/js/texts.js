@@ -25,6 +25,7 @@ export const TEXTS = {
   },
   files: {
     choose: "Chọn tệp", none: "Chưa chọn tệp", dropHint: "hoặc kéo thả tệp vào đây",
+    openTitle: "Mở xem trong tab mới", downloadTitle: "Loại tệp này không xem trực tiếp được, bấm để tải về",
     badType: "Tệp “{name}” có loại không được nhận. Chỉ nhận: {types}.",
     tooBig: "Tệp “{name}” lớn hơn {mb} MB. Hãy chọn tệp nhỏ hơn hoặc chia nhỏ tệp.",
   },

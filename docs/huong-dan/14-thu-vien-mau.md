@@ -49,7 +49,7 @@ Mỗi file được xử lý riêng: file lỗi (sai loại, quá lớn...) báo
 
 ## 5. Xem, tải về, ghi chú, xoá file
 - Bảng file có tên, loại, dung lượng, ghi chú, người tải, lúc tải. Chọn **Sắp xếp** theo tên hoặc mới tải trước.
-- **Tải về**: file luôn được tải xuống máy, không tự mở trong trình duyệt.
+- **Bấm tên file** (từ 27/11/2026): PDF và ảnh (png, jpg) mở xem ở tab mới; loại khác (xlsm, xlsx, docx, dwg...) trình duyệt không xem trực tiếp được nên bấm tên là tải về. **Nút Tải về** vẫn luôn tải xuống máy, không tự mở.
 - **Ghi chú**: sửa ghi chú của file (đổi tên file thì tải lại file với tên mới).
 - **Xoá** (file hoặc thư mục): chuyển vào **Thùng rác**, không mất hẳn. Hộp xác nhận nêu rõ bao nhiêu thư mục con và file bị ảnh hưởng.
 
