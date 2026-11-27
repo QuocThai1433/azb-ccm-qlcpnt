@@ -76,6 +76,31 @@ def test_contract_value_rules(biz):
     assert r.status_code == 200 and r.json()["contract"]["vat"] == 10.0
 
 
+def test_contract_schedule_compares_update_date_with_signed_date(biz):
+    """Ngày cập nhật so với ngày ký cho biết trễ bao nhiêu ngày; số liệu hợp đồng giữ nguyên khi sửa."""
+    from datetime import date, datetime, timezone
+    from types import SimpleNamespace
+
+    from backend.services.b0 import contract_schedule
+
+    dt = biz.as_("dt")
+    r = contract(dt, biz, duration_days=30)                       # ký 01/11/2026, hạn 01/12/2026
+    assert r.status_code == 200
+    r = dt.patch(biz.url("/contract"), headers=dt.csrf, json={"notes": "dinh chinh", "version": r.json()["contract"]["version"]})
+    out = r.json()["contract"]
+    assert out["signed_date"] == "2026-11-01" and out["value"] == CONTRACT["value"] and out["schedule"]["planned_end"] == "2026-12-01"
+    # cập nhật 11/12/2026 (giờ VN): cách ngày ký 40 ngày, trễ 10 ngày so với hạn
+    c = SimpleNamespace(signed_date=date(2026, 11, 1), duration_days=30, completion_date=None,
+                        updated_at=datetime(2026, 12, 11, 8, 0, tzinfo=timezone.utc))
+    s = contract_schedule(c)
+    assert (s["elapsed_days"], s["late_days"], s["remaining_days"]) == (40, 10, 0)
+    c.updated_at = datetime(2026, 11, 21, 8, 0, tzinfo=timezone.utc)
+    s = contract_schedule(c)
+    assert (s["elapsed_days"], s["late_days"], s["remaining_days"]) == (20, 0, 10)
+    c.duration_days = None                                         # chưa có hạn thì không kết luận trễ
+    assert contract_schedule(c)["late_days"] is None
+
+
 # ---------- TC3: BOQ ----------
 
 def test_tc3_boq_amounts_and_group_totals(biz):

@@ -13,6 +13,8 @@ Trang: thanh bên trái, nhóm **Các bước quản lý chi phí**, mục **B0 
 | Lưu ý quan trọng | **Thêm lưu ý** (mức Thấp/Trung bình/Cao) hoặc tích **Không có lưu ý** | Bắt buộc chọn một trong hai |
 | Tệp đính kèm | **Đính kèm tệp** | Hợp đồng, Bản vẽ, Dự toán dự thầu, Khác. Chỉ nhận pdf, xlsx, xls, docx, doc, dwg, png, jpg; tối đa 50 MB; hệ thống kiểm **nội dung**, đổi đuôi tệp không qua được |
 
+**So với ngày ký (27/11/2026):** đầu khung Hợp đồng có dòng *"So với ngày ký hợp đồng"*: ngày cập nhật gần nhất, số ngày cách ngày ký, và còn bao nhiêu ngày hoặc **trễ bao nhiêu ngày** so với ngày hoàn thành (nếu chưa nhập ngày hoàn thành thì lấy ngày ký + thời hạn thi công). Đây chỉ là phép so để xem, sửa hợp đồng **không** đổi ngày ký hay các số liệu đã ký; mỗi lần sửa vẫn ghi nhật ký giá trị cũ/mới.
+
 ### Gửi bàn giao
 Bấm **Gửi bàn giao** khi **cả 5 mục** trong danh sách kiểm đạt: (1) hợp đồng đủ trường và có tệp Hợp đồng; (2) BOQ có dòng; (3) dự toán có dòng, tổng > 0; (4) có tệp Bản vẽ; (5) có lưu ý hoặc "Không có lưu ý". Thiếu mục nào, hệ thống liệt kê đúng mục đó. Phiếu đã gửi thì hồ sơ **khoá** với DT.
 

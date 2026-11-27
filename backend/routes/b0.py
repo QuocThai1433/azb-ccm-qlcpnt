@@ -89,7 +89,7 @@ def _contract_out(c) -> dict | None:
     return {"id": c.id, "number": c.number, "name": c.name, "signed_date": c.signed_date.isoformat(), "investor": c.investor,
             "value": c.value, "vat": (c.vat_bp / 100) if c.vat_bp is not None else None, "duration_days": c.duration_days,
             "completion_date": c.completion_date.isoformat() if c.completion_date else None, "payment_terms": c.payment_terms,
-            "notes": c.notes, "version": c.version}
+            "notes": c.notes, "version": c.version, "schedule": svc.contract_schedule(c)}
 
 
 def overview(db: Session, c: PCtx) -> dict:

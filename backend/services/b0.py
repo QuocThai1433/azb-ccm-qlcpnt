@@ -1,5 +1,5 @@
 """B0: hợp đồng, BOQ, dự toán dự thầu, tệp, lưu ý và phiếu bàn giao (spec 003)."""
-from datetime import date
+from datetime import date, timedelta
 from typing import Any
 
 from sqlalchemy import func, select
@@ -150,6 +150,28 @@ def update_contract(db: Session, actor: User, access: Access, project: Project, 
            ip, reason)
     db.commit()
     return c
+
+
+def contract_schedule(c: Contract) -> dict:
+    """So ngày cập nhật gần nhất với ngày ký (27/11/2026). Chỉ tính để hiển thị, không ghi đè số liệu hợp đồng.
+
+    - `elapsed_days`: số ngày từ ngày ký đến ngày cập nhật.
+    - `planned_end`: ngày hoàn thành trong hợp đồng, hoặc ngày ký + thời hạn thi công nếu chưa nhập ngày hoàn thành.
+    - `late_days` > 0: ngày cập nhật đã quá hạn hoàn thành bấy nhiêu ngày; `remaining_days`: còn bấy nhiêu ngày.
+    """
+    stamp = c.updated_at
+    compared = (stamp.astimezone(clock.VN_TZ) if stamp.tzinfo else stamp).date()
+    planned_end = c.completion_date
+    if planned_end is None and c.duration_days is not None:
+        planned_end = c.signed_date + timedelta(days=c.duration_days)
+    out = {"signed_date": c.signed_date.isoformat(), "compared_date": compared.isoformat(),
+           "elapsed_days": (compared - c.signed_date).days,
+           "planned_end": planned_end.isoformat() if planned_end else None, "late_days": None, "remaining_days": None}
+    if planned_end is not None:
+        left = (planned_end - compared).days
+        out["late_days"] = max(0, -left)
+        out["remaining_days"] = max(0, left)
+    return out
 
 
 def get_contract(db: Session, project_id: int) -> Contract | None:
