@@ -126,7 +126,7 @@ export async function render() {
     const list = h("div", { class: "file-rows" });
     const selects = new Map();
     const picker = createFilePicker({
-      multiple: true, accept: [".pdf", ".xlsx", ".xls", ".docx", ".doc", ".dwg", ".png", ".jpg", ".jpeg"], maxBytes: 50 * 1024 * 1024,
+      multiple: true, accept: [".pdf", ".xlsx", ".xlsm", ".xls", ".docx", ".doc", ".dwg", ".png", ".jpg", ".jpeg"], maxBytes: 50 * 1024 * 1024,
       onChange: (files) => {
         selects.clear();
         mount(list, files.map((f) => {

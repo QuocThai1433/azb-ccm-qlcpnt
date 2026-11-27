@@ -451,7 +451,7 @@ def kinds_of(a: Attachment) -> list[str]:
 def add_attachment(db: Session, actor: User, access: Access, project: Project, kind: str, filename: str | None, data: bytes,
                    note: str | None, files_dir: str, ip: str | None = None, reason: str | None = None) -> Attachment:
     reason = _attach_gate(db, access, project, kind, note, reason)
-    name, ctype = files.validate_upload(filename, data)
+    name, ctype = files.validate_upload(filename, data, ("xlsm",))   # .xlsm: chỉ lưu và tải về, không chạy macro (27/11/2026)
     stored, digest = files.store_bytes(files_dir, data)
     a = Attachment(project_id=project.id, owner_type="handover", kind=kind, original_name=name, stored_name=stored,
                    size=len(data), sha256=digest, content_type=ctype, note=(note or None), created_by=actor.id, updated_by=actor.id)
