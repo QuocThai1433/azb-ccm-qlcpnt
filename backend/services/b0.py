@@ -15,7 +15,7 @@ from . import projects as projects_svc
 from .common import check_version, not_found, require_reason, rule
 
 BOQ_UNITS = tuple(UNITS) + ("m dài", "lít", "tấm", "cây", "hệ thống", "gói")
-ATTACH_KINDS = {"HOP_DONG": "Hợp đồng", "BAN_VE": "Bản vẽ", "DU_TOAN": "Dự toán dự thầu", "KHAC": "Khác"}
+ATTACH_KINDS = {"HOP_DONG": "Hợp đồng", "BAN_VE": "Bản vẽ", "BOQ": "BOQ hợp đồng", "DU_TOAN": "Dự toán dự thầu", "KHAC": "Khác"}
 NOTE_LEVELS = {"THAP": "Thấp", "TB": "Trung bình", "CAO": "Cao"}
 MAX_BOQ_LEVEL = 3
 
@@ -396,7 +396,7 @@ def attachments_of(db: Session, project_id: int) -> list[Attachment]:
 def add_attachment(db: Session, actor: User, access: Access, project: Project, kind: str, filename: str | None, data: bytes,
                    note: str | None, files_dir: str, ip: str | None = None, reason: str | None = None) -> Attachment:
     if kind not in ATTACH_KINDS:
-        raise rule("validation", "Loại tệp không hợp lệ.", "Chọn Hợp đồng, Bản vẽ, Dự toán dự thầu hoặc Khác.", 422, {"kind": "Chọn loại tệp."})
+        raise rule("validation", "Loại tệp không hợp lệ.", "Chọn Hợp đồng, Bản vẽ, BOQ hợp đồng, Dự toán dự thầu hoặc Khác.", 422, {"kind": "Chọn loại tệp."})
     if project.status != STATUS_HANDOVER:
         # Từ khi PM/SM nhận: chỉ thêm tệp loại Khác kèm ghi chú (DT hoặc PM/SM).
         if not (can(access, "b0.edit", project.id) or can(access, "b0.accept", project.id)):
@@ -434,19 +434,14 @@ def remove_attachment(db: Session, actor: User, access: Access, project: Project
 # ---------------------------------------------------------------- phiếu bàn giao
 
 def checklist(db: Session, project: Project) -> list[dict]:
-    """5 mục kiểm bắt buộc trước khi gửi (spec 003 mục 7). Mỗi mục: {key, label, ok}."""
+    """3 mục kiểm bắt buộc trước khi gửi (spec 003 mục 7; BOQ và dự toán bỏ khỏi điều kiện 27/11/2026). Mỗi mục: {key, label, ok}."""
     c = get_contract(db, project.id)
     atts = attachments_of(db, project.id)
-    rows = boq_rows(db, project.id)
-    leaves = [r for r in rows if not r.is_group]
     h = open_handover(db, project.id) or latest_handover(db, project.id)
     return [
         {"key": "contract", "label": "Hợp đồng đủ trường bắt buộc và có tệp loại Hợp đồng",
          "ok": bool(c and c.number and c.name and c.signed_date and c.investor and c.value is not None
                     and any(a.kind == "HOP_DONG" for a in atts))},
-        {"key": "boq", "label": "BOQ có ít nhất một dòng", "ok": bool(leaves)},
-        {"key": "bid", "label": "Dự toán dự thầu theo code có ít nhất một dòng, tổng lớn hơn 0",
-         "ok": bid_total(db, project.id) > 0},
         {"key": "drawings", "label": "Có ít nhất một tệp loại Bản vẽ", "ok": any(a.kind == "BAN_VE" for a in atts)},
         {"key": "notes", "label": "Có lưu ý quan trọng, hoặc đã chọn \"Không có lưu ý\"",
          "ok": bool(notes_of(db, project.id)) or bool(h and h.no_notes)},
@@ -454,24 +449,8 @@ def checklist(db: Session, project: Project) -> list[dict]:
 
 
 def warnings(db: Session, project: Project) -> list[str]:
-    out = []
-    c = get_contract(db, project.id)
-    if c:
-        total = boq_total(boq_rows(db, project.id))
-        if boq_rows(db, project.id) and total != c.value:
-            diff = total - c.value
-            out.append(f"Tổng BOQ ({total:,}) khác giá trị hợp đồng ({c.value:,}), chênh {diff:+,} đồng. Có thể do giảm giá hoặc làm tròn.".replace(",", "."))
-    return out
-
-
-def profit_of(db: Session, project: Project) -> dict | None:
-    c = get_contract(db, project.id)
-    if c is None:
-        return None
-    total = bid_total(db, project.id)
-    profit = c.value - total
-    return {"contract_value": c.value, "bid_total": total, "profit": profit,
-            "profit_pct": money.percent_str(profit, c.value), "negative": profit < 0}
+    """Hết cảnh báo tổng BOQ lệch hợp đồng vì BOQ không còn nhập tay (27/11/2026); giữ hàm để API không đổi hình dạng."""
+    return []
 
 
 def submit_handover(db: Session, actor: User, access: Access, project: Project, ip: str | None = None) -> Handover:

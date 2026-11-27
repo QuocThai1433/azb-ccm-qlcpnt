@@ -66,7 +66,7 @@ class Attachment(BaseEntity, Base):
     project_id: Mapped[int] = mapped_column(ForeignKey("projects.id"), index=True)
     owner_type: Mapped[str] = mapped_column(String(30), default="handover")   # nơi gắn: handover, ncr...
     owner_id: Mapped[int | None] = mapped_column(Integer, default=None)
-    kind: Mapped[str] = mapped_column(String(30))                              # HOP_DONG, BAN_VE, DU_TOAN, KHAC
+    kind: Mapped[str] = mapped_column(String(30))                              # HOP_DONG, BAN_VE, BOQ, DU_TOAN, KHAC
     original_name: Mapped[str] = mapped_column(String(300))
     stored_name: Mapped[str] = mapped_column(String(64), unique=True)
     size: Mapped[int] = mapped_column(BigInteger)

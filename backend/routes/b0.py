@@ -120,8 +120,6 @@ def overview(db: Session, c: PCtx) -> dict:
                      {"id": None, "status": "NHAP", "no_notes": False, "return_reason": None, "sent_at": None, "decided_at": None}),
         "checklist": svc.checklist(db, p), "warnings": svc.warnings(db, p),
     }
-    if c.has("profit.view"):
-        out["profit"] = svc.profit_of(db, p)       # người không có quyền xem lãi không nhận trường này (TC5, TC-G3)
     try:
         mode = svc.edit_mode(db, p, c.access)
     except AppError:

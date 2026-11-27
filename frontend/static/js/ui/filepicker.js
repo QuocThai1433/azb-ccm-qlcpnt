@@ -40,6 +40,8 @@ export function createFilePicker({ accept = [], multiple = false, maxBytes = 50 
   return {
     element,
     get files() { return files; },
+    /** Đặt sẵn danh sách tệp (ví dụ khi người dùng kéo thả vào khối bên ngoài). */
+    setFiles(list) { take(list); },
     clear() { files = []; input.value = ""; names.textContent = t("files.none"); error.hidden = true; },
   };
 }
