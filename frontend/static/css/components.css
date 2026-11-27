@@ -383,3 +383,4 @@ dialog.cb-dlg::backdrop { background: rgba(10, 25, 45, 0.5); backdrop-filter: bl
 .row-menu { min-width: 180px; }
 @media (max-width: 860px) { .cb-btn.icon-only { width: var(--tap-h); } }
 .cb-table td.col-name { min-width: 160px; }
+.row-menu.open { opacity: 1; visibility: visible; transform: none; }
