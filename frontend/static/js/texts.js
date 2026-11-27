@@ -10,6 +10,7 @@ export const TEXTS = {
     footer: "© AZB · Phần mềm CCM",
   },
   common: {
+    moreActions: "Thao tác khác",
     save: "Lưu", cancel: "Huỷ", close: "Đóng", edit: "Sửa", add: "Thêm", copy: "Sao chép", copied: "Đã sao chép",
     search: "Tìm kiếm", searchHint: "Gõ để tìm…", loading: "Đang tải…", saving: "Đang lưu…", retry: "Thử lại",
     all: "Tất cả", yes: "Có", no: "Không", select: "Chọn…", none: "Chưa có",
@@ -402,7 +403,7 @@ export const TEXTS = {
     basis: "Dựa trên Rev{rev}, KH chi tiết v{plan}, sinh lúc {at}. Ngưỡng vượt {t5}%, ngưỡng lệch {t6}%.",
     statOn: "Mã ổn", statWarn: "Mã chú ý", statBad: "Mã vượt", bac: "Ngân sách", pv: "Kế hoạch luỹ kế", ac: "Thực tế luỹ kế", fc: "Dự trù cuối", cv: "Chênh lệch", ov: "Vượt dự trù", level: "Mức", unchecked: "Trong đó chưa kiểm",
     overPlan: "vượt kế hoạch (kế hoạch bằng 0)", voFlagged: "có VO chờ xử lý", propose5: "Đề xuất: đổi ngân sách (B5)", propose6: "Đề xuất: chỉnh kế hoạch chi tiết (B6)",
-    chartLine: "Kế hoạch và thực tế luỹ kế theo kỳ", chartBar: "Chênh lệch theo mã cấp 1", legendPv: "Nét đứt: kế hoạch luỹ kế", legendAc: "Nét liền: thực tế luỹ kế", barHint: "Cột lên trên là chi nhiều hơn kế hoạch.",
+    chartLine: "Kế hoạch và thực tế luỹ kế theo kỳ", chartBar: "Chênh lệch theo mã cấp 1", legendPv: "Nét đứt: kế hoạch luỹ kế", legendAc: "Nét liền: thực tế luỹ kế", lineHint: "Mới có một kỳ chốt, từ kỳ thứ hai đường sẽ nối các điểm.", barHint: "Cột lên trên là chi nhiều hơn kế hoạch.",
     drillPv: "Ô kế hoạch của mã {code}", drillAc: "Dòng thực tế của mã {code}", total: "Tổng", noItems: "Không có dòng nào", week: "Tuần", noRows: "Chưa có số liệu", colName: "Tên",
     vo: "Cờ VO", voOn: "Bật cờ VO chờ xử lý cho mã {code}", voOff: "Tắt cờ VO của mã {code}", voNote: "Ghi chú (ví dụ số văn bản của chủ đầu tư)", voSaved: "Đã lưu cờ VO.",
     openNcr: "NCR đang mở", overdue: "Quá hạn {n} ngày",

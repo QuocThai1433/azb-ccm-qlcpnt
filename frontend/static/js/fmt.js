@@ -42,6 +42,17 @@ export function moneyWords(value) {
   return moneyFmt.format(v);
 }
 
+/** Số tiền siêu gọn cho trục và nhãn biểu đồ: 284.000.000.000 -> "284 tỷ", 1.250.000.000 -> "1,25 tỷ", 500.000.000 -> "500 tr". */
+export function moneyAxis(value) {
+  if (value == null || value === "") return "";
+  const v = Math.round(Number(value));
+  const a = Math.abs(v);
+  const f = (x, d) => new Intl.NumberFormat("vi-VN", { maximumFractionDigits: d }).format(x);
+  if (a >= 1e9) return `${f(v / 1e9, 2)} tỷ`;
+  if (a >= 1e6) return `${f(v / 1e6, 1)} tr`;
+  return moneyFmt.format(v);
+}
+
 /** Số thập phân kiểu Việt Nam (dấu phẩy thập phân), tối đa `digits` chữ số lẻ. */
 export function number(value, digits = 3) {
   if (value == null || value === "") return "";

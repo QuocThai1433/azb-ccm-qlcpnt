@@ -30,8 +30,10 @@ Bổ sung cho `rules/giao-dien.md` toàn máy (cấm hộp thoại gốc, dùng 
 - Sửa JS/CSS thì tăng `?v=` trong html.
 
 ## Thao tác trên dòng bảng (27/11/2026)
-Bảng B2 để cả ba nút "Sửa", "Chia đều", "Chia lại phần còn lại" ngoài dòng (lão đại chọn, bỏ menu "⋯"). Ô chứa nút dùng `.cell-actions.nowrap` để chữ không gãy dòng.
+Bảng B2 gom "Sửa", "Chia đều", "Chia lại phần còn lại" vào một nút "⋯" (`rowMenu()` ở `static/js/ui/rowmenu.js`, menu gắn vào `<body>`). Cột này nằm **cuối bảng và dính mép phải** (`className: "sticky-last"`) nên luôn thấy khi cuộn ngang. Lão đại đổi ý nhiều lần ngày 27/11: bản cuối là "gom vào ⋯, đưa ra cuối cùng".
 
 **Số tiền khi chỉ xem (27/11/2026):** bảng kế hoạch B2 hiện dạng chữ gọn bằng `moneyWords()` ở `fmt.js` ("14 tỷ", "875 triệu", "3,4375 tỷ"; dưới 1 triệu giữ số đầy đủ), rê chuột ra số đầy đủ (`title`). Khi nhập hoặc sửa (hộp thoại Sửa, ô nhập) luôn dùng số đầy đủ `money()` để dễ chỉnh.
 
 **Ô nhập tiền (27/11/2026):** gõ tới đâu chèn dấu chấm ngăn nghìn tới đó (`1234567` → `1.234.567`). Dùng `moneyInput(name, giá trị, { negative })` ở `ui/forms.js` thay vì tự dựng `<input>`; lấy số gửi máy chủ bằng `moneyValue(input)` (bỏ dấu chấm). Hàm thuần `groupDigits`/`rawDigits` ở `fmt.js`, có test ở `tests/js/fmt.test.mjs`. Áp dụng cho B0 (giá trị hợp đồng), B1, B2 (ô tuần), B3, B5, B7; `negative: true` cho ô cho phép số âm (B1 số tiền, B3 điều chỉnh, B5 chênh lệch). Ô phần trăm, số ngày, số lượng vẫn dùng dấu phẩy thập phân, không chèn chấm.
+
+**Biểu đồ và thẻ số liệu B4 (27/11/2026, làm lại theo skill `dataviz` và `ui-ux-behaves:ui-ux-chart`):** `ui/charts.js` vẽ có trục số bắt đầu từ 0, lưới nét đứt mờ, nhãn trục gọn bằng `moneyAxis()` ("284 tỷ", "500 tr"), nhãn trực tiếp ở kỳ cuối và trên đầu cột (chữ dùng màu chữ, không dùng màu dãy số), viền nền 2px quanh chấm, chú giải có mẫu nét/ô màu (`.lg-pv`, `.lg-ac`, `.lg-ok/warn/bad`). Thẻ số `.stat` có `min-width: 0`, số tiền hiện `moneyWords()` (rê chuột ra số đầy đủ), thẻ đếm mã có vạch màu kèm nhãn chữ. Mới có một kỳ chốt thì ghi chú `b4.lineHint` vì chưa nối được đường.
