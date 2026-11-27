@@ -6,7 +6,7 @@ import { state } from "../state.js";
 import { t } from "../texts.js";
 import { badge } from "../ui/badge.js";
 import { ask, confirmBox, modal, toast } from "../ui/dialogs.js";
-import { field } from "../ui/forms.js";
+import { field, moneyInput, moneyValue } from "../ui/forms.js";
 import { openImport } from "../ui/import-dialog.js";
 import { pageHead, panel, reportError } from "../ui/page.js";
 import { emptyState, errorState, loadingState } from "../ui/states.js";
@@ -79,13 +79,13 @@ export async function render(ctx = {}) {
   async function editRow(cur, r) {
     const inputs = cur.weeks.map((w) => {
       const locked = cur.locked_weeks.includes(w);
-      return { w, locked, el: h("input", { type: "text", inputmode: "numeric", autocomplete: "off", value: String(r.cells[w] ?? 0), disabled: locked }) };
+      return { w, locked, el: moneyInput("", String(r.cells[w] ?? 0), { disabled: locked }) };
     });
     const done = await modal({ title: t("b2.editTitle", { code: r.code }), okText: t("common.save"),
       body: h("div", { class: "stack" }, h("p", { class: "muted small" }, t("b2.editHint", { budget: money(r.budget) })),
         ...inputs.map((i) => field(`${t("b2.weekOf")} ${date(i.w)}${i.locked ? ` (${t("b2.locked")})` : ""}`, i.el))),
-      onSubmit: () => api.put(`${base}/plan/${cur.id}/cells`, { cells: inputs.filter((i) => !i.locked && String(r.cells[i.w] ?? 0) !== i.el.value.trim())
-        .map((i) => ({ project_code_id: r.id, week_start: i.w, amount: i.el.value.trim() || "0", version: r.versions?.[i.w] })) }) });
+      onSubmit: () => api.put(`${base}/plan/${cur.id}/cells`, { cells: inputs.filter((i) => !i.locked && String(r.cells[i.w] ?? 0) !== moneyValue(i.el))
+        .map((i) => ({ project_code_id: r.id, week_start: i.w, amount: moneyValue(i.el) || "0", version: r.versions?.[i.w] })) }) });
     if (done) { toast(t("b2.saved"), { type: "ok" }); await load(); }
   }
 

@@ -6,7 +6,7 @@ import { state } from "../state.js";
 import { t } from "../texts.js";
 import { badge } from "../ui/badge.js";
 import { ask, askChoice, confirmBox, modal, toast } from "../ui/dialogs.js";
-import { field } from "../ui/forms.js";
+import { field, moneyInput, moneyValue } from "../ui/forms.js";
 import { openImport } from "../ui/import-dialog.js";
 import { pageHead, panel, reportError } from "../ui/page.js";
 import { link, navigate } from "../router.js";
@@ -54,11 +54,11 @@ export async function render() {
   }
 
   async function editLine(rev, n) {
-    const amount = h("input", { type: "text", name: "amount", inputmode: "numeric", value: String(n.amount), autocomplete: "off" });
+    const amount = moneyInput("amount", String(n.amount), { negative: true });
     const note = h("input", { type: "text", name: "note", value: n.note || "", autocomplete: "off" });
     const done = await modal({ title: t("b1.editTitle", { code: n.code }), okText: t("common.save"),
       body: h("div", { class: "stack" }, field(t("b1.amount"), amount), field(t("b1.note"), note)),
-      onSubmit: () => api.put(`${base}/revs/${rev.id}/lines`, { project_code_id: n.id, amount: amount.value, note: note.value || null, version: n.version }) });
+      onSubmit: () => api.put(`${base}/revs/${rev.id}/lines`, { project_code_id: n.id, amount: moneyValue(amount), note: note.value || null, version: n.version }) });
     if (done) { toast(t("b1.saved"), { type: "ok" }); await load(); }
   }
 
