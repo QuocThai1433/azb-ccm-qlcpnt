@@ -125,13 +125,14 @@ export async function render(ctx = {}) {
     const columns = [
       { key: "code", label: t("b2.colCode"), render: (r) => h("span", { class: "cell-title" }, r.code) },
       { key: "name", label: t("b2.colName") },
-      { key: "budget", label: t("b2.colBudget"), align: "right", render: (r) => money(r.budget) },
-      ...cur.columns.map((k) => ({ key: k, label: mode === "week" ? date(k) : k, align: "right", render: (r) => money(r.cells[k] ?? 0) })),
-      { key: "unallocated", label: t("b2.colRest"), align: "right", render: (r) => (r.unallocated === 0 ? badge("ok", "0") : badge("warn", money(r.unallocated))) },
+      // Cột nút đặt ngay sau Tên (không để cuối bảng) để luôn thấy khi bảng có nhiều tuần phải cuộn ngang.
       editable ? { key: "x", label: "", render: (r) => h("div", { class: "row" },
         h("button", { type: "button", class: "cb-btn sm", onclick: () => editRow(cur, r) }, t("b2.edit")),
         h("button", { type: "button", class: "cb-btn sm", onclick: () => evenRow(cur, r) }, t("b2.even")),
         h("button", { type: "button", class: "cb-btn sm", onclick: () => rebalance(cur, r) }, t("b2.rebalance"))) } : null,
+      { key: "budget", label: t("b2.colBudget"), align: "right", render: (r) => money(r.budget) },
+      ...cur.columns.map((k) => ({ key: k, label: mode === "week" ? date(k) : k, align: "right", render: (r) => money(r.cells[k] ?? 0) })),
+      { key: "unallocated", label: t("b2.colRest"), align: "right", render: (r) => (r.unallocated === 0 ? badge("ok", "0") : badge("warn", money(r.unallocated))) },
     ].filter(Boolean);
     const head = h("div", { class: "row between" },
       h("div", { class: "row" }, picker, modeSel, badge("info", cur.status_name)),
