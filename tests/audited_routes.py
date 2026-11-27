@@ -47,6 +47,7 @@ B2 = {
     ("POST", f"{P}/plan/{{vid}}/tools/copy-row"): "plan.cells",
     ("POST", f"{P}/plan/{{vid}}/tools/rebalance"): "plan.cells",
     ("POST", f"{P}/plan/{{vid}}/add-weeks"): "plan.add_weeks",
+    ("POST", f"{P}/plan/{{vid}}/remove-week"): "plan.remove_week",
     ("POST", f"{P}/plan/{{vid}}/supply"): "plan.supply",
     ("PUT", f"{P}/plan/{{vid}}/supply/{{line_id}}"): "plan.supply",
     ("POST", f"{P}/plan/{{vid}}/supply/{{line_id}}/remove"): "plan.supply_remove",

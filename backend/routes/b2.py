@@ -156,6 +156,12 @@ def add_weeks(vid: int, body: WeeksIn, c: PCtx = Depends(project_ctx), db: Sessi
     return {"extra_weeks": v.extra_weeks}
 
 
+@router.post("/projects/{project_id}/plan/{vid}/remove-week")
+def remove_week(vid: int, c: PCtx = Depends(project_ctx), db: Session = Depends(get_db)) -> dict:
+    v = svc.remove_week(db, c.user, c.access, c.project, _ver(c, db, vid), c.ip)
+    return {"extra_weeks": v.extra_weeks}
+
+
 @router.post("/projects/{project_id}/plan/{vid}/supply")
 def add_supply(vid: int, body: SupplyIn, c: PCtx = Depends(project_ctx), db: Session = Depends(get_db)) -> dict:
     s = svc.save_supply(db, c.user, c.access, c.project, _ver(c, db, vid), {**body.model_dump(), "qty": body.qty}, None, c.ip)
