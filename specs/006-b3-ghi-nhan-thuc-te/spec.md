@@ -37,7 +37,7 @@ Cùng một khoản có thể đến từ hai nguồn (ví dụ vật tư vừa 
 
 ## 5. Nhập từ file Excel (Bravo, công trường, kho)
 Cột chi tiết **chờ file mẫu (Q4)**. Quy trình (mỗi nguồn có một cấu hình cột đã lưu):
-1. Chọn nguồn và tệp (chỉ `.xlsx`; tối đa 10 MB và 20.000 dòng; `.xlsm` có macro bị từ chối) → hệ thống đọc, **chưa ghi gì**.
+1. Chọn nguồn và tệp (`.xlsx` hoặc `.xlsm`, macro không chạy; tối đa 10 MB và 20.000 dòng) → hệ thống đọc, **chưa ghi gì**.
 2. Màn hình xem trước theo từng dòng với lỗi và cảnh báo bằng tiếng Việt nêu cách sửa.
 3. **Lỗi (chặn):** mã không có trong cây và không có trong ánh xạ (kèm "Thêm vào ánh xạ"); ngày ở kỳ đã chốt (gợi ý bút toán điều chỉnh); ngày ở tương lai; số tiền âm khi không phải loại điều chỉnh; ô trống ở cột bắt buộc; dòng trùng với dòng đã có (khoá tự nhiên: nguồn + số chứng từ + code + ngày + số tiền).
 4. **Cảnh báo (không chặn):** tệp có cùng mã băm đã nhập ngày …; nguồn chính của code chưa có lô nào trong kỳ này.
@@ -81,7 +81,7 @@ Cột chi tiết **chờ file mẫu (Q4)**. Quy trình (mỗi nguồn có một 
 - **TC6** Tồn = nhập − xuất luỹ kế, báo cáo kho ngày đúng; xuất vượt tồn cảnh báo nhưng vẫn lưu được; đơn giá xuất lệch hơn 20% cảnh báo.
 - **TC7** Mặc định code 30 chỉ tính nguồn Xuất kho và Nhập tay: dòng Bravo ở code 30 được lưu, có nhãn "đối chiếu", **không cộng** vào AC; code 40 tính nguồn Bravo. Đổi bảng nguồn tính áp dụng cho kỳ chưa chốt, kỳ đã chốt giữ nguyên.
 - **TC8** Bảng đối chiếu cho đúng tổng từng nguồn, tổng được tính và chênh lệch theo code × kỳ (kiểm bằng dữ liệu có ba nguồn).
-- **TC9** Tệp sai định dạng (`.xls`, `.xlsm`, đổi đuôi), quá 10 MB hoặc quá 20.000 dòng bị từ chối và nêu cách xử lý.
+- **TC9** Tệp sai định dạng (`.xls`, `.csv`, đổi đuôi), quá 10 MB hoặc quá 20.000 dòng bị từ chối và nêu cách xử lý.
 - **TC10** Nhập Excel có dòng lỗi: không ghi gì, báo đủ lỗi theo dòng; sửa hết thì ghi tất cả; lô nhập có tên tệp, mã băm, người, thời điểm, số dòng; tệp gốc được lưu.
 - **TC11** Nhập lại tệp cùng mã băm: cảnh báo. Dòng trùng khoá tự nhiên với dòng đã có bị báo trùng, không ghi hai lần.
 - **TC12** Dòng Excel có ngày thuộc kỳ đã chốt báo lỗi kèm gợi ý bút toán điều chỉnh; mã nguồn chưa ánh xạ báo lỗi kèm "Thêm vào ánh xạ".

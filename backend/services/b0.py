@@ -466,7 +466,7 @@ def add_attachment(db: Session, actor: User, access: Access, project: Project, k
     kinds = parse_kinds(kind)
     for k in kinds:                                  # sau khi nhận bàn giao, mọi loại đều phải là Khác
         reason = _attach_gate(db, access, project, k, note, reason)
-    name, ctype = files.validate_upload(filename, data)
+    name, ctype = files.validate_upload(filename, data, ("xlsm",))   # .xlsm: chỉ lưu và tải về, không chạy macro (27/11/2026)
     stored, digest = files.store_bytes(files_dir, data)
     a = Attachment(project_id=project.id, owner_type="handover", kind=kinds[0], link_kinds=(",".join(kinds) if len(kinds) > 1 else None),
                    original_name=name, stored_name=stored, size=len(data), sha256=digest, content_type=ctype, note=(note or None),

@@ -124,6 +124,8 @@ Danh sách Q1–Q16 và giá trị mặc định ở `specs/000-tong-quan/spec.m
 | Máy chủ kiểm bản CSDL lúc khởi động; SQLite tự sao lưu rồi nâng cấp, CSDL khác dừng và báo chạy `migrate.bat` (`backend/schema_check.py`) | Lỗi 500 mã E-... lặp lại vì CSDL thiếu bảng/cột (worktree mới, quên migrate); lão đại yêu cầu sửa gốc và lập rule |
 | Lỗi thiếu bảng/cột giữa chừng trả 503 `schema_outdated` thay vì "sự cố" mơ hồ | Người dùng và quản trị thấy ngay nguyên nhân và cách sửa |
 | Quy tắc ghi ở `.claude/rules/co-so-du-lieu.md`; test giữ: `tests/test_schema_check.py` | Tránh lặp lại |
+- 27/11/2026: Nhập Excel (mã chi phí, B1, B2, B3) nhận thêm `.xlsm` vì file ngân sách thực tế (VIHC0326-NET BUDGET) là .xlsm. Lão đại duyệt. Máy chủ chỉ đọc số liệu bằng openpyxl, không chạy macro; vẫn chặn .xls/.csv, kiểm chữ ký ZIP và xl/workbook.xml. Sửa spec 006 TC9, hướng dẫn 06, ra-soat-002.
+- 27/11/2026: Đính kèm B0 cũng nhận `.xlsm` (file NET BUDGET của chủ đầu tư), chỉ lưu và tải về, không chạy macro. Mở rộng ngoại lệ R10 từ thư viện mẫu sang đính kèm B0.
 
 ## 27/11/2026: B0 cho tệp tích nhiều loại
 | Quyết định | Lý do | Spec |

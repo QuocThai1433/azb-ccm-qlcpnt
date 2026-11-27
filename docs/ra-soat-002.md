@@ -5,7 +5,7 @@ Ngày 26/11/2026. Rà bằng tay theo danh sách kiểm; **không có công cụ
 ## 1. Tải tệp Excel (giai đoạn E)
 | Mối nguy | Cách chặn | Kiểm bằng |
 |---|---|---|
-| Tệp sai loại (xls, xlsm có macro, csv, tệp đổi đuôi) | Chỉ nhận đuôi `.xlsx` **và** chữ ký ZIP `PK\x03\x04` **và** có `xl/workbook.xml` trong ZIP. `.xlsm` bị từ chối | `test_tc13_excel_upload_limits` |
+| Tệp sai loại (xls, csv, tệp đổi đuôi) | Nhận đuôi `.xlsx`/`.xlsm` (macro không chạy, 27/11/2026) **và** chữ ký ZIP `PK\x03\x04` **và** có `xl/workbook.xml` trong ZIP. | `test_tc13_excel_upload_limits` |
 | Tệp quá lớn làm đầy bộ nhớ | Đọc tối đa 10 MB + 1 byte rồi dừng, báo 413; không nạp cả tệp khổng lồ | cùng test |
 | ZIP phình to (zip bomb) | Cộng `file_size` mọi mục trong ZIP **trước khi** mở bằng openpyxl; từ chối trên 100 MB giải nén hoặc trên 2.000 mục | cùng test (tệp 101 MB giải nén, nén dưới 1 MB) |
 | Bảng khổng lồ | Tối đa 5.000 dòng dữ liệu, đếm trong lúc đọc | cùng test (5.001 từ chối, 5.000 qua) |
