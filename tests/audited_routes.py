@@ -17,6 +17,7 @@ B0 = {
     ("POST", f"{P}/handover-notes/{{note_id}}/remove"): "note.remove",
     ("PUT", f"{P}/handover/no-notes"): "handover.no_notes",
     ("POST", f"{P}/attachments"): "attachment.create",
+    ("POST", f"{P}/attachments/link"): "attachment.link",
     ("POST", f"{P}/attachments/{{attachment_id}}/remove"): "attachment.remove",
     ("POST", f"{P}/handover/submit"): "handover.submit",
     ("POST", f"{P}/handover/accept"): "handover.accept",

@@ -111,3 +111,5 @@ Danh sách Q1–Q16 và giá trị mặc định ở `specs/000-tong-quan/spec.m
   - Quyền mới: `b5.draft` QS, `b5.approve_pm` PM, `b5.approve_final` TGD, `b7.draft` QS và KT, `b7.approve_pm` PM, `b7.approve_final` TGD (đã thêm vào spec 000 mục 7 và test bảng quyền).
   - B6 có trang riêng trên đường ray (`/du-an/b6`) nhưng dùng lại màn hình B2.
   - B6 tạo phiên bản mới dựa trên Rev hiệu lực hiện tại (sau B5 là Rev02).
+- 27/11/2026: Bỏ BOQ và dự toán dự thầu nhập tay khỏi B0 (giao diện, điều kiện gửi bàn giao, lãi sơ bộ, nhập Excel) vì khách gửi file đính kèm. Tệp đính kèm thành phần chính: nhiều tệp một lượt, thêm loại BOQ hợp đồng. Danh sách kiểm còn 3 mục. B1 bỏ lựa chọn lấy từ dự toán. Dữ liệu và API cũ giữ lại, không xoá.
+- 28/11/2026: Thêm đính kèm bằng đường link ở B0 (nút "Thêm đường link" cạnh "Đính kèm tệp"; Drive, SharePoint...). Chỉ nhận http/https, cột mới `attachments.url` (migration 0010), tính như tệp cùng loại khi kiểm bàn giao, không tải nội dung link. Lão đại yêu cầu.
