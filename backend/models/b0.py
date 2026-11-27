@@ -75,7 +75,7 @@ class Attachment(BaseEntity, Base):
     note: Mapped[str | None] = mapped_column(String(500), default=None)
     # Đính kèm bằng đường link (28/11/2026): có url thì không có tệp; stored_name = "link-<ngẫu nhiên>", size 0.
     url: Mapped[str | None] = mapped_column(String(2000), default=None)
-    link_kinds: Mapped[str | None] = mapped_column(String(100), default=None)   # link chứa nhiều loại: "HOP_DONG,BAN_VE,..."
+    link_kinds: Mapped[str | None] = mapped_column(String(100), default=None)   # nhiều loại (link hoặc tệp tích nhiều loại): "HOP_DONG,BOQ,..."
 
 
 class HandoverNote(BaseEntity, Base):

@@ -302,7 +302,7 @@ export const TEXTS = {
   },
   imp: {
     title: "Nhập từ Excel", stepFile: "1. Chọn tệp", stepPreview: "2. Xem trước", stepDone: "3. Kết quả",
-    fileHint: "Tệp Excel .xlsx hoặc .xlsm, tối đa 10 MB, trang tính đầu tiên, hàng 1 là tiêu đề cột. Chưa có tệp? Tải tệp mẫu.",
+    fileHint: "Tệp Excel .xlsx hoặc .xlsm, tối đa 25 MB, trang tính đầu tiên, hàng 1 là tiêu đề cột. Chưa có tệp? Tải tệp mẫu.",
     columns: "Các cột cần có", pick: "Chọn tệp để xem trước.", reading: "Đang đọc tệp…",
     preview: "Xem trước", previewing: "Đang kiểm tra…",
     summaryOk: "Đọc được {rows} dòng, không có lỗi. Bấm Nhập để ghi vào hệ thống.", summaryErrors: "Đọc được {rows} dòng, có {errors} lỗi. Chưa có dòng nào được ghi.",
@@ -328,7 +328,8 @@ export const TEXTS = {
     notes: "Lưu ý quan trọng", noNotes: "Không có lưu ý", addNote: "Thêm lưu ý", level: "Mức", L_THAP: "Thấp", L_TB: "Trung bình", L_CAO: "Cao",
     attachments: "Tệp đính kèm", addFile: "Đính kèm tệp", addFiles: "Đính kèm tệp", kind: "Loại tệp",
     attachHint: "Khách gửi file nào thì đính kèm file đó: hợp đồng, bản vẽ, BOQ, dự toán… Đính kèm được nhiều tệp một lượt (tối đa 50 MB mỗi tệp). Cần ít nhất một Hợp đồng và một Bản vẽ trước khi gửi bàn giao.",
-    multiHint: "Chọn hoặc kéo thả nhiều tệp cùng lúc. Loại tệp được đoán theo tên, bạn sửa được từng tệp.",
+    multiHint: "Chọn hoặc kéo thả nhiều tệp cùng lúc. Mỗi tệp tích một hoặc nhiều loại (ví dụ một file tổng hợp tích cả Hợp đồng và BOQ hợp đồng); loại được đoán theo tên, bạn sửa được.",
+    fileKindPick: "Tệp {name} chưa tích loại nào. Tích ít nhất một loại.",
     afterHandoverHint: "Hồ sơ đã bàn giao: chỉ thêm được tệp loại Khác và phải có ghi chú.",
     addLink: "Thêm đường link", addLinkOk: "Thêm link", linkUrl: "Đường link", linkKinds: "Trong link này có", linkPickKind: "Tích ít nhất một loại tài liệu có trong link.", linkTag: "Đường link", openLink: "Mở link",
     linkHint: "Dán link tới nơi chứa hồ sơ tổng hợp (Drive, SharePoint…), rồi tích các loại tài liệu có trong đó. Link loại Hợp đồng và Bản vẽ được tính vào danh sách kiểm khi gửi bàn giao.", addedLink: "Đã thêm đường link.",

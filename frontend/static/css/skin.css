@@ -247,11 +247,11 @@ body, .topbar, .panel, .page-head, .cb-table-wrap, .footer, .tile { transition: 
 
 /* Đính kèm nhiều tệp (B0): mỗi tệp một dòng kèm ô chọn loại; kéo thả vào khối thì viền cam nét đứt */
 .file-rows { display: flex; flex-direction: column; gap: var(--s2); }
-.file-row { display: grid; grid-template-columns: minmax(0, 1fr) 200px; align-items: center; gap: var(--s3); padding: var(--s2) var(--s3); border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg); animation: row-in 0.25s ease-out backwards; }
+.file-row { display: grid; grid-template-columns: 1fr; align-items: center; gap: var(--s3); padding: var(--s2) var(--s3); border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg); animation: row-in 0.25s ease-out backwards; }
+.file-row .cb-check-list { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
 .file-row-name { display: flex; flex-direction: column; min-width: 0; }
 .file-row-name .cell-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .panel.is-drop { border: 2px dashed var(--azb-secondary); background: var(--brand-soft); }
-@media (max-width: 860px) { .file-row { grid-template-columns: 1fr; } }
 
 /* Tên tệp đính kèm bấm được để mở xem: giữ dáng chữ đậm như tiêu đề ô, chỉ gạch chân khi rê/chọn */
 a.file-link { color: var(--link, var(--azb-primary)); text-decoration: none; overflow-wrap: anywhere; }

@@ -6,7 +6,7 @@ Ngày 26/11/2026. Rà bằng tay theo danh sách kiểm; **không có công cụ
 | Mối nguy | Cách chặn | Kiểm bằng |
 |---|---|---|
 | Tệp sai loại (xls, csv, tệp đổi đuôi) | Nhận đuôi `.xlsx`/`.xlsm` (macro không chạy, 27/11/2026) **và** chữ ký ZIP `PK\x03\x04` **và** có `xl/workbook.xml` trong ZIP. | `test_tc13_excel_upload_limits` |
-| Tệp quá lớn làm đầy bộ nhớ | Đọc tối đa 10 MB + 1 byte rồi dừng, báo 413; không nạp cả tệp khổng lồ | cùng test |
+| Tệp quá lớn làm đầy bộ nhớ | Đọc tối đa 25 MB + 1 byte (trước 27/11/2026 là 10 MB) rồi dừng, báo 413; không nạp cả tệp khổng lồ | cùng test |
 | ZIP phình to (zip bomb) | Cộng `file_size` mọi mục trong ZIP **trước khi** mở bằng openpyxl; từ chối trên 100 MB giải nén hoặc trên 2.000 mục | cùng test (tệp 101 MB giải nén, nén dưới 1 MB) |
 | Bảng khổng lồ | Tối đa 5.000 dòng dữ liệu, đếm trong lúc đọc | cùng test (5.001 từ chối, 5.000 qua) |
 | Công thức, liên kết ngoài, macro | Mở `read_only=True, data_only=True`: chỉ đọc giá trị đã lưu, không chạy công thức, không theo liên kết; không đọc macro | `test_formulas_and_special_text_are_data_not_code` |
@@ -22,7 +22,7 @@ Ngày 26/11/2026. Rà bằng tay theo danh sách kiểm; **không có công cụ
 **Rủi ro còn lại (chưa có biện pháp trọn vẹn):**
 - Thư viện openpyxl đọc XML bằng bộ phân tích chuẩn; em chưa bật `defusedxml` (chưa cài, xin phép nếu cần). Hai lớp chặn hiện có (giới hạn giải nén 100 MB và 2.000 mục) giảm nguy cơ "billion laughs" nhưng không loại hẳn. Đề nghị cân nhắc cài `defusedxml` khi triển khai thật.
 - Giới hạn kích thước đang đặt theo giả định ở mục `IMPORT_*` của `backend/cost_codes.py`; chưa thử với tệp thật của công ty.
-- Đọc tệp 10 MB nằm trong bộ nhớ của tiến trình trong lúc xử lý; máy chủ nhỏ có nhiều người nhập cùng lúc cần theo dõi.
+- Đọc tệp 25 MB nằm trong bộ nhớ của tiến trình trong lúc xử lý; máy chủ nhỏ có nhiều người nhập cùng lúc cần theo dõi.
 
 ## 2. Phạm vi code (TC-G3 cho cây mã)
 - Lọc **ở máy chủ** bằng `filter_by_scope`; giao diện không nhận nút ngoài phạm vi. Nút chỉ làm đường dẫn chỉ trả mã, tên, cấp.

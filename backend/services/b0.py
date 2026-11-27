@@ -444,21 +444,38 @@ def add_link(db: Session, actor: User, access: Access, project: Project, kinds: 
 
 
 def kinds_of(a: Attachment) -> list[str]:
-    """Các loại tài liệu mà một đính kèm đại diện (tệp: một loại; link: danh sách đã tích)."""
+    """Các loại tài liệu mà một đính kèm đại diện (tệp hoặc link: danh sách đã tích; không có thì chỉ loại chính)."""
     return a.link_kinds.split(",") if a.link_kinds else [a.kind]
 
 
-def add_attachment(db: Session, actor: User, access: Access, project: Project, kind: str, filename: str | None, data: bytes,
+def parse_kinds(kind: str | list[str] | None) -> list[str]:
+    """Danh sách loại của một tệp: nhận một chuỗi (một loại, hoặc nhiều loại cách nhau bằng dấu phẩy) hoặc danh sách.
+
+    Trả về theo thứ tự chuẩn, bỏ trùng. Loại lạ hoặc rỗng thì ném lỗi 422 (cùng thông điệp với `_attach_gate`).
+    """
+    raw = kind.split(",") if isinstance(kind, str) else list(kind or [])
+    raw = [k.strip() for k in raw if k and k.strip()]
+    if not raw or any(k not in ATTACH_KINDS for k in raw):
+        raise rule("validation", "Loại tệp không hợp lệ.", "Chọn Hợp đồng, Bản vẽ, BOQ hợp đồng, Dự toán dự thầu hoặc Khác.", 422, {"kind": "Chọn loại tệp."})
+    return [k for k in ATTACH_KINDS if k in set(raw)]
+
+
+def add_attachment(db: Session, actor: User, access: Access, project: Project, kind: str | list[str], filename: str | None, data: bytes,
                    note: str | None, files_dir: str, ip: str | None = None, reason: str | None = None) -> Attachment:
-    reason = _attach_gate(db, access, project, kind, note, reason)
+    """Đính kèm tệp. `kind` là một loại hoặc nhiều loại (27/11/2026): `kind` lưu loại đầu, `link_kinds` lưu đủ khi có từ 2 loại."""
+    kinds = parse_kinds(kind)
+    for k in kinds:                                  # sau khi nhận bàn giao, mọi loại đều phải là Khác
+        reason = _attach_gate(db, access, project, k, note, reason)
     name, ctype = files.validate_upload(filename, data, ("xlsm",))   # .xlsm: chỉ lưu và tải về, không chạy macro (27/11/2026)
     stored, digest = files.store_bytes(files_dir, data)
-    a = Attachment(project_id=project.id, owner_type="handover", kind=kind, original_name=name, stored_name=stored,
-                   size=len(data), sha256=digest, content_type=ctype, note=(note or None), created_by=actor.id, updated_by=actor.id)
+    a = Attachment(project_id=project.id, owner_type="handover", kind=kinds[0], link_kinds=(",".join(kinds) if len(kinds) > 1 else None),
+                   original_name=name, stored_name=stored, size=len(data), sha256=digest, content_type=ctype, note=(note or None),
+                   created_by=actor.id, updated_by=actor.id)
     db.add(a)
     db.flush()
+    names = ", ".join(ATTACH_KINDS[k] for k in kinds)
     _audit(db, actor, "attachment.create", "attachment", a, project, None,
-           {"kind": kind, "name": name, "size": len(data), "sha256": digest}, f"Đính kèm tệp {name} ({ATTACH_KINDS[kind]})", ip, reason)
+           {"kinds": kinds, "name": name, "size": len(data), "sha256": digest}, f"Đính kèm tệp {name} ({names})", ip, reason)
     db.commit()
     return a
 

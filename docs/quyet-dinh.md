@@ -127,3 +127,8 @@ Danh sách Q1–Q16 và giá trị mặc định ở `specs/000-tong-quan/spec.m
 - 27/11/2026: Nhập Excel (mã chi phí, B1, B2, B3) nhận thêm `.xlsm` vì file ngân sách thực tế (VIHC0326-NET BUDGET) là .xlsm. Lão đại duyệt. Máy chủ chỉ đọc số liệu bằng openpyxl, không chạy macro; vẫn chặn .xls/.csv, kiểm chữ ký ZIP và xl/workbook.xml. Sửa spec 006 TC9, hướng dẫn 06, ra-soat-002.
 - 27/11/2026: Đính kèm B0 cũng nhận `.xlsm` (file NET BUDGET của chủ đầu tư), chỉ lưu và tải về, không chạy macro. Mở rộng ngoại lệ R10 từ thư viện mẫu sang đính kèm B0.
 - 27/11/2026: Bấm tên tệp đính kèm (B0) và tên file thư viện mẫu để mở xem. Chỉ PDF và ảnh (png, jpg) mở inline ở tab mới qua `?view=1`; xlsm, xlsx, docx, dwg... vẫn ép tải về (không chạy macro, không để trình duyệt tự mở). Máy chủ quyết định theo đuôi (`files.serve`), kiểu nội dung cố định theo đuôi, vẫn kiểm quyền như tải về. Test: `test_tc14_file_rules`, `test_tc7_download_is_permission_checked_and_not_in_web_dir`.
+
+## 27/11/2026: B0 cho tệp tích nhiều loại
+| Quyết định | Lý do | Spec |
+|---|---|---|
+| Mỗi tệp đính kèm ở B0 tích được một hoặc nhiều loại (như link), tái dùng cột `link_kinds`, không cần migration; máy chủ nhận `kind` là danh sách cách nhau bằng dấu phẩy | Khách gửi một PDF tổng hợp hợp đồng và BOQ; chọn một loại thì thiếu mục kiểm, phải đính kèm hai lần (lão đại yêu cầu 27/11/2026) | 003 |

@@ -222,3 +222,11 @@ def test_b0_ui_multi_file_and_no_boq_bid_panels():
     assert "multiple: true" in b0 and "for (const f of files)" in b0
     assert "boqPanel" not in b0 and "bidPanel" not in b0 and "profitLine" not in b0
     assert "setFiles" in (FRONTEND / "static/js/ui/filepicker.js").read_text(encoding="utf-8")
+
+
+def test_b0_ui_file_kind_checkboxes():
+    """B0 (27/11/2026): mỗi tệp đính kèm tích một hoặc nhiều loại bằng ô tích (không còn ô chọn một loại); báo khi tệp chưa tích loại nào."""
+    b0 = (FRONTEND / "static/js/pages/b0.js").read_text(encoding="utf-8")
+    assert "guessKinds" in b0 and 'type: "checkbox", name: "kinds"' in b0 and 'pickedOf(f).join(",")' in b0
+    assert "fileKindPick" in b0 and "selects" not in b0
+    assert "fileKindPick" in (FRONTEND / "static/js/texts.js").read_text(encoding="utf-8")
