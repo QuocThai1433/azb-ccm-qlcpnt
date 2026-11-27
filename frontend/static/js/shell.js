@@ -87,18 +87,19 @@ function navLinks() {
     { path: "/du-an", label: t("nav.projects") },
     { path: "/viec-cho", label: t("nav.inbox"), count: true },
     { path: "/thung-rac", label: t("nav.trash") },
-  ];
-  // Nhóm "Dự án đang chọn": thông tin, mã chi phí, ánh xạ mã (cần có dự án để chọn).
-  const project = [
-    { path: "/du-an/thong-tin", label: t("nav.projectInfo") },
-    { path: "/du-an/ma-chi-phi", label: t("nav.costCodes") },
-    { path: "/du-an/anh-xa-ma", label: t("nav.codeMappings") },
+    // Các bước nghiệp vụ chính đưa ra ngoài thanh menu (27/11/2026), nhãn ngắn cho vừa hàng.
     { path: "/du-an/b0", label: t("nav.b0") },
     { path: "/du-an/b1", label: t("nav.b1") },
     { path: "/du-an/b2", label: t("nav.b2") },
     { path: "/du-an/b3", label: t("nav.b3") },
     { path: "/du-an/b4", label: t("nav.b4") },
     { path: "/du-an/ncr", label: t("nav.ncr") },
+  ];
+  // Nhóm "Dự án đang chọn": chỉ còn thông tin, mã chi phí, ánh xạ mã.
+  const project = [
+    { path: "/du-an/thong-tin", label: t("nav.projectInfo") },
+    { path: "/du-an/ma-chi-phi", label: t("nav.costCodes") },
+    { path: "/du-an/anh-xa-ma", label: t("nav.codeMappings") },
   ];
   const admin = [
     state.isAdmin ? { path: "/quan-tri/nguoi-dung", label: t("nav.users") } : null,

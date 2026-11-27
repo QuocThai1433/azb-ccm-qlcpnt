@@ -178,7 +178,7 @@ main.page:focus { outline: none; }
 .auth-card .page-head .page-lead { color: var(--text-2); }
 /* Menu không xuống dòng; khổ vừa thì thu nhỏ khoảng đệm */
 .nav-link { white-space: nowrap; }
-@media (max-width: 1060px) and (min-width: 769px) { .nav-link { padding: 0 var(--s2); font-size: 0.8125rem; letter-spacing: 0; } .logo { height: 44px; } }
+@media (max-width: 1360px) and (min-width: 769px) { .nav { flex-wrap: wrap; justify-content: flex-end; row-gap: 2px; } .nav-link { padding: 0 var(--s2); font-size: 0.8125rem; letter-spacing: 0; } .logo { height: 44px; } }
 .stepper { scrollbar-width: thin; scrollbar-color: var(--brand-200) transparent; }
 
 /* ===== Động và dải số liệu trong khối đầu trang (26/11/2026) ===== */

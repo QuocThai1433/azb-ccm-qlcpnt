@@ -37,7 +37,7 @@ export const TEXTS = {
     home: "Trang chủ", inbox: "Việc chờ tôi", trash: "Thùng rác", admin: "Quản trị",
     users: "Người dùng", registrations: "Yêu cầu đăng ký", departments: "Phòng ban", audit: "Nhật ký hoạt động", menu: "Mở menu",
     projects: "Dự án", currentProject: "Dự án đang chọn", projectInfo: "Thông tin dự án", costCodes: "Mã chi phí",
-    codeMappings: "Ánh xạ mã", catalog: "Danh mục mã chuẩn", b0: "B0 Hợp đồng và bàn giao", b1: "B1 Ngân sách (Rev)", b2: "B2 Kế hoạch chi tiết", b3: "B3 Thực tế", b4: "B4 So sánh", ncr: "NCR",
+    codeMappings: "Ánh xạ mã", catalog: "Danh mục mã chuẩn", b0: "B0 Hợp đồng", b1: "B1 Ngân sách", b2: "B2 Kế hoạch", b3: "B3 Thực tế", b4: "B4 So sánh", ncr: "NCR",
   },
   account: { menu: "Tài khoản", changePassword: "Đổi mật khẩu", logout: "Đăng xuất", signedInAs: "Đăng nhập với" },
   project: {

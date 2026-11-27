@@ -1,7 +1,7 @@
 # Hướng dẫn 8: B1 ngân sách (Rev)
 
 Dành cho **QS** (lập), **trưởng phòng** (xác nhận phần của phòng), **PM/SM** và **Tổng GĐ** (duyệt). Phiên bản phần mềm: spec 004.
-Trang: **DỰ ÁN ĐANG CHỌN → B1 Ngân sách (Rev)**. Cần dự án ở bước **Lập ngân sách** (PM/SM đã nhận bàn giao ở B0).
+Trang: thanh menu chính, mục **B1 Ngân sách**. Cần dự án ở bước **Lập ngân sách** (PM/SM đã nhận bàn giao ở B0).
 
 ## 1. QS lập Rev01
 1. Bấm **Lập Rev** và chọn một trong ba cách: **Lấy từ dự toán dự thầu** (sao chép số theo code), **Tạo trống**, hoặc tạo trống rồi **Nhập từ Excel** (cột tạm: Mã chi phí, Số tiền, Ghi chú).
