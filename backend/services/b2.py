@@ -98,9 +98,10 @@ def create_first(db: Session, actor: User, access: Access, project: Project, ip:
 
 
 def _next_number(db: Session, project_id: int) -> int:
-    """Số phiên bản kế tiếp, tính cả bản nằm trong thùng rác để không trùng khi khôi phục."""
+    """Số phiên bản kế tiếp, chỉ tính bản chưa xoá: bỏ nháp v2 thì bản mới lại là v2.
+    Bản đã bỏ vẫn khôi phục được: nếu số của nó bị chiếm thì được đánh số lại lúc khôi phục (xem guard trong _register_trash)."""
     from sqlalchemy import func
-    return (db.scalar(select(func.max(PlanVersion.number)).where(PlanVersion.project_id == project_id)) or 0) + 1
+    return (db.scalar(select(func.max(PlanVersion.number)).where(PlanVersion.project_id == project_id, PlanVersion.deleted_at.is_(None))) or 0) + 1
 
 
 def create_next(db: Session, actor: User, access: Access, project: Project, reason: str | None, link_note: str | None,
@@ -527,6 +528,10 @@ def _register_trash() -> None:
     def guard(db: Session, v: PlanVersion) -> None:
         if open_version(db, v.project_id) is not None:
             raise rule("plan_open_exists", "Đang có một phiên bản khác đang mở nên chưa khôi phục được.", "Xử lý phiên bản đang mở trước.", 409)
+        # Số cũ đã được bản khác dùng (sau khi bỏ nháp, bản mới lấy lại số đó) thì khôi phục với số kế tiếp.
+        if db.scalar(select(PlanVersion.id).where(PlanVersion.project_id == v.project_id, PlanVersion.number == v.number,
+                                                  PlanVersion.deleted_at.is_(None), PlanVersion.id != v.id)) is not None:
+            v.number = _next_number(db, v.project_id)
 
     trash.register(trash.TrashType(name="plan_version", label="KH chi tiết (nháp)", model=PlanVersion,
                                    describe=lambda o: f"KH chi tiết v{o.number}", project_column=PlanVersion.project_id,

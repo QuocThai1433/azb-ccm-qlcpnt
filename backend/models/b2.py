@@ -15,7 +15,9 @@ class PlanVersion(BaseEntity, Base):
         Index("uq_plan_versions_open", "project_id", unique=True,
               sqlite_where=text("status IN ('NHAP', 'CHO_PM') AND deleted_at IS NULL"),
               postgresql_where=text("status IN ('NHAP', 'CHO_PM') AND deleted_at IS NULL")),
-        Index("uq_plan_versions_number", "project_id", "number", unique=True),
+        # Chỉ tính bản chưa xoá: bỏ nháp v2 rồi thì bản mới lại là v2 (lão đại dặn 27/11/2026).
+        Index("uq_plan_versions_number", "project_id", "number", unique=True,
+              sqlite_where=text("deleted_at IS NULL"), postgresql_where=text("deleted_at IS NULL")),
     )
 
     project_id: Mapped[int] = mapped_column(ForeignKey("projects.id"), index=True)

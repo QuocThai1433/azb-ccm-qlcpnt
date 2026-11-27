@@ -209,6 +209,17 @@ def test_tc11_discard_draft_to_trash_and_restore(pl):
     assert plan(qs, pl, vid=v2)["current"]["number"] == 2
 
 
+def test_tc11b_number_reused_after_discard(pl):
+    """Bỏ nháp v2 rồi tạo lại thì ra v2, không phải v3 (lão đại dặn 27/11/2026)."""
+    v1_running(pl)
+    qs = pl.as_("qs")
+    a = nxt(qs, pl).json()
+    assert a["number"] == 2
+    assert post(qs, pl, a["id"], "discard").status_code == 200
+    b = nxt(qs, pl).json()
+    assert b["number"] == 2
+
+
 # ---------- TC12: quyền ----------
 
 def test_tc12_permissions(pl):

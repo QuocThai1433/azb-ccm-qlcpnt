@@ -384,3 +384,5 @@ dialog.cb-dlg::backdrop { background: rgba(10, 25, 45, 0.5); backdrop-filter: bl
 @media (max-width: 860px) { .cb-btn.icon-only { width: var(--tap-h); } }
 .cb-table td.col-name { min-width: 160px; }
 .row-menu.open { opacity: 1; visibility: visible; transform: none; }
+/* Ô chọn nằm cạnh nhau trong một hàng công cụ (chọn phiên bản, chế độ xem) thì giữ rộng vừa phải, không chiếm hết hàng. */
+.row > .dd.dd-block { width: auto; flex: 0 1 220px; min-width: 160px; }
