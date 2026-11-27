@@ -86,3 +86,6 @@ Thanh bên chia Chung / Dự án đang chọn / Thiết lập dữ liệu nền 
 
 ## B2 Kế hoạch chi tiết (27/11/2026)
 Trang `/du-an/b2` ở 375px (chủ đề sáng, dự án có kế hoạch v1 chờ duyệt): không tràn ngang (rộng nội dung = 375), các ô chọn phiên bản/chế độ, nút Xuất Excel và các cảnh báo cung ứng xếp dọc đủ rộng. Chưa thử bảng tuần khi cuộn ngang và các hộp Sửa số ở khổ này.
+
+## B3 Ghi nhận thực tế (27/11/2026)
+Trang `/du-an/b3` ở 375px (chủ đề sáng, 16 dòng chi phí tab Chi phí, tổng tính 17,79 tỷ): không tràn ngang (rộng nội dung = 375). Chưa thử các tab Kho, Sản lượng, Đối chiếu nguồn, Kỳ và chốt kỳ, hộp Thêm chi phí và bảng khi cuộn ngang.
