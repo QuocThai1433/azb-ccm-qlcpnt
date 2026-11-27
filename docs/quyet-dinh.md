@@ -139,3 +139,5 @@ Danh sách Q1–Q16 và giá trị mặc định ở `specs/000-tong-quan/spec.m
 | Thanh bên chia: Chung → Dự án đang chọn (thẻ dự án + Thông tin dự án) → Thiết lập dữ liệu nền (Mã chi phí, Ánh xạ mã) → Các bước quản lý chi phí (B0–B7) → Quản trị. NCR là mục con của B4, bấm vào thì B4 vẫn nằm trong đường ray. Chỉ đổi cách bố trí, không đổi đường dẫn hay quyền | Bước có thứ tự và trạng thái, chức năng thì không; NCR thuộc B4; Mã chi phí là dữ liệu phải có trước B1. Lão đại giao em quyết theo đề xuất (câu hỏi NCR và Thiết lập chưa trả lời, dùng mặc định) | 000 mục 10 |
 
 - 27/11/2026: Số phiên bản KH chi tiết (B2/B6) chỉ tính bản chưa xoá: bỏ nháp v2 rồi tạo lại thì ra v2 (trước đây nhảy lên v3/v4 vì tính cả thùng rác). Chỉ mục `uq_plan_versions_number` chỉ xét bản chưa xoá (migration 0014); khôi phục bản cũ mà số đã bị chiếm thì được đánh số lại kế tiếp.
+
+- 27/11/2026: Migration 0015 đánh số lại các phiên bản KH chi tiết chưa xoá cho liên tục (v1, v5 thành v1, v2); dữ liệu cũ có lỗ hổng do trước đây đếm cả bản đã xoá. Bản trong thùng rác giữ số cũ, khôi phục mà trùng số thì tự đánh số tiếp. Lão đại chọn 27/11/2026.
