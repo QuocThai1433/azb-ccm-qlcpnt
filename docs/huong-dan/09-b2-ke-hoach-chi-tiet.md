@@ -1,6 +1,6 @@
 # 09. B2 Kế hoạch chi tiết và B6 điều chỉnh
 
-Vào **Dự án đang chọn → B2 Kế hoạch chi tiết** (`/du-an/b2`). Cần Rev đã duyệt.
+Vào **Các bước quản lý chi phí → B2 Kế hoạch chi tiết** (`/du-an/b2`). Cần Rev đã duyệt.
 
 **Lập v1 (QS, chỉ huy trưởng, PM/SM):** bấm "Lập kế hoạch chi tiết". Mỗi code lá có một dòng. Dùng "Sửa" (nhập số từng tuần), "Chia đều", "Chia lại phần còn lại", "Thêm 1 tuần" hoặc nhập Excel. Cột "Còn phân bổ được" phải về 0 trước khi gửi duyệt. Cảnh báo thiếu dòng mua sắm không chặn gửi.
 

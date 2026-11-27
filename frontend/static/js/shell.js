@@ -111,13 +111,14 @@ function navLinks() {
   ].filter(Boolean);
   // Các bước nghiệp vụ B0–B7 nằm thành một đường ray riêng ở thanh bên (27/11/2026); B6 dùng chung dữ liệu với B2.
   const flow = { B0: "/du-an/b0", B1: "/du-an/b1", B2: "/du-an/b2", B3: "/du-an/b3", B4: "/du-an/b4", B5: "/du-an/b5", B6: "/du-an/b6", B7: "/du-an/b7" };
-  // Nhóm "Dự án đang chọn": thông tin, mã chi phí, ánh xạ mã, NCR.
-  const project = [
-    { path: "/du-an/thong-tin", label: t("nav.projectInfo") },
+  // Tách quy trình khỏi chức năng (27/11/2026): nhóm "Dự án" (thẻ dự án + thông tin), nhóm "Thiết lập" (dữ liệu nền
+  // làm trước B1: mã chi phí, ánh xạ mã). NCR thuộc B4 nên là mục con của B4 trong đường ray, không đứng ở nhóm nào khác.
+  const project = [{ path: "/du-an/thong-tin", label: t("nav.projectInfo") }];
+  const setup = [
     { path: "/du-an/ma-chi-phi", label: t("nav.costCodes") },
     { path: "/du-an/anh-xa-ma", label: t("nav.codeMappings") },
-    { path: "/du-an/ncr", label: t("nav.ncr") },
   ];
+  const subs = { B4: { path: "/du-an/ncr", label: t("nav.ncr") } };
   const admin = [
     state.isAdmin ? { path: "/quan-tri/nguoi-dung", label: t("nav.users"), ic: "users" } : null,
     state.isAdmin ? { path: "/quan-tri/yeu-cau-dang-ky", label: t("nav.registrations"), ic: "inbox" } : null,
@@ -125,7 +126,7 @@ function navLinks() {
     state.canEditCatalog ? { path: "/quan-tri/danh-muc-ma", label: t("nav.catalog"), ic: "grid" } : null,
     state.canViewAudit ? { path: "/quan-tri/nhat-ky", label: t("nav.audit"), ic: "clock" } : null,
   ].filter(Boolean);
-  return { items, flow, project, admin };
+  return { items, flow, project, setup, subs, admin };
 }
 
 /** Một mục ở thanh bên: biểu tượng (nếu có), nhãn, số đếm (nếu có). */
@@ -143,7 +144,7 @@ function sideSection(title, ...children) {
  * chỉ được xem thì mờ nhẹ, kèm chữ "Chỉ xem" nhưng vẫn bấm vào được. Quyền lấy từ `step_access` của dự án (backend).
  * Chưa chọn dự án hoặc dự án không có dữ liệu quyền thì mọi bước hiện như nhau.
  */
-function flowSteps(flow) {
+function flowSteps(flow, subs = {}) {
   const access = state.projects.find((p) => p.id === state.projectId)?.step_access || {};
   return t("project.steps").map((s) => {
     const path = flow[s.code];
@@ -151,8 +152,10 @@ function flowSteps(flow) {
     const body = [h("span", { class: "flow-code" }, s.code), h("span", { class: "side-label" }, s.name),
       s.soon ? h("span", { class: "soon" }, t("project.soon")) : null,
       viewOnly ? h("span", { class: "flow-note" }, t("project.viewOnly")) : null];
+    const sub = subs[s.code];   // mục con của bước (NCR dưới B4)
     return path
-      ? h("li", { class: `flow-item${viewOnly ? " is-view" : ""}` }, h("a", { class: "side-link", href: link(path), dataset: { path } }, ...body))
+      ? h("li", { class: `flow-item${viewOnly ? " is-view" : ""}` }, h("a", { class: "side-link", href: link(path), dataset: { path } }, ...body),
+          sub ? h("a", { class: "side-link flow-sub", href: link(sub.path), dataset: { path: sub.path } }, h("span", { class: "side-label" }, sub.label)) : null)
       : h("li", { class: `flow-item is-off${s.soon ? " is-soon" : ""}`, "aria-label": `${s.code} ${s.name}: ${s.soon ? t("project.soon") : t("project.locked")}` }, h("span", { class: "side-link" }, ...body));
   });
 }
@@ -161,20 +164,21 @@ function flowSteps(flow) {
 function paintFlow() {
   const ol = $("flow");
   if (!ol) return;
-  const { flow } = navLinks();
-  mount(ol, flowSteps(flow));
+  const { flow, subs } = navLinks();
+  mount(ol, flowSteps(flow, subs));
   markActive(window.location.pathname);
 }
 
 /** Thanh bên: logo, mục chung, đường ray quy trình B0–B7, mục của dự án đang chọn, quản trị. */
 function renderNavbar() {
-  const { items, flow, project, admin } = navLinks();
+  const { items, flow, project, setup, subs, admin } = navLinks();
   const countBadge = h("span", { class: "nav-count", hidden: true });
 
   const nav = h("nav", { class: "side-nav", id: "nav", "aria-label": t("app.short") },
     sideSection(t("nav.general"), ...items.map((i) => sideLink(i, countBadge))),
-    sideSection(t("project.stepsLabel"), h("div", { id: "side-project", class: "side-project" }), h("ol", { class: "flow", id: "flow" }, ...flowSteps(flow))),
-    sideSection(t("nav.currentProject"), ...project.map((i) => sideLink(i))),
+    sideSection(t("nav.currentProject"), h("div", { id: "side-project", class: "side-project" }), ...project.map((i) => sideLink(i))),
+    sideSection(t("nav.setup"), ...setup.map((i) => sideLink(i))),
+    sideSection(t("project.stepsLabel"), h("ol", { class: "flow", id: "flow" }, ...flowSteps(flow, subs))),
     admin.length ? sideSection(t("nav.admin"), ...admin.map((i) => sideLink(i))) : null);
   nav.addEventListener("click", (e) => { if (e.target.closest("a")) setNavOpen(false); });
 

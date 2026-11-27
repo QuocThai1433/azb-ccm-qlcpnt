@@ -1,6 +1,6 @@
 # 11. B4 So sánh, đánh giá và NCR
 
-Vào **Dự án đang chọn → B4 So sánh** (`/du-an/b4`). Báo cáo chính thức sinh khi QS chốt kỳ (B3) và không bao giờ đổi; kỳ đang mở chỉ có bản "Tạm tính, chưa chốt".
+Vào **Các bước quản lý chi phí → B4 So sánh** (NCR nằm ngay dưới B4) (`/du-an/b4`). Báo cáo chính thức sinh khi QS chốt kỳ (B3) và không bao giờ đổi; kỳ đang mở chỉ có bản "Tạm tính, chưa chốt".
 
 **Đọc số (ví dụ ngân sách 1.000 triệu, kế hoạch luỹ kế 400 triệu):**
 - Thực tế 395 triệu: chênh −5 triệu, dự trù cuối 995 triệu → **Ổn**.

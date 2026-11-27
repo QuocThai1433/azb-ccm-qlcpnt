@@ -162,6 +162,10 @@ a.side-link:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
 .flow-item.is-view .side-label { color: var(--side-dim); font-size: 0.875rem; }
 .flow-item.is-view a.side-link:hover .side-label, .flow-item.is-view a.side-link[aria-current="page"] .side-label { color: #fff; }
 .flow-note { flex: none; font-size: 0.6875rem; color: var(--side-dim); }
+/* Mục con của bước (NCR dưới B4): thụt vào, không có chấm trên đường ray */
+.flow .side-link.flow-sub { min-height: 34px; padding-left: calc(var(--s6) + 22px + var(--s2)); font-size: 0.875rem; color: var(--side-dim); }
+.flow .side-link.flow-sub::after { display: none; }
+.flow a.side-link.flow-sub:hover, .flow a.side-link.flow-sub[aria-current="page"] { color: #fff; }
 .flow-item.is-off .side-link { color: var(--side-dim); cursor: default; }
 .flow-item.is-soon .side-link::after { border-style: dotted; }
 
@@ -205,7 +209,7 @@ a.side-link:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
   .project-pick .dd { flex: 1 1 auto; min-width: 0; }
   .account-name { display: none; }
   .account-btn, .theme-btn { min-height: var(--tap-h); }
-  .side-link, .flow .side-link { min-height: var(--tap-h); }
+  .side-link, .flow .side-link, .flow .side-link.flow-sub { min-height: var(--tap-h); }
   .account-menu button, .account-menu a { min-height: var(--tap-h); display: flex; align-items: center; }
 }
 
