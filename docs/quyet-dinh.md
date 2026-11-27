@@ -100,3 +100,4 @@ Danh sách Q1–Q16 và giá trị mặc định ở `specs/000-tong-quan/spec.m
 | Chấm công chỉ có số công và số tiền theo đội và ngày | Không lưu dữ liệu cá nhân công nhân | Em |
 | Cột Excel của B0–B3 là cột tạm | Chưa có file mẫu thật (Q4) | Em |
 | Chưa làm: NCR đính kèm tệp, khôi phục phiếu kho từ Thùng rác, TC23/TC24 hiệu năng | Ghi ở `tasks.md` từng spec | Em |
+- 27/11/2026: Đổi diện mạo sang "Bản vẽ thi công" (skin.css), cam = vị trí hiện tại; thêm quy trình thiết kế dùng skill (rules/thiet-ke-giao-dien.md). Lý do: lão đại thấy giao diện cũ kiểu kính + lục lam chung chung.

@@ -1,0 +1,25 @@
+---
+paths:
+  - "frontend/**"
+  - "specs/**"
+---
+# Quy trình thiết kế giao diện (lão đại dặn 27/11/2026, khỏi gõ lại)
+
+Mỗi khi làm màn mới, đổi diện mạo hoặc sửa giao diện đáng kể, **tự tra cứu và dùng triệt để các skill thiết kế**, không chờ lão đại gọi tên:
+
+1. **`frontend-design`** (`.claude/skills/`): chốt hướng thẩm mỹ cụ thể cho CCM, tránh mặc định chung chung (chữ hoa toàn bộ, một chữ đổi màu trong tiêu đề, thẻ giống hệt nhau, bóng xám, vệt sáng gradient). Lập kế hoạch ngắn (màu, chữ, bố cục) rồi tự soi lại trước khi code; chỉ dồn "độ táo bạo" vào **một** chỗ.
+2. **`ui-ux-pro-max`**: chạy `python -X utf8 .claude/skills/ui-ux-pro-max/scripts/search.py "<từ khoá>" --design-system -p CCM` rồi tra thêm `--domain ux|style|typography|color`. Làm theo checklist cuối skill (tương phản 4,5:1, vùng chạm 44px, tiêu điểm bàn phím, `prefers-reduced-motion`, không emoji làm biểu tượng).
+3. **`ui-design-system`**: mọi màu, cỡ chữ, khoảng cách, bo góc đi qua token trong `tokens.css`; không viết màu cứng ở nơi khác.
+4. **`3d-web-experience`**: chỉ dùng khi một màn thật sự cần 3D. CCM là phần mềm dữ liệu nên **mặc định không dùng 3D**; Three.js/Spline là thư viện ngoài, cần hỏi lão đại trước khi tải (xem CLAUDE.md).
+5. Skill sẵn có của dự án: `ui-controls` (nạp trước khi đụng form), `design:ux-copy` (chữ nút, lỗi, trạng thái rỗng), `mobile-check` (375px), `ui-ux-behaves:*` / `ui-design-review:*` (rà soát).
+
+## Ràng buộc kỹ thuật không đổi
+HTML/JS/CSS thuần, không build, không CDN, font Roboto cục bộ (đổi font phải hỏi trước vì là tải tệp); CSP cấm `style=` và `<script>` nội tuyến; cấm `alert/confirm/prompt`; tăng `?v=` khi sửa CSS/JS.
+
+## Cách làm
+- Đổi diện mạo thì sửa **token và lớp `skin.css`** (nạp cuối cùng, sau `dark.css`) trước; chỉ đụng HTML/JS khi CSS không đủ.
+- Phải đẹp ở **cả sáng lẫn tối** (`data-theme`), kiểm bằng trình duyệt: chạy máy chủ thử cổng khác 8100 với CSDL tạm, đăng nhập, chụp cả hai chủ đề và khổ 375px, không tràn ngang, không lỗi console.
+- Xong thì cập nhật `giao-dien-azb.md` (mô tả diện mạo hiện tại), chạy toàn bộ test, rồi `commit-merge`.
+
+## Diện mạo hiện tại: "Bản vẽ thi công" (27/11/2026)
+Phẳng, viền mảnh, nền giấy kẻ ô mờ. **Cam an toàn `#f47a20` = "bạn đang ở đây"**: gạch dưới mục menu hiện tại, bước B hiện tại, thanh bên trái của khung tên đầu trang. Không dùng cam làm nền nút hay chữ nhỏ. Thanh bước B0–B7 là một đường ray liền (xanh lá = xong, cam = đang làm, nét đứt = sắp có). Tiêu đề chữ thường, không chữ hoa toàn bộ. Bỏ vệt sáng lục lam, kính mờ, chuyển động nền. Chuyển động duy nhất: đường ray bước vẽ ra một lần khi tải trang.
