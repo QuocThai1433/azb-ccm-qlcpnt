@@ -84,6 +84,8 @@ function renderTopbar() {
   closeOnOutside(button, menu);
   const toggleBtn = h("button", { type: "button", class: "menu-toggle", id: "menu-toggle", "aria-label": t("nav.menu"), "aria-controls": "nav", "aria-expanded": "false" }, icon("menu", 20));
   toggleBtn.addEventListener("click", () => setNavOpen(!document.body.classList.contains("nav-open")));
+  // Đổ bóng thanh trên khi trang đã cuộn xuống
+  window.addEventListener("scroll", () => document.querySelector(".topbar")?.classList.toggle("is-scrolled", window.scrollY > 4), { passive: true });
   mount($("topbar"), h("div", { class: "topbar" }, h("div", { class: "topbar-inner" },
     toggleBtn,
     h("div", { class: "project-pick", id: "projectbar" }),

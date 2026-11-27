@@ -209,3 +209,34 @@ a.side-link:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
 [data-theme="dark"] a.side-link { color: var(--side-text); }
 [data-theme="dark"] a.side-link:hover, [data-theme="dark"] a.side-link[aria-current="page"] { color: #fff; }
 [data-theme="dark"] .flow-item.is-off .side-link { color: var(--side-dim); }
+
+/* ===== Hiệu ứng bổ sung (27/11/2026): chỉ chỗ đáp lại thao tác hoặc báo nội dung mới ===== */
+/* Hộp thoại: nảy nhẹ vào, lớp nền mờ dần */
+dialog.cb-dlg[open] { animation: dlg-in 0.2s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+dialog.cb-dlg[open]::backdrop { animation: fade-in 0.2s both; }
+@keyframes dlg-in { from { opacity: 0; transform: translateY(10px) scale(0.98); } to { opacity: 1; transform: none; } }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* Bảng: các dòng đầu hiện lần lượt, báo dữ liệu vừa tải xong */
+.cb-table tbody tr { animation: row-in 0.28s ease-out both; }
+.cb-table tbody tr:nth-child(2) { animation-delay: 0.03s; } .cb-table tbody tr:nth-child(3) { animation-delay: 0.06s; }
+.cb-table tbody tr:nth-child(4) { animation-delay: 0.09s; } .cb-table tbody tr:nth-child(5) { animation-delay: 0.12s; }
+.cb-table tbody tr:nth-child(6) { animation-delay: 0.15s; } .cb-table tbody tr:nth-child(n+7) { animation-delay: 0.18s; }
+@keyframes row-in { from { opacity: 0; transform: translateX(-6px); } to { opacity: 1; transform: none; } }
+
+/* Dải số liệu: lần lượt từng ô */
+.tiles .tile { animation: view-in 0.35s ease-out both; }
+.tiles .tile:nth-child(2) { animation-delay: 0.05s; } .tiles .tile:nth-child(3) { animation-delay: 0.1s; } .tiles .tile:nth-child(4) { animation-delay: 0.15s; } .tiles .tile:nth-child(n+5) { animation-delay: 0.2s; }
+
+/* Thanh bên: biểu tượng nhích khi rê chuột, số đếm nảy khi hiện */
+a.side-link svg { transition: color 0.15s, transform 0.15s; }
+a.side-link:hover svg { transform: translateX(2px); }
+.nav-count:not([hidden]) { animation: pop-in 0.3s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
+@keyframes pop-in { from { transform: scale(0.4); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* Đổi giao diện sáng/tối: màu chuyển mượt thay vì nháy */
+body, .topbar, .panel, .page-head, .cb-table-wrap, .footer, .tile { transition: background-color 0.25s, border-color 0.25s, color 0.25s; }
+
+/* Thanh trên: đổ bóng khi cuộn (lớp is-scrolled do shell.js gắn) */
+.topbar { transition: box-shadow 0.2s, background-color 0.25s, border-color 0.25s; }
+.topbar.is-scrolled { box-shadow: 0 4px 14px rgba(11, 18, 32, 0.12); }
