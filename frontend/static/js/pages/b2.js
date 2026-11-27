@@ -57,6 +57,13 @@ export async function render(ctx = {}) {
     if (wrap) wrap.scrollLeft = wrap.scrollWidth;
   }
 
+  // Bớt tuần cuối đã thêm; máy chủ từ chối (409) nếu tuần đó còn tiền, thông báo lỗi nói rõ cách sửa.
+  async function removeWeek() {
+    const last = data.current.weeks[data.current.weeks.length - 1];
+    if (!(await confirmBox(t("b2.removeWeekTitle", { week: date(last) }), t("b2.removeWeekMsg"), { okText: t("b2.removeWeek"), danger: true }))) return;
+    await run(() => api.post(`${base}/plan/${data.current.id}/remove-week`), t("b2.weekRemoved", { week: date(last) }));
+  }
+
   async function createFirst() { const r = await run(() => api.post(`${base}/plan`), t("b2.created")); if (r) versionId = r.id; await load(); }
 
   async function createNext() {
@@ -149,6 +156,7 @@ export async function render(ctx = {}) {
       h("div", { class: "row" },
         editable ? h("button", { type: "button", class: "cb-btn sm", onclick: () => importExcel(cur) }, t("b2.import")) : null,
         editable ? h("button", { type: "button", class: "cb-btn sm", onclick: addWeek }, t("b2.addWeek")) : null,
+        editable && cur.extra_weeks > 0 ? h("button", { type: "button", class: "cb-btn sm", onclick: removeWeek }, t("b2.removeWeek")) : null,
         cur.number > 1 ? h("button", { type: "button", class: "cb-btn sm", onclick: () => compare(cur) }, t("b2.compare")) : null,
         h("a", { class: "cb-btn sm", href: `/api${base}/plan/${cur.id}/export?mode=${mode}` }, t("b2.export")),
         data.can_create_next ? h("button", { type: "button", class: "cb-btn sm primary", onclick: createNext }, t("b2.createNext")) : null));

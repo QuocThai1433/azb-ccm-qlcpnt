@@ -132,6 +132,20 @@ def test_copy_row_and_add_weeks(pl):
     assert len(plan(qs, pl)["current"]["weeks"]) == 7
 
 
+def test_remove_week(pl):
+    qs = pl.as_("qs")
+    vid = create(qs, pl)
+    assert post(qs, pl, vid, "remove-week").status_code == 422                 # chưa thêm tuần nào thì không bớt được
+    post(qs, pl, vid, "add-weeks", count=2)
+    assert len(plan(qs, pl)["current"]["weeks"]) == 6
+    assert post(qs, pl, vid, "remove-week").status_code == 200
+    assert len(plan(qs, pl)["current"]["weeks"]) == 5
+    # tuần cuối còn tiền thì không bớt được
+    last = plan(qs, pl)["current"]["weeks"][-1]
+    assert qs.put(pl.url(f"/plan/{vid}/cells"), headers=qs.csrf, json={"cells": [cell(pl, "40.01", last, 1000)]}).status_code == 200
+    assert post(qs, pl, vid, "remove-week").status_code == 409
+
+
 # ---------- TC5, TC6, TC7 ----------
 
 def cell(biz, code, week, amount, **extra):

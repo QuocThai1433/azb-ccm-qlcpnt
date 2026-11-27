@@ -310,6 +310,23 @@ def add_weeks(db: Session, actor: User, access: Access, project: Project, v: Pla
     return v
 
 
+def remove_week(db: Session, actor: User, access: Access, project: Project, v: PlanVersion, ip: str | None = None) -> PlanVersion:
+    """Bớt tuần cuối đã thêm bằng "Thêm 1 tuần". Chỉ bớt được khi tuần đó trống (mọi ô bằng 0, không có dòng cung ứng)."""
+    _editable(project, access, v)
+    if v.extra_weeks <= 0:
+        raise rule("validation", "Chỉ bớt được tuần đã thêm bằng nút \"Thêm 1 tuần\".", "Các tuần theo ngày khởi công và hoàn thành lấy từ Thông tin dự án.", 422)
+    last = schedule_for(project, v)[-1]
+    cells = [c for c in cells_of(db, v.id) if c.week_start == last]
+    if any(c.amount for c in cells) or any(s.week_start == last for s in supply_of(db, v.id)):
+        raise rule("week_not_empty", f"Tuần {last:%d/%m/%Y} còn số tiền hoặc dòng cung ứng nên chưa bớt được.",
+                   "Đưa các ô của tuần này về 0 (hoặc chuyển số sang tuần khác) rồi bớt lại.", 409)
+    # Ô của tuần này đều bằng 0 nên để nguyên (không xoá cứng dữ liệu nghiệp vụ); thêm lại tuần thì dùng lại các ô đó.
+    v.extra_weeks -= 1
+    _audit(db, actor, "plan.remove_week", v, project, {"extra_weeks": v.extra_weeks + 1}, {"extra_weeks": v.extra_weeks}, f"Bớt tuần {last:%d/%m/%Y} khỏi lịch", ip)
+    db.commit()
+    return v
+
+
 # ---------------------------------------------------------------- cung ứng
 
 def _supply_snapshot(s: SupplyLine) -> dict:
