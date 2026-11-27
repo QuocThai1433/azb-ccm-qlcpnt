@@ -1,19 +1,17 @@
-// B0: hợp đồng, BOQ, dự toán dự thầu, tệp, lưu ý quan trọng và phiếu bàn giao (spec 003).
+// B0: hợp đồng, tệp đính kèm (nhiều tệp), lưu ý quan trọng và phiếu bàn giao (spec 003).
+// BOQ và dự toán dự thầu đã bỏ khỏi giao diện 27/11/2026: khách gửi file đính kèm, không nhập tay (docs/quyet-dinh.md).
 import { api } from "../api.js";
 import { h, icon, mount } from "../dom.js";
-import { money } from "../fmt.js";
 import { state } from "../state.js";
 import { t } from "../texts.js";
 import { badge } from "../ui/badge.js";
 import { ask, confirmBox, modal, toast } from "../ui/dialogs.js";
 import { dateField, field } from "../ui/forms.js";
-import { openImport } from "../ui/import-dialog.js";
 import { pageHead, panel, reportError } from "../ui/page.js";
 import { createFilePicker } from "../ui/filepicker.js";
 import { emptyState, errorState, loadingState } from "../ui/states.js";
 import { dataTable } from "../ui/table.js";
 
-const milliText = (m) => { const s = (Math.abs(m) / 1000).toFixed(3).replace(/\.?0+$/, "").replace(".", ","); return (m < 0 ? "-" : "") + s; };
 const isoToView = (iso) => (iso ? iso.split("-").reverse().join("/") : "");
 
 export async function render() {
@@ -78,107 +76,11 @@ export async function render() {
       mode() ? h("div", {}, h("button", { type: "button", class: "cb-btn primary", onclick: save }, t("b0.contractEdit"))) : null));
   }
 
-  function profitLine() {
-    if (!data.profit) return null;
-    const p = data.profit;
-    return h("div", { class: "row" }, h("strong", {}, t("b0.profit")), `${money(p.profit)} (${p.profit_pct}%)`,
-      p.negative ? badge("bad", t("b0.profitNeg")) : null);
-  }
-
-  async function boqDialog(parent = null, group = false) {
-    const item = h("input", { type: "text", name: "item", autocomplete: "off" });
-    const seq = h("input", { type: "text", name: "seq", autocomplete: "off" });
-    const unit = h("input", { type: "text", name: "unit", autocomplete: "off" });
-    const qty = h("input", { type: "text", name: "qty", inputmode: "decimal", autocomplete: "off" });
-    const price = h("input", { type: "text", name: "unit_price", inputmode: "numeric", autocomplete: "off" });
-    const reason = await reasonIfNeeded();
-    if (reason === null) return;
-    const done = await modal({
-      title: group ? t("b0.addGroup") : t("b0.addBoq"), okText: t("common.add"),
-      body: h("div", { class: "stack" }, field(t("b0.colSeq"), seq), field(t("b0.colItem"), item),
-        group ? null : h("div", { class: "stack" }, field(t("b0.colUnit"), unit), field(t("b0.colQty"), qty), field(t("b0.colPrice"), price))),
-      onSubmit: () => api.post(`${base}/boq-lines`, { parent_id: parent, seq: seq.value, item: item.value, is_group: group, unit: unit.value || null,
-        qty: group ? undefined : qty.value, unit_price: group ? undefined : price.value, reason }),
-    });
-    if (done) { toast(t("b0.added"), { type: "ok" }); await load(); }
-  }
-
-  function boqPanel() {
-    const groups = data.boq.filter((r) => r.is_group);
-    const editable = !!mode();
-    return panel(h("div", { class: "stack" }, h("div", { class: "row between" }, h("h2", { class: "h3" }, t("b0.boq")),
-      h("strong", {}, `${t("b0.boqTotal")}: ${money(data.boq_total)}`)),
-      editable ? h("div", { class: "row" },
-        h("button", { type: "button", class: "cb-btn sm", onclick: () => boqDialog(groups.length ? pickParent(groups) : null, false) }, icon("plus", 14), t("b0.addBoq")),
-        h("button", { type: "button", class: "cb-btn sm", onclick: () => boqDialog(null, true) }, t("b0.addGroup")),
-        h("button", { type: "button", class: "cb-btn sm", onclick: importBoq }, t("b0.importBoq"))) : null,
-      dataTable({ caption: t("b0.boq"), stickyFirst: true, rows: data.boq, empty: { title: t("b0.empty"), iconName: "inbox" },
-        columns: [
-          { key: "seq", label: t("b0.colSeq") },
-          { key: "item", label: t("b0.colItem"), render: (r) => h("span", { class: r.is_group ? "cell-title" : "" }, `${"· ".repeat(r.level - 1)}${r.item}`) },
-          { key: "unit", label: t("b0.colUnit"), render: (r) => r.unit || "" },
-          { key: "qty", label: t("b0.colQty"), align: "right", render: (r) => (r.is_group ? "" : milliText(r.qty_milli)) },
-          { key: "unit_price", label: t("b0.colPrice"), align: "right", render: (r) => (r.is_group ? "" : money(r.unit_price)) },
-          { key: "amount", label: t("b0.colAmount"), align: "right", render: (r) => money(r.amount) },
-          editable ? { key: "x", label: "", render: (r) => h("button", { type: "button", class: "cb-btn sm danger", onclick: () => removeRow(`boq-lines/${r.id}/remove`) }, t("b0.remove")) } : null,
-        ].filter(Boolean) })));
-  }
-
-  function pickParent(groups) { return groups[groups.length - 1].id; }   // dòng mới vào nhóm gần nhất; sửa nhóm cha ở bản sau nếu cần
-
   async function removeRow(path) {
     if (!(await confirmBox(t("b0.removeTitle"), t("b0.removeMsg"), { okText: t("b0.removeOk"), danger: true }))) return;
     const reason = await reasonIfNeeded();
     if (reason === null) return;
     await run(() => api.post(`${base}/${path}`, { reason }), t("b0.removed"));
-  }
-
-  async function importBoq() {
-    const reason = await reasonIfNeeded();
-    if (reason === null) return;
-    const r = await openImport({ title: t("b0.importBoq"), url: `${base}/boq/import`, columns: "STT, Hạng mục, Đơn vị, Khối lượng, Đơn giá, Thành tiền",
-      templateUrl: `/api${base}/b0/import-template?kind=boq`, extra: { reason } });
-    if (r?.imported != null) { toast(t("imp.imported", { count: r.imported }), { type: "ok" }); await load(); }
-  }
-
-  async function bidDialog() {
-    const { items } = await api.get(`${base}/cost-codes/pickable`);
-    const code = h("select", { name: "project_code_id", "data-search": "", "aria-label": t("b0.colCode") },
-      h("option", { value: "" }, t("b0.pickCode")), ...items.map((n) => h("option", { value: String(n.id) }, `${n.code} – ${n.name}`)));
-    const amount = h("input", { type: "text", name: "amount", inputmode: "numeric", autocomplete: "off" });
-    const note = h("input", { type: "text", name: "note", autocomplete: "off" });
-    const reason = await reasonIfNeeded();
-    if (reason === null) return;
-    const done = await modal({
-      title: t("b0.addBid"), okText: t("common.add"),
-      body: h("div", { class: "stack" }, field(t("b0.colCode"), code), field(t("b0.colAmount"), amount), field(t("b0.colNote"), note)),
-      onSubmit: () => api.put(`${base}/bid-estimates`, { project_code_id: Number(code.value) || null, amount: amount.value, note: note.value || null, reason }),
-    });
-    if (done) { toast(t("b0.added"), { type: "ok" }); await load(); }
-  }
-
-  async function importBid() {
-    const reason = await reasonIfNeeded();
-    if (reason === null) return;
-    const r = await openImport({ title: t("b0.importBid"), url: `${base}/bid-estimates/import`, columns: "Mã chi phí, Số tiền, Ghi chú",
-      templateUrl: `/api${base}/b0/import-template?kind=bid`, extra: { reason } });
-    if (r?.imported != null) { toast(t("imp.imported", { count: r.imported }), { type: "ok" }); await load(); }
-  }
-
-  function bidPanel() {
-    const editable = !!mode();
-    return panel(h("div", { class: "stack" }, h("div", { class: "row between" }, h("h2", { class: "h3" }, t("b0.bid")),
-      h("strong", {}, `${t("b0.bidTotal")}: ${money(data.bid_total)}`)), profitLine(),
-      editable ? h("div", { class: "row" },
-        h("button", { type: "button", class: "cb-btn sm", onclick: bidDialog }, icon("plus", 14), t("b0.addBid")),
-        h("button", { type: "button", class: "cb-btn sm", onclick: importBid }, t("b0.importBid"))) : null,
-      dataTable({ caption: t("b0.bid"), stickyFirst: true, rows: data.bid, empty: { title: t("b0.empty"), iconName: "inbox" },
-        columns: [
-          { key: "code", label: t("b0.colCode"), render: (r) => h("div", {}, h("div", { class: "cell-title" }, r.code), h("div", { class: "cell-sub" }, r.name)) },
-          { key: "amount", label: t("b0.colAmount"), align: "right", render: (r) => money(r.amount) },
-          { key: "note", label: t("b0.colNote"), render: (r) => r.note || "" },
-          editable ? { key: "x", label: "", render: (r) => h("button", { type: "button", class: "cb-btn sm danger", onclick: () => removeRow(`bid-estimates/${r.id}/remove`) }, t("b0.remove")) } : null,
-        ].filter(Boolean) })));
   }
 
   async function noteDialog() {
@@ -203,31 +105,80 @@ export async function render() {
         h("label", { class: "cb-check" }, h("input", { type: "checkbox", checked: data.handover.no_notes, onchange: (e) => run(() => api.put(`${base}/handover/no-notes`, { value: e.target.checked })) }), t("b0.noNotes"))) : null));
   }
 
-  async function fileDialog() {
-    const kind = h("select", { name: "kind", "aria-label": t("b0.kind") }, ...[["HOP_DONG", "Hợp đồng"], ["BAN_VE", "Bản vẽ"], ["DU_TOAN", "Dự toán dự thầu"], ["KHAC", "Khác"]].map(([k, l]) => h("option", { value: k }, l)));
+  // Loại tệp đoán theo tên để người dùng đỡ phải chọn lại từng tệp (vẫn sửa được).
+  const guessKind = (name) => {
+    const n = name.toLowerCase();
+    if (/boq|khoi luong|khối lượng/.test(n)) return "BOQ";
+    if (/du toan|dự toán|dutoan/.test(n)) return "DU_TOAN";
+    if (/ban ve|bản vẽ|banve|\.dwg$/.test(n)) return "BAN_VE";
+    if (/hop dong|hợp đồng|hopdong|\bhd\b/.test(n)) return "HOP_DONG";
+    return "KHAC";
+  };
+  const KINDS = [["HOP_DONG", "Hợp đồng"], ["BAN_VE", "Bản vẽ"], ["BOQ", "BOQ hợp đồng"], ["DU_TOAN", "Dự toán dự thầu"], ["KHAC", "Khác"]];
+  const sizeText = (n) => (n >= 1048576 ? `${(n / 1048576).toFixed(1).replace(".", ",")} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
+
+  /** Đính kèm nhiều tệp một lượt: chọn hoặc kéo thả, mỗi tệp một loại (tự đoán theo tên, sửa được). */
+  async function fileDialog(dropped = []) {
+    // Sau khi PM/SM nhận bàn giao chỉ thêm được loại Khác kèm ghi chú (spec 003 mục 5).
+    const onlyOther = data.project.status !== "BAN_GIAO";
+    const kinds = onlyOther ? KINDS.filter(([k]) => k === "KHAC") : KINDS;
     const note = h("input", { type: "text", name: "note", autocomplete: "off" });
-    const picker = createFilePicker({ accept: [".pdf", ".xlsx", ".xls", ".docx", ".doc", ".dwg", ".png", ".jpg"], maxBytes: 50 * 1024 * 1024 });
+    const list = h("div", { class: "file-rows" });
+    const selects = new Map();
+    const picker = createFilePicker({
+      multiple: true, accept: [".pdf", ".xlsx", ".xls", ".docx", ".doc", ".dwg", ".png", ".jpg", ".jpeg"], maxBytes: 50 * 1024 * 1024,
+      onChange: (files) => {
+        selects.clear();
+        mount(list, files.map((f) => {
+          const sel = h("select", { "aria-label": `${t("b0.kind")}: ${f.name}` }, ...kinds.map(([k, l]) => h("option", { value: k }, l)));
+          sel.value = onlyOther ? "KHAC" : guessKind(f.name);
+          selects.set(f, sel);
+          return h("div", { class: "file-row" }, h("div", { class: "file-row-name" }, h("span", { class: "cell-title" }, f.name), h("span", { class: "cell-sub" }, sizeText(f.size))), sel);
+        }));
+      },
+    });
+    if (dropped.length) picker.setFiles(dropped);
     const reason = await reasonIfNeeded();
     if (reason === null) return;
-    const done = await modal({ title: t("b0.addFile"), okText: t("b0.addFile"), body: h("div", { class: "stack" }, field(t("b0.kind"), kind), field(t("b0.colNote"), note), picker.element),
-      onSubmit: () => {
-        if (!picker.files[0]) return false;
-        const fd = new FormData();
-        fd.append("kind", kind.value); if (note.value) fd.append("note", note.value); if (reason) fd.append("reason", reason); fd.append("file", picker.files[0]);
-        return api.upload(`${base}/attachments`, fd);
+    const result = await modal({
+      title: t("b0.addFile"), okText: t("b0.addFiles"), wide: true,
+      message: onlyOther ? t("b0.afterHandoverHint") : t("b0.multiHint"),
+      body: h("div", { class: "stack" }, picker.element, list, field(t("b0.colNote"), note)),
+      onSubmit: async () => {
+        const files = picker.files;
+        if (!files.length) return false;
+        const failed = []; let ok = 0;
+        for (const f of files) {      // lần lượt từng tệp để báo đúng tệp nào lỗi
+          const fd = new FormData();
+          fd.append("kind", selects.get(f)?.value || "KHAC"); if (note.value) fd.append("note", note.value); if (reason) fd.append("reason", reason); fd.append("file", f);
+          try { await api.upload(`${base}/attachments`, fd); ok += 1; } catch (error) { failed.push(`${f.name}: ${error.message}`); }
+        }
+        return { ok, failed };
       } });
-    if (done) { toast(t("b0.added"), { type: "ok" }); await load(); }
+    if (!result) return;
+    if (result.ok) toast(t("b0.addedFiles", { count: result.ok }), { type: "ok" });
+    if (result.failed.length) toast(t("b0.addFailed", { list: result.failed.join(" · ") }), { type: "error", ms: 12000 });
+    await load();
   }
 
   function filesPanel() {
-    return panel(h("div", { class: "stack" }, h("h2", { class: "h3" }, t("b0.attachments")),
-      h("div", {}, h("button", { type: "button", class: "cb-btn sm", onclick: fileDialog }, icon("plus", 14), t("b0.addFile"))),
+    const editable = !!mode() || data.project.status !== "BAN_GIAO";
+    const panelEl = panel(h("div", { class: "stack" }, h("h2", { class: "h3" }, t("b0.attachments")),
+      h("p", { class: "muted small" }, t("b0.attachHint")),
+      h("div", { class: "row" }, h("button", { type: "button", class: "cb-btn primary", onclick: () => fileDialog() }, icon("plus", 14), t("b0.addFiles")),
+        h("span", { class: "muted small" }, t("files.dropHint"))),
       dataTable({ caption: t("b0.attachments"), rows: data.attachments, empty: { title: t("b0.empty"), iconName: "inbox" }, columns: [
-        { key: "name", label: t("b0.attachments"), render: (a) => h("div", {}, h("div", { class: "cell-title" }, a.name), h("div", { class: "cell-sub" }, `${a.kind_name} · ${Math.round(a.size / 1024)} KB`)) },
+        { key: "name", label: t("b0.attachments"), render: (a) => h("div", {}, h("div", { class: "cell-title" }, a.name), h("div", { class: "cell-sub" }, `${a.kind_name} · ${sizeText(a.size)}`)) },
         { key: "note", label: t("b0.colNote"), render: (a) => a.note || "" },
         { key: "x", label: "", render: (a) => h("div", { class: "row" }, h("a", { class: "cb-btn sm", href: `/api${base}/attachments/${a.id}/download` }, t("b0.download")),
           mode() === "draft" || mode() === "fix" ? h("button", { type: "button", class: "cb-btn sm danger", onclick: () => removeRow(`attachments/${a.id}/remove`) }, t("b0.remove")) : null) },
       ] })));
+    if (editable) {   // kéo thả tệp vào cả khối là mở hộp đính kèm với các tệp đó
+      panelEl.addEventListener("dragover", (e) => { if (e.dataTransfer?.types?.includes("Files")) { e.preventDefault(); panelEl.classList.add("is-drop"); } });
+      panelEl.addEventListener("dragleave", (e) => { if (!panelEl.contains(e.relatedTarget)) panelEl.classList.remove("is-drop"); });
+      panelEl.addEventListener("drop", (e) => { e.preventDefault(); panelEl.classList.remove("is-drop"); if (e.dataTransfer.files.length) fileDialog([...e.dataTransfer.files]); });
+    }
+    return panelEl;
   }
 
   function handoverPanel() {
@@ -250,7 +201,7 @@ export async function render() {
   }
 
   function view() {
-    return h("div", { class: "stack" }, handoverPanel(), contractPanel(), boqPanel(), bidPanel(), notesPanel(), filesPanel());
+    return h("div", { class: "stack" }, handoverPanel(), contractPanel(), filesPanel(), notesPanel());
   }
 
   await load();
