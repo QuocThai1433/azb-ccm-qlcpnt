@@ -85,12 +85,9 @@ def main(argv: list[str] | None = None, *, settings: Settings | None = None,
     p.add_argument("--force", action="store_true", help="Cho phép tạo thêm khi đã có quản trị viên")
     r = sub.add_parser("reset-password", help="Đặt lại mật khẩu và mở khoá một tài khoản")
     r.add_argument("--email", help="Email tài khoản (bỏ qua thì được hỏi)")
-    sub.add_parser("seed-demo", help="Nạp dữ liệu mẫu B1 (chỉ cho CSDL phát triển)")
     args = parser.parse_args(argv)
 
     settings = settings or load_settings()
-    if args.command == "seed-demo":
-        return _seed_demo_command(settings, read_password, out)
     if args.command == "reset-password":
         return _reset_password_command(args, settings, read_password, read_text, out)
     email = args.email or read_text("Email quản trị viên: ")
@@ -118,35 +115,6 @@ def main(argv: list[str] | None = None, *, settings: Settings | None = None,
     finally:
         engine.dispose()
     out(f"Đã tạo quản trị viên {created_email}. Đăng nhập rồi đổi mật khẩu theo yêu cầu.")
-    return 0
-
-
-def _seed_demo_command(settings, read_password, out) -> int:
-    """Nạp dự án mẫu ở bước Lập ngân sách + tài khoản mẫu `demo.<vai trò>@azb.test` (xem backend/demo_data.py)."""
-    from .demo_data import DEMO_PROJECT_CODE, seed_budget_demo
-    out(f"CSDL: {settings.database_url}")
-    out("Chỉ nạp dữ liệu mẫu vào CSDL phát triển, không nạp vào CSDL thật.")
-    password = read_password("Mật khẩu chung cho các tài khoản mẫu (gõ không hiện): ")
-    engine = make_engine(settings.database_url)
-    try:
-        with session_scope(make_session_factory(engine)) as db:
-            result = seed_budget_demo(db, password, settings.password_min_length)
-    except AppError as err:
-        out(err.message)
-        for detail in err.fields.values():
-            out(f"  - {detail}")
-        return 1
-    except OperationalError:
-        out("Cơ sở dữ liệu chưa được khởi tạo. Chạy scripts\\migrate.bat trước, rồi chạy lại lệnh này.")
-        return 1
-    finally:
-        engine.dispose()
-    if not result["created"]:
-        out(f"Dự án {DEMO_PROJECT_CODE} đã có, không nạp lại.")
-        return 0
-    out(f"Đã nạp dự án {DEMO_PROJECT_CODE} (bước Lập ngân sách, có Rev01 Nháp). Tài khoản mẫu:")
-    for email in result["emails"]:
-        out(f"  {email}")
     return 0
 
 
