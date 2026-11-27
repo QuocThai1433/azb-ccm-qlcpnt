@@ -39,7 +39,7 @@ export function dataTable({ caption, columns, rows, empty, pager = null, stickyF
   }
   function paintHead() {
     thead.replaceChildren(h("tr", {}, ...columns.map((c, i) => {
-      const classes = [c.align === "right" ? "num" : "", stickyFirst && i === 0 ? "sticky-first" : ""].filter(Boolean).join(" ");
+      const classes = [c.align === "right" ? "num" : "", c.className || "", stickyFirst && i === 0 ? "sticky-first" : ""].filter(Boolean).join(" ");
       const sorted = sortKey === c.key;
       const inner = c.sortable
         ? h("button", { type: "button", class: "sort", onclick: () => { sortDir = sorted ? -sortDir : 1; sortKey = c.key; paintHead(); paintBody(); } },

@@ -10,6 +10,7 @@ export const TEXTS = {
     footer: "© AZB · Phần mềm CCM",
   },
   common: {
+    moreActions: "Thao tác khác",
     save: "Lưu", cancel: "Huỷ", close: "Đóng", edit: "Sửa", add: "Thêm", copy: "Sao chép", copied: "Đã sao chép",
     search: "Tìm kiếm", searchHint: "Gõ để tìm…", loading: "Đang tải…", saving: "Đang lưu…", retry: "Thử lại",
     all: "Tất cả", yes: "Có", no: "Không", select: "Chọn…", none: "Chưa có",

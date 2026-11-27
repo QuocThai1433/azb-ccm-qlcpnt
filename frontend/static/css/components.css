@@ -384,3 +384,14 @@ dialog.cb-dlg::backdrop { background: rgba(10, 25, 45, 0.5); backdrop-filter: bl
 .cb-table td.col-name { min-width: 160px; }
 /* Ô chọn nằm cạnh nhau trong một hàng công cụ (chọn phiên bản, chế độ xem) thì giữ rộng vừa phải, không chiếm hết hàng. */
 .row > .dd.dd-block { width: auto; flex: 0 1 220px; min-width: 160px; }
+
+/* Nút "⋯" mở menu thao tác phụ của dòng bảng (ui/rowmenu.js); menu gắn vào <body> với position: fixed */
+.cb-btn.icon-only { padding: 0; width: 32px; justify-content: center; }
+.row-menu { min-width: 180px; }
+.row-menu.open { opacity: 1; visibility: visible; transform: none; }
+@media (max-width: 860px) { .cb-btn.icon-only { width: var(--tap-h); } }
+/* Cột cuối dính mép phải bảng cuộn ngang */
+.cb-table .sticky-last { position: sticky; right: 0; z-index: 1; background: var(--panel); box-shadow: -1px 0 0 var(--line); text-align: center; width: 1%; }
+.cb-table th.sticky-last { background: var(--bg); z-index: 2; }
+.cb-table tbody tr:hover td.sticky-last { background: #f7fafd; }
+[data-theme="dark"] .cb-table tbody tr:hover td.sticky-last { background: #13294d; }
