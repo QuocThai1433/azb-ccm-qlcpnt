@@ -1,4 +1,4 @@
-// Thư viện mẫu dùng chung (spec 010): cây thư mục B0–B7 bên trái, file của thư mục đang chọn bên phải.
+// Thư viện mẫu dùng chung (spec 012): cây thư mục B0–B7 bên trái, file của thư mục đang chọn bên phải.
 // Ai có tài khoản cũng xem và tải về; chỉ QT, Phòng dự thầu, phòng CCM thấy nút tạo/đổi tên/xoá/tải lên (máy chủ vẫn kiểm quyền thật).
 import { api } from "../api.js";
 import { h, icon, mount } from "../dom.js";

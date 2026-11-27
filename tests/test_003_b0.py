@@ -36,7 +36,7 @@ def bid(c, biz, code, amount, **extra):
 
 
 def fill_all(c, biz, bid_amount=9_200_000_000):
-    """Hồ sơ đủ 5 mục kiểm."""
+    """Hồ sơ đủ 3 mục kiểm (BOQ và dự toán vẫn nhập thêm để các test về B1 và nhập Excel còn dùng)."""
     assert contract(c, biz).status_code == 200
     assert upload(c, biz, "HOP_DONG").status_code == 200
     assert upload(c, biz, "BAN_VE", "ban-ve.pdf").status_code == 200
@@ -114,30 +114,6 @@ def test_boq_validation(biz):
 
 # ---------- TC4, TC5: cảnh báo lệch, lãi ----------
 
-def test_tc4_boq_differs_from_contract_warns_but_saves(biz):
-    dt = biz.as_("dt")
-    contract(dt, biz)
-    boq(dt, biz, item="a", qty="1", unit_price=9_000_000_000, unit="gói")
-    data = get(dt, biz)
-    assert data["boq_total"] == 9_000_000_000
-    assert any("chênh" in w and "1.000.000.000" in w for w in data["warnings"])
-
-
-def test_tc5_profit_and_visibility(biz):
-    dt, pm = biz.as_("dt"), biz.as_("pm")
-    contract(dt, biz)
-    bid(dt, biz, "30", 9_200_000_000)
-    qs_data = get(biz.as_("qs"), biz)
-    assert qs_data["profit"]["profit"] == 800_000_000 and qs_data["profit"]["profit_pct"] == "8,00"
-    bid(dt, biz, "30", 10_500_000_000)
-    neg = get(biz.as_("qs"), biz)["profit"]
-    assert neg["profit"] == -500_000_000 and neg["negative"] is True
-    assert "profit" not in get(dt, biz)                                     # DT thấy hợp đồng nhưng không thấy lãi
-    assert "profit" in get(pm, biz)
-    assert biz.as_("cht").get(biz.url("/b0")).status_code == 403             # vai trò không có quyền xem giá trị hợp đồng
-    assert "profit" in get(biz.as_("tp.ccm"), biz)                          # TP của P.CCM xem được lãi (000 mục 7)
-
-
 def test_bid_overlap_and_inactive(biz):
     dt = biz.as_("dt")
     assert bid(dt, biz, "30.01", 100).status_code == 200
@@ -152,19 +128,57 @@ def test_bid_overlap_and_inactive(biz):
 # ---------- TC6: kiểm trước khi gửi ----------
 
 def test_tc6_submit_blocked_lists_missing(biz):
+    """27/11/2026: chỉ còn 3 mục kiểm (hợp đồng + tệp Hợp đồng, tệp Bản vẽ, lưu ý); BOQ và dự toán không còn bắt buộc."""
     dt = biz.as_("dt")
     r = dt.post(biz.url("/handover/submit"), headers=dt.csrf)
     assert r.status_code == 422 and r.json()["code"] == "handover_checklist"
-    assert len(r.json()["missing"]) == 5
+    assert len(r.json()["missing"]) == 3
+    assert [c["key"] for c in get(dt, biz)["checklist"]] == ["contract", "drawings", "notes"]
     contract(dt, biz)
     upload(dt, biz, "HOP_DONG")
-    boq(dt, biz, item="a", qty="1", unit_price=1, unit="m")
-    bid(dt, biz, "30", 1)
     miss = dt.post(biz.url("/handover/submit"), headers=dt.csrf).json()["missing"]
     assert len(miss) == 2 and any("Bản vẽ" in m for m in miss) and any("lưu ý" in m for m in miss)
     upload(dt, biz, "BAN_VE", "bv.pdf")
     dt.post(biz.url("/handover-notes"), headers=dt.csrf, json={"content": "Chu y nen mong", "level": "CAO"})
     assert dt.post(biz.url("/handover/submit"), headers=dt.csrf).status_code == 200
+
+
+def test_many_attachments_and_boq_kind_without_manual_boq(biz):
+    """Khách gửi file: đính kèm nhiều tệp (kể cả loại BOQ, Dự toán) mà không nhập BOQ tay; tổng BOQ lệch hợp đồng không còn cảnh báo."""
+    dt = biz.as_("dt")
+    contract(dt, biz)
+    names = [("HOP_DONG", "hd.pdf"), ("BAN_VE", "bv1.pdf"), ("BAN_VE", "bv2.pdf"), ("BOQ", "boq.pdf"), ("DU_TOAN", "dutoan.pdf")]
+    for kind, name in names:
+        assert upload(dt, biz, kind, name).status_code == 200, name
+    data = get(dt, biz)
+    assert len(data["attachments"]) == 5
+    assert {a["kind_name"] for a in data["attachments"]} >= {"BOQ hợp đồng", "Dự toán dự thầu", "Bản vẽ"}
+    assert data["warnings"] == [] and "profit" not in data
+    assert upload(dt, biz, "KHONG_CO", "x.pdf").status_code == 422
+
+
+def test_tc17_attach_by_link(biz):
+    """TC17 (28/11/2026): link tới nơi chứa hồ sơ tổng hợp, tích nhiều loại; chỉ nhận http/https; tính vào mục kiểm."""
+    dt = biz.as_("dt")
+    contract(dt, biz)
+
+    def link(**over):
+        body = {"kinds": ["HOP_DONG", "BAN_VE", "BOQ"], "url": "https://drive.example.com/folder/abc", **over}
+        return dt.post(biz.url("/attachments/link"), headers=dt.csrf, json=body)
+
+    assert link().status_code == 200
+    for bad in ("javascript:alert(1)", "ftp://x.com/a", "khong-phai-link", "https://"):
+        assert link(url=bad).status_code == 422, bad
+    assert link(kinds=[]).status_code == 422 and link(kinds=["KHONG_CO"]).status_code == 422
+    data = get(dt, biz)
+    assert len(data["attachments"]) == 1
+    a = data["attachments"][0]
+    assert a["url"] == "https://drive.example.com/folder/abc" and a["kind_name"] == "Hợp đồng, Bản vẽ, BOQ hợp đồng"
+    checks = {c["key"]: c["ok"] for c in data["checklist"]}
+    assert checks["contract"] and checks["drawings"]                       # một link đủ cả Hợp đồng lẫn Bản vẽ
+    assert dt.get(biz.url(f"/attachments/{a['id']}/download")).status_code == 404     # link không có tệp để tải
+    assert dt.post(biz.url(f"/attachments/{a['id']}/remove"), headers=dt.csrf, json={}).status_code == 200
+    assert get(dt, biz)["attachments"] == []
 
 
 # ---------- TC7, TC8, TC9: nhận, trả lại ----------
@@ -420,6 +434,7 @@ def test_every_b0_write_is_audited(biz, app):
     dt.post(biz.url(f"/handover-notes/{nid}/remove"), headers=dt.csrf, json={})
     aid = upload(dt, biz, "KHAC", "k.pdf").json()["id"]
     dt.post(biz.url(f"/attachments/{aid}/remove"), headers=dt.csrf, json={})
+    dt.post(biz.url("/attachments/link"), headers=dt.csrf, json={"kinds": ["KHAC"], "url": "https://example.com/a"})
     bid(dt, biz, "30", 1)
     send(dt, biz.url("/bid-estimates/import"), xlsx([("50", 7, None)], BID_HEAD), "preview", None, "b.xlsx")
     data = xlsx([("50", 7, None)], BID_HEAD)

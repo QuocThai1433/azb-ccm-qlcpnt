@@ -66,13 +66,16 @@ class Attachment(BaseEntity, Base):
     project_id: Mapped[int] = mapped_column(ForeignKey("projects.id"), index=True)
     owner_type: Mapped[str] = mapped_column(String(30), default="handover")   # nơi gắn: handover, ncr...
     owner_id: Mapped[int | None] = mapped_column(Integer, default=None)
-    kind: Mapped[str] = mapped_column(String(30))                              # HOP_DONG, BAN_VE, DU_TOAN, KHAC
+    kind: Mapped[str] = mapped_column(String(30))                              # HOP_DONG, BAN_VE, BOQ, DU_TOAN, KHAC
     original_name: Mapped[str] = mapped_column(String(300))
     stored_name: Mapped[str] = mapped_column(String(64), unique=True)
     size: Mapped[int] = mapped_column(BigInteger)
     sha256: Mapped[str] = mapped_column(String(64))
     content_type: Mapped[str] = mapped_column(String(100))
     note: Mapped[str | None] = mapped_column(String(500), default=None)
+    # Đính kèm bằng đường link (28/11/2026): có url thì không có tệp; stored_name = "link-<ngẫu nhiên>", size 0.
+    url: Mapped[str | None] = mapped_column(String(2000), default=None)
+    link_kinds: Mapped[str | None] = mapped_column(String(100), default=None)   # link chứa nhiều loại: "HOP_DONG,BAN_VE,..."
 
 
 class HandoverNote(BaseEntity, Base):

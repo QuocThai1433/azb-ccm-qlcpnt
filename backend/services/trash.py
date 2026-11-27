@@ -32,7 +32,7 @@ class TrashType:
     restore_guard: Callable[[Session, Any], None] | None = None
     # restore_guard(db, obj) ném AppError nếu chưa nên khôi phục (ví dụ nút cha vẫn nằm trong thùng rác)
     after_restore: Callable[[Session, Any], None] | None = None
-    # after_restore(db, obj) chạy trong cùng giao dịch sau khi bỏ dấu xoá (ví dụ khôi phục luôn cây con, spec 010)
+    # after_restore(db, obj) chạy trong cùng giao dịch sau khi bỏ dấu xoá (ví dụ khôi phục luôn cây con, spec 012)
     hide_cascaded: bool = False
     # True: danh sách Thùng rác bỏ qua bản ghi có `deleted_with_id` (xoá dây chuyền theo một thư mục cha)
 

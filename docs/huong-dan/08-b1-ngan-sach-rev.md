@@ -4,11 +4,11 @@ Dành cho **QS** (lập), **trưởng phòng** (xác nhận phần của phòng)
 Trang: thanh bên trái, nhóm **Các bước quản lý chi phí**, mục **B1 Ngân sách**. Cần dự án ở bước **Lập ngân sách** (PM/SM đã nhận bàn giao ở B0).
 
 ## 1. QS lập Rev01
-1. Bấm **Lập Rev** và chọn một trong ba cách: **Lấy từ dự toán dự thầu** (sao chép số theo code), **Tạo trống**, hoặc tạo trống rồi **Nhập từ Excel** (cột tạm: Mã chi phí, Số tiền, Ghi chú).
+1. Bấm **Lập Rev** và chọn một trong hai cách: **Tạo trống** (các code cấp 1 có số 0, QS nhập số), hoặc tạo trống rồi **Nhập từ Excel** (cột tạm: Mã chi phí, Số tiền, Ghi chú). Từ 27/11/2026 B0 không còn nhập dự toán nên không còn cách lấy từ dự toán dự thầu.
+   - Không thấy các nút này? Trang tự ghi lý do ngay dưới "Dự án chưa có Rev": dự án còn ở bước Bàn giao (PM/SM chưa nhận bàn giao ở B0), đã qua bước Lập ngân sách, hoặc tài khoản không phải QS.
 2. Bấm **Sửa số** ở từng nút **lá** để nhập số tiền (VND nguyên đồng, ≥ 0). **Nút cha luôn bằng tổng các nút con**, tự tính, không nhập tay. Mỗi nhánh chỉ nhập số ở một cấp; nhập ở nút con thì dòng 0 của nút cha tự bỏ.
 3. Cột **Dự toán dự thầu** và **Chênh lệch** cho thấy bạn đã đổi bao nhiêu so với lúc dự thầu (chỉ người được xem hợp đồng thấy).
 4. Mỗi dự án chỉ có **một Rev chưa duyệt** tại một thời điểm. Mã đã ngừng dùng không nhận số tiền mới.
-5. Nếu dự toán dự thầu đổi sau khi tạo Rev, trang hiện cảnh báo "Dự toán dự thầu đã đổi sau khi tạo Rev"; số trong Rev không tự đổi.
 
 **Lãi dự kiến** = giá trị hợp đồng − tổng Rev (hiện cho QS, PM/SM, Tổng GĐ, P.CCM). Lãi âm hiện nhãn đỏ ở mọi bước nhưng **không chặn gửi**.
 

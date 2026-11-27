@@ -1,4 +1,4 @@
-"""Thư viện mẫu (spec 010): TC1–TC10 và TC12. TC11 (giao diện) nằm ở `test_001_static_ui.py`."""
+"""Thư viện mẫu (spec 012): TC1–TC10 và TC12. TC11 (giao diện) nằm ở `test_001_static_ui.py`."""
 import io
 import zipfile
 from pathlib import Path

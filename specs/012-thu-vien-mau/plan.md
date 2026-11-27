@@ -1,9 +1,9 @@
-# 010 – Kế hoạch triển khai: Thư viện mẫu
+# 012 – Kế hoạch triển khai: Thư viện mẫu
 
 - Ngày lập: 27/11/2026 · Căn cứ: `spec.md` (lão đại duyệt 27/11/2026), kiến trúc chung ở `specs/001-nen-tang/plan.md`.
 - Nguyên tắc: **tái dùng cái đã có** (`services/files.py`, `services/trash.py`, `services/audit.py`, khung giao diện `ui/`), chỉ thêm phần mới. Không thêm thư viện Python hay JS.
 
-## 1. Dữ liệu (migration `0010`)
+## 1. Dữ liệu (migration `0013`)
 Hai bảng mới, đều theo `BaseEntity` (id, người tạo, giờ tạo, số phiên bản R9, xoá mềm R7), không thuộc dự án nào.
 
 | Bảng | Cột riêng | Ràng buộc |
@@ -76,14 +76,14 @@ Hai hành động mới trong `permissions.PERMISSIONS`; thêm cờ vào `Permis
 - Dòng nhắc "Chỉ tải file mẫu đã ẩn số liệu thật" cố định trên ô tải lên; chữ viết theo skill `design:ux-copy`.
 - Quy trình thiết kế: theo `.claude/rules/thiet-ke-giao-dien.md` và `giao-dien-azb.md`; nạp skill `ui-controls` trước khi viết form, `mobile-check` sau khi xong.
 
-## 8. Test (`tests/test_010_library.py`, mỗi TC một test mang mã `tcN`)
+## 8. Test (`tests/test_012_library.py`, mỗi TC một test mang mã `tcN`)
 - Dùng fixture `tests/world.py` (người dùng QT, DT, CCM, vai trò khác), CSDL tạm, thư mục tệp tạm. File mẫu dựng bằng byte giả hợp lệ (`%PDF-…`, zip có `xl/`).
 - TC1 (migration và `ensure_root_folders`), TC2 và TC10 (ma trận quyền QT/DT/CCM/QS/người không vai trò/chưa đăng nhập; `/me` trả cờ đúng), TC3 (thư mục gốc, tên, độ sâu), TC4–TC6 (tải lên, `.xlsm`, sai loại, trùng mã băm), TC7 (tải về, 401/403, tệp không nằm trong `frontend/`), TC8 (xoá dây chuyền, khôi phục, trùng tên), TC9 (nhật ký không chứa nội dung), TC12 (xung đột phiên bản), TC11 (thêm trang mới vào `test_001_static_ui.py`; `test_no_native_dialogs` quét cả file mới).
 - Bắt buộc chạy lại **toàn bộ** `scripts\test.bat` vì sửa `permissions.py`, `trash.py`, `files.py`.
 - Không có test gọi dịch vụ ngoài hay tốn tiền.
 
 ## 9. Tài liệu đi cùng (cùng commit)
-`docs/huong-dan/12-thu-vien-mau.md` (mới); sửa `01`, `02`, `03` (giới hạn dung lượng nếu cần), `04`, `docs/nghiep-vu.md`, `docs/so-do-ky-thuat.md` (hai bảng mới), `README.md`, `CLAUDE.md` (dòng hướng dẫn 12), `specs/000` mục 7 (hai quyền) và mục 9 R10 (ngoại lệ `.xlsm`), `specs/README.md`, `docs/quyet-dinh.md`, `specs/010-thu-vien-mau/nghiem-thu.md` (đối chiếu TC1–TC12), `docs/kiem-tra-375px.md` (thêm trang mới).
+`docs/huong-dan/14-thu-vien-mau.md` (mới); sửa `01`, `02`, `03` (giới hạn dung lượng nếu cần), `04`, `docs/nghiep-vu.md`, `docs/so-do-ky-thuat.md` (hai bảng mới), `README.md`, `CLAUDE.md` (dòng hướng dẫn 14), `specs/000` mục 7 (hai quyền) và mục 9 R10 (ngoại lệ `.xlsm`), `specs/README.md`, `docs/quyet-dinh.md`, `specs/012-thu-vien-mau/nghiem-thu.md` (đối chiếu TC1–TC12), `docs/kiem-tra-375px.md` (thêm trang mới).
 
 ## 10. Rủi ro và giả định
 - **`.xlsm` có macro:** máy chủ không mở, chỉ phát lại byte; tải về luôn `Content-Disposition: attachment` + `nosniff`. Máy người tải về mở bằng Excel sẽ có cảnh báo macro của Office. Chưa có quét virus (Q11 ở spec 000, ngoài phạm vi).

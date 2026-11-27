@@ -68,8 +68,8 @@ erDiagram
 ```
 Quy ước: mã so khớp không phân biệt hoa thường qua cột `code_key`; ngưỡng ⑤/⑥ lưu số nguyên "phần vạn" (5,00 % = 500); ánh xạ gỡ bằng `deleted_at` với chỉ mục duy nhất từng phần.
 
-### 2b. Thư viện mẫu (spec 010, bảng thật trong CSDL)
-File mẫu dùng chung cả hệ thống, **không thuộc dự án nào**. 8 thư mục gốc B0–B7 (cột `step_code`) tạo trong migration `0010`.
+### 2b. Thư viện mẫu (spec 012, bảng thật trong CSDL)
+File mẫu dùng chung cả hệ thống, **không thuộc dự án nào**. 8 thư mục gốc B0–B7 (cột `step_code`) tạo trong migration `0013`.
 ```mermaid
 erDiagram
   LIBRARY_FOLDERS ||--o{ LIBRARY_FOLDERS : "cha - con (tối đa 4 cấp)"

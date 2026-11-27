@@ -25,6 +25,12 @@ EXPECTED = {
     "b1.confirm": ("project", {"TP"}, True, set()),
     "b1.approve_pm": ("project", {"PM"}, False, set()),
     "b1.approve_final": ("project", {"TGD"}, False, set()),
+    "b5.draft": ("project", {"QS"}, False, set()),
+    "b5.approve_pm": ("project", {"PM"}, False, set()),
+    "b5.approve_final": ("project", {"TGD"}, False, set()),
+    "b7.draft": ("project", {"QS", "KT"}, False, set()),
+    "b7.approve_pm": ("project", {"PM"}, False, set()),
+    "b7.approve_final": ("project", {"TGD"}, False, set()),
     "b2.edit": ("project", {"QS", "CHT", "PM"}, False, set()),
     "b2.approve": ("project", {"PM", "TGD"}, False, set()),
     "b3.enter": ("project", {"CT", "KT", "MH", "CHT", "QS"}, True, set()),
@@ -37,8 +43,8 @@ EXPECTED = {
     "contract_value.view": ("project", {"DT", "QS", "PM", "TGD"}, False, {"TP", "NV"}),
     "profit.view": ("project", {"QS", "PM", "TGD"}, False, {"TP", "NV"}),
     "audit.view": ("project", {"QT", "PM"}, False, set()),
-    "library.view": ("system", {"QT"}, False, set()),     # + CCM và mọi người có vai trò (cờ riêng, test_010)
-    "library.edit": ("system", {"QT"}, False, set()),     # + CCM và DT ở bất kỳ dự án (cờ riêng, test_010)
+    "library.view": ("system", {"QT"}, False, set()),     # + CCM và mọi người có vai trò (cờ riêng, test_012)
+    "library.edit": ("system", {"QT"}, False, set()),     # + CCM và DT ở bất kỳ dự án (cờ riêng, test_012)
 }
 
 

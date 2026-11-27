@@ -214,3 +214,11 @@ def test_router_has_no_hash_routing():
         text = path.read_text(encoding="utf-8")
         assert "hashchange" not in text and "location.hash" not in text, path.name
         assert not re.search(r'["\']#/', text), path.name
+
+
+def test_b0_ui_multi_file_and_no_boq_bid_panels():
+    """B0 (27/11/2026): đính kèm nhiều tệp một lượt; không còn khối BOQ và dự toán dự thầu nhập tay."""
+    b0 = (FRONTEND / "static/js/pages/b0.js").read_text(encoding="utf-8")
+    assert "multiple: true" in b0 and "for (const f of files)" in b0
+    assert "boqPanel" not in b0 and "bidPanel" not in b0 and "profitLine" not in b0
+    assert "setFiles" in (FRONTEND / "static/js/ui/filepicker.js").read_text(encoding="utf-8")

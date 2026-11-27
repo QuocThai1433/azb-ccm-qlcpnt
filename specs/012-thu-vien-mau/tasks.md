@@ -1,4 +1,4 @@
-# 010 – Danh sách việc: Thư viện mẫu
+# 012 – Danh sách việc: Thư viện mẫu
 
 Làm xong 27/11/2026 (kết quả ở `nghiem-thu.md`). Chỗ làm khác tasks ban đầu: T4 không viết test riêng cho hai trường mới của `TrashType`, chúng được phủ bởi TC8 (khôi phục dây chuyền, Thùng rác chỉ hiện thư mục gốc); T26 kiểm bằng trình duyệt trong ứng dụng, ảnh chụp sáng/tối và 375px.
 
@@ -13,7 +13,7 @@ Căn cứ: `spec.md` và `plan.md` (lão đại duyệt 27/11/2026). Chỉ code 
 
 ## B. Dữ liệu
 - [x] T6 `models/library.py` (`LibraryFolder`, `LibraryFile`), đăng ký trong `models/__init__.py`.
-- [x] T7 Migration `0010` tạo hai bảng, chỉ mục duy nhất từng phần, và 8 thư mục gốc B0–B7 (tên theo `docs/nghiep-vu.md`); thử `upgrade` rồi `downgrade` trên CSDL tạm.
+- [x] T7 Migration `0013` tạo hai bảng, chỉ mục duy nhất từng phần, và 8 thư mục gốc B0–B7 (tên theo `docs/nghiep-vu.md`); thử `upgrade` rồi `downgrade` trên CSDL tạm.
 - [x] T8 `services/library.py::ensure_root_folders(db)` idempotent; gọi ở `create_app()` và fixture test.
 
 ## C. Dịch vụ và API
@@ -25,12 +25,12 @@ Căn cứ: `spec.md` và `plan.md` (lão đại duyệt 27/11/2026). Chỉ code 
 - [x] T14 `routes/library.py` đủ 10 đường dẫn ở plan mục 5; đăng ký trong `app.py`; thêm route ghi vào `tests/audited_routes.py`; thông báo lỗi tiếng Việt mới ở `messages.py`.
 - [x] T15 `/api/auth/me` trả `can_view_library`, `can_edit_library`.
 
-## D. Test (`tests/test_010_library.py`, mỗi TC một hàm `test_tcN_...`)
+## D. Test (`tests/test_012_library.py`, mỗi TC một hàm `test_tcN_...`)
 - [x] T16 Dựng dữ liệu nền ở `tests/world.py` nếu thiếu: người DT, người thuộc phòng CCM, người chỉ có vai trò khác, người chưa có vai trò. File giả `%PDF-…`, zip có `xl/`; thư mục tệp tạm; cô lập `.env`.
 - [x] T17 TC1, TC2, TC3, TC10 (khởi tạo, ma trận quyền gồm cờ `/me`, thư mục gốc và tên/độ sâu).
 - [x] T18 TC4, TC5, TC6, TC7 (tải lên gồm `.xlsm`, file sai loại/đổi đuôi/quá 50 MB/tên có ký tự đường dẫn, trùng mã băm, tải về 401/403 và tệp không nằm trong `frontend/`).
 - [x] T19 TC8, TC9, TC12 (xoá và khôi phục dây chuyền, trùng tên khi khôi phục, nhật ký không lộ nội dung, xung đột phiên bản).
-- [x] T20 Chạy `scripts\test.bat tests\test_010_library.py` xanh, rồi toàn bộ xanh.
+- [x] T20 Chạy `scripts\test.bat tests\test_012_library.py` xanh, rồi toàn bộ xanh.
 
 ## E. Giao diện (nạp `ui-controls` trước; theo `thiet-ke-giao-dien.md`)
 - [x] T21 Chữ giao diện ở `texts.js` (`nav.library`, `library.*`), mục menu "Thư viện mẫu" trong nhóm "Chung" của `navLinks()` và đường dẫn `/thu-vien-mau` ở `shell.js`, `state.canViewLibrary`, `state.canEditLibrary` lấy từ `/me`.
@@ -41,8 +41,8 @@ Căn cứ: `spec.md` và `plan.md` (lão đại duyệt 27/11/2026). Chỉ code 
 - [x] T26 Kiểm bằng trình duyệt: máy chủ thử cổng khác 8100, CSDL tạm, đăng nhập QT và một người chỉ xem; chụp sáng/tối và 375px (skill `mobile-check`); không lỗi console, không tràn ngang.
 
 ## F. Tài liệu và đóng việc
-- [x] T27 `docs/huong-dan/12-thu-vien-mau.md` (mới); sửa `01`, `02`, `03` (giới hạn dung lượng nếu có), `04`; `docs/nghiep-vu.md`, `docs/so-do-ky-thuat.md`, `docs/kiem-tra-375px.md`; `README.md`, `CLAUDE.md` (dòng hướng dẫn 12 và trạng thái), `.claude/rules/giao-dien-azb.md` nếu thêm mục menu.
-- [x] T28 `specs/010-thu-vien-mau/nghiem-thu.md` đối chiếu TC1–TC12 với tên test; cập nhật `specs/README.md` (trạng thái, số test).
+- [x] T27 `docs/huong-dan/14-thu-vien-mau.md` (mới); sửa `01`, `02`, `03` (giới hạn dung lượng nếu có), `04`; `docs/nghiep-vu.md`, `docs/so-do-ky-thuat.md`, `docs/kiem-tra-375px.md`; `README.md`, `CLAUDE.md` (dòng hướng dẫn 14 và trạng thái), `.claude/rules/giao-dien-azb.md` nếu thêm mục menu.
+- [x] T28 `specs/012-thu-vien-mau/nghiem-thu.md` đối chiếu TC1–TC12 với tên test; cập nhật `specs/README.md` (trạng thái, số test).
 - [x] T29 Chạy toàn bộ `scripts\test.bat` lần cuối rồi dùng skill `commit-merge` (không `push`).
 
 ## Thứ tự và phụ thuộc

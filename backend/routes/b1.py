@@ -52,7 +52,18 @@ def list_revs(c: PCtx = Depends(project_ctx), db: Session = Depends(get_db)) -> 
     from ..models import Rev
     revs = list(db.scalars(select(Rev).where(Rev.project_id == c.project.id, Rev.deleted_at.is_(None)).order_by(Rev.number)))
     cur = svc.shown_rev(db, c.project.id)
-    return {"items": [{"id": r.id, "number": r.number, "status": r.status, "status_name": svc.STATUS_NAMES[r.status]} for r in revs],
+    # Lý do chưa lập được Rev, để giao diện nói rõ thay vì im lặng.
+    if not c.has("b1.draft"):
+        create_hint = "Tài khoản của bạn chưa có quyền lập Rev ở dự án này (chỉ QS lập)."
+    elif c.project.status == "BAN_GIAO":
+        create_hint = "Dự án đang ở bước Bàn giao. PM/SM cần nhận bàn giao ở B0 thì mới lập và tải ngân sách lên được."
+    elif c.project.status != "LAP_NGAN_SACH":
+        create_hint = "Dự án không còn ở bước Lập ngân sách. Thay đổi ngân sách sau khi duyệt đi qua B5 (đợt sau)."
+    elif svc.open_rev(db, c.project.id) is not None:
+        create_hint = "Dự án đang có một Rev chưa duyệt."
+    else:
+        create_hint = None
+    return {"create_hint": create_hint, "items": [{"id": r.id, "number": r.number, "status": r.status, "status_name": svc.STATUS_NAMES[r.status]} for r in revs],
             "current": svc.view(db, c.project, c.access, cur) if cur else None,
             "can_create": c.has("b1.draft") and c.project.status == "LAP_NGAN_SACH" and svc.open_rev(db, c.project.id) is None}
 

@@ -1,6 +1,6 @@
-"""Thư viện mẫu dùng chung cả hệ thống (spec 010): cây thư mục theo bước B0–B7 và file mẫu.
+"""Thư viện mẫu dùng chung cả hệ thống (spec 012): cây thư mục theo bước B0–B7 và file mẫu.
 
-- 8 thư mục gốc có `step_code`, được tạo trong migration `0010` (và `ensure_root_folders` phòng khi thiếu); không đổi
+- 8 thư mục gốc có `step_code`, được tạo trong migration `0013` (và `ensure_root_folders` phòng khi thiếu); không đổi
   tên, không xoá. Bên trong tạo thêm thư mục con, sâu tối đa 4 cấp kể cả cấp gốc.
 - File theo R10 của spec 000 và thêm `xlsm`; máy chủ chỉ lưu và phát lại byte, không bao giờ mở hay chạy macro.
 - Xoá chỉ là xoá mềm (R7). Xoá thư mục xoá cả cây con trong một giao dịch; các nút con mang `deleted_with_id` để
@@ -24,10 +24,10 @@ from .common import check_version, not_found, rule
 
 MAX_DEPTH = 4                  # kể cả thư mục gốc
 MAX_FILES_PER_UPLOAD = 20
-EXTRA_EXT = ("xlsm",)          # ngoại lệ R10 chỉ dành cho thư viện mẫu (spec 010 mục 3)
+EXTRA_EXT = ("xlsm",)          # ngoại lệ R10 chỉ dành cho thư viện mẫu (spec 012 mục 3)
 _NAME_BAD = re.compile(r"[\\/\x00-\x1f:*?\"<>|]|\.\.")
 
-# Giữ đồng bộ với migrations/versions/0010_thu_vien_mau.py và docs/nghiep-vu.md.
+# Giữ đồng bộ với migrations/versions/0013_thu_vien_mau.py và docs/nghiep-vu.md.
 ROOT_FOLDERS = [
     ("B0", "B0 Hợp đồng & bàn giao"), ("B1", "B1 KH tổng thể"), ("B2", "B2 KH chi tiết"),
     ("B3", "B3 Ghi nhận thực tế"), ("B4", "B4 So sánh, đánh giá"), ("B5", "B5 Kiểm soát thay đổi ngân sách"),

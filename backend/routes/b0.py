@@ -59,6 +59,12 @@ class NoteIn(BaseModel):
     reason: str | None = Field(default=None, max_length=2000)
 
 
+class LinkIn(BaseModel):
+    kinds: list[str] = Field(max_length=10)
+    url: str = Field(max_length=2000)
+    reason: str | None = Field(default=None, max_length=2000)
+
+
 class ReasonIn(BaseModel):
     reason: str | None = Field(default=None, max_length=2000)
 
@@ -108,16 +114,14 @@ def overview(db: Session, c: PCtx) -> dict:
         "bid_total": svc.bid_total(db, p.id),
         "notes": [{"id": n.id, "content": n.content, "level": n.level, "level_name": svc.NOTE_LEVELS.get(n.level), "created_by": n.created_by,
                    "created_at": n.created_at.isoformat()} for n in svc.notes_of(db, p.id)],
-        "attachments": [{"id": a.id, "kind": a.kind, "kind_name": svc.ATTACH_KINDS.get(a.kind), "name": a.original_name, "size": a.size,
-                         "sha256": a.sha256, "note": a.note, "created_at": a.created_at.isoformat()} for a in svc.attachments_of(db, p.id)],
+        "attachments": [{"id": a.id, "kind": a.kind, "kind_name": ", ".join(svc.ATTACH_KINDS[k] for k in svc.kinds_of(a)), "name": a.original_name, "size": a.size,
+                         "sha256": a.sha256, "url": a.url, "note": a.note, "created_at": a.created_at.isoformat()} for a in svc.attachments_of(db, p.id)],
         "handover": ({"id": h.id, "status": h.status, "no_notes": h.no_notes, "return_reason": h.return_reason,
                       "sent_at": h.sent_at.isoformat() if h.sent_at else None,
                       "decided_at": h.decided_at.isoformat() if h.decided_at else None} if h else
                      {"id": None, "status": "NHAP", "no_notes": False, "return_reason": None, "sent_at": None, "decided_at": None}),
         "checklist": svc.checklist(db, p), "warnings": svc.warnings(db, p),
     }
-    if c.has("profit.view"):
-        out["profit"] = svc.profit_of(db, p)       # người không có quyền xem lãi không nhận trường này (TC5, TC-G3)
     try:
         mode = svc.edit_mode(db, p, c.access)
     except AppError:
@@ -211,6 +215,13 @@ def add_attachment(kind: str = Form(...), note: str | None = Form(None), reason:
     data = _read_upload(file)
     a = svc.add_attachment(db, c.user, c.access, c.project, kind, file.filename, data, note, settings.files_dir, c.ip, reason)
     return {"id": a.id, "sha256": a.sha256}
+
+
+@router.post("/projects/{project_id}/attachments/link")
+def add_link(body: LinkIn, c: PCtx = Depends(project_ctx), db: Session = Depends(get_db)) -> dict:
+    _view(c)
+    a = svc.add_link(db, c.user, c.access, c.project, body.kinds, body.url, c.ip, body.reason)
+    return {"id": a.id}
 
 
 @router.get("/projects/{project_id}/attachments/{attachment_id}/download")

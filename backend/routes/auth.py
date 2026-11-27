@@ -67,7 +67,7 @@ def me(db: Session = Depends(get_db), ctx: AuthContext = Depends(require_user_al
         "is_admin": access.is_admin,
         "can_view_audit": access.is_admin or any(can(access, "audit.view", pid) for pid in access.project_roles),
         "can_edit_catalog": can(access, "catalog.edit"),   # menu "Danh mục mã chuẩn" (spec 002 A3)
-        "can_view_library": can(access, "library.view"),   # menu "Thư viện mẫu" (spec 010)
+        "can_view_library": can(access, "library.view"),   # menu "Thư viện mẫu" (spec 012)
         "can_edit_library": can(access, "library.edit"),   # nút tạo, tải lên, xoá trong thư viện mẫu
     }
 

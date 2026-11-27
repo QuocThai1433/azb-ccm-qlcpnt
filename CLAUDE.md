@@ -1,7 +1,9 @@
 # CCM – Quản lý chi phí nhà thầu
 Phần mềm quản lý chi phí của nhà thầu xây dựng theo vòng lặp B0 → B7 (hợp đồng → kế hoạch tổng thể → kế hoạch chi tiết → ghi nhận thực tế → so sánh → điều chỉnh → quyết toán). Hướng dẫn người dùng: `README.md`.
 
-**Trạng thái (26/11/2026):** `spec.md` đợt 1 (000–008) **đã được lão đại duyệt** (câu hỏi Q1–Q16 chưa trả lời dùng giá trị mặc định). **Spec 001 (nền tảng) và spec 009 (tự đăng ký, chờ QT duyệt) đã gộp vào `main`**. **Spec 002 đã gộp vào `main`.** **Spec 003–008 (B0, B1, B2, B3, B4, B6 tối giản) đã code xong trên nhánh `claude/003-008-b0-den-b6`, chờ lão đại xem lại rồi gộp** (cột Excel còn tạm, chưa đo hiệu năng, chưa thử PostgreSQL). **Spec 010 (Thư viện mẫu dùng chung, thư mục B0–B7 và file mẫu, QT/DT/phòng CCM được ghi) đã code xong trên nhánh `claude/du-an-hien-co-0b8d10` (27/11/2026), chờ gộp.** Làm theo `specs/README.md`: spec → plan → tasks → code. Câu hỏi còn mở (Q1–Q18) ở `specs/000-tong-quan/spec.md` mục 14.
+**Trạng thái (26/11/2026):** `spec.md` đợt 1 (000–008) **đã được lão đại duyệt** (câu hỏi Q1–Q16 chưa trả lời dùng giá trị mặc định). **Spec 001 (nền tảng) và spec 009 (tự đăng ký, chờ QT duyệt) đã gộp vào `main`**. **Spec 002 đã gộp vào `main`.** **Spec 003–008 (B0, B1, B2, B3, B4, B6 tối giản) đã code xong trên nhánh `claude/003-008-b0-den-b6`, chờ lão đại xem lại rồi gộp** (cột Excel còn tạm, chưa đo hiệu năng, chưa thử PostgreSQL). **Spec 012 (Thư viện mẫu dùng chung, thư mục B0–B7 và file mẫu, QT/DT/phòng CCM được ghi) đã code xong trên nhánh `claude/du-an-hien-co-0b8d10` (27/11/2026), chờ gộp.** Làm theo `specs/README.md`: spec → plan → tasks → code. Câu hỏi còn mở (Q1–Q18) ở `specs/000-tong-quan/spec.md` mục 14.
+
+**Bổ sung 27/11/2026:** B5 (spec 010, phiếu đổi ngân sách → Rev02+) và B7 (spec 011, quyết toán, đóng dự án `DONG`) đã code xong trên nhánh `claude/buoc-5-6-7-thieu-80b064`; hướng dẫn `docs/huong-dan/12` và `13`; chưa xem bằng trình duyệt thật.
 
 ## Lệnh thường dùng
 - Cài: `python -X utf8 -m venv .venv` rồi `.\.venv\Scripts\python -X utf8 -m pip install -r requirements-dev.txt`
@@ -14,7 +16,7 @@ Phần mềm quản lý chi phí của nhà thầu xây dựng theo vòng lặp 
 
 ## Cấu trúc
 - `specs/` – đặc tả theo tính năng `NNN-ten/` (spec.md → plan.md → tasks.md); `specs/README.md` là chỉ mục, `specs/000-tong-quan/spec.md` là gốc.
-- `docs/quyet-dinh.md` – quyết định có ngày; `docs/mau/` – file Excel mẫu đã ẩn số liệu thật; `docs/huong-dan/` – bộ hướng dẫn (01 người dùng, 02 quản trị, 03 máy chủ, 04 lập trình viên, 05 dự án và mã chi phí, 06 nhập Excel, 07 B0, 08 B1, 09 B2/B6, 10 B3, 11 B4/NCR, 12 thư viện mẫu; mỗi tính năng xong thì cập nhật); `docs/ra-soat-001.md`, `docs/ra-soat-002.md`, `docs/kiem-tra-375px.md` – kết quả rà soát và kiểm khổ điện thoại (kiểm lại mỗi khi sửa giao diện).
+- `docs/quyet-dinh.md` – quyết định có ngày; `docs/mau/` – file Excel mẫu đã ẩn số liệu thật; `docs/huong-dan/` – bộ hướng dẫn (01 người dùng, 02 quản trị, 03 máy chủ, 04 lập trình viên, 05 dự án và mã chi phí, 06 nhập Excel, 07 B0, 08 B1, 09 B2/B6, 10 B3, 11 B4/NCR, 12 B5, 13 B7, 14 thư viện mẫu; mỗi tính năng xong thì cập nhật); `docs/ra-soat-001.md`, `docs/ra-soat-002.md`, `docs/kiem-tra-375px.md` – kết quả rà soát và kiểm khổ điện thoại (kiểm lại mỗi khi sửa giao diện).
 - `docs/nghiep-vu.md` – diễn giải từng bước B0–B7, vai trò, dữ liệu.
 - `docs/so-do-ky-thuat.md` – kiến trúc, mô hình dữ liệu, máy trạng thái (Mermaid) cho dev.
 - `docs/so-do-nguoi-dung.md` – sơ đồ tính năng cho người dùng không biết tech. Bản team cùng sửa nằm trên Claude Docs (link trong file); câu trả lời của team ở đó là nguồn chốt nghiệp vụ.
@@ -28,5 +30,6 @@ Phần mềm quản lý chi phí của nhà thầu xây dựng theo vòng lặp 
 - Phân quyền: vai trò QT (quản trị) làm được **mọi hành động ở mọi dự án** (`can()` trong `backend/permissions.py`, lão đại quyết 26/11/2026); các vai trò khác theo bảng ở spec 000 mục 7. Thêm quyền mới thì kiểm tra cả hai.
 - Quy trình (lão đại dặn 26/11/2026): làm xong một việc thì dùng skill `commit-merge` **ngay**, không chờ hỏi lại; test lỗi hoặc xung đột thật thì dừng và báo.
 - Thêm biến môi trường mới thì ghi vào `.env.example`.
+- **Trước khi code giao diện phải qua cổng `.claude/rules/truoc-khi-code-giao-dien.md`** (tra skill dùng được, đọc mẫu có sẵn, chốt kế hoạch, tự soi sáng/tối/375px rồi mới báo xong; lão đại dặn 27/11/2026).
 - Giao diện theo azb.vn: `.claude/rules/giao-dien-azb.md`; **quy trình thiết kế (dùng skill `frontend-design`, `ui-ux-pro-max`, `ui-design-system`, `3d-web-experience` trong `.claude/skills/`) và diện mạo "Bản vẽ thi công": `.claude/rules/thiet-ke-giao-dien.md`**. Hành vi đổi thì sửa spec trước rồi ghi `docs/quyet-dinh.md`.
 - Logo: sao chép cục bộ từ `azb-brain/frontend` (lão đại đồng ý 26/11/2026). Font Roboto: chỉ tải sau khi hỏi lại lão đại (tên tệp, nguồn, dung lượng). Cài thư viện bằng `pip` cũng là tải tệp, xin phép trước và nêu danh sách gói.

@@ -1,4 +1,4 @@
-# 010 – Thư viện mẫu: thư mục và file mẫu theo từng bước
+# 012 – Thư viện mẫu: thư mục và file mẫu theo từng bước
 
 - Ngày lập: 27/11/2026 · Trạng thái: **đã duyệt (spec, plan, tasks) và làm xong 27/11/2026, chờ gộp `main`**; đối chiếu ở `nghiem-thu.md` · Phụ thuộc: 001 (đăng nhập, quyền, nhật ký, thùng rác), 000 R10 (tệp)
 - Lý do: chị ở Phòng dự thầu nhắn (Zalo, 27/11/2026) nhờ tạo thư mục theo từng bước để chị bỏ file mẫu vào (bước HĐ CĐT bàn giao: BOQ chủ đầu tư, điều kiện thanh toán, hợp đồng + BOQ). Lão đại chốt: làm **ngay trên giao diện phần mềm**, người dùng tự dùng, không qua ổ chung.
@@ -57,7 +57,7 @@
 - **TC12** Hai người cùng đổi tên một thư mục: người lưu sau bị báo xung đột, không mất dữ liệu.
 
 ## 8. Hướng dẫn cần viết
-`docs/huong-dan/12-thu-vien-mau.md` (cách tạo thư mục, tải file, khôi phục từ thùng rác; vì sao chỉ tải mẫu đã ẩn số liệu). Cập nhật `01-nguoi-dung` (mục menu mới), `02-quan-tri` (quyền DT/QT), `04-lap-trinh-vien` (bảng và API mới), `docs/nghiep-vu.md` (một dòng về thư viện mẫu), `README.md`, `specs/000` mục 9 R10 (ghi ngoại lệ `.xlsm`).
+`docs/huong-dan/14-thu-vien-mau.md` (cách tạo thư mục, tải file, khôi phục từ thùng rác; vì sao chỉ tải mẫu đã ẩn số liệu). Cập nhật `01-nguoi-dung` (mục menu mới), `02-quan-tri` (quyền DT/QT), `04-lap-trinh-vien` (bảng và API mới), `docs/nghiep-vu.md` (một dòng về thư viện mẫu), `README.md`, `specs/000` mục 9 R10 (ghi ngoại lệ `.xlsm`).
 
 ## 9. Câu hỏi còn mở (đang dùng mặc định)
 - Q-A: thêm `.xlsm` có chấp nhận được về bảo mật không (file chứa macro, chỉ lưu và tải về, không chạy)? Mặc định **có**, và dung lượng 50 MB là đủ cho file 214 KB của chị.

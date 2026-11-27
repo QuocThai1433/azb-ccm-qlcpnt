@@ -1,11 +1,11 @@
-# 010 – Nghiệm thu: Thư viện mẫu
+# 012 – Nghiệm thu: Thư viện mẫu
 
-Ngày: 27/11/2026 · Nhánh `claude/du-an-hien-co-0b8d10` · Test: `tests/test_010_library.py` (13 test) · Toàn bộ: **404 xanh, 1 đỏ có sẵn không liên quan** (`test_008_b6.py::test_tc3_closed_period_weeks_are_locked`; đỏ cả trên bản gốc của nhánh trước khi sửa, xanh trên `main`, nên sẽ hết khi nhánh được cập nhật theo `main`).
+Ngày: 27/11/2026 · Nhánh `claude/du-an-hien-co-0b8d10` · Test: `tests/test_012_library.py` (13 test) · Toàn bộ: **404 xanh, 1 đỏ có sẵn không liên quan** (`test_008_b6.py::test_tc3_closed_period_weeks_are_locked`; đỏ cả trên bản gốc của nhánh trước khi sửa, xanh trên `main`, nên sẽ hết khi nhánh được cập nhật theo `main`).
 
 ## Đối chiếu tiêu chí
 | TC | Nội dung | Test | Kết quả |
 |---|---|---|---|
-| TC1 | Có đủ 8 thư mục gốc B0–B7; chạy lại không trùng | `test_tc1_eight_root_folders_exist_and_ensure_is_idempotent` (CSDL dựng bằng migration `0010`) | Đạt |
+| TC1 | Có đủ 8 thư mục gốc B0–B7; chạy lại không trùng | `test_tc1_eight_root_folders_exist_and_ensure_is_idempotent` (CSDL dựng bằng migration `0013`) | Đạt |
 | TC2 | QT, DT, phòng CCM tạo được; vai trò khác 403 khi ghi nhưng đọc được; không vai trò và không CCM không đọc, không ghi; chưa đăng nhập 401 | `test_tc2_who_can_write_and_who_can_read` | Đạt |
 | TC3 | Thư mục gốc khoá; tên trùng, ký tự cấm, sâu quá 4 cấp bị từ chối | `test_tc3_root_locked_names_and_depth` | Đạt |
 | TC4 | Tải lên pdf, xlsx, xlsm; ghi người tải, giờ tải, ghi chú | `test_tc4_upload_valid_files_records_uploader` | Đạt |

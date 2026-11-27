@@ -1,4 +1,4 @@
-"""Thư viện mẫu dùng chung (spec 010). Xem: `library.view`; tạo, sửa, xoá, tải lên: `library.edit`."""
+"""Thư viện mẫu dùng chung (spec 012). Xem: `library.view`; tạo, sửa, xoá, tải lên: `library.edit`."""
 from fastapi import APIRouter, Depends, File, Form, Query, Request, UploadFile
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field

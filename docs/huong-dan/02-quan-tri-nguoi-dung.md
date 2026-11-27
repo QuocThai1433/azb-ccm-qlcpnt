@@ -68,7 +68,7 @@ Cách gán: chọn **vai trò** (ô bắt đầu trống để tránh bấm nh�
 - **Gỡ** một vai trò: bấm **Gỡ** rồi xác nhận. Người đó mất quyền **ngay ở thao tác kế tiếp**, kể cả đang đăng nhập; bạn có thể gán lại sau.
 - Một người có thể có nhiều vai trò, ở nhiều dự án. Gán trùng cùng vai trò cùng dự án bị từ chối.
 - **PM/SM của dự án** gán được ở **hai nơi**: ở trang này (gán vai trò PM/SM cho một dự án), hoặc khi **tạo dự án / sửa thông tin dự án** (chọn "PM/SM phụ trách"; hệ thống tự gán luôn vai trò PM/SM ở dự án đó). Đổi "PM/SM phụ trách" sang người khác **không tự gỡ** vai trò của PM/SM cũ (có thể người đó vẫn cần quyền duyệt). Muốn gỡ, vào trang này bấm **Gỡ**.
-- **Thư viện mẫu** (hướng dẫn 12): ai có ít nhất một vai trò, hoặc thuộc phòng CCM, đều xem và tải file về được. Quyền **ghi** (tạo thư mục, tải file lên, xoá) chỉ có **QT**, người có vai trò **DT ở ít nhất một dự án**, và **mọi người thuộc phòng CCM** (phòng ban, không cần vai trò). Muốn cho ai đó tải mẫu lên: đưa vào phòng CCM hoặc gán vai trò DT.
+- **Thư viện mẫu** (hướng dẫn 14): ai có ít nhất một vai trò, hoặc thuộc phòng CCM, đều xem và tải file về được. Quyền **ghi** (tạo thư mục, tải file lên, xoá) chỉ có **QT**, người có vai trò **DT ở ít nhất một dự án**, và **mọi người thuộc phòng CCM** (phòng ban, không cần vai trò). Muốn cho ai đó tải mẫu lên: đưa vào phòng CCM hoặc gán vai trò DT.
 - Vai trò DT (dự thầu), KT (kế toán), MH (mua hàng) thấy **toàn bộ cây mã chi phí** của dự án (chỉ tên mã). CT, trưởng phòng và nhân viên phòng ban chỉ thấy code của **phòng mình**; người thuộc phòng CCM thấy tất cả.
 
 > Danh sách dự án để gán sẽ có khi spec 002 (tạo dự án) hoàn thành. Hiện dự án chỉ được tạo trực tiếp trong cơ sở dữ liệu khi thử nghiệm.

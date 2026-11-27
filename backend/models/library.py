@@ -1,4 +1,4 @@
-"""Thư viện mẫu dùng chung cả hệ thống: cây thư mục theo bước B0–B7 và file mẫu (spec 010)."""
+"""Thư viện mẫu dùng chung cả hệ thống: cây thư mục theo bước B0–B7 và file mẫu (spec 012)."""
 from sqlalchemy import BigInteger, ForeignKey, Index, Integer, String, text
 from sqlalchemy.orm import Mapped, mapped_column
 

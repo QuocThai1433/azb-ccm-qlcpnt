@@ -53,7 +53,8 @@ Kiểm bằng trình duyệt trong ứng dụng, giả lập 375×812, CSDL tạ
 | Trang "Yêu cầu đăng ký" (QT), tab Đã duyệt | Đạt | Đạt | Bảng cuộn trong khung riêng |
 | `login.html`, dòng "Chưa có tài khoản? Đăng ký" | Đạt | Liên kết nằm trong dòng chữ phụ như dòng "Quên mật khẩu" cũ | Giống bố cục sẵn có |
 
-Trên khổ máy tính đã thử trọn luồng: gửi tên miền sai (lỗi ở ô email) → gửi đúng → đăng nhập báo "đang chờ duyệt" → QT thấy ở trang duyệt và ở Việc chờ tôi → bấm Duyệt, hộp xác nhận hiện → thông báo nhắc gán vai trò. **Chưa kiểm:** điện thoại thật, trình đọc màn hình, hộp từ chối ở khổ 375px (hộp `ask` dùng chung đã đạt ở 001).
+Trên khổ máy tính đã thử trọn luồng: gửi tên miền sai (lỗi ở ô email) → gửi đúng → đăng nhập báo "đang chờ duyệt" → QT thấy ở trang duyệt và ở Việc chờ tôi → bấm Duyệt, hộp xác nhận hiện → thông báo nhắc gán vai trò. Đường ray B0–B7 theo vai trò (27/11/2026, tài khoản DT): thanh bên mở ra 300 px, ghi chú "Chỉ xem" không làm cắt tên bước, không tràn ngang, tương phản chữ mờ 7,2:1.
+**Chưa kiểm:** điện thoại thật, trình đọc màn hình, hộp từ chối ở khổ 375px (hộp `ask` dùng chung đã đạt ở 001).
 
 ## Bổ sung 26/11/2026: spec 002 (dự án, mã chi phí, ánh xạ, nhập Excel)
 Kiểm bằng script chạy trong trình duyệt của ứng dụng ở khổ 375x812 (dữ liệu thử), đo: cuộn ngang của trang, mọi nút, ô nhập và ô chọn thấp hơn 44 px, bề rộng hộp thoại.
@@ -71,7 +72,7 @@ Kiểm bằng script chạy trong trình duyệt của ứng dụng ở khổ 37
 Kiểm bàn phím cây mã bằng sự kiện phím trong trình duyệt: ↑ ↓ → ← Home End Enter chạy đúng, chỉ một hàng có `tabindex=0` (roving tabindex).
 **Chưa kiểm:** điện thoại thật, trình đọc màn hình, màn hình ngang.
 
-## 27/11/2026: Thư viện mẫu (spec 010)
+## 27/11/2026: Thư viện mẫu (spec 012)
 Kiểm bằng trình duyệt trong ứng dụng, giả lập 375×812, CSDL thử giả, tài khoản QT.
 
 | Trang | Cuộn ngang | Điều khiển < 44 px | Ghi chú |

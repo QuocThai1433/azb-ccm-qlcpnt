@@ -39,9 +39,17 @@ export async function render() {
   }
 
   async function createRev() {
-    const source = await askChoice({ title: t("b1.createTitle"), okText: t("b1.createOk"), value: "bid",
-      options: [{ value: "bid", label: t("b1.srcBid") }, { value: "blank", label: t("b1.srcBlank") }, { value: "excel", label: t("b1.srcExcel") }] });
-    if (source) await run(() => api.post(`${base}/revs`, { source }), t("b1.created"));
+    const source = await askChoice({ title: t("b1.createTitle"), okText: t("b1.createOk"), value: "blank",
+      options: [{ value: "blank", label: t("b1.srcBlank") }, { value: "excel", label: t("b1.srcExcel") }] });
+    if (!source) return;
+    const r = await run(() => api.post(`${base}/revs`, { source }), t("b1.created"));
+    if (r && source === "excel") await importExcel({ id: r.id });   // chọn Excel thì mở luôn hộp tải file
+  }
+
+  // Nút tắt ở trạng thái rỗng: lập Rev trống rồi tải Excel lên ngay.
+  async function createFromExcel() {
+    const r = await run(() => api.post(`${base}/revs`, { source: "excel" }), t("b1.created"));
+    if (r) await importExcel({ id: r.id });
   }
 
   async function editLine(rev, n) {
@@ -85,17 +93,15 @@ export async function render() {
   function view() {
     const rev = list.current;
     if (!rev) {
-      return h("div", { class: "stack" }, emptyState({ title: t("b1.noRev"), hint: t("b1.noRevHint"), iconName: "inbox",
-        actionLabel: list.can_create ? t("b1.create") : "", onAction: createRev }));
+      return h("div", { class: "stack" }, emptyState({ title: t("b1.noRev"), hint: list.create_hint || t("b1.noRevHint"), iconName: "inbox",
+        actionLabel: list.can_create ? t("b1.create") : "", onAction: createRev }),
+      list.can_create ? h("div", { class: "row center" }, h("button", { type: "button", class: "cb-btn", onclick: createFromExcel }, t("b1.uploadExcel"))) : null);
     }
     const p = rev.permissions;
-    const showBid = rev.nodes.some((n) => "bid" in n);
     const columns = [
       { key: "code", label: t("b1.colCode"), render: (n) => h("span", { class: n.level === 1 ? "cell-title" : "" }, `${"· ".repeat(n.level - 1)}${n.code}`) },
       { key: "name", label: t("b1.colName") },
-      showBid ? { key: "bid", label: t("b1.colBid"), align: "right", render: (n) => money(n.bid) } : null,
       { key: "amount", label: t("b1.colAmount"), align: "right", render: (n) => money(n.amount) },
-      showBid ? { key: "diff", label: t("b1.colDiff"), align: "right", render: (n) => money(n.diff) } : null,
       p.edit ? { key: "x", label: "", render: (n) => (n.is_leaf ? h("button", { type: "button", class: "cb-btn sm", onclick: () => editLine(rev, n) }, t("b1.edit")) : "") } : null,
     ].filter(Boolean);
     const head = h("div", { class: "row between" },

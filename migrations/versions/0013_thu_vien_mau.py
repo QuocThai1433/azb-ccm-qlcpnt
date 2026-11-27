@@ -1,15 +1,15 @@
-"""thu vien mau: thu muc va file mau dung chung (spec 010)
+"""thu vien mau: thu muc va file mau dung chung (spec 012)
 
-Revision ID: 0010
-Revises: 0009
+Revision ID: 0013
+Revises: 0012
 Create Date: 2026-11-27 10:00:00.000000
 """
 from alembic import op
 import sqlalchemy as sa
 from datetime import datetime, timezone
 
-revision = '0010'
-down_revision = '0009'
+revision = '0013'
+down_revision = '0012'
 branch_labels = None
 depends_on = None
 

@@ -2,6 +2,7 @@
 import { api } from "../api.js";
 import { h, icon, mount } from "../dom.js";
 import { date, datetime, money } from "../fmt.js";
+import { link } from "../router.js";
 import { state } from "../state.js";
 import { t } from "../texts.js";
 import { badge } from "../ui/badge.js";
@@ -73,7 +74,7 @@ export async function render() {
       { key: "ov", label: t("b4.ov"), align: "right", render: (r) => (r.ov_pct != null ? `${r.ov_pct}%` : "") },
       { key: "level", label: t("b4.level"), render: (r) => h("span", {}, badge(KIND[r.level_name], r.level_text), r.over_plan ? h("div", { class: "small" }, t("b4.overPlan")) : null,
         r.vo_flag ? h("div", { class: "small" }, t("b4.voFlagged")) : null,
-        r.proposal === "5" ? h("div", { class: "small" }, t("b4.propose5")) : r.proposal === "6" ? h("div", { class: "small" }, t("b4.propose6")) : null) },
+        r.proposal === "5" ? h("div", { class: "small" }, h("a", { href: link("/du-an/b5") }, t("b4.propose5"))) : r.proposal === "6" ? h("div", { class: "small" }, t("b4.propose6")) : null) },
       { key: "vo", label: "", render: (r) => (r.level === 1 ? h("button", { type: "button", class: "cb-btn sm", onclick: () => voFlag(r) }, t("b4.vo")) : "") },
     ];
     return h("div", { class: "stack" },

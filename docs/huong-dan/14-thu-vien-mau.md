@@ -1,6 +1,6 @@
 # Hướng dẫn 12: Thư viện mẫu
 
-Ngày lập: 27/11/2026 · Spec 010 · Dành cho: mọi người dùng (xem, tải về); quản trị viên, Phòng dự thầu và phòng CCM (thêm, sửa, xoá).
+Ngày lập: 27/11/2026 · Spec 012 · Dành cho: mọi người dùng (xem, tải về); quản trị viên, Phòng dự thầu và phòng CCM (thêm, sửa, xoá).
 
 **Thư viện mẫu** là nơi để file mẫu **dùng chung cho cả công ty**, xếp theo từng bước quản lý chi phí. Ví dụ: BOQ mẫu của chủ đầu tư, điều kiện thanh toán mẫu, hợp đồng và BOQ mẫu ở bước **B0 Hợp đồng & bàn giao**. Người dựng phần mềm nhìn thư viện để biết mẫu nào dùng cho phần nào của bước nào.
 
@@ -72,7 +72,7 @@ Hai người cùng đổi tên một thư mục: người lưu sau nhận thông
 
 ## 9. Dành cho quản trị và lập trình viên
 - Quyền: `library.view`, `library.edit` trong `backend/permissions.py` (cờ `anywhere_roles`, `ccm_members`, `any_role` của `Permission`).
-- Bảng `library_folders`, `library_files` (migration `0010`; 8 thư mục gốc tạo trong migration). File lưu trong thư mục `CCM_FILES_DIR` (mặc định `data\files`) với tên ngẫu nhiên; **sao lưu thư mục này cùng cơ sở dữ liệu** (xem hướng dẫn 3).
+- Bảng `library_folders`, `library_files` (migration `0013`; 8 thư mục gốc tạo trong migration). File lưu trong thư mục `CCM_FILES_DIR` (mặc định `data\files`) với tên ngẫu nhiên; **sao lưu thư mục này cùng cơ sở dữ liệu** (xem hướng dẫn 3).
 - Dịch vụ `backend/services/library.py`, đường dẫn `backend/routes/library.py`, trang `frontend/static/js/pages/library.js`.
 - Thêm loại file nhận riêng cho thư viện: sửa `EXTRA_EXT` ở `library.py` và `CONTENT_TYPES`/`detect_type` ở `services/files.py`; R10 chung không đổi.
-- Test: `tests/test_010_library.py` (TC1–TC12).
+- Test: `tests/test_012_library.py` (TC1–TC12).

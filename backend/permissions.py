@@ -23,7 +23,7 @@ class Permission:
     scope: str                                  # "system" hoặc "project"
     code_scoped: bool = False                   # dấu * ở spec: TP/NV/CT chỉ trên code của phòng mình
     ccm_only_roles: frozenset[str] = frozenset()  # vai trò chỉ được nếu thuộc phòng CCM
-    # Ba cờ dành cho quyền phạm vi "system" nhưng không gắn dự án (spec 010 thư viện mẫu):
+    # Ba cờ dành cho quyền phạm vi "system" nhưng không gắn dự án (spec 012 thư viện mẫu):
     anywhere_roles: frozenset[str] = frozenset()  # vai trò theo dự án, chỉ cần có ở BẤT KỲ dự án nào
     ccm_members: bool = False                     # mọi người thuộc phòng CCM đều được (không cần vai trò)
     any_role: bool = False                        # mọi người có ít nhất một vai trò (hệ thống hoặc dự án)
@@ -48,6 +48,12 @@ PERMISSIONS: dict[str, Permission] = {
     "b1.confirm": _p(R.TP, code_scoped=True),            # trưởng phòng xác nhận phần code của phòng
     "b1.approve_pm": _p(R.PM),
     "b1.approve_final": _p(R.TGD),
+    "b5.draft": _p(R.QS),                                # lập, sửa, gửi phiếu đổi ngân sách (spec 010)
+    "b5.approve_pm": _p(R.PM),
+    "b5.approve_final": _p(R.TGD),
+    "b7.draft": _p(R.QS, R.KT),                          # hồ sơ quyết toán và đóng dự án (spec 011)
+    "b7.approve_pm": _p(R.PM),
+    "b7.approve_final": _p(R.TGD),
     "b2.edit": _p(R.QS, R.CHT, R.PM),                    # lập, sửa, gửi duyệt B2 và B6
     "b2.approve": _p(R.PM, R.TGD),                       # PM/SM duyệt; TGĐ thay khi PM/SM là người lập
     "b3.enter": _p(R.CT, R.KT, R.MH, R.CHT, R.QS, code_scoped=True),
@@ -60,7 +66,7 @@ PERMISSIONS: dict[str, Permission] = {
     "contract_value.view": _p(R.DT, R.QS, R.PM, R.TGD, ccm_only=(R.TP, R.NV)),   # giá trị hợp đồng
     "profit.view": _p(R.QS, R.PM, R.TGD, ccm_only=(R.TP, R.NV)),                  # lãi dự kiến
     "audit.view": _p(R.QT, R.PM),                        # QT thấy toàn hệ thống, PM/SM trong dự án mình
-    # Thư viện mẫu dùng chung cả hệ thống (spec 010, lão đại chốt 27/11/2026)
+    # Thư viện mẫu dùng chung cả hệ thống (spec 012, lão đại chốt 27/11/2026)
     "library.view": _p(R.QT, scope="system", ccm_members=True, any_role=True),
     "library.edit": _p(R.QT, scope="system", ccm_members=True, anywhere=(R.DT,)),
 }

@@ -3,6 +3,8 @@
 - Ngày lập: 26/11/2026 · Trạng thái: **đã duyệt 26/11/2026** · Phụ thuộc: 003
 - Mục tiêu: có **Rev01**, ngân sách mục tiêu theo code, được các phòng xác nhận phần của mình, PM/SM và Tổng GĐ duyệt, rồi khoá làm baseline cho mọi so sánh sau này.
 
+> **Đổi 27/11/2026:** B0 không còn nhập dự toán dự thầu (spec 003), nên giao diện Rev **bỏ lựa chọn "Lấy từ dự toán dự thầu"** (mặc định tạo trống) và bỏ cột Dự toán dự thầu / Chênh lệch. API và TC1 cũ vẫn còn nhưng giao diện không dùng.
+
 ## 1. Phạm vi
 **Trong:** lập Rev01, lấy ý kiến các phòng, duyệt PM/SM, duyệt Tổng GĐ, khoá, lịch sử duyệt, so với dự toán dự thầu, xuất Excel.
 

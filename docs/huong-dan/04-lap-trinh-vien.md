@@ -25,7 +25,7 @@ backend/
   clock.py        "bây giờ" (luôn gọi clock.now(), không gọi datetime.now() rải rác)
   db.py           kết nối cơ sở dữ liệu
   errors.py       lỗi tiếng Việt; messages.py chứa mọi câu lỗi
-  permissions.py  ma trận quyền (bảng ở spec 000 mục 7); quyền hệ thống không gắn dự án dùng cờ anywhere_roles, ccm_members, any_role (spec 010)
+  permissions.py  ma trận quyền (bảng ở spec 000 mục 7); quyền hệ thống không gắn dự án dùng cờ anywhere_roles, ccm_members, any_role (spec 012)
   models/         các bảng dữ liệu (SQLAlchemy)
   services/       nghiệp vụ, KHÔNG biết gì về HTTP
   routes/         lớp HTTP mỏng: kiểm quyền, gọi service, trả JSON
@@ -143,4 +143,4 @@ Hai điều dễ quên: mã so khớp **không phân biệt hoa thường** (dù
 - 26/11/2026: viết lần đầu cho spec 001.
 - 26/11/2026: thêm mục 12 (cây mã chi phí) khi làm spec 002.
 - 26/11/2026: mục 12 thêm cách đổi cột Excel khi có file mẫu và cây mã ở giao diện (spec 002 giai đoạn F).
-- 27/11/2026: spec 010 (Thư viện mẫu): quyền `library.view`/`library.edit` với ba cờ mới của `Permission`; `TrashType` có thêm `after_restore` (khôi phục dây chuyền) và `hide_cascaded`; `files.validate_upload` nhận `extra_ext`; `files.read_upload` dùng chung; `/trash` nhận `type_prefix`. Xem hướng dẫn 12 mục 9.
+- 27/11/2026: spec 012 (Thư viện mẫu): quyền `library.view`/`library.edit` với ba cờ mới của `Permission`; `TrashType` có thêm `after_restore` (khôi phục dây chuyền) và `hide_cascaded`; `files.validate_upload` nhận `extra_ext`; `files.read_upload` dùng chung; `/trash` nhận `type_prefix`. Xem hướng dẫn 14 mục 9.
