@@ -1,7 +1,7 @@
 // Kiểm định dạng số, tiền, ngày giờ (spec 000 TC-G7). Chạy: node --test tests/js
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { date, datetime, endOfDayIso, money, number, parseDate, percent, startOfDayIso, waited } from "../../frontend/static/js/fmt.js";
+import { date, datetime, endOfDayIso, money, moneyWords, number, parseDate, percent, startOfDayIso, waited } from "../../frontend/static/js/fmt.js";
 
 test("tiền có dấu chấm ngăn nghìn, làm tròn đồng", () => {
   assert.equal(money(1234567), "1.234.567");
@@ -54,4 +54,15 @@ test("thời gian đã chờ", () => {
   assert.equal(waited("2026-12-10T01:00:00Z", now), "hôm nay");
   assert.equal(waited("2026-12-09T07:00:00Z", now), "1 ngày");
   assert.equal(waited("2026-12-05T08:00:00Z", now), "5 ngày");
+});
+
+test("tiền đọc gọn: tỷ, triệu, dưới triệu giữ nguyên", () => {
+  assert.equal(moneyWords(14000000000), "14 tỷ");
+  assert.equal(moneyWords(3437500000), "3,4375 tỷ");
+  assert.equal(moneyWords(875000000), "875 triệu");
+  assert.equal(moneyWords(1125000000), "1,125 tỷ");
+  assert.equal(moneyWords(-300000000), "-300 triệu");
+  assert.equal(moneyWords(950000), "950.000");
+  assert.equal(moneyWords(0), "0");
+  assert.equal(moneyWords(null), "");
 });

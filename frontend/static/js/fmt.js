@@ -15,6 +15,18 @@ export function money(value) {
   return moneyFmt.format(Math.round(Number(value)));
 }
 
+/** Tiền đọc cho gọn khi chỉ xem: 14.000.000.000 -> "14 tỷ", 875.000.000 -> "875 triệu", 3.437.500.000 -> "3,4375 tỷ".
+ *  Dưới 1 triệu giữ nguyên số đầy đủ. Khi nhập/sửa số thì dùng money() để thấy đủ chữ số. */
+export function moneyWords(value) {
+  if (value == null || value === "") return "";
+  const v = Math.round(Number(value));
+  const a = Math.abs(v);
+  const f = (x) => new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 4 }).format(x);
+  if (a >= 1e9) return `${f(v / 1e9)} tỷ`;
+  if (a >= 1e6) return `${f(v / 1e6)} triệu`;
+  return moneyFmt.format(v);
+}
+
 /** Số thập phân kiểu Việt Nam (dấu phẩy thập phân), tối đa `digits` chữ số lẻ. */
 export function number(value, digits = 3) {
   if (value == null || value === "") return "";
