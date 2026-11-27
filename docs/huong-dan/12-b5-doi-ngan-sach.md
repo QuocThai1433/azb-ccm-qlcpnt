@@ -23,6 +23,7 @@ Thứ tự cứng: **PM/SM → Tổng GĐ**. Mỗi người có hai nút: **Duy�
 
 ## Khi Tổng GĐ duyệt xong
 - Hệ thống **sinh Rev mới** (Rev02, Rev03…), dùng ngay làm cơ sở so sánh ở B2, B4. **Rev cũ giữ nguyên**, không sửa được.
+- Rev sinh từ B5 **không có bước phòng xác nhận** (chỉ PM/SM và Tổng GĐ duyệt), nên trang B1 không hiện danh sách "Phòng cần xác nhận" cho Rev này (sửa 27/11/2026, trước đó hiện nhầm "Chờ xác nhận").
 - Phiếu VO: giá trị hợp đồng của dự án tăng đúng số đã ghi; lãi ở B1 và B7 tính theo hợp đồng mới. Cờ "VO chờ xử lý" của các code liên quan tự tắt.
 - Báo cáo kỳ đã chốt vẫn trỏ Rev cũ; báo cáo từ kỳ sau dùng Rev mới.
 - **Việc cần làm tiếp:** kế hoạch chi tiết đang dùng chưa khớp ngân sách mới. Vào **B6**, bấm "Điều chỉnh kế hoạch" và chia lại tiền theo tuần cho khớp (từng mã tổng các tuần phải bằng ngân sách mã).

@@ -359,7 +359,9 @@ def view(db: Session, project: Project, access: Access, rev: Rev) -> dict:
     out: dict = {
         "id": rev.id, "number": rev.number, "status": rev.status, "status_name": STATUS_NAMES[rev.status], "cycle": rev.cycle, "source": rev.source,
         "nodes": nodes, "history": hist, "version": rev.version,
-        "departments": [{"id": d, "code": dept_rows[d].code, "name": dept_rows[d].name, "confirmed": d in confirmed} for d in sorted(need) if d in dept_rows
+        # Rev sinh từ phiếu đổi ngân sách (B5) không có bước phòng xác nhận: không liệt kê phòng "chờ xác nhận".
+        "departments": [] if rev.change_id is not None else
+                       [{"id": d, "code": dept_rows[d].code, "name": dept_rows[d].name, "confirmed": d in confirmed} for d in sorted(need) if d in dept_rows
                         if visible is None or d in access.department_ids],
         "approved_at": rev.approved_at.isoformat() if rev.approved_at else None,
     }

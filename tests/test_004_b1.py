@@ -393,3 +393,15 @@ def test_tree_nodes_in_parent_child_order(rv):
     with session_scope(rv.app.state.session_factory) as db:
         codes = [n.code for n in load_tree(db, rv.pid).by_id.values()]
     assert codes.index("30.01") < codes.index("30.01.01") < codes.index("30.01.02") < codes.index("30.02") < codes.index("40")
+
+
+def test_rev_from_change_request_lists_no_pending_departments(rv):
+    """Rev sinh từ B5 không có bước phòng xác nhận nên B1 không hiện phòng "chờ xác nhận"."""
+    qs = rv.as_("qs")
+    rid = new_rev(qs, rv)
+    assert put(qs, rv, rid, "30.01.01", 1_000_000_000).status_code == 200
+    assert rev(qs, rv, rid)["departments"]
+    with session_scope(rv.app.state.session_factory) as db:
+        from backend.models import Rev
+        db.get(Rev, rid).change_id = 1
+    assert rev(qs, rv, rid)["departments"] == []
