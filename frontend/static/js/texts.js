@@ -307,7 +307,7 @@ export const TEXTS = {
   b1: {
     title: "B1", titleEm: "ngân sách (Rev)", lead: "Ngân sách mục tiêu theo code: QS lập, các phòng xác nhận, PM/SM và Tổng GĐ duyệt rồi khoá làm cơ sở so sánh.",
     pickProject: "Chọn một dự án để xem ngân sách", noAccess: "Bạn chưa có quyền xem ngân sách của dự án này", noAccessHint: "Ngân sách chỉ hiện với QS, chỉ huy trưởng, PM/SM, trưởng phòng, nhân viên phòng và Tổng GĐ.",
-    noRev: "Dự án chưa có Rev", noRevHint: "QS lập Rev01 sau khi PM/SM nhận bàn giao ở B0.", create: "Lập Rev", createTitle: "Lập Rev mới", createOk: "Lập Rev",
+    uploadExcel: "Tải ngân sách từ Excel", noRev: "Dự án chưa có Rev", noRevHint: "QS lập Rev01 sau khi PM/SM nhận bàn giao ở B0.", create: "Lập Rev", createTitle: "Lập Rev mới", createOk: "Lập Rev",
     srcBid: "Lấy từ dự toán dự thầu (sao chép số theo code)", srcBlank: "Tạo trống (các code cấp 1 có số 0)", srcExcel: "Tạo trống rồi nhập từ Excel", created: "Đã lập Rev.",
     status: "Trạng thái", total: "Tổng Rev", profit: "Lãi dự kiến", profitNeg: "Lãi âm", contractValue: "Giá trị hợp đồng",
     colCode: "Mã", colName: "Tên", colAmount: "Rev (VND)", colBid: "Dự toán dự thầu (VND)", colDiff: "Chênh lệch (VND)", edit: "Sửa số", remove: "Xoá dòng",

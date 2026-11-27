@@ -138,6 +138,17 @@ def test_rev_only_when_project_is_in_budget_step(biz):
     assert r.status_code == 409 and r.json()["code"] == "b1_state"
 
 
+def test_list_explains_why_rev_cannot_be_created(biz):
+    """Chưa lập được Rev thì danh sách nói rõ lý do (để trang không im lặng, không thấy chỗ tải Excel)."""
+    r = biz.as_("qs").get(biz.url("/revs")).json()                    # còn ở BAN_GIAO
+    assert r["can_create"] is False and "Bàn giao" in r["create_hint"]
+
+
+def test_list_has_no_hint_when_rev_can_be_created(rv):
+    ok = rv.as_("qs").get(rv.url("/revs")).json()                     # đang Lập ngân sách, chưa có Rev
+    assert ok["can_create"] is True and ok["create_hint"] is None
+
+
 # ---------- TC5 ----------
 
 def test_tc5_profit_numbers_and_negative_needs_reason(rv):
