@@ -42,6 +42,12 @@ PERMISSIONS: dict[str, Permission] = {
     "b1.confirm": _p(R.TP, code_scoped=True),            # trưởng phòng xác nhận phần code của phòng
     "b1.approve_pm": _p(R.PM),
     "b1.approve_final": _p(R.TGD),
+    "b5.draft": _p(R.QS),                                # lập, sửa, gửi phiếu đổi ngân sách (spec 010)
+    "b5.approve_pm": _p(R.PM),
+    "b5.approve_final": _p(R.TGD),
+    "b7.draft": _p(R.QS, R.KT),                          # hồ sơ quyết toán và đóng dự án (spec 011)
+    "b7.approve_pm": _p(R.PM),
+    "b7.approve_final": _p(R.TGD),
     "b2.edit": _p(R.QS, R.CHT, R.PM),                    # lập, sửa, gửi duyệt B2 và B6
     "b2.approve": _p(R.PM, R.TGD),                       # PM/SM duyệt; TGĐ thay khi PM/SM là người lập
     "b3.enter": _p(R.CT, R.KT, R.MH, R.CHT, R.QS, code_scoped=True),

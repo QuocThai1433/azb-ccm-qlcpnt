@@ -82,18 +82,30 @@ def _audit(db, actor, action, rev, project, before, after, summary, ip, reason=N
 
 # ---------------------------------------------------------------- lãi
 
-def profit_info(db: Session, project: Project, lines: list[RevLine]) -> dict | None:
+def contract_value_of(db: Session, project: Project, rev: Rev | None) -> int | None:
+    """Giá trị hợp đồng áp cho một Rev: Rev sinh từ B5 (VO) lưu giá trị riêng, các Rev khác lấy ở hợp đồng (spec 010 mục 5)."""
+    if rev is not None and rev.contract_value is not None:
+        return rev.contract_value
     c = b0svc.get_contract(db, project.id)
-    if c is None:
+    return c.value if c else None
+
+
+def effective_contract_value(db: Session, project: Project) -> int | None:
+    return contract_value_of(db, project, effective_rev(db, project.id))
+
+
+def profit_info(db: Session, project: Project, lines: list[RevLine], rev: Rev | None = None) -> dict | None:
+    value = contract_value_of(db, project, rev)
+    if value is None:
         return None
     total = total_of(lines)
-    p = c.value - total
-    return {"contract_value": c.value, "total": total, "profit": p, "profit_pct": money.percent_str(p, c.value), "negative": p < 0}
+    p = value - total
+    return {"contract_value": value, "total": total, "profit": p, "profit_pct": money.percent_str(p, value), "negative": p < 0}
 
 
 def _approval_reason(db: Session, project: Project, rev: Rev, lines: list[RevLine], reason: str | None) -> str | None:
     """Lãi âm: không chặn nhưng nút duyệt đổi thành 'Duyệt dù lãi âm' kèm lý do bắt buộc (spec 004 mục 3)."""
-    info = profit_info(db, project, lines)
+    info = profit_info(db, project, lines, rev)
     if info and info["negative"]:
         return require_reason(reason, 10, "loss_reason")
     return None
@@ -352,7 +364,7 @@ def view(db: Session, project: Project, access: Access, rev: Rev) -> dict:
         "approved_at": rev.approved_at.isoformat() if rev.approved_at else None,
     }
     if can(access, "profit.view", project.id):
-        info = profit_info(db, project, lines)
+        info = profit_info(db, project, lines, rev)
         out["total"] = total_of(lines)
         out["profit"] = info
     bid_changed = rev.bid_total_at_create != b0svc.bid_total(db, project.id)

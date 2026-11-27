@@ -12,8 +12,9 @@ import { pageHead, panel, reportError } from "../ui/page.js";
 import { emptyState, errorState, loadingState } from "../ui/states.js";
 import { dataTable } from "../ui/table.js";
 
-export async function render() {
-  const root = h("section", { class: "stack" }, pageHead(t("b2.title"), t("b2.titleEm"), t("b2.lead")));
+export async function render(ctx = {}) {
+  const b6 = ctx.b6 === true;     // trang B6 dùng lại màn hình B2: cùng phiên bản kế hoạch, khác tiêu đề
+  const root = h("section", { class: "stack" }, b6 ? pageHead(t("b6.title"), t("b6.titleEm"), t("b6.lead")) : pageHead(t("b2.title"), t("b2.titleEm"), t("b2.lead")));
   if (state.projectId == null) {
     root.append(emptyState({ title: t("b2.pickProject"), iconName: "folder" }));
     return root;

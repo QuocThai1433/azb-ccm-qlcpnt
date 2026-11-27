@@ -1,6 +1,9 @@
 """B0: hợp đồng, BOQ, dự toán dự thầu, tệp, lưu ý và phiếu bàn giao (spec 003)."""
+import hashlib
+import secrets
 from datetime import date
 from typing import Any
+from urllib.parse import urlsplit
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -393,8 +396,8 @@ def attachments_of(db: Session, project_id: int) -> list[Attachment]:
                                                       Attachment.deleted_at.is_(None)).order_by(Attachment.id)))
 
 
-def add_attachment(db: Session, actor: User, access: Access, project: Project, kind: str, filename: str | None, data: bytes,
-                   note: str | None, files_dir: str, ip: str | None = None, reason: str | None = None) -> Attachment:
+def _attach_gate(db: Session, access: Access, project: Project, kind: str, note: str | None, reason: str | None) -> str | None:
+    """Kiểm loại và quyền thêm đính kèm (tệp hoặc link); trả lý do cần ghi nhật ký (nếu có)."""
     if kind not in ATTACH_KINDS:
         raise rule("validation", "Loại tệp không hợp lệ.", "Chọn Hợp đồng, Bản vẽ, BOQ hợp đồng, Dự toán dự thầu hoặc Khác.", 422, {"kind": "Chọn loại tệp."})
     if project.status != STATUS_HANDOVER:
@@ -407,6 +410,33 @@ def add_attachment(db: Session, actor: User, access: Access, project: Project, k
     else:
         mode = edit_mode(db, project, access)
         reason = _reason_for(mode, reason)
+    return reason
+
+
+def add_link(db: Session, actor: User, access: Access, project: Project, kind: str, url: str, title: str | None,
+             note: str | None, ip: str | None = None, reason: str | None = None) -> Attachment:
+    """Đính kèm bằng đường link (Drive, SharePoint...). Chỉ nhận http/https; không lưu tệp, không tải nội dung link."""
+    reason = _attach_gate(db, access, project, kind, note, reason)
+    url = (url or "").strip()
+    parsed = urlsplit(url)
+    if parsed.scheme not in ("http", "https") or not parsed.netloc or len(url) > 2000:
+        raise rule("validation", "Đường link không hợp lệ.", "Dán đầy đủ đường link bắt đầu bằng http:// hoặc https://.", 422,
+                   {"url": "Nhập link bắt đầu bằng http:// hoặc https://."})
+    name = (title or "").strip()[:300] or (parsed.netloc + parsed.path)[:300]
+    a = Attachment(project_id=project.id, owner_type="handover", kind=kind, original_name=name, stored_name=f"link-{secrets.token_hex(16)}",
+                   size=0, sha256=hashlib.sha256(url.encode("utf-8")).hexdigest(), content_type="text/uri-list", url=url,
+                   note=(note or None), created_by=actor.id, updated_by=actor.id)
+    db.add(a)
+    db.flush()
+    _audit(db, actor, "attachment.link", "attachment", a, project, None, {"kind": kind, "name": name, "url": url},
+           f"Đính kèm link {name} ({ATTACH_KINDS[kind]})", ip, reason)
+    db.commit()
+    return a
+
+
+def add_attachment(db: Session, actor: User, access: Access, project: Project, kind: str, filename: str | None, data: bytes,
+                   note: str | None, files_dir: str, ip: str | None = None, reason: str | None = None) -> Attachment:
+    reason = _attach_gate(db, access, project, kind, note, reason)
     name, ctype = files.validate_upload(filename, data)
     stored, digest = files.store_bytes(files_dir, data)
     a = Attachment(project_id=project.id, owner_type="handover", kind=kind, original_name=name, stored_name=stored,

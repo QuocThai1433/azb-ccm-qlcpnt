@@ -29,7 +29,7 @@ Một **vòng lặp kiểm soát**: Kế hoạch → Thực hiện → Đo → S
 Các điểm dưới đây team tự điền; bản đầy đủ và quy tắc phần mềm nằm ở `specs/`.
 - **Mã chi phí:** cấp 1 là 10–80; cấp 2 là mã con trong 10–70; cấp 3 là danh mục công việc con; cấp 4 là vật tư, thiết bị thuộc 10–60. Team đang dùng mã khác với mẫu ngân sách nên cần "đồng bộ hoá mã" (bảng ánh xạ, spec 002). Prelims là code 10 và 70, thiết bị ván khuôn và cẩu là 20, vật tư 30, nhân công 40, máy 50, thầu phụ 60.
 - **Phòng phụ trách:** P.VT (30), P.Thiết bị và P.Biện pháp (20), P.HSSE (10), P.HCNS (70), P.CCM tổng hợp và lo 40, 50, 10, 70. PM/SM cùng các phòng tham gia kiểm tra ý kiến.
-- **Ngân sách:** Rev01 là ngân sách gốc. Rev02 sinh ra ở B5 khi có code vượt hoặc VO từ chủ đầu tư (Rev02 và VO ngoài đợt 1).
+- **Ngân sách:** Rev01 là ngân sách gốc. Rev02 sinh ra ở B5 khi có code vượt hoặc VO từ chủ đầu tư (đã làm 27/11/2026: phiếu đổi ngân sách ở B5, spec 010).
 - **Duyệt:** QS lập; PM/SM và trưởng các phòng duyệt; Tổng Giám đốc duyệt bước cuối.
 - **Kỳ:** định kỳ 2 tuần một lần; kế hoạch chi tiền theo tuần/tháng.
 - **Thực tế (B3):** file Excel và hệ thống Bravo (dữ liệu kế toán để đối chiếu); sản lượng của đội, thầu phụ, nhà cung cấp; báo cáo kho hàng ngày; phiếu nhập xuất kho.

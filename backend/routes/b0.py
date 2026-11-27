@@ -60,6 +60,14 @@ class NoteIn(BaseModel):
     reason: str | None = Field(default=None, max_length=2000)
 
 
+class LinkIn(BaseModel):
+    kind: str
+    url: str = Field(max_length=2000)
+    title: str | None = Field(default=None, max_length=300)
+    note: str | None = Field(default=None, max_length=500)
+    reason: str | None = Field(default=None, max_length=2000)
+
+
 class ReasonIn(BaseModel):
     reason: str | None = Field(default=None, max_length=2000)
 
@@ -113,7 +121,7 @@ def overview(db: Session, c: PCtx) -> dict:
         "notes": [{"id": n.id, "content": n.content, "level": n.level, "level_name": svc.NOTE_LEVELS.get(n.level), "created_by": n.created_by,
                    "created_at": n.created_at.isoformat()} for n in svc.notes_of(db, p.id)],
         "attachments": [{"id": a.id, "kind": a.kind, "kind_name": svc.ATTACH_KINDS.get(a.kind), "name": a.original_name, "size": a.size,
-                         "sha256": a.sha256, "note": a.note, "created_at": a.created_at.isoformat()} for a in svc.attachments_of(db, p.id)],
+                         "sha256": a.sha256, "url": a.url, "note": a.note, "created_at": a.created_at.isoformat()} for a in svc.attachments_of(db, p.id)],
         "handover": ({"id": h.id, "status": h.status, "no_notes": h.no_notes, "return_reason": h.return_reason,
                       "sent_at": h.sent_at.isoformat() if h.sent_at else None,
                       "decided_at": h.decided_at.isoformat() if h.decided_at else None} if h else
@@ -213,6 +221,13 @@ def add_attachment(kind: str = Form(...), note: str | None = Form(None), reason:
     data = _read_upload(file)
     a = svc.add_attachment(db, c.user, c.access, c.project, kind, file.filename, data, note, settings.files_dir, c.ip, reason)
     return {"id": a.id, "sha256": a.sha256}
+
+
+@router.post("/projects/{project_id}/attachments/link")
+def add_link(body: LinkIn, c: PCtx = Depends(project_ctx), db: Session = Depends(get_db)) -> dict:
+    _view(c)
+    a = svc.add_link(db, c.user, c.access, c.project, body.kind, body.url, body.title, body.note, c.ip, body.reason)
+    return {"id": a.id}
 
 
 @router.get("/projects/{project_id}/attachments/{attachment_id}/download")

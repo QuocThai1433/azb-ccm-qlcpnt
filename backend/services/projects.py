@@ -15,7 +15,7 @@ from sqlalchemy.orm import Session
 
 from .. import roles as R
 from ..cost_codes import (NCR_DAYS_MAX, NCR_DAYS_MIN, PROJECT_CODE_MAX, PROJECT_CODE_MIN, PROJECT_STATUSES,
-                          STATUS_BUDGET, STATUS_HANDOVER, STATUS_NAMES, STATUS_PLAN, STATUS_RUNNING,
+                          STATUS_BUDGET, STATUS_CLOSED, STATUS_HANDOVER, STATUS_NAMES, STATUS_PLAN, STATUS_RUNNING,
                           THRESHOLD_DEFAULT_BP, THRESHOLD_MAX_BP, THRESHOLD_MIN_BP, NCR_DAYS_DEFAULT)
 from ..errors import AppError
 from ..models import (CostCodeTemplate, Project, ProjectCodeDepartment, ProjectCostCode, RoleAssignment,
@@ -32,6 +32,7 @@ _TRANSITIONS = {
     STATUS_HANDOVER: STATUS_BUDGET,
     STATUS_BUDGET: STATUS_PLAN,
     STATUS_PLAN: STATUS_RUNNING,
+    STATUS_RUNNING: STATUS_CLOSED,       # B7: duyệt quyết toán (spec 011)
 }
 
 # "Dự án đã có kỳ được chốt chưa?" Spec 006 đăng ký hàm thật; 002 chưa có kỳ nào nên mặc định là chưa.
@@ -119,13 +120,16 @@ def pm_names_of(db: Session, projects: list[Project]) -> dict[int, str]:
 
 # Hành động "làm được" ở từng bước B0–B4 (27/11/2026, thanh bước theo vai trò). Có ít nhất một hành động
 # trong danh sách thì bước đó là "edit" (sáng, có việc để làm); không thì "view" (mờ, chỉ xem, vẫn bấm vào được).
-# B5–B7 chưa có trang nên không nằm ở đây. Thêm bước mới thì thêm một dòng.
+# B6 dùng chung quyền với B2 (cùng trang kế hoạch chi tiết ở chế độ điều chỉnh). Thêm bước mới thì thêm một dòng.
 STEP_ACTIONS: dict[str, tuple[str, ...]] = {
     "B0": ("b0.edit", "b0.accept"),
     "B1": ("b1.draft", "b1.confirm", "b1.approve_pm", "b1.approve_final"),
     "B2": ("b2.edit", "b2.approve"),
     "B3": ("b3.enter", "b3.import", "b3.verify"),
     "B4": ("period.close", "ncr.explain", "ncr.close"),
+    "B5": ("b5.draft", "b5.approve_pm", "b5.approve_final"),
+    "B6": ("b2.edit", "b2.approve"),
+    "B7": ("b7.draft", "b7.approve_pm", "b7.approve_final"),
 }
 
 
