@@ -28,3 +28,6 @@ Bổ sung cho `rules/giao-dien.md` toàn máy (cấm hộp thoại gốc, dùng 
 - Chữ nút, lỗi, trạng thái rỗng viết theo skill `design:ux-copy`; nút ≥ 44px chạm; kiểm khổ 375px bằng skill `mobile-check`.
 - Chữ trắng trên gradient phải đạt tương phản 4.5:1; nếu không đạt, đổi điểm cuối gradient sang `#2e83c6`.
 - Sửa JS/CSS thì tăng `?v=` trong html.
+
+## Thao tác trên dòng bảng (27/11/2026)
+Dòng bảng có nhiều thao tác: giữ **một nút chính** (ví dụ "Sửa") và gom phần còn lại vào nút "⋯" bằng `rowMenu()` (`static/js/ui/rowmenu.js`, dùng lại kiểu `.dd-menu`). Không xếp 3 nút chữ dài trong ô hẹp (từng gãy "Chia lại phần còn lại" thành 5 dòng ở B2); ô chứa nút dùng `.cell-actions.nowrap`.

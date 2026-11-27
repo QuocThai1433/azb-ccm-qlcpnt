@@ -11,6 +11,7 @@ import { openImport } from "../ui/import-dialog.js";
 import { pageHead, panel, reportError } from "../ui/page.js";
 import { emptyState, errorState, loadingState } from "../ui/states.js";
 import { dataTable } from "../ui/table.js";
+import { rowMenu } from "../ui/rowmenu.js";
 
 export async function render(ctx = {}) {
   const b6 = ctx.b6 === true;     // trang B6 dùng lại màn hình B2: cùng phiên bản kế hoạch, khác tiêu đề
@@ -126,10 +127,9 @@ export async function render(ctx = {}) {
       { key: "code", label: t("b2.colCode"), render: (r) => h("span", { class: "cell-title" }, r.code) },
       { key: "name", label: t("b2.colName") },
       // Cột nút đặt ngay sau Tên (không để cuối bảng) để luôn thấy khi bảng có nhiều tuần phải cuộn ngang.
-      editable ? { key: "x", label: "", render: (r) => h("div", { class: "row" },
+      editable ? { key: "x", label: "", render: (r) => h("div", { class: "cell-actions nowrap" },
         h("button", { type: "button", class: "cb-btn sm", onclick: () => editRow(cur, r) }, t("b2.edit")),
-        h("button", { type: "button", class: "cb-btn sm", onclick: () => evenRow(cur, r) }, t("b2.even")),
-        h("button", { type: "button", class: "cb-btn sm", onclick: () => rebalance(cur, r) }, t("b2.rebalance"))) } : null,
+        rowMenu([{ label: t("b2.even"), onClick: () => evenRow(cur, r) }, { label: t("b2.rebalance"), onClick: () => rebalance(cur, r) }])) } : null,
       { key: "budget", label: t("b2.colBudget"), align: "right", render: (r) => money(r.budget) },
       ...cur.columns.map((k) => ({ key: k, label: mode === "week" ? date(k) : k, align: "right", render: (r) => money(r.cells[k] ?? 0) })),
       { key: "unallocated", label: t("b2.colRest"), align: "right", render: (r) => (r.unallocated === 0 ? badge("ok", "0") : badge("warn", money(r.unallocated))) },
