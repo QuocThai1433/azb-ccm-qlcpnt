@@ -30,6 +30,6 @@ Bổ sung cho `rules/giao-dien.md` toàn máy (cấm hộp thoại gốc, dùng 
 - Sửa JS/CSS thì tăng `?v=` trong html.
 
 ## Thao tác trên dòng bảng (27/11/2026)
-Dòng bảng có nhiều thao tác: giữ **một nút chính** (ví dụ "Sửa") và gom phần còn lại vào nút "⋯" bằng `rowMenu()` (`static/js/ui/rowmenu.js`, dùng lại kiểu `.dd-menu`). Không xếp 3 nút chữ dài trong ô hẹp (từng gãy "Chia lại phần còn lại" thành 5 dòng ở B2); ô chứa nút dùng `.cell-actions.nowrap`.
+Bảng B2 để cả ba nút "Sửa", "Chia đều", "Chia lại phần còn lại" ngoài dòng (lão đại chọn, bỏ menu "⋯"). Ô chứa nút dùng `.cell-actions.nowrap` để chữ không gãy dòng.
 
 **Số tiền khi chỉ xem (27/11/2026):** bảng kế hoạch B2 hiện dạng chữ gọn bằng `moneyWords()` ở `fmt.js` ("14 tỷ", "875 triệu", "3,4375 tỷ"; dưới 1 triệu giữ số đầy đủ), rê chuột ra số đầy đủ (`title`). Khi nhập hoặc sửa (hộp thoại Sửa, ô nhập) luôn dùng số đầy đủ `money()` để dễ chỉnh.
