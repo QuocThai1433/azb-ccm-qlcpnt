@@ -10,7 +10,7 @@ Phần mềm quản lý chi phí của nhà thầu xây dựng theo vòng lặp 
 - Nâng cấp CSDL: `scripts\migrate.bat` · Tạo quản trị đầu tiên: `scripts\create-admin.bat` · Chạy: `scripts\run.bat` (127.0.0.1:8100) hoặc `scripts\run-lan.bat`
 - Test toàn bộ: `scripts\test.bat` · Một file: `scripts\test.bat tests\test_001_common.py` · Một test: `scripts\test.bat -k tc2`. Test JS (định dạng số, ngày): `node --test "tests/js/*.test.mjs"` (pytest cũng gọi nó).
 - Giao diện: `frontend/` (HTML, CSS, JS thuần, ES module, không build). Máy chủ gửi `Cache-Control: no-cache`; CSP chặn mọi tài nguyên ngoài và style/script nội tuyến, nên **không viết `style="..."` hay `<script>` nội tuyến**. Font Roboto và logo nằm trong `frontend/static/`, không gọi internet.
-- Dữ liệu thử để xem giao diện: tạo CSDL phát triển bằng `scripts\migrate.bat` rồi `scripts\create-admin.bat`; thư mục `data/` bị gitignore, đừng đưa dữ liệu thật vào.
+- Dữ liệu thử để xem giao diện: tạo CSDL phát triển bằng `scripts\migrate.bat` rồi `scripts\create-admin.bat`. **Muốn có sẵn dự án để xem B1 (ngân sách): `scripts\du-lieu-mau.bat`** (nạp dự án `DEMO-01` ở bước Lập ngân sách, Rev01 Nháp 8,7 tỷ, tài khoản `demo.<vai trò>@azb.test` cùng một mật khẩu bạn nhập; mã `backend/demo_data.py`, test `tests/test_004_demo_data.py`, thêm 27/11/2026). Thư mục `data/` bị gitignore, đừng đưa dữ liệu thật vào.
 - Điểm vào chạy thật là `backend/main.py` (chỉ nó nạp `.env`); `backend/app.py` là nhà máy `create_app()` cho test.
 - Stack đã chốt (26/11/2026): Python 3.12 + FastAPI, giao diện HTML/JS thuần, SQLAlchemy 2.0 + Alembic, máy chủ nội bộ AZB. Làm SQLite trước; PostgreSQL chưa quyết đặt ở đâu nên chuyển ở giai đoạn triển khai. Chi tiết ở `specs/001-nen-tang/plan.md`.
 

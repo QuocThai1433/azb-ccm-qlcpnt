@@ -34,3 +34,6 @@ Nút **Xuất Excel** chỉ chứa các dòng bạn được xem, có dòng "Xu�
 
 ## 7. Việc chờ tôi
 Trang **Việc chờ tôi** hiện: Rev bị trả về (QS), phần phòng cần xác nhận (trưởng phòng), Rev chờ PM/SM, Rev chờ Tổng GĐ.
+
+## 8. Dữ liệu mẫu để tập dùng (thêm 27/11/2026)
+Chỉ trên máy phát triển, sau `scripts\migrate.bat`: chạy `scripts\du-lieu-mau.bat`, nhập một mật khẩu chung (≥ 10 ký tự). Máy nạp dự án **DEMO-01** ở bước Lập ngân sách, hợp đồng 10 tỷ, có sẵn **Rev01 Nháp tổng 8,7 tỷ** (lãi dự kiến 1,3 tỷ). Đăng nhập bằng `demo.qs@azb.test` (QS), `demo.tp.vt@`, `demo.tp.ccm@`, `demo.tp.hsse@`, `demo.tp.thietbi@` (trưởng phòng), `demo.pm@` (PM/SM), `demo.tgd@` (Tổng GĐ), `demo.qt@` (quản trị), `demo.dt@`, `demo.cht@`, đều đuôi `azb.test`. Thử tuần tự: QS Gửi lấy ý kiến → các trưởng phòng Đồng ý → PM/SM duyệt → Tổng GĐ duyệt. Chạy lại lệnh không tạo trùng. **Không nạp vào CSDL thật** vì các tài khoản mẫu dùng chung mật khẩu.
