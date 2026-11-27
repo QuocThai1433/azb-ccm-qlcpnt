@@ -9,6 +9,7 @@ import { ask, askChoice, confirmBox, modal, toast } from "../ui/dialogs.js";
 import { field } from "../ui/forms.js";
 import { openImport } from "../ui/import-dialog.js";
 import { pageHead, panel, reportError } from "../ui/page.js";
+import { link, navigate } from "../router.js";
 import { emptyState, errorState, loadingState } from "../ui/states.js";
 import { dataTable } from "../ui/table.js";
 
@@ -94,7 +95,9 @@ export async function render() {
     const rev = list.current;
     if (!rev) {
       return h("div", { class: "stack" }, emptyState({ title: t("b1.noRev"), hint: list.create_hint || t("b1.noRevHint"), iconName: "inbox",
-        actionLabel: list.can_create ? t("b1.create") : "", onAction: createRev }),
+        // Dự án còn ở Bàn giao thì nút chính đưa sang B0 để nhận bàn giao; có thể lập Rev thì nút chính là "Lập Rev".
+        actionLabel: list.can_create ? t("b1.create") : (list.project_status === "BAN_GIAO" ? t("b1.goB0") : ""),
+        onAction: list.can_create ? createRev : () => navigate(link("/du-an/b0")) }),
       list.can_create ? h("div", { class: "row center" }, h("button", { type: "button", class: "cb-btn", onclick: createFromExcel }, t("b1.uploadExcel"))) : null);
     }
     const p = rev.permissions;

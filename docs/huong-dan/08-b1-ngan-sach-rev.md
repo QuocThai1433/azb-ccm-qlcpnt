@@ -5,7 +5,7 @@ Trang: thanh bên trái, nhóm **Các bước quản lý chi phí**, mục **B1 
 
 ## 1. QS lập Rev01
 1. Bấm **Lập Rev** và chọn một trong hai cách: **Tạo trống** (các code cấp 1 có số 0, QS nhập số), hoặc tạo trống rồi **Nhập từ Excel** (cột tạm: Mã chi phí, Số tiền, Ghi chú). Từ 27/11/2026 B0 không còn nhập dự toán nên không còn cách lấy từ dự toán dự thầu.
-   - Không thấy các nút này? Trang tự ghi lý do ngay dưới "Dự án chưa có Rev": dự án còn ở bước Bàn giao (PM/SM chưa nhận bàn giao ở B0), đã qua bước Lập ngân sách, hoặc tài khoản không phải QS.
+   - Không thấy các nút này? Trang tự ghi lý do ngay dưới "Dự án chưa có Rev": dự án còn ở bước Bàn giao (PM/SM chưa nhận bàn giao ở B0; khi đó trang có nút **Đi tới B0 nhận bàn giao**, bấm là sang thẳng B0, thêm 27/11/2026), đã qua bước Lập ngân sách, hoặc tài khoản không phải QS.
 2. Bấm **Sửa số** ở từng nút **lá** để nhập số tiền (VND nguyên đồng, ≥ 0). **Nút cha luôn bằng tổng các nút con**, tự tính, không nhập tay. Mỗi nhánh chỉ nhập số ở một cấp; nhập ở nút con thì dòng 0 của nút cha tự bỏ.
 3. Cột **Dự toán dự thầu** và **Chênh lệch** cho thấy bạn đã đổi bao nhiêu so với lúc dự thầu (chỉ người được xem hợp đồng thấy).
 4. Mỗi dự án chỉ có **một Rev chưa duyệt** tại một thời điểm. Mã đã ngừng dùng không nhận số tiền mới.

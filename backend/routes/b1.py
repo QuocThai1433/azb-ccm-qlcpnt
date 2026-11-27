@@ -63,7 +63,7 @@ def list_revs(c: PCtx = Depends(project_ctx), db: Session = Depends(get_db)) -> 
         create_hint = "Dự án đang có một Rev chưa duyệt."
     else:
         create_hint = None
-    return {"create_hint": create_hint, "items": [{"id": r.id, "number": r.number, "status": r.status, "status_name": svc.STATUS_NAMES[r.status]} for r in revs],
+    return {"create_hint": create_hint, "project_status": c.project.status, "items": [{"id": r.id, "number": r.number, "status": r.status, "status_name": svc.STATUS_NAMES[r.status]} for r in revs],
             "current": svc.view(db, c.project, c.access, cur) if cur else None,
             "can_create": c.has("b1.draft") and c.project.status == "LAP_NGAN_SACH" and svc.open_rev(db, c.project.id) is None}
 
