@@ -55,6 +55,7 @@ const ICONS = {
   library: '<rect x="2.5" y="3" width="3" height="10" rx="0.6" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="6.7" y="3" width="3" height="10" rx="0.6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10.9 4.2l2.6-.7 2 8.6-2.6.7z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>',
   download: '<path d="M8 2.5v7.5M4.8 7.2L8 10.4l3.2-3.2M3 13h10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>',
   menu: '<path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>',
+  more: '<circle cx="3.5" cy="8" r="1.3" fill="currentColor"/><circle cx="8" cy="8" r="1.3" fill="currentColor"/><circle cx="12.5" cy="8" r="1.3" fill="currentColor"/>',
   chevron: '<path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
 };
 

@@ -147,6 +147,10 @@ dialog.cb-dlg::backdrop { background: rgba(10, 25, 45, 0.5); backdrop-filter: bl
 .cb-table tbody th { text-align: left; font-weight: 500; color: var(--text); background: transparent; border-bottom: 1px solid var(--line); }
 .cb-pager { display: flex; flex-wrap: wrap; gap: var(--s3); align-items: center; justify-content: space-between; margin-top: var(--s3); font-size: var(--fs-sm); color: var(--text-2); }
 .cell-actions { display: flex; flex-wrap: wrap; gap: var(--s2); }
+/* Cột nút trong bảng: một hàng, chữ không gãy dòng (trước đây nút bị bóp thành 5 dòng). */
+.cell-actions.nowrap { flex-wrap: nowrap; align-items: center; }
+.cell-actions.nowrap .cb-btn { white-space: nowrap; }
+.cb-table td:has(> .cell-actions.nowrap) { white-space: nowrap; vertical-align: middle; }
 .cell-title { font-weight: 500; color: var(--text); }
 .cell-sub { color: var(--text-2); font-size: var(--fs-xs); }
 
@@ -373,3 +377,8 @@ dialog.cb-dlg::backdrop { background: rgba(10, 25, 45, 0.5); backdrop-filter: bl
   .lib-pending-list li { grid-template-columns: minmax(0, 1fr); gap: var(--s1); }
   .lib-actions { width: 100%; }
 }
+
+/* Nút "⋯" mở menu thao tác phụ của dòng bảng (ui/rowmenu.js) */
+.cb-btn.icon-only { padding: 0; width: 32px; justify-content: center; }
+.row-menu { min-width: 180px; }
+@media (max-width: 860px) { .cb-btn.icon-only { width: var(--tap-h); } }
