@@ -34,6 +34,7 @@
 
 ## 5. Tệp đính kèm, lưu ý quan trọng
 - Tệp gắn loại: Hợp đồng, Bản vẽ, **BOQ hợp đồng**, Dự toán dự thầu, Khác. Quy tắc tệp theo R10 (000). **Đính kèm được nhiều tệp một lượt** (chọn hoặc kéo thả; mỗi tệp một loại, đoán theo tên và sửa được; tệp lỗi báo đúng tên, tệp còn lại vẫn lưu).
+- **Đính kèm bằng đường link** (28/11/2026): thay cho tệp khi tài liệu nằm trên Drive, SharePoint...; chỉ nhận http/https, chọn loại như tệp, tên hiển thị tuỳ chọn, bấm mở tab mới, gỡ như tệp. Link loại Hợp đồng/Bản vẽ vẫn tính vào danh sách kiểm. Sau khi PM/SM nhận chỉ thêm được loại Khác kèm ghi chú (như tệp).
 - Lưu ý quan trọng là danh sách mục (nội dung, mức Thấp/Trung bình/Cao, người nhập, ngày). Nếu không có thì bấm "Không có lưu ý" (bắt buộc chọn một trong hai, để không ai quên mà cũng không bị ép bịa).
 
 ## 6. Nhập BOQ và dự toán từ Excel (đã bỏ khỏi giao diện 27/11/2026)
@@ -73,6 +74,7 @@ Cột chi tiết **chờ file mẫu (Q4)**. Quy trình như 002 mục 6 (đọc 
 - **TC15** DT chỉ thấy phần B0 của dự án được gán, không thấy Rev hay thực tế.
 
 - **TC16** (27/11/2026) Đính kèm nhiều tệp một lượt, kể cả loại BOQ hợp đồng và Dự toán dự thầu, đều lưu được mà không cần nhập BOQ tay (`test_many_attachments_and_boq_kind_without_manual_boq`; giao diện: `test_b0_ui_multi_file_and_no_boq_bid_panels`).
+- **TC17** (28/11/2026) Đính kèm bằng link: nhận http/https, từ chối javascript:/ftp/chuỗi bừa, link Hợp đồng tính vào mục kiểm, không tải về được, gỡ được (`test_tc17_attach_by_link`).
 
 ## 9. Hướng dẫn cần viết
 Phòng dự thầu: cách lập hồ sơ bàn giao, bảng cột Excel mẫu, danh sách kiểm. PM/SM: nhận hoặc trả bàn giao, đính chính. Kỹ thuật: cách thêm loại tệp.

@@ -161,16 +161,43 @@ export async function render() {
     await load();
   }
 
+  /** Đính kèm bằng đường link (Drive, SharePoint...): dán link, chọn loại, đặt tên hiển thị (không bắt buộc). */
+  async function linkDialog() {
+    const onlyOther = data.project.status !== "BAN_GIAO";
+    const kinds = onlyOther ? KINDS.filter(([k]) => k === "KHAC") : KINDS;
+    const url = h("input", { type: "url", name: "url", autocomplete: "off", placeholder: "https://" });
+    const title = h("input", { type: "text", name: "title", autocomplete: "off" });
+    const note = h("input", { type: "text", name: "note", autocomplete: "off" });
+    const sel = h("select", { name: "kind" }, ...kinds.map(([k, l]) => h("option", { value: k }, l)));
+    url.addEventListener("input", () => { if (!onlyOther) sel.value = guessKind(url.value); });
+    const reason = await reasonIfNeeded();
+    if (reason === null) return;
+    const ok = await modal({
+      title: t("b0.addLink"), okText: t("b0.addLinkOk"),
+      message: onlyOther ? t("b0.afterHandoverHint") : t("b0.linkHint"),
+      body: h("div", { class: "stack" }, field(t("b0.linkUrl"), url), field(t("b0.linkTitle"), title), field(t("b0.kind"), sel), field(t("b0.colNote"), note)),
+      onSubmit: async () => {
+        if (!url.value.trim()) { url.focus(); return false; }
+        await api.post(`${base}/attachments/link`, { kind: sel.value, url: url.value, title: title.value || null, note: note.value || null, reason: reason || null });
+        return true;
+      } });
+    if (!ok) return;
+    toast(t("b0.addedLink"), { type: "ok" });
+    await load();
+  }
+
   function filesPanel() {
     const editable = !!mode() || data.project.status !== "BAN_GIAO";
     const panelEl = panel(h("div", { class: "stack" }, h("h2", { class: "h3" }, t("b0.attachments")),
       h("p", { class: "muted small" }, t("b0.attachHint")),
       h("div", { class: "row" }, h("button", { type: "button", class: "cb-btn primary", onclick: () => fileDialog() }, icon("plus", 14), t("b0.addFiles")),
+        h("button", { type: "button", class: "cb-btn", onclick: linkDialog }, icon("plus", 14), t("b0.addLink")),
         h("span", { class: "muted small" }, t("files.dropHint"))),
       dataTable({ caption: t("b0.attachments"), rows: data.attachments, empty: { title: t("b0.empty"), iconName: "inbox" }, columns: [
-        { key: "name", label: t("b0.attachments"), render: (a) => h("div", {}, h("div", { class: "cell-title" }, a.name), h("div", { class: "cell-sub" }, `${a.kind_name} · ${sizeText(a.size)}`)) },
+        { key: "name", label: t("b0.attachments"), render: (a) => h("div", {}, h("div", { class: "cell-title" }, a.name), h("div", { class: "cell-sub" }, a.url ? `${a.kind_name} · ${t("b0.linkTag")}` : `${a.kind_name} · ${sizeText(a.size)}`)) },
         { key: "note", label: t("b0.colNote"), render: (a) => a.note || "" },
-        { key: "x", label: "", render: (a) => h("div", { class: "row" }, h("a", { class: "cb-btn sm", href: `/api${base}/attachments/${a.id}/download` }, t("b0.download")),
+        { key: "x", label: "", render: (a) => h("div", { class: "row" }, a.url ? h("a", { class: "cb-btn sm", href: a.url, target: "_blank", rel: "noopener noreferrer" }, t("b0.openLink"))
+            : h("a", { class: "cb-btn sm", href: `/api${base}/attachments/${a.id}/download` }, t("b0.download")),
           mode() === "draft" || mode() === "fix" ? h("button", { type: "button", class: "cb-btn sm danger", onclick: () => removeRow(`attachments/${a.id}/remove`) }, t("b0.remove")) : null) },
       ] })));
     if (editable) {   // kéo thả tệp vào cả khối là mở hộp đính kèm với các tệp đó

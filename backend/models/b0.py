@@ -73,6 +73,8 @@ class Attachment(BaseEntity, Base):
     sha256: Mapped[str] = mapped_column(String(64))
     content_type: Mapped[str] = mapped_column(String(100))
     note: Mapped[str | None] = mapped_column(String(500), default=None)
+    # Đính kèm bằng đường link (28/11/2026): có url thì không có tệp; stored_name = "link-<ngẫu nhiên>", size 0.
+    url: Mapped[str | None] = mapped_column(String(2000), default=None)
 
 
 class HandoverNote(BaseEntity, Base):
