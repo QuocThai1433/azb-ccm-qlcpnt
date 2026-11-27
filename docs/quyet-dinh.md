@@ -5,7 +5,7 @@ Mỗi dòng là một quyết định có ngày, người quyết và lý do. H�
 ## 26/11/2026: lão đại quyết khi duyệt hướng làm đặc tả
 | Quyết định | Lý do | Spec |
 |---|---|---|
-| Đợt 1 làm nền tảng + B0 → B4 | Đúng giai đoạn 1 trong lộ trình; B5, B7 để sau vì team chưa chốt hết nghiệp vụ | 000 |
+| Đợt 1 làm nền tảng + B0 → B4 | Đúng giai đoạn 1 trong lộ trình; B5, B7 để sau vì team chưa chốt hết nghiệp vụ (đã làm bổ sung 27/11/2026, xem cuối file) | 000 |
 | Đưa **B6 bản tối giản** vào đợt 1 (spec 008) | KH chi tiết đã duyệt bị khoá, không có B6 thì người dùng không sửa được khi tiến độ lệch | 008 |
 | Chạy trên máy chủ nội bộ AZB; Python FastAPI; giao diện HTML/JS thuần; SQLite khi phát triển, PostgreSQL khi chạy thật | Dữ liệu ngân sách không ra ngoài công ty; đúng quy ước frontend không framework | 000 |
 | Tài khoản riêng, phân quyền theo vai trò, dự án và nhóm code | Phòng nào chỉ thấy và sửa code của phòng đó | 001 |
@@ -103,3 +103,11 @@ Danh sách Q1–Q16 và giá trị mặc định ở `specs/000-tong-quan/spec.m
 - 27/11/2026: đưa B0–B4 và NCR ra thanh menu chính (nhãn ngắn: B0 Hợp đồng, B1 Ngân sách, B2 Kế hoạch...); nhóm "Dự án đang chọn" chỉ còn Thông tin dự án, Mã chi phí, Ánh xạ mã. Lão đại yêu cầu.
 - 27/11/2026: Đổi diện mạo sang "Bản vẽ thi công" (skin.css), cam = vị trí hiện tại; thêm quy trình thiết kế dùng skill (rules/thiet-ke-giao-dien.md). Lý do: lão đại thấy giao diện cũ kiểu kính + lục lam chung chung.
 - 27/11/2026: Đổi bố cục sang thanh bên trái (nhóm Chung / Các bước quản lý chi phí / Dự án đang chọn / Quản trị), thanh trên chỉ còn ô chọn dự án; bỏ thanh bước B0–B7 nằm ngang vì đường ray ở thanh bên đã thay thế. Lý do: menu ngang 13 mục chật, các bước nghiệp vụ lẫn với mục chung. Thêm hiệu ứng chuyển trang nhẹ.
+- 27/11/2026: Làm đầy đủ B5 (spec 010) và B7 (spec 011) theo lời lão đại "làm hết làm đầy đủ"; gộp spec, plan, tasks làm một lượt, không chờ duyệt từng bước. Điều em tự chọn (chờ lão đại xác nhận):
+  - B5 không có bước lấy ý kiến phòng như B1 (chỉ PM/SM rồi Tổng GĐ duyệt) để giữ gọn; phòng thấy Rev mới sau khi duyệt.
+  - Phiếu có hai loại: **VO** (hợp đồng tăng, không âm) và **code vượt** (hợp đồng không đổi). Rev mới lưu giá trị hợp đồng riêng (`revs.contract_value`); hợp đồng ở B0 giữ nguyên số ban đầu.
+  - Duyệt phiếu áp lại lên Rev hiệu lực lúc đó; code sẽ âm thì chặn. Phiếu Nháp bỏ được (vào Thùng rác) để không chặn việc đóng dự án.
+  - B7: đóng dự án cần hết phiếu B5 chưa duyệt, phiên bản B6 đang mở, NCR chưa đóng, kỳ có dòng chi phí chưa chốt; gửi duyệt thì **chụp số liệu**; duyệt cuối kiểm lại điều kiện. Dự án `DONG` không có đường mở lại.
+  - Quyền mới: `b5.draft` QS, `b5.approve_pm` PM, `b5.approve_final` TGD, `b7.draft` QS và KT, `b7.approve_pm` PM, `b7.approve_final` TGD (đã thêm vào spec 000 mục 7 và test bảng quyền).
+  - B6 có trang riêng trên đường ray (`/du-an/b6`) nhưng dùng lại màn hình B2.
+  - B6 tạo phiên bản mới dựa trên Rev hiệu lực hiện tại (sau B5 là Rev02).

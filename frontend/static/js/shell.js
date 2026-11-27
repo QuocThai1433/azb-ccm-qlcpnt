@@ -41,6 +41,9 @@ const ROUTES = [
   { path: "/du-an/b2", load: () => import("./pages/b2.js") },
   { path: "/du-an/b3", load: () => import("./pages/b3.js") },
   { path: "/du-an/b4", load: () => import("./pages/b4.js") },
+  { path: "/du-an/b5", load: () => import("./pages/b5.js") },
+  { path: "/du-an/b6", load: () => import("./pages/b6.js") },
+  { path: "/du-an/b7", load: () => import("./pages/b7.js") },
   { path: "/du-an/ncr", load: () => import("./pages/ncr.js") },
 ];
 
@@ -99,8 +102,8 @@ function navLinks() {
     { path: "/viec-cho", label: t("nav.inbox"), ic: "inbox", count: true },
     { path: "/thung-rac", label: t("nav.trash"), ic: "trash" },
   ];
-  // Các bước nghiệp vụ B0–B4 nằm thành một đường ray riêng ở thanh bên (27/11/2026); B5–B7 chưa có trang.
-  const flow = { B0: "/du-an/b0", B1: "/du-an/b1", B2: "/du-an/b2", B3: "/du-an/b3", B4: "/du-an/b4" };
+  // Các bước nghiệp vụ B0–B7 nằm thành một đường ray riêng ở thanh bên (27/11/2026); B6 dùng chung dữ liệu với B2.
+  const flow = { B0: "/du-an/b0", B1: "/du-an/b1", B2: "/du-an/b2", B3: "/du-an/b3", B4: "/du-an/b4", B5: "/du-an/b5", B6: "/du-an/b6", B7: "/du-an/b7" };
   // Nhóm "Dự án đang chọn": thông tin, mã chi phí, ánh xạ mã, NCR.
   const project = [
     { path: "/du-an/thong-tin", label: t("nav.projectInfo") },

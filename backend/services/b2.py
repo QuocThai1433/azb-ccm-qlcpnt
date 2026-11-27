@@ -118,7 +118,8 @@ def create_next(db: Session, actor: User, access: Access, project: Project, reas
     if eff is None:
         raise rule("b6_state", "Chưa có phiên bản KH chi tiết nào được duyệt.", "", 409)
     why = require_reason(reason, 20, "reason")
-    v = PlanVersion(project_id=project.id, number=_next_number(db, project.id), status="NHAP", based_rev_id=eff.based_rev_id, extra_weeks=eff.extra_weeks,
+    current_rev = b1svc.effective_rev(db, project.id)     # Rev hiệu lực lúc này (có thể là Rev02 sau B5)
+    v = PlanVersion(project_id=project.id, number=_next_number(db, project.id), status="NHAP", based_rev_id=current_rev.id, extra_weeks=eff.extra_weeks,
                     reason=why, link_note=(link_note or None), created_by=actor.id, updated_by=actor.id)
     db.add(v)
     db.flush()

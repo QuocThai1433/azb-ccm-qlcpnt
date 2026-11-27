@@ -79,4 +79,25 @@ B4 = {
     ("POST", f"{P}/ncrs/{{ncr_id}}/return"): "ncr.return",
 }
 
-EXTERNAL: dict = {**B0, **B1, **B2, **B3, **B4}
+B5 = {
+    ("POST", f"{P}/change-requests"): "change.create",
+    ("PATCH", f"{P}/change-requests/{{change_id}}"): "change.update",
+    ("PUT", f"{P}/change-requests/{{change_id}}/lines"): "change.line_create",
+    ("POST", f"{P}/change-requests/{{change_id}}/lines/{{line_id}}/remove"): "change.line_remove",
+    ("POST", f"{P}/change-requests/{{change_id}}/discard"): "change.discard",
+    ("POST", f"{P}/change-requests/{{change_id}}/submit"): "change.submit",
+    ("POST", f"{P}/change-requests/{{change_id}}/approve-pm"): "change.approve_pm",
+    ("POST", f"{P}/change-requests/{{change_id}}/approve-final"): "change.approve_final",
+    ("POST", f"{P}/change-requests/{{change_id}}/reject"): "change.reject",
+}
+
+B7 = {
+    ("POST", f"{P}/settlement"): "settlement.create",
+    ("PATCH", f"{P}/settlement"): "settlement.update",
+    ("POST", f"{P}/settlement/submit"): "settlement.submit",
+    ("POST", f"{P}/settlement/approve-pm"): "settlement.approve_pm",
+    ("POST", f"{P}/settlement/approve-final"): "settlement.approve_final",
+    ("POST", f"{P}/settlement/reject"): "settlement.reject",
+}
+
+EXTERNAL: dict = {**B0, **B1, **B2, **B3, **B4, **B5, **B7}

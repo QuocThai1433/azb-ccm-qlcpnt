@@ -15,7 +15,7 @@ Thước đo thành công của đợt 1 (đề xuất, lão đại duyệt):
 ## 2. Phạm vi
 **Trong đợt 1:** nền tảng (001), dự án và mã chi phí (002), B0 (003), B1 (004), B2 (005), B3 (006), B4 (007), B6 tối giản (008).
 
-**Ngoài đợt 1:** B5 (Rev02, VO, phiếu thay đổi ngân sách), B7 (đóng dự án, quyết toán), EVM (EV, CPI, SPI), kết nối trực tiếp CSDL Bravo, thông báo email/Zalo, nhiều hợp đồng trên một dự án, ngoại tệ, đa ngôn ngữ, ứng dụng di động riêng (web co giãn là đủ), kế hoạch dòng tiền có độ trễ thanh toán.
+**Ngoài đợt 1** (B5 và B7 đã làm bổ sung ngày 27/11/2026, spec 010 và 011): EVM (EV, CPI, SPI), kết nối trực tiếp CSDL Bravo, thông báo email/Zalo, nhiều hợp đồng trên một dự án, ngoại tệ, đa ngôn ngữ, ứng dụng di động riêng (web co giãn là đủ), kế hoạch dòng tiền có độ trễ thanh toán.
 
 ## 3. Ràng buộc đã chốt với lão đại (26/11/2026)
 | Hạng mục | Quyết định |
@@ -48,7 +48,7 @@ Thước đo thành công của đợt 1 (đề xuất, lão đại duyệt):
 | PV luỹ kế | Tổng kế hoạch chi tiết từ kỳ 1 đến hết kỳ đang xét |
 | AC luỹ kế | Tổng chi phí thực tế từ kỳ 1 đến hết kỳ đang xét |
 | NCR | Phiếu báo cáo không phù hợp mở cho một code có chi phí vượt |
-| VO | Phát sinh từ chủ đầu tư (xử lý ở B5, đợt sau) |
+| VO | Phát sinh từ chủ đầu tư (xử lý bằng phiếu đổi ngân sách ở B5, spec 010) |
 | BOQ | Bảng khối lượng và đơn giá của hợp đồng |
 | QS, PM/SM, CCM | QS dự án; quản lý dự án; phòng Hợp đồng và Chi phí |
 
@@ -101,6 +101,10 @@ Người dùng có thể có nhiều vai trò ở các dự án khác nhau. Quy�
 | B1: duyệt | PM/SM, sau đó TGD |
 | B2 và B6: lập, sửa, gửi duyệt | QS, CHT, PM/SM |
 | B2 và B6: duyệt | PM/SM (không tự duyệt bản do mình lập; khi đó PM/SM khác hoặc TGD duyệt thay) |
+| B5: lập, sửa, gửi phiếu đổi ngân sách (spec 010) | QS |
+| B5: duyệt phiếu | PM/SM, sau đó TGD |
+| B7: lập hồ sơ quyết toán, gửi duyệt (spec 011) | QS, KT |
+| B7: duyệt quyết toán, đóng dự án | PM/SM, sau đó TGD |
 | B3: nhập thực tế, sản lượng, kho | CT*, KT, MH, CHT, QS |
 | B3: nhập file Bravo/Excel | KT, QS |
 | B3: kiểm tra dòng thực tế | TP/NV* |
@@ -111,7 +115,7 @@ Người dùng có thể có nhiều vai trò ở các dự án khác nhau. Quy�
 | Xem giá trị hợp đồng và lãi dự kiến | DT (chỉ hợp đồng), QS, PM/SM, TP/NV của P.CCM, TGD |
 
 ## 8. Vòng đời dự án
-`BAN_GIAO` (B0) → `LAP_NGAN_SACH` (B1) → `LAP_KE_HOACH` (B2) → `THUC_HIEN` (B3, B4 lặp theo kỳ; B6 khi cần). Trạng thái sau (`DONG`) thuộc B7, đợt sau.
+`BAN_GIAO` (B0) → `LAP_NGAN_SACH` (B1) → `LAP_KE_HOACH` (B2) → `THUC_HIEN` (B3, B4 lặp theo kỳ; B6 khi cần). Trạng thái sau (`DONG`, "Đã đóng") thuộc B7 (spec 011, làm ngày 27/11/2026).
 
 | Chuyển | Điều kiện |
 |---|---|
@@ -119,6 +123,7 @@ Người dùng có thể có nhiều vai trò ở các dự án khác nhau. Quy�
 | BAN_GIAO → LAP_NGAN_SACH | PM/SM xác nhận nhận bàn giao (003) |
 | LAP_NGAN_SACH → LAP_KE_HOACH | TGD duyệt Rev01 (004) |
 | LAP_KE_HOACH → THUC_HIEN | PM/SM duyệt KH chi tiết v1 (005) |
+| THUC_HIEN → DONG | TGD duyệt hồ sơ quyết toán sau khi hết điều kiện đóng (011) |
 
 Không có đường quay ngược trạng thái dự án. Việc điều chỉnh sau đó làm bằng phiên bản mới (Rev, KH chi tiết), không lùi trạng thái.
 
@@ -126,7 +131,7 @@ Không có đường quay ngược trạng thái dự án. Việc điều chỉn
 - **R1 Tiền:** VND, số nguyên đồng, không dùng số thực. Hiển thị `1.234.567`, tiêu đề cột ghi "(VND)".
 - **R2 Khối lượng:** số thập phân tối đa 3 chữ số, tính bằng số thập phân chính xác. Phần trăm hiển thị 2 chữ số.
 - **R3 Ngày giờ:** `dd/mm/yyyy`, giờ 24 giờ, múi giờ Asia/Ho_Chi_Minh.
-- **R4 Rev bất biến:** Rev đã duyệt không sửa hay xoá; thay đổi tạo Rev mới (B5, đợt sau).
+- **R4 Rev bất biến:** Rev đã duyệt không sửa hay xoá; thay đổi tạo Rev mới qua phiếu đổi ngân sách (B5, spec 010).
 - **R5 KH chi tiết bất biến:** phiên bản đã duyệt không sửa; thay đổi tạo phiên bản mới (008).
 - **R6 Kỳ:** độ dài 14 ngày, kỳ 1 bắt đầu vào thứ Hai do dự án đặt. Kỳ đã chốt không nhận dòng mới hay sửa; sai sót điều chỉnh bằng bút toán điều chỉnh ở kỳ đang mở, có liên kết tới dòng gốc.
 - **R7 Xoá mềm:** không có chức năng xoá cứng. Xoá = chuyển vào thùng rác, khôi phục được.
@@ -161,7 +166,7 @@ Lấy từ trang azb.vn ngày 26/11/2026: màu thương hiệu `#004c97`, cam `#
 **Bố cục:**
 1. Thanh trên cao 40px, gradient ngang `#004c97 → #44a0dd`: bên phải là tên người dùng và menu tài khoản (đổi mật khẩu, đăng xuất).
 2. Thanh logo và menu nền trắng, có bóng nhẹ: logo AZB bên trái; menu in hoa 16px/500 (TRANG CHỦ, DỰ ÁN, BÁO CÁO, NCR, QUẢN TRỊ, tuỳ quyền); mục đang chọn chữ cam kèm chấm cam.
-3. Vùng nội dung: thanh dự án (tên, mã, nhãn trạng thái) và thanh bước B0–B7 (bước hiện tại nổi, bước xong có dấu ✓, bước chưa mở xám, B5 và B7 ghi "Sắp có").
+3. Vùng nội dung: thanh dự án (tên, mã, nhãn trạng thái) và thanh bước B0–B7 (bước hiện tại nổi, bước xong có dấu ✓, bước chưa mở xám; B5 và B7 đã có trang từ 27/11/2026).
 4. Dải gradient mảnh rồi chân trang nền `#363839`, chữ trắng: © AZB, số phiên bản phần mềm.
 
 **Khổ điện thoại 375px:** menu thu thành nút ☰; thanh bước cuộn ngang; bảng rộng cuộn ngang trong khung riêng, cột đầu cố định; hộp thoại gần toàn màn hình; mọi nút cao tối thiểu 44px.

@@ -27,6 +27,8 @@ class Rev(BaseEntity, Base):
     approved_at: Mapped[datetime | None] = mapped_column(UTCDateTime, default=None)
     approved_by: Mapped[int | None] = mapped_column(Integer, default=None)
     loss_reason: Mapped[str | None] = mapped_column(Text, default=None)   # lý do "duyệt dù lãi âm"
+    contract_value: Mapped[int | None] = mapped_column(BigInteger, default=None)   # giá trị hợp đồng tại Rev này (Rev từ B5); trống = lấy ở hợp đồng
+    change_id: Mapped[int | None] = mapped_column(Integer, default=None)           # phiếu đổi ngân sách sinh ra Rev này (B5)
 
 
 class RevLine(BaseEntity, Base):

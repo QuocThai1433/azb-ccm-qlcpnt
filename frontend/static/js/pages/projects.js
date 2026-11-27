@@ -11,7 +11,7 @@ import { debounce, pageHead } from "../ui/page.js";
 import { errorState, loadingState } from "../ui/states.js";
 import { dataTable } from "../ui/table.js";
 
-const STATUS_KIND = { BAN_GIAO: "info", LAP_NGAN_SACH: "info", LAP_KE_HOACH: "info", THUC_HIEN: "ok" };
+const STATUS_KIND = { BAN_GIAO: "info", LAP_NGAN_SACH: "info", LAP_KE_HOACH: "info", THUC_HIEN: "ok", DONG: "warn" };
 
 /** Hộp thoại tạo dự án (chỉ quản trị viên). Trả về dự án vừa tạo hoặc null. */
 async function createProject() {

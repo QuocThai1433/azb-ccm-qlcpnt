@@ -15,7 +15,7 @@ from sqlalchemy.orm import Session
 
 from .. import roles as R
 from ..cost_codes import (NCR_DAYS_MAX, NCR_DAYS_MIN, PROJECT_CODE_MAX, PROJECT_CODE_MIN, PROJECT_STATUSES,
-                          STATUS_BUDGET, STATUS_HANDOVER, STATUS_NAMES, STATUS_PLAN, STATUS_RUNNING,
+                          STATUS_BUDGET, STATUS_CLOSED, STATUS_HANDOVER, STATUS_NAMES, STATUS_PLAN, STATUS_RUNNING,
                           THRESHOLD_DEFAULT_BP, THRESHOLD_MAX_BP, THRESHOLD_MIN_BP, NCR_DAYS_DEFAULT)
 from ..errors import AppError
 from ..models import (CostCodeTemplate, Project, ProjectCodeDepartment, ProjectCostCode, RoleAssignment,
@@ -32,6 +32,7 @@ _TRANSITIONS = {
     STATUS_HANDOVER: STATUS_BUDGET,
     STATUS_BUDGET: STATUS_PLAN,
     STATUS_PLAN: STATUS_RUNNING,
+    STATUS_RUNNING: STATUS_CLOSED,       # B7: duyệt quyết toán (spec 011)
 }
 
 # "Dự án đã có kỳ được chốt chưa?" Spec 006 đăng ký hàm thật; 002 chưa có kỳ nào nên mặc định là chưa.

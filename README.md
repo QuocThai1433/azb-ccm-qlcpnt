@@ -11,9 +11,9 @@ Phần mềm giúp nhà thầu theo dõi chi phí công trình từ lúc nhận 
 | B2 | Lập kế hoạch chi tiết – chia ngân sách theo tuần, hạng mục |
 | B3 | Ghi nhận chi phí thực tế |
 | B4 | So sánh, đánh giá kế hoạch với thực tế |
-| B5 | Lệch lớn / phát sinh → kiểm soát thay đổi ngân sách (quay về B1) |
+| B5 | Lệch lớn / phát sinh → phiếu đổi ngân sách, duyệt xong sinh Rev mới (đã có từ 27/11/2026) |
 | B6 | Lệch nhỏ → điều chỉnh kế hoạch chi tiết (quay về B2) |
-| B7 | Đóng dự án & quyết toán |
+| B7 | Đóng dự án & quyết toán (đã có từ 27/11/2026) |
 
 **Trạng thái (26/11/2026):** đặc tả đợt 1 đã duyệt (`specs/`). Spec 001 (nền tảng) và spec 009 (tự đăng ký, chờ Quản trị viên duyệt) đã gộp vào `main`. **Spec 002 đã gộp vào `main`**: tạo và sửa dự án, danh mục mã chi phí chuẩn, cây mã 4 cấp của từng dự án, ánh xạ mã nguồn khác và nhập từ Excel. Hợp đồng, ngân sách, kế hoạch, thực tế là việc của spec 003 trở đi. Đợt 1 gồm nền tảng, B0 đến B4 và B6 tối giản. **Spec 003–008 đã code xong trên nhánh `claude/003-008-b0-den-b6`, chờ xem lại và gộp**: hợp đồng và bàn giao, ngân sách Rev, kế hoạch chi tiết theo tuần, ghi nhận thực tế và chốt kỳ, báo cáo so sánh và NCR (hướng dẫn `docs/huong-dan/07` đến `11`).
 Xem sơ đồ: mở `docs/so-do-ccm.html` bằng trình duyệt, hoặc đọc `docs/so-do-nguoi-dung.md`.
