@@ -161,8 +161,8 @@ MESSAGES: dict[str, tuple[str, str]] = {
         "Bạn có thể đổi tên hoặc ngừng dùng mã này.",
     ),
     "import_not_xlsx": (
-        "Tệp tải lên không phải tệp Excel .xlsx.",
-        "Mở tệp bằng Excel, chọn Lưu thành, định dạng Excel Workbook (.xlsx) rồi tải lại. Không nhận .xls, .xlsm hay .csv.",
+        "Tệp tải lên không phải tệp Excel .xlsx hoặc .xlsm.",
+        "Mở tệp bằng Excel, chọn Lưu thành, định dạng Excel Workbook (.xlsx) rồi tải lại. Không nhận .xls hay .csv.",
     ),
     "import_too_big": (
         "Tệp lớn quá {max_mb} MB.",

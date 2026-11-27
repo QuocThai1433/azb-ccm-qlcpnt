@@ -74,7 +74,8 @@ def check_upload(filename: str | None, data: bytes) -> None:
     if len(data) > IMPORT_MAX_BYTES:
         raise AppError.from_key("import_too_big", status=413, max_mb=IMPORT_MAX_BYTES // (1024 * 1024))
     name = (filename or "").strip().lower()
-    if not name.endswith(".xlsx") or not data.startswith(b"PK\x03\x04"):
+    # .xlsm (có macro) được đọc như .xlsx: openpyxl chỉ đọc số liệu, không bao giờ chạy macro (lão đại duyệt 27/11/2026).
+    if not name.endswith((".xlsx", ".xlsm")) or not data.startswith(b"PK\x03\x04"):
         raise AppError.from_key("import_not_xlsx", status=422)
     try:
         with zipfile.ZipFile(io.BytesIO(data)) as z:

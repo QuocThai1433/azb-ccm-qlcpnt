@@ -35,7 +35,7 @@ export function openImport({ title, url, columns, templateKind, templateUrl = nu
   const detail = h("div");
 
   const picker = createFilePicker({
-    accept: [".xlsx"], maxBytes: 10 * 1024 * 1024, hint: t("imp.fileHint"),
+    accept: [".xlsx", ".xlsm"], maxBytes: 10 * 1024 * 1024, hint: t("imp.fileHint"),
     onChange: (files) => { file = files[0] || null; run(); },
   });
 

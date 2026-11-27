@@ -231,8 +231,10 @@ def test_tc13_excel_upload_limits(world, tmp_path, monkeypatch):
     scratch.mkdir()
     monkeypatch.setattr(tempfile, "tempdir", str(scratch))                         # mọi tệp tạm của lần tải lên nằm đây
     good = xlsx(GOOD_ROWS)
-    # Sai loại: đuôi .xls, .xlsm, .csv; hoặc đuôi .xlsx nhưng ruột không phải ZIP.
-    for name, data in (("a.xls", good), ("a.xlsm", good), ("a.csv", b"Ma,Ten\n30,Vat tu\n"), ("a.xlsx", b"Ma,Ten\n30,Vat tu\n")):
+    # .xlsm (có macro) được đọc như .xlsx, không chạy macro.
+    assert send(qs, url, good, name="a.xlsm").status_code == 200
+    # Sai loại: đuôi .xls, .csv; hoặc đuôi .xlsx nhưng ruột không phải ZIP.
+    for name, data in (("a.xls", good), ("a.csv", b"Ma,Ten\n30,Vat tu\n"), ("a.xlsx", b"Ma,Ten\n30,Vat tu\n")):
         r = send(qs, url, data, name=name)
         assert r.status_code == 422 and r.json()["code"] == "import_not_xlsx", name
         assert r.json()["how_to_fix"]                                               # có cách sửa
