@@ -1,6 +1,6 @@
 # 10. B3 Ghi nhận thực tế
 
-Vào **Dự án đang chọn → B3 Thực tế** (`/du-an/b3`), chỉ dùng khi dự án đã sang bước Thực hiện.
+Vào **Các bước quản lý chi phí → B3 Thực tế** (`/du-an/b3`), chỉ dùng khi dự án đã sang bước Thực hiện.
 
 **Chi phí.** "Thêm chi phí": ngày (không ở tương lai), mã (lá của Rev hoặc mã con của lá), loại chứng từ, số tiền. Kỳ tự suy từ ngày. Hoá đơn, nghiệm thu cần số chứng từ; chấm công chỉ nhập số công và số tiền theo đội và ngày, không nhập tên công nhân. Công trường chỉ nhập được mã được giao.
 **Nhập Excel** (KT, QS): chọn nguồn Bravo hoặc Công trường. Có lỗi thì không ghi gì và báo từng dòng (mã chưa ánh xạ, ngày thuộc kỳ đã chốt, ngày tương lai, số âm, dòng trùng). Cột Excel hiện là tạm (Q4).

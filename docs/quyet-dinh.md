@@ -132,3 +132,8 @@ Danh sách Q1–Q16 và giá trị mặc định ở `specs/000-tong-quan/spec.m
 | Quyết định | Lý do | Spec |
 |---|---|---|
 | Mỗi tệp đính kèm ở B0 tích được một hoặc nhiều loại (như link), tái dùng cột `link_kinds`, không cần migration; máy chủ nhận `kind` là danh sách cách nhau bằng dấu phẩy | Khách gửi một PDF tổng hợp hợp đồng và BOQ; chọn một loại thì thiếu mục kiểm, phải đính kèm hai lần (lão đại yêu cầu 27/11/2026) | 003 |
+
+## 27/11/2026: Tách quy trình B0–B7 khỏi các chức năng ở thanh bên
+| Quyết định | Lý do | Spec |
+|---|---|---|
+| Thanh bên chia: Chung → Dự án đang chọn (thẻ dự án + Thông tin dự án) → Thiết lập dữ liệu nền (Mã chi phí, Ánh xạ mã) → Các bước quản lý chi phí (B0–B7) → Quản trị. NCR là mục con của B4, bấm vào thì B4 vẫn nằm trong đường ray. Chỉ đổi cách bố trí, không đổi đường dẫn hay quyền | Bước có thứ tự và trạng thái, chức năng thì không; NCR thuộc B4; Mã chi phí là dữ liệu phải có trước B1. Lão đại giao em quyết theo đề xuất (câu hỏi NCR và Thiết lập chưa trả lời, dùng mặc định) | 000 mục 10 |
