@@ -61,10 +61,8 @@ class NoteIn(BaseModel):
 
 
 class LinkIn(BaseModel):
-    kind: str
+    kinds: list[str] = Field(max_length=10)
     url: str = Field(max_length=2000)
-    title: str | None = Field(default=None, max_length=300)
-    note: str | None = Field(default=None, max_length=500)
     reason: str | None = Field(default=None, max_length=2000)
 
 
@@ -120,7 +118,7 @@ def overview(db: Session, c: PCtx) -> dict:
         "bid_total": svc.bid_total(db, p.id),
         "notes": [{"id": n.id, "content": n.content, "level": n.level, "level_name": svc.NOTE_LEVELS.get(n.level), "created_by": n.created_by,
                    "created_at": n.created_at.isoformat()} for n in svc.notes_of(db, p.id)],
-        "attachments": [{"id": a.id, "kind": a.kind, "kind_name": svc.ATTACH_KINDS.get(a.kind), "name": a.original_name, "size": a.size,
+        "attachments": [{"id": a.id, "kind": a.kind, "kind_name": ", ".join(svc.ATTACH_KINDS[k] for k in svc.kinds_of(a)), "name": a.original_name, "size": a.size,
                          "sha256": a.sha256, "url": a.url, "note": a.note, "created_at": a.created_at.isoformat()} for a in svc.attachments_of(db, p.id)],
         "handover": ({"id": h.id, "status": h.status, "no_notes": h.no_notes, "return_reason": h.return_reason,
                       "sent_at": h.sent_at.isoformat() if h.sent_at else None,
@@ -226,7 +224,7 @@ def add_attachment(kind: str = Form(...), note: str | None = Form(None), reason:
 @router.post("/projects/{project_id}/attachments/link")
 def add_link(body: LinkIn, c: PCtx = Depends(project_ctx), db: Session = Depends(get_db)) -> dict:
     _view(c)
-    a = svc.add_link(db, c.user, c.access, c.project, body.kind, body.url, body.title, body.note, c.ip, body.reason)
+    a = svc.add_link(db, c.user, c.access, c.project, body.kinds, body.url, c.ip, body.reason)
     return {"id": a.id}
 
 
