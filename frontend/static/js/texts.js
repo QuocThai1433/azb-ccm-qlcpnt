@@ -381,7 +381,7 @@ export const TEXTS = {
     import: "Nhập từ Excel", importSource: "Nhập tệp từ nguồn nào?", export: "Xuất Excel", totalCounted: "Tổng được tính vào chi phí", totalRef: "Tổng đối chiếu (không tính)",
     noLines: "Chưa có dòng chi phí", noLinesHint: "Thêm dòng bằng tay hoặc nhập từ Excel.", select: "Chọn dòng", selectFirst: "Chọn ít nhất một dòng trước.",
     verifyOk: "Đã kiểm tra", review: "Cần xem lại", reviewTitle: "Dòng cần xem lại", reasonLabel: "Lý do (ít nhất 10 ký tự)", verified: "Đã kiểm {n} dòng, bỏ qua {s} dòng không đủ quyền hoặc do chính bạn nhập.",
-    adjust: "Tạo bút toán điều chỉnh", adjustTitle: "Điều chỉnh dòng của mã {code}", adjustOk: "Tạo bút toán", adjusted: "Đã tạo bút toán điều chỉnh ở kỳ đang mở.",
+    adjust: "Tạo bút toán điều chỉnh", adjustShort: "Điều chỉnh", adjustTitle: "Điều chỉnh dòng của mã {code}", adjustOk: "Tạo bút toán", adjusted: "Đã tạo bút toán điều chỉnh ở kỳ đang mở.",
     adjustHint: "Dòng gốc giữ nguyên. Bút toán mới nằm ở kỳ đang mở và luôn được tính.", adjustAmount: "Số tiền điều chỉnh (âm để giảm)", moveTo: "Chuyển sang mã khác (tuỳ chọn)",
     moveToHint: "Chọn mã đích để tạo cặp: trừ ở mã cũ, cộng ở mã mới.", reason: "Lý do (ít nhất 10 ký tự)", remove: "Xoá", removeTitle: "Xoá dòng chi phí này?",
     removeMsg: "Dòng vào Thùng rác và khôi phục được khi kỳ còn mở.", removed: "Đã xoá.",

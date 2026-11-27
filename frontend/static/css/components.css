@@ -13,6 +13,9 @@
 .cb-btn.primary:hover { background: var(--azb-primary-dark); border-color: var(--azb-primary-dark); color: #fff; }
 .cb-btn.danger { background: var(--bad-strong); color: #fff; border-color: var(--bad-strong); }
 .cb-btn.danger:hover { background: #a02834; border-color: #a02834; color: #fff; }
+/* Xoá trên dòng bảng: viền và chữ đỏ nhạt, đặc đỏ chỉ khi rê chuột (tránh cả cột toàn nút đỏ). */
+.cb-btn.danger-soft { background: var(--bad-bg); color: var(--bad-text); border-color: transparent; }
+.cb-btn.danger-soft:hover { background: var(--bad-strong); color: #fff; border-color: var(--bad-strong); }
 .cb-btn.ghost { border-color: transparent; background: none; }
 .cb-btn.ghost:hover { background: var(--brand-soft); }
 .cb-btn.sm { min-height: 32px; padding: 0 var(--s3); font-size: var(--fs-sm); }

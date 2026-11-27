@@ -121,9 +121,9 @@ export async function render() {
       { key: "amount", label: t("b3.colAmount"), align: "right", render: (x) => money(x.amount) },
       { key: "source", label: t("b3.colSource"), render: (x) => h("span", {}, x.source_name, " ", x.counted ? null : badge("info", t("b3.reference"))) },
       { key: "check", label: t("b3.colCheck"), render: (x) => badge(x.check_status === "DA_KIEM" ? "ok" : x.check_status === "CAN_XEM_LAI" ? "warn" : "info", x.check_name) },
-      d.can_enter ? { key: "act", label: "", render: (x) => h("div", { class: "row" },
-        h("button", { type: "button", class: "cb-btn sm", onclick: () => adjustDialog(x) }, t("b3.adjust")),
-        ["NHAP_TAY", "BRAVO", "CONG_TRUONG"].includes(x.source) && !x.period_closed ? h("button", { type: "button", class: "cb-btn sm danger", onclick: async () => {
+      d.can_enter ? { key: "act", label: "", render: (x) => h("div", { class: "cell-actions nowrap" },
+        h("button", { type: "button", class: "cb-btn sm", title: t("b3.adjust"), onclick: () => adjustDialog(x) }, t("b3.adjustShort")),
+        ["NHAP_TAY", "BRAVO", "CONG_TRUONG"].includes(x.source) && !x.period_closed ? h("button", { type: "button", class: "cb-btn sm danger-soft", onclick: async () => {
           if (await confirmBox(t("b3.removeTitle"), t("b3.removeMsg"), { okText: t("b3.remove"), danger: true })) await run(() => api.post(`${base}/costs/${x.id}/remove`, {}), t("b3.removed")); } }, t("b3.remove")) : null) } : null,
     ].filter(Boolean);
     return h("div", { class: "stack" },

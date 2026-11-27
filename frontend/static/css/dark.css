@@ -47,6 +47,8 @@
 [data-theme="dark"] .cb-btn:hover { border-color: var(--brand-400); }
 [data-theme="dark"] .cb-btn.primary { border-color: #003b78; }
 [data-theme="dark"] .cb-btn.danger { border-color: var(--bad-strong); }
+[data-theme="dark"] .cb-btn.danger-soft { background: var(--bad-bg); color: var(--bad-text); border-color: transparent; }
+[data-theme="dark"] .cb-btn.danger-soft:hover { background: var(--bad-strong); color: #fff; border-color: var(--bad-strong); }
 
 /* Khung */
 
