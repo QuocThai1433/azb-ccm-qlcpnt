@@ -382,3 +382,4 @@ dialog.cb-dlg::backdrop { background: rgba(10, 25, 45, 0.5); backdrop-filter: bl
 .cb-btn.icon-only { padding: 0; width: 32px; justify-content: center; }
 .row-menu { min-width: 180px; }
 @media (max-width: 860px) { .cb-btn.icon-only { width: var(--tap-h); } }
+.cb-table td.col-name { min-width: 160px; }
