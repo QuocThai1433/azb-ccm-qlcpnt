@@ -13,6 +13,13 @@ Cập nhật: 26/11/2026. Lão đại sẽ gửi các file này để em đặt 
 | `mau-cong-truong.xlsx` | File công trường đang dùng: sản lượng, chấm công, chi phí | 006 |
 | `mau-bao-cao-kho-ngay.xlsx` | Báo cáo kho hàng ngày, phiếu nhập và xuất | 006 |
 
+## File mẫu do em đề xuất (27/11/2026)
+| File | Dùng cho | Trạng thái |
+|---|---|---|
+| `mau-nhap-ngan-sach-rev01.xlsx` | Nhập Rev01 (spec 004): một dòng lá một mã, cột `Mã chi phí` và `Số tiền` là bắt buộc, `Tên`, `Đơn vị`, `Khối lượng`, `Đơn giá`, `Ghi chú` để đối chiếu | **Đề xuất, chờ chị Thọ duyệt.** Số liệu giả. Đã thử đọc bằng bộ nhập Rev hiện có (đọc đủ 7 dòng, cột thừa bị bỏ qua) |
+
+Lý do: file thật `VIHC0326-NET BUDGET` có 81 sheet, số lấy qua nhiều tầng công thức và tên vùng, không nhập thẳng được. Mẫu này là khuôn "cố định file" một sheet. Chưa thay thế file thật cho đến khi chị Thọ xác nhận sheet nguồn (câu hỏi Q4).
+
 Không đủ hết cũng được; có file nào em đọc file đó và ghi vào spec phần cột chính xác.
 
 ## Phải ẩn số liệu thật trước khi đặt vào đây
