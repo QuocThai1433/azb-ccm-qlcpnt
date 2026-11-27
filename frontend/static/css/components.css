@@ -414,3 +414,16 @@ dialog.cb-dlg::backdrop { background: rgba(10, 25, 45, 0.5); backdrop-filter: bl
 .cb-table th.sticky-last { background: var(--bg); z-index: 2; }
 .cb-table tbody tr:hover td.sticky-last { background: #f7fafd; }
 [data-theme="dark"] .cb-table tbody tr:hover td.sticky-last { background: #13294d; }
+
+/* Hộp so sánh phiên bản B2 (28/11/2026): tóm tắt + bảng khoảng tuần; tăng/giảm có mũi tên và dấu, không chỉ màu */
+.cmp-summary { margin: 0; color: var(--text-2); }
+.cmp-summary strong { color: var(--text); }
+.cmp-badge { display: block; margin-top: var(--s1); }
+.diff { white-space: nowrap; font-weight: 500; }
+.diff.up { color: var(--ok-text); }
+.diff.down { color: var(--bad-text); }
+.diff.zero { color: var(--text-2); }
+.cmp .cb-table th, .cmp .cb-table td { padding: var(--s3) var(--s3); }
+.cmp-range { white-space: nowrap; }
+.cmp-weeks { display: block; }
+dialog.cb-dlg.wide:has(.cmp) { width: min(880px, calc(100% - 24px)); }

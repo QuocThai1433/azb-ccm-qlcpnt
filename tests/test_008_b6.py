@@ -142,6 +142,7 @@ def test_tc7_compare_marks_changes_and_totals_equal(pl):
     c = qs.get(pl.url(f"/plan/compare?old={v1}&new={v2}")).json()
     r = next(x for x in c["rows"] if x["code"] == "30.01.01")
     assert r["same_total"] is True and r["old_total"] == r["new_total"] == 100_000_000
+    assert r["name"]   # hộp so sánh hiện tên hạng mục bên cạnh mã
     assert {(x["week"], x["diff"]) for x in r["changes"]} == {(W[2], 30_000_000), (W[3], -30_000_000)}
     assert all(x["same_total"] for x in c["rows"])
     assert [x["code"] for x in c["rows"] if x["changes"]] == ["30.01.01"]
