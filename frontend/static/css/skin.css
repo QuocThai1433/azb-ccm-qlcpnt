@@ -215,14 +215,14 @@ a.side-link:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
 [data-theme="dark"] .flow-item.is-off .side-link { color: var(--side-dim); }
 
 /* ===== Hiệu ứng bổ sung (27/11/2026): chỉ chỗ đáp lại thao tác hoặc báo nội dung mới ===== */
-/* Hộp thoại: nảy nhẹ vào, lớp nền mờ dần */
-dialog.cb-dlg[open] { animation: dlg-in 0.2s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+/* Hộp thoại: nảy nhẹ vào, lớp nền mờ dần. Dùng fill-mode "backwards" (không "both"): giữ transform sau khi chạy xong sẽ biến phần tử thành khung chứa của menu chọn `position: fixed`, làm menu lệch và đẩy thân hộp thoại dài ra. */
+dialog.cb-dlg[open] { animation: dlg-in 0.2s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
 dialog.cb-dlg[open]::backdrop { animation: fade-in 0.2s both; }
 @keyframes dlg-in { from { opacity: 0; transform: translateY(10px) scale(0.98); } to { opacity: 1; transform: none; } }
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
 
 /* Bảng: các dòng đầu hiện lần lượt, báo dữ liệu vừa tải xong */
-.cb-table tbody tr { animation: row-in 0.28s ease-out both; }
+.cb-table tbody tr { animation: row-in 0.28s ease-out backwards; }
 .cb-table tbody tr:nth-child(2) { animation-delay: 0.03s; } .cb-table tbody tr:nth-child(3) { animation-delay: 0.06s; }
 .cb-table tbody tr:nth-child(4) { animation-delay: 0.09s; } .cb-table tbody tr:nth-child(5) { animation-delay: 0.12s; }
 .cb-table tbody tr:nth-child(6) { animation-delay: 0.15s; } .cb-table tbody tr:nth-child(n+7) { animation-delay: 0.18s; }
@@ -247,7 +247,7 @@ body, .topbar, .panel, .page-head, .cb-table-wrap, .footer, .tile { transition: 
 
 /* Đính kèm nhiều tệp (B0): mỗi tệp một dòng kèm ô chọn loại; kéo thả vào khối thì viền cam nét đứt */
 .file-rows { display: flex; flex-direction: column; gap: var(--s2); }
-.file-row { display: grid; grid-template-columns: minmax(0, 1fr) 200px; align-items: center; gap: var(--s3); padding: var(--s2) var(--s3); border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg); animation: row-in 0.25s ease-out both; }
+.file-row { display: grid; grid-template-columns: minmax(0, 1fr) 200px; align-items: center; gap: var(--s3); padding: var(--s2) var(--s3); border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg); animation: row-in 0.25s ease-out backwards; }
 .file-row-name { display: flex; flex-direction: column; min-width: 0; }
 .file-row-name .cell-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .panel.is-drop { border: 2px dashed var(--azb-secondary); background: var(--brand-soft); }
