@@ -144,11 +144,12 @@ def test_tc5_issue_creates_cost_line(rn):
 
 
 def test_tc6_stock_report_and_warnings(rn):
+    # Dùng kỳ 3 (nằm trọn trong quá khứ): kỳ 4 có thể chứa ngày mai/ngày kia khi chạy vào đầu tuần, bị từ chối date_future.
     ct_ = rn.as_("ct.vt")
-    move(ct_, rn, "NHAP", 100, 1_000_000, d=day(rn.p1, 4, 0), doc="PN-1")
-    r = move(ct_, rn, "XUAT", 30, 1_000_000, d=day(rn.p1, 4, 1), doc="PX-1")
+    move(ct_, rn, "NHAP", 100, 1_000_000, d=day(rn.p1, 3, 0), doc="PN-1")
+    r = move(ct_, rn, "XUAT", 30, 1_000_000, d=day(rn.p1, 3, 1), doc="PX-1")
     assert r.json()["warnings"] == []
-    r = move(ct_, rn, "XUAT", 100, 1_500_000, d=day(rn.p1, 4, 2), doc="PX-2")        # vượt tồn và lệch giá 50%
+    r = move(ct_, rn, "XUAT", 100, 1_500_000, d=day(rn.p1, 3, 2), doc="PX-2")        # vượt tồn và lệch giá 50%
     assert r.status_code == 200 and len(r.json()["warnings"]) == 2
     rep = rn.as_("qs").get(rn.url("/stock")).json()
     last = rep["rows"][-1]
