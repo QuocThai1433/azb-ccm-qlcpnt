@@ -510,7 +510,7 @@ def compare(db: Session, project: Project, access: Access, old: PlanVersion, new
         if visible is not None and nid not in visible:
             continue
         d = b.get(key, 0) - a.get(key, 0)
-        r = rows.setdefault(nid, {"id": nid, "code": tree.code(nid), "old_total": 0, "new_total": 0, "changes": []})
+        r = rows.setdefault(nid, {"id": nid, "code": tree.code(nid), "name": tree.name(nid), "old_total": 0, "new_total": 0, "changes": []})
         r["old_total"] += a.get(key, 0)
         r["new_total"] += b.get(key, 0)
         if d:

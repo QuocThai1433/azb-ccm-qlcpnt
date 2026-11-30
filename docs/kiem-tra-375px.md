@@ -89,3 +89,6 @@ Trang `/du-an/b2` ở 375px (chủ đề sáng, dự án có kế hoạch v1 ch�
 
 ## B3 Ghi nhận thực tế (27/11/2026)
 Trang `/du-an/b3` ở 375px (chủ đề sáng, 16 dòng chi phí tab Chi phí, tổng tính 17,79 tỷ): không tràn ngang (rộng nội dung = 375). Chưa thử các tab Kho, Sản lượng, Đối chiếu nguồn, Kỳ và chốt kỳ, hộp Thêm chi phí và bảng khi cuộn ngang.
+
+## Hộp so sánh phiên bản B2 (28/11/2026)
+Dựng thử bằng dữ liệu giả (2 hạng mục × 16 tuần) ở 375px, sáng và tối: trang không tràn ngang, hộp rộng 337px, bảng cuộn ngang riêng; cột "Tổng chênh" đứng thứ hai nên thấy ngay. Chưa thử với dữ liệu thật qua máy chủ.

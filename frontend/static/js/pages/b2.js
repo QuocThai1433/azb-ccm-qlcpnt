@@ -12,6 +12,7 @@ import { pageHead, panel, reportError } from "../ui/page.js";
 import { emptyState, errorState, loadingState } from "../ui/states.js";
 import { dataTable } from "../ui/table.js";
 import { rowMenu } from "../ui/rowmenu.js";
+import { compareBody } from "../ui/plan-compare.js";
 
 export async function render(ctx = {}) {
   const b6 = ctx.b6 === true;     // trang B6 dùng lại màn hình B2: cùng phiên bản kế hoạch, khác tiêu đề
@@ -123,9 +124,8 @@ export async function render(ctx = {}) {
     try {
       const c = await api.get(`${base}/plan/compare?old=${old.id}&new=${cur.id}`);
       const rows = c.rows.filter((r) => r.changes.length);
-      await modal({ title: t("b2.compareTitle", { a: old.number, b: cur.number }), okText: t("common.close"), hideCancel: true,
-        body: rows.length ? h("div", { class: "stack" }, ...rows.map((r) => h("div", {}, h("strong", {}, r.code), " ", r.same_total ? badge("ok", t("b2.sameTotal")) : badge("bad", t("b2.diffTotal")),
-          h("ul", {}, ...r.changes.map((x) => h("li", {}, `${date(x.week)}: ${money(x.old)} → ${money(x.new)} (${x.diff > 0 ? "+" : ""}${money(x.diff)})`)))))) : h("p", {}, t("b2.noChange")) });
+      await modal({ title: t("b2.compareTitle", { a: old.number, b: cur.number }), okText: t("common.close"), hideCancel: true, wide: true,
+        body: rows.length ? compareBody(rows) : h("p", {}, t("b2.noChange")) });
     } catch (error) { reportError(error); }
   }
 
