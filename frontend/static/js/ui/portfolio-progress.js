@@ -1,0 +1,260 @@
+// Khối "Tiến độ các dự án" ở trang chủ (spec 020): tách khỏi bảng, có hai cách xem cùng một dữ liệu.
+//   - Biểu đồ cột nhóm (mặc định): mỗi dự án ba cột, thang 0–100 % (vượt 100 % thì thang dài thêm):
+//       thời gian đã qua, kế hoạch luỹ kế (PV / ngân sách), chi phí thực tế (AC / ngân sách).
+//   - Gantt: thanh từ bắt đầu đến kết thúc trên một trục thời gian chung, vạch cam là hôm nay.
+// Theo skill dataviz và ui-ux-chart: cột dày tối đa 24px, góc trên bo 4px, cách nhau 2px, màu dãy lấy ba ô đầu của bảng màu
+// đã kiểm bằng validate_palette.js (sáng và tối), nhãn số hiện sẵn trên đầu cột, chú giải luôn có, rê chuột hoặc Tab ra chi tiết,
+// có bảng ẩn cho trình đọc màn hình. Mọi chữ lấy từ dữ liệu đưa vào bằng textContent, không innerHTML.
+import { h } from "../dom.js";
+import { date, number } from "../fmt.js";
+import { t } from "../texts.js";
+import { badge } from "./badge.js";
+import { dayNum, ganttScale } from "./gantt-scale.js";
+import { emptyState } from "./states.js";
+
+const NS = "http://www.w3.org/2000/svg";
+const LEVEL_KIND = { ON: "ok", CHU_Y: "warn", VUOT: "bad" };
+const pct = (v) => `${number(v, 1)}%`;
+const clamp = (v) => Math.max(0, Math.min(100, v));
+
+function svgEl(tag, attrs = {}, ...kids) {
+  const el = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) if (v != null) el.setAttribute(k, String(v));
+  for (const kid of kids.flat()) if (kid != null) el.append(kid);
+  return el;
+}
+
+function setVars(el, vars) {
+  for (const [k, v] of Object.entries(vars)) el.style.setProperty(k, `${v}%`);
+  return el;
+}
+
+/** Ba dãy số, theo thứ tự cố định (không xoay vòng): màu theo dãy, không theo thứ hạng. */
+const SERIES = [
+  { key: "time", cls: "s1", name: () => t("home.pf.sTime"), value: (r) => (r.time.state === "NO_DATES" ? null : r.time.pct) },
+  { key: "plan", cls: "s2", name: () => t("home.pf.sPlan"), value: (r) => (r.cost ? r.cost.pv_pct : null) },
+  { key: "cost", cls: "s3", name: () => t("home.pf.sCost"), value: (r) => (r.cost ? r.cost.ac_pct : null) },
+];
+
+const hasData = (row) => SERIES.some((s) => s.value(row) != null);
+
+/** Câu giải thích khi dòng thiếu dãy số nào đó (để người đọc biết vì sao không có cột). */
+function missingNote(row) {
+  if (row.cost) return null;
+  return row.cost_note === "NO_REPORT" ? t("home.pf.noReportShort") : t("home.pf.seeB4");
+}
+
+/** Chú giải: ô màu cùng hình với cột, tên dãy. */
+function legend() {
+  return h("ul", { class: "pc-legend" }, SERIES.map((s) => h("li", {}, h("span", { class: `pc-key ${s.cls}`, "aria-hidden": "true" }), s.name())));
+}
+
+/** Bảng ẩn cùng số liệu: đường đi đầy đủ cho trình đọc màn hình (ui-ux-chart: chart.table). */
+function hiddenTable(rows) {
+  return h("table", { class: "visually-hidden" },
+    h("caption", {}, t("home.pf.progressTitle")),
+    h("thead", {}, h("tr", {}, h("th", { scope: "col" }, t("home.colCode")), ...SERIES.map((s) => h("th", { scope: "col" }, s.name())))),
+    h("tbody", {}, rows.map((r) => h("tr", {}, h("th", { scope: "row" }, `${r.code} ${r.name}`),
+      ...SERIES.map((s) => h("td", {}, s.value(r) == null ? "—" : pct(s.value(r))))))));
+}
+
+// ------------------------------------------------------------------ biểu đồ cột nhóm
+
+function barPath(x, y, w, hgt) {
+  const r = Math.min(4, hgt, w / 2);
+  const b = y + hgt;
+  return `M${x} ${b} L${x} ${y + r} A${r} ${r} 0 0 1 ${x + r} ${y} L${x + w - r} ${y} A${r} ${r} 0 0 1 ${x + w} ${y + r} L${x + w} ${b} Z`;
+}
+
+function columnChart(data, { onOpen }) {
+  const rows = data.projects;
+  const levelNames = data.level_names;
+  const n = rows.length;
+  const H = 340;
+  const L = 52, R = 16, T = 30, B = 62;
+  const ph = H - T - B;
+  const max = Math.max(100, ...rows.flatMap((r) => SERIES.map((s) => s.value(r) ?? 0)));
+  const step = max <= 100 ? 25 : max <= 200 ? 50 : 100;
+  const top = Math.ceil(max / step) * step;
+  const y = (v) => T + ph * (1 - v / top);
+
+  const wrap = h("div", { class: "pc-wrap" });
+  const scroll = h("div", { class: "pc-scroll" });
+  const tip = h("div", { class: "pc-tip", role: "status", hidden: true });
+  wrap.append(scroll, tip);
+
+  function fillTip(row) {
+    const lines = SERIES.map((s) => {
+      const v = s.value(row);
+      return h("div", { class: "pc-tip-row" }, h("span", { class: `pc-key ${s.cls}`, "aria-hidden": "true" }),
+        h("strong", {}, v == null ? "—" : pct(v)), h("span", { class: "pc-tip-name" }, s.name()));
+    });
+    const extra = [];
+    if (row.time.state === "PAST_END") extra.push(h("div", { class: "pc-tip-note" }, t("home.pf.pastEnd")));
+    if (row.time.state === "NOT_STARTED") extra.push(h("div", { class: "pc-tip-note" }, t("home.pf.notStarted")));
+    if (row.cost) extra.push(h("div", { class: "pc-tip-note" }, `${levelNames[row.cost.level]} · ${t("home.pf.period", { k: row.cost.period })}`));
+    else extra.push(h("div", { class: "pc-tip-note" }, missingNote(row)));
+    tip.replaceChildren(h("div", { class: "pc-tip-title" }, `${row.code} · ${row.name}`), ...lines, ...extra, h("div", { class: "pc-tip-hint" }, t("home.pf.tipOpen")));
+  }
+  function placeTip(clientX, clientY) {
+    const box = wrap.getBoundingClientRect();
+    tip.hidden = false;
+    const tw = tip.offsetWidth;
+    const th = tip.offsetHeight;
+    let left = clientX - box.left + 14;
+    if (left + tw > box.width - 4) left = clientX - box.left - tw - 14;
+    tip.style.left = `${Math.max(4, left)}px`;
+    tip.style.top = `${Math.max(4, Math.min(clientY - box.top - th / 2, box.height - th - 4))}px`;
+  }
+
+  /** Vẽ theo đúng bề rộng khung (px) nên chữ giữ nguyên cỡ; khung hẹp hơn mức tối thiểu thì cuộn ngang trong khung. */
+  function draw(width) {
+    const W = Math.max(width, n * 112 + 70);
+    const cell = (W - L - R) / n;
+    const bw = Math.max(6, Math.min(24, Math.floor((cell - 28) / 3) - 2));
+    const gw = bw * 3 + 4;
+    const svg = svgEl("svg", { width: W, height: H, viewBox: `0 0 ${W} ${H}`, class: "pc-svg", role: "group", "aria-label": t("home.pf.chartLabel", { n }) });
+    for (let v = 0; v <= top; v += step) {
+      svg.append(
+        svgEl("line", { class: v === 0 ? "pc-axis" : v === 100 ? "pc-ref" : "pc-grid", x1: L, x2: W - R, y1: y(v), y2: y(v) }),
+        svgEl("text", { class: "pc-tick", x: L - 8, y: y(v) + 4, "text-anchor": "end" }, `${v}%`));
+    }
+    rows.forEach((row, i) => {
+      const gx = L + cell * i + (cell - gw) / 2;
+      const cx = L + cell * i + cell / 2;
+      const label = [row.code, row.name, ...SERIES.map((s) => `${s.name()}: ${s.value(row) == null ? "—" : pct(s.value(row))}`)].join(", ");
+      const g = svgEl("g", { class: "pc-group", tabindex: 0, role: "button", "aria-label": `${label}. ${t("home.pf.tipOpen")}` });
+      g.append(svgEl("rect", { class: "pc-band", x: L + cell * i + 2, y: T - 6, width: cell - 4, height: ph + B + 6, rx: 8 }));
+      SERIES.forEach((s, k) => {
+        const v = s.value(row);
+        if (v == null) return;
+        const hgt = Math.max(1.5, ph - (y(v) - T));
+        const x = gx + k * (bw + 2);
+        g.append(svgEl("path", { class: `pc-bar ${s.cls}`, d: barPath(x, y(v), bw, hgt) }));
+        if (bw >= 14) g.append(svgEl("text", { class: "pc-val", x: x + bw / 2, y: y(v) - 5, "text-anchor": "middle" }, `${Math.round(v)}`));
+      });
+      g.append(svgEl("text", { class: "pc-code", x: cx, y: T + ph + 20, "text-anchor": "middle" }, row.code));
+      if (row.cost) {
+        const name = levelNames[row.cost.level];
+        g.append(svgEl("circle", { class: `pc-dot ${LEVEL_KIND[row.cost.level]}`, cx: cx - name.length * 3.1 - 6, cy: T + ph + 36, r: 4 }),
+          svgEl("text", { class: "pc-level", x: cx + 4, y: T + ph + 40, "text-anchor": "middle" }, name));
+      } else {
+        g.append(svgEl("text", { class: "pc-level muted", x: cx, y: T + ph + 40, "text-anchor": "middle" }, missingNote(row)));
+      }
+      g.addEventListener("pointerenter", (e) => { fillTip(row); placeTip(e.clientX, e.clientY); });
+      g.addEventListener("pointermove", (e) => placeTip(e.clientX, e.clientY));
+      g.addEventListener("pointerleave", () => { tip.hidden = true; });
+      g.addEventListener("focus", () => { const r = g.getBoundingClientRect(); fillTip(row); placeTip(r.left + r.width / 2, r.top + 40); });
+      g.addEventListener("blur", () => { tip.hidden = true; });
+      g.addEventListener("click", () => onOpen(row));
+      g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onOpen(row); } if (e.key === "Escape") tip.hidden = true; });
+      svg.append(g);
+    });
+    scroll.replaceChildren(svg);
+    return width;
+  }
+
+  let drawn = draw(960);
+  if (typeof ResizeObserver === "function") {
+    new ResizeObserver(() => {
+      const w = Math.floor(scroll.clientWidth);
+      if (w > 0 && Math.abs(w - drawn) > 6) drawn = draw(w);
+    }).observe(scroll);
+  }
+  return wrap;
+}
+
+// ------------------------------------------------------------------ Gantt
+
+function axisHead(scale) {
+  const axis = h("div", { class: "gt-axis", "aria-hidden": "true" });
+  if (!scale) return axis;
+  axis.append(...scale.ticks.map((tick) => setVars(h("span", { class: "gt-tick" }, tick.label), { "--x": tick.pct })),
+    setVars(h("span", { class: "gt-now-lbl" }, t("home.pf.today")), { "--x": scale.today }));
+  return axis;
+}
+
+function metaLine(row, levelNames) {
+  const { state, pct: tp } = row.time;
+  const timeText = state === "NO_DATES" ? t("home.pf.noDates") : state === "NOT_STARTED" ? t("home.pf.notStarted") : state === "PAST_END" ? t("home.pf.pastEnd") : pct(tp);
+  const c = row.cost;
+  const costText = c ? (c.ac_pct == null ? t("home.pf.zeroBudget") : pct(c.ac_pct)) : missingNote(row);
+  return h("div", { class: "gt-meta" },
+    h("span", {}, h("span", { class: "gt-key" }, `${t("home.pf.time")} `), h("strong", { class: state === "PAST_END" ? "late" : "" }, timeText)),
+    h("span", {}, h("span", { class: "gt-key" }, `${t("home.pf.cost")} `), h("strong", {}, costText)),
+    c ? badge(LEVEL_KIND[c.level], levelNames[c.level]) : null,
+    c ? h("span", { class: "gt-key" }, t("home.pf.period", { k: c.period })) : null);
+}
+
+function ganttCell(row, scale, levelNames) {
+  const label = [`${t("home.pf.time")}: ${row.time.pct == null ? t("home.pf.noDates") : pct(row.time.pct)}`];
+  if (row.cost) label.push(`${t("home.pf.cost")}: ${row.cost.ac_pct == null ? t("home.pf.zeroBudget") : pct(row.cost.ac_pct)}, ${levelNames[row.cost.level]}`);
+  const cell = h("div", { class: "gt-cell", role: "img", "aria-label": label.join("; ") });
+  const track = h("div", { class: "gt-track" });
+  if (scale) {
+    track.append(setVars(h("span", { class: "gt-now" }), { "--x": scale.today }));
+    if (row.time.state !== "NO_DATES") {
+      const left = scale.pct(dayNum(row.start_date));
+      const width = scale.pct(dayNum(row.end_date)) - left;
+      const bar = setVars(h("span", { class: "gt-bar" }, setVars(h("span", { class: `gt-done${row.time.state === "PAST_END" ? " late" : ""}` }), { "--w": clamp(row.time.pct ?? 0) })), { "--l": left, "--w": width });
+      bar.title = `${date(row.start_date)} – ${date(row.end_date)}`;
+      track.append(bar);
+      const c = row.cost;
+      if (c && c.ac_pct != null) {
+        const cost = setVars(h("span", { class: "gt-cost" }, setVars(h("span", { class: `gt-cfill ${LEVEL_KIND[c.level]}` }), { "--w": clamp(c.ac_pct) })), { "--l": left, "--w": width });
+        if (c.pv_pct != null) cost.append(setVars(h("span", { class: "gt-pv", title: t("home.pf.planMark", { pct: pct(c.pv_pct) }) }), { "--x": clamp(c.pv_pct) }));
+        cost.title = `${t("home.pf.cost")}: ${pct(c.ac_pct)}`;
+        track.append(cost);
+      }
+    }
+  }
+  cell.append(track, metaLine(row, levelNames));
+  return cell;
+}
+
+function ganttView(data, { onOpen }) {
+  const scale = ganttScale(data.projects, data.today);
+  const names = data.level_names;
+  const head = h("div", { class: "gv-row gv-head" }, h("span", { class: "gv-label gt-title" }, t("home.colName")), axisHead(scale));
+  const body = data.projects.map((row) => h("div", { class: "gv-row is-clickable", onclick: (e) => { if (!e.target.closest("button")) onOpen(row); } },
+    h("div", { class: "gv-label" },
+      h("button", { type: "button", class: "pf-open", "aria-label": t("home.pf.open", { code: row.code, name: row.name }), onclick: () => onOpen(row) }, row.code),
+      h("span", { class: "gv-name" }, row.name)),
+    ganttCell(row, scale, names)));
+  return h("div", { class: "gv-scroll" }, h("div", { class: "gv" }, head, ...body),
+    h("p", { class: "pf-legend muted small" }, t("home.pf.legend")));
+}
+
+// ------------------------------------------------------------------ khối tổng
+
+const STORE = "ccm.pfview";
+const readView = () => { try { return localStorage.getItem(STORE) === "gantt" ? "gantt" : "column"; } catch (error) { return "column"; } };
+const saveView = (v) => { try { localStorage.setItem(STORE, v); } catch (error) { /* trình duyệt chặn lưu: bỏ qua */ } };
+
+/** Khối tiến độ: tiêu đề, mốc số liệu, nút đổi cách xem, biểu đồ. `onOpen(row)` mở dự án. */
+export function progressPanel(data, { onOpen }) {
+  const body = h("div", { class: "pc-body" });
+  const buttons = {};
+  let view = readView();
+
+  function paint() {
+    for (const [k, b] of Object.entries(buttons)) { b.setAttribute("aria-pressed", String(k === view)); b.classList.toggle("primary", k === view); }
+    if (!data.projects.some(hasData)) {
+      body.replaceChildren(emptyState({ title: t("home.pf.noProgress"), hint: t("home.pf.noProgressHint"), iconName: "info" }));
+      return;
+    }
+    body.replaceChildren(
+      view === "column" ? h("div", {}, legend(), columnChart(data, { onOpen }), h("p", { class: "pf-legend muted small" }, t("home.pf.columnNote")), hiddenTable(data.projects))
+        : ganttView(data, { onOpen }));
+  }
+  const toggle = (key, text) => {
+    buttons[key] = h("button", { type: "button", class: "cb-btn sm", "aria-pressed": "false", onclick: () => { view = key; saveView(key); paint(); } }, text);
+    return buttons[key];
+  };
+  const head = h("div", { class: "pc-head" },
+    h("div", {}, h("h2", { class: "pc-title", id: "pc-title" }, t("home.pf.progressTitle")),
+      h("p", { class: "muted small" }, t("home.pf.progressLead"), " ", t("home.pf.asOf", { date: date(data.today) }))),
+    h("div", { class: "pc-toggle", role: "group", "aria-label": t("home.pf.viewLabel") }, toggle("column", t("home.pf.viewColumn")), toggle("gantt", t("home.pf.viewGantt"))));
+  paint();
+  return h("section", { class: "pc-card", "aria-labelledby": "pc-title" }, head, body);
+}

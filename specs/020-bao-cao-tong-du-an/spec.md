@@ -14,7 +14,18 @@ Trang chủ có thêm bảng một dòng một dự án để lãnh đạo nhìn
 | Cập nhật | lớn nhất của `projects.updated_at` và thời điểm chốt báo cáo kỳ mới nhất | luôn có |
 | Đánh giá tiến độ | xem mục 3 | xem mục 3 |
 
-## 3. Đánh giá tiến độ (biểu đồ Gantt, sửa 01/12/2026 theo lời lão đại "biểu đồ gantt to rõ ràng")
+## 3. Khối "Tiến độ các dự án" (tách khỏi bảng, sửa 01/12/2026 theo lời lão đại "tách mục tiến độ ra, tạo biểu đồ hình cột, thiết kế đẹp")
+Bảng chỉ còn 6 cột (mã, tên, tổng giá trị, bắt đầu, kết thúc, cập nhật) để vừa khung. Tiến độ nằm ở khối riêng ngay dưới bảng, có nút đổi cách xem **Biểu đồ cột** (mặc định) và **Gantt**; lựa chọn nhớ ở trình duyệt (`ccm.pfview`). Đầu khối ghi câu hỏi biểu đồ trả lời, mốc "số liệu đến ngày" (ngày máy chủ) và nguồn chi phí (báo cáo kỳ đã chốt mới nhất).
+
+### 3a. Biểu đồ cột nhóm
+Mỗi dự án một nhóm ba cột, **thang 0–100 %** (có dự án vượt 100 % thì thang dài thêm theo bước 25/50/100), vạch nét đứt ở 100 %:
+1. **Thời gian đã qua** (xanh dương), 2. **Kế hoạch luỹ kế** `PV / BAC` (cam), 3. **Chi phí thực tế** `AC / BAC` (xanh ngọc). Ba màu là ba ô đầu của bảng màu dataviz, đã kiểm bằng `validate_palette.js` ở chế độ sáng và tối, `--pairs all` (đều PASS; xanh ngọc nền sáng dưới 3:1 nên bắt buộc có **nhãn số hiện sẵn trên đầu cột**, và có bảng ẩn cho trình đọc màn hình).
+2. Cột dày tối đa 24px, bo góc trên 4px, cách nhau 2px, gốc phẳng; chữ luôn đúng cỡ (vẽ theo bề rộng khung đo bằng `ResizeObserver`); khung hẹp hơn mức tối thiểu (112px một dự án) thì cuộn ngang **trong khung**.
+3. Dưới mã dự án là chấm màu kèm chữ Ổn / Chú ý / Vượt (mức B4 của báo cáo mới nhất, cùng `level_of()`); chưa có thì chữ "Chưa chốt kỳ" hoặc "Xem ở B4". Màu trạng thái chỉ dùng cho chấm này, không dùng làm màu dãy.
+4. Chú giải luôn hiện. Rê chuột hoặc Tab vào một nhóm: nhóm sáng lên, một khung chi tiết liệt kê cả ba số (một chữ số lẻ), "Quá hạn"/"Chưa bắt đầu", mức và kỳ. Bấm hoặc Enter mở dự án.
+5. Dự án thiếu số nào thì không có cột đó (thiếu ngày: không cột thời gian; chưa chốt kỳ hoặc không có quyền: không cột kế hoạch và chi phí). Không dự án nào có số liệu: trạng thái rỗng giải thích cần gì để có biểu đồ.
+
+### 3b. Gantt
 Cột cuối là biểu đồ Gantt dùng **một trục thời gian chung** cho mọi dòng (từ ngày bắt đầu sớm nhất đến kết thúc muộn nhất, luôn gồm hôm nay, thêm lề), đầu cột có nhãn tháng/quý/năm (tháng khi trục ≤ 450 ngày, quý ≤ 1100, còn lại năm). Mỗi dòng:
 1. **Thanh lớn** (cao 24px) từ ngày bắt đầu đến kết thúc; phần đặc là thời gian đã qua `(hôm nay − bắt đầu) / (kết thúc − bắt đầu)` chặn 0–100. Quá ngày kết thúc mà dự án chưa đóng (`DONG`): thanh đặc **đỏ** kèm chữ "Quá hạn". Chưa bắt đầu: không có phần đặc, chữ "Chưa bắt đầu". Thiếu ngày hoặc kết thúc ≤ bắt đầu: không vẽ thanh, chữ "Chưa đủ ngày".
 2. **Vạch cam đứng "Hôm nay"** xuyên mọi dòng (cam là màu "bạn đang ở đây" của giao diện).
@@ -29,7 +40,7 @@ Cột cuối là biểu đồ Gantt dùng **một trục thời gian chung** cho
 - API: `GET /api/dashboard/portfolio` → `{"projects": [...]}` sắp theo mã.
 
 ## 5. Giao diện
-Bảng ngay dưới dải số liệu, trên thẻ dự án (thẻ giữ nguyên). Cột sắp xếp được: mã, tên, giá trị, bắt đầu, kết thúc, cập nhật (hiện ngày, rê chuột ra giờ). Cột Gantt rộng tối thiểu 470px, chiếm nửa bảng. Dòng bấm được (cả bàn phím qua nút ở cột Mã). Điện thoại 375px: bảng cuộn ngang trong khung, cột Mã dính trái. Trạng thái: đang tải, rỗng, lỗi (có nút thử lại), chưa có số liệu.
+Bảng ngay dưới dải số liệu, rồi khối tiến độ, rồi thẻ dự án (thẻ giữ nguyên). Cột sắp xếp được: mã, tên, giá trị, bắt đầu, kết thúc, cập nhật (hiện ngày, rê chuột ra giờ). Dòng bấm được (cả bàn phím qua nút ở cột Mã). Điện thoại 375px: bảng và biểu đồ cuộn ngang trong khung riêng, cột Mã dính trái, nút đổi cách xem cao 44px. Trạng thái: đang tải, rỗng, lỗi (có nút thử lại), chưa có số liệu.
 
 ## 6. Tiêu chí kiểm
 | Mã | Tiêu chí | Test |
@@ -40,7 +51,7 @@ Bảng ngay dưới dải số liệu, trên thẻ dự án (thẻ giữ nguyên
 | TC4 | Thanh chi phí: chưa chốt kỳ, đã chốt (khớp `level_of`), BAC = 0, người chỉ thấy mã phòng mình | như trên |
 | TC5 | Cập nhật = mốc mới nhất giữa dự án và báo cáo | như trên |
 | TC6 | Trục Gantt: gồm mọi dự án có ngày và hôm nay, vạch chia tháng/quý/năm đúng, không dự án nào có ngày thì không có trục | `tests/js/gantt.test.mjs` |
-| TC7 | Giao diện: sáng, tối, 375px, bấm dòng mở đúng dự án, lỗi tải có nút thử lại | kiểm tay bằng trình duyệt (01/12/2026, xem `docs/kiem-tra-375px.md`) |
+| TC7 | Giao diện (biểu đồ cột, Gantt, bảng): sáng, tối, 375px, bấm dòng mở đúng dự án, lỗi tải có nút thử lại | kiểm tay bằng trình duyệt (01/12/2026, xem `docs/kiem-tra-375px.md`) |
 
 ## 7. Ngoài phạm vi
 Lọc theo trạng thái, xuất Excel, khung chi tiết trượt (lão đại chọn chuyển trang). Có thể làm sau.
