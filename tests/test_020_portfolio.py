@@ -5,7 +5,7 @@ from sqlalchemy import select
 
 from backend import clock
 from backend.db import session_scope
-from backend.models import Contract, PeriodReport, Project
+from backend.models import Contract, CostLine, OutputLine, PeriodReport, Project, StockMove
 from backend.services import b4 as svc
 from tests.test_006_b3 import close, rn  # noqa: F401  (fixture rn dùng chung)
 from tests.test_007_b4 import overrun
@@ -120,9 +120,18 @@ def test_tc4_zero_budget(rn):
 
 # ---------- TC5: thời gian cập nhật ----------
 
-def test_tc5_updated_at_is_latest(rn):
-    overrun(rn)
+def test_tc5_updated_at_is_progress_not_project_info(rn):
+    # Sửa thông tin dự án không được làm đổi cột Cập nhật (chỉ tính hoạt động tiến độ).
+    with session_scope(rn.app.state.session_factory) as db:
+        for m in (CostLine, OutputLine, StockMove, PeriodReport):
+            for r in db.scalars(select(m).where(m.project_id == rn.pid)):
+                db.delete(r)
+    assert only(rn.as_("pm"))["updated_at"] is None
+    overrun(rn)                                                                   # có ghi nhận chi phí
     old = only(rn.as_("pm"))["updated_at"]
+    assert old is not None
+    set_project(rn, name="Doi ten du an", updated_at=clock.now() + timedelta(days=3))
+    assert only(rn.as_("pm"))["updated_at"] == old
     close(rn.as_("qs"), rn, 1, True)
     with session_scope(rn.app.state.session_factory) as db:
         gen = db.scalar(select(PeriodReport).where(PeriodReport.project_id == rn.pid)).generated_at

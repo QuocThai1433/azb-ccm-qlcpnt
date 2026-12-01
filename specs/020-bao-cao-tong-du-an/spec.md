@@ -11,7 +11,7 @@ Trang chủ có thêm bảng một dòng một dự án để lãnh đạo nhìn
 | Mã, Tên dự án | `projects.code`, `projects.name` | không thiếu |
 | Tổng giá trị | `contracts.value` (VND chưa VAT, B0), chữ gọn `moneyWords`, rê chuột ra số đầy đủ | chưa khai hợp đồng: "Chưa có"; không có quyền `contract_value.view`: "—" (máy chủ không gửi số) |
 | Bắt đầu, Kết thúc | `projects.start_date`, `end_date` (dd/mm/yyyy) | "—" |
-| Cập nhật | lớn nhất của `projects.updated_at` và thời điểm chốt báo cáo kỳ mới nhất | luôn có |
+| Cập nhật | mốc **cập nhật tiến độ** mới nhất: lớn nhất của lần ghi nhận chi phí, sản lượng, xuất nhập kho (B3), lần duyệt kế hoạch và thời điểm chốt báo cáo kỳ mới nhất. **Không tính** lần sửa thông tin dự án (lão đại chỉnh 01/12/2026) | chưa có hoạt động tiến độ nào: "—" |
 | Đánh giá tiến độ | xem mục 3 | xem mục 3 |
 
 ## 3. Đánh giá tiến độ (thanh so sánh)
@@ -36,7 +36,7 @@ Bảng ngay dưới dải số liệu, trên thẻ dự án (thẻ giữ nguyên
 | TC2 | Tổng giá trị: có hợp đồng, chưa có hợp đồng, không có quyền xem giá trị (không lộ số) | như trên |
 | TC3 | Thanh thời gian: chưa bắt đầu, đang chạy, quá hạn, thiếu ngày, kết thúc ≤ bắt đầu | như trên |
 | TC4 | Thanh chi phí: chưa chốt kỳ, đã chốt (khớp `level_of`), BAC = 0, người chỉ thấy mã phòng mình | như trên |
-| TC5 | Cập nhật = mốc mới nhất giữa dự án và báo cáo | như trên |
+| TC5 | Cập nhật = mốc tiến độ mới nhất (chi phí, báo cáo...), sửa thông tin dự án không làm đổi; chưa có tiến độ thì rỗng | như trên |
 | TC6 | Giao diện: sáng, tối, 375px, bấm dòng mở đúng dự án, lỗi tải có nút thử lại | kiểm tay bằng trình duyệt (01/12/2026, xem `docs/kiem-tra-375px.md`) |
 
 ## 7. Ngoài phạm vi

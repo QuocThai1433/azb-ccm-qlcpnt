@@ -72,7 +72,7 @@ export function portfolioTable(data, { onOpen, currentId = null }) {
       { key: "value", label: t("home.pf.colValue"), sortable: true, align: "right", render: valueCell, sortValue: (r) => r.value },
       { key: "start_date", label: t("home.pf.colStart"), sortable: true, render: (r) => (r.start_date ? date(r.start_date) : h("span", { class: "muted" }, "—")) },
       { key: "end_date", label: t("home.pf.colEnd"), sortable: true, render: (r) => (r.end_date ? date(r.end_date) : h("span", { class: "muted" }, "—")) },
-      { key: "updated_at", label: t("home.pf.colUpdated"), sortable: true, render: (r) => datetime(r.updated_at) },
+      { key: "updated_at", label: t("home.pf.colUpdated"), sortable: true, render: (r) => (r.updated_at ? datetime(r.updated_at) : h("span", { class: "muted" }, "—")) },
       { key: "progress", label: t("home.pf.colProgress"), render: (r) => progressCell(r, names), className: "pf-col-prog" },
     ],
   });
