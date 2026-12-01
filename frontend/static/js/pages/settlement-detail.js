@@ -48,6 +48,9 @@ export async function render({ query }) {
     const canEdit = data.can_edit && mine && !q.submitted;
     const none = t("qltc.qt.none");
     const actions = h("div", { class: "toolbar" },
+      h("a", { class: "cb-btn", href: `/api${base}/print?doc=notice`, download: "" }, icon("download", 14), t("qltc.out.printQtNotice")),
+      h("a", { class: "cb-btn", href: `/api${base}/print?doc=minutes`, download: "" }, icon("download", 14), t("qltc.out.printQtMinutes")),
+      h("a", { class: "cb-btn", href: `/api${base}/export`, download: "" }, icon("download", 14), t("qltc.out.exportExcel")),
       canEdit ? h("button", { type: "button", class: "cb-btn", onclick: editInfo }, t("qltc.qt.editInfo")) : null,
       canEdit && q.can_load ? h("button", { type: "button", class: "cb-btn", onclick: loadBill }, t("qltc.qt.loadBill")) : null,
       data.can_submit && !q.submitted ? h("button", { type: "button", class: "cb-btn primary", onclick: () => submit(q) }, t("qltc.qt.submit")) : null,

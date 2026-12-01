@@ -40,7 +40,7 @@ export const TEXTS = {
     users: "Người dùng", registrations: "Yêu cầu đăng ký", departments: "Phòng ban", audit: "Nhật ký hoạt động", menu: "Mở menu",
     projects: "Dự án", currentProject: "Dự án đang chọn", setup: "Thiết lập dữ liệu nền", projectInfo: "Thông tin dự án", costCodes: "Mã chi phí",
     codeMappings: "Ánh xạ mã", library: "Thư viện mẫu", catalog: "Danh mục mã chuẩn", b0: "B0 Hợp đồng", b1: "B1 Ngân sách", b2: "B2 Kế hoạch", b3: "B3 Thực tế", b4: "B4 So sánh", b5: "B5 Đổi ngân sách", b6: "B6 Điều chỉnh", b7: "B7 Quyết toán", ncr: "NCR",
-    contracts: "Hợp đồng và thanh toán", approvals: "Hồ sơ cần xử lý", partners: "Đối tác", qltcCatalog: "Danh mục dùng chung", approvalProcesses: "Quy trình duyệt", khkk: "Kế hoạch ký kết", subcontracts: "Hợp đồng, phụ lục", payments: "Thanh toán", settlements: "Quyết toán hợp đồng",
+    contracts: "Hợp đồng và thanh toán", approvals: "Hồ sơ cần xử lý", partners: "Đối tác", qltcCatalog: "Danh mục dùng chung", approvalProcesses: "Quy trình duyệt", khkk: "Kế hoạch ký kết", subcontracts: "Hợp đồng, phụ lục", payments: "Thanh toán", settlements: "Quyết toán hợp đồng", contractReport: "Báo cáo hợp đồng",
   },
   account: { menu: "Tài khoản", changePassword: "Đổi mật khẩu", logout: "Đăng xuất", signedInAs: "Đăng nhập với" },
   project: {
@@ -343,6 +343,16 @@ export const TEXTS = {
       docPick: "Chọn tệp (PDF, ảnh, Word, Excel).", removeDocTitle: "Gỡ tệp “{name}”?", removeDocMsg: "Tệp sẽ không còn hiện ở hồ sơ này.", removeDocOk: "Gỡ tệp",
       approvalTitle: "Đường duyệt", ownerOnly: "Bạn không phải người lập nên chỉ xem được hồ sơ này.", locked: "Hồ sơ đang khoá vì đã gửi duyệt.",
       removeTitle: "Xoá {no}?", removeMsg: "Bản nháp này sẽ vào Thùng rác và khôi phục lại được.", removeOk: "Xoá nháp", removed: "Đã chuyển hồ sơ vào Thùng rác.",
+    },
+    out: {
+      printContract: "In phiếu chấp thuận", printNotice: "In thông báo thanh toán", printQtNotice: "In thông báo quyết toán", printQtMinutes: "In biên bản quyết toán", exportExcel: "Xuất Excel",
+    },
+    rp: {
+      title: "Báo cáo", titleEm: "hợp đồng thầu phụ", lead: "Giá trị hợp đồng, đã thanh toán, còn lại, quyết toán và bảo hành của từng hợp đồng đã duyệt trong dự án.",
+      pickProject: "Chọn một dự án", pickProjectHint: "Báo cáo theo từng dự án. Chọn dự án ở thanh trên cùng.", forbidden: "Bạn chưa có quyền xem báo cáo này.",
+      colContract: "Hợp đồng", colPartner: "Đối tác", colValue: "Giá trị hiệu lực (gồm VAT)", colPaid: "Đã thanh toán", colRemain: "Còn lại", colSettled: "Giá trị quyết toán",
+      colStatus: "Quyết toán", colRetention: "Giữ lại bảo hành", colEnd: "Hết bảo hành", noSettlement: "Chưa quyết toán", total: "Tổng cộng",
+      empty: "Chưa có hợp đồng đã duyệt", emptyHint: "Báo cáo hiện các hợp đồng đã duyệt xong.", export: "Xuất Excel",
     },
     qt: {
       title: "Quyết toán", titleEm: "hợp đồng",

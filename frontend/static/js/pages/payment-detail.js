@@ -52,6 +52,8 @@ export async function render({ query }) {
     const canNotice = data.can_notice && bill && !p.submitted;
 
     const actions = h("div", { class: "toolbar" },
+      bill ? h("a", { class: "cb-btn", href: `/api${base}/print`, download: "" }, icon("download", 14), t("qltc.out.printNotice")) : null,
+      h("a", { class: "cb-btn", href: `/api${base}/export`, download: "" }, icon("download", 14), t("qltc.out.exportExcel")),
       canEdit ? h("button", { type: "button", class: "cb-btn", onclick: editInfo }, t("qltc.pay.editInfo")) : null,
       canEdit && p.can_load ? h("button", { type: "button", class: "cb-btn", onclick: () => loadBill(p) }, t("qltc.pay.loadBill")) : null,
       data.can_submit && !p.submitted ? h("button", { type: "button", class: "cb-btn primary", onclick: () => submit(p) }, t("qltc.pay.submit")) : null,

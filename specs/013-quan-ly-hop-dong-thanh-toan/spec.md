@@ -28,7 +28,7 @@ Spec 011 đã loại "quyết toán từng thầu phụ, công nợ" khỏi đ�
 | Hợp đồng/phụ lục thầu phụ, bảng đơn giá khối lượng, phương thức thanh toán, bảo hành | **Chưa** | 016 |
 | Thanh toán (đội nhóm, NTP/NCC, chi phí BCH/PB, mua hàng tập trung, không hợp đồng) | **Chưa** | 017 |
 | Quyết toán hợp đồng, bảo hành, bảo lãnh | **Đã làm ở 018** (B7 là quyết toán dự án, khác) | 018 |
-| In Chấp thuận, Thông báo thanh toán, Biên bản quyết toán (Word); xuất Excel | **Chưa** | 019 |
+| In Chấp thuận, Thông báo thanh toán, Biên bản quyết toán (Word); xuất Excel | **Đã làm ở 019** (mẫu Word tạm, chờ mẫu AZB) | 019 |
 | Công thức tự lập `=[1]*0.07+[A]*0.05` trong bảng khối lượng | **Chưa** | 013 (bộ tính công thức an toàn, không dùng `eval`) |
 | Vai trò: Giám sát, Thư ký, Chủ trì dự án, Giám đốc trung tâm, P. Mua hàng-Giao thầu/Thiết bị | **Một phần** (có QS, CHT, PM, TP, NV, KT, MH, TGĐ) | 013 thêm vai trò thiếu (xem mục 5) |
 

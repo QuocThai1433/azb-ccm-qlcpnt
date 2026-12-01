@@ -12,6 +12,7 @@ export const state = {
   canViewLibrary: false,   // xem thư viện mẫu (spec 012)
   canEditLibrary: false,   // tạo thư mục, tải file lên, xoá (QT, DT, phòng CCM)
   canViewQltc: false,      // xem đối tác, danh mục, quy trình duyệt (spec 013)
+  canViewReport: false,    // báo cáo hợp đồng (profit.view, spec 019)
   canEditQltc: false,      // sửa đối tác, danh mục
   canConfigApproval: false, // sửa quy trình duyệt
   inboxCount: 0,

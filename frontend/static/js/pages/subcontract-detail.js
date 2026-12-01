@@ -55,6 +55,8 @@ export async function render({ query }) {
     const termsOk = hd || s.adjust_terms;
 
     const actions = h("div", { class: "toolbar" },
+      h("a", { class: "cb-btn", href: `/api${base}/print`, download: "" }, icon("download", 14), t("qltc.out.printContract")),
+      h("a", { class: "cb-btn", href: `/api${base}/export`, download: "" }, icon("download", 14), t("qltc.out.exportExcel")),
       canEdit ? h("button", { type: "button", class: "cb-btn", onclick: editInfo }, t("qltc.sc.editInfo")) : null,
       data.can_submit && !s.submitted ? h("button", { type: "button", class: "cb-btn primary", onclick: () => submit(s) }, t("qltc.sc.submit")) : null,
       hd && data.can_edit && s.status === "DA_DUYET" ? h("button", { type: "button", class: "cb-btn primary", onclick: () => addAppendix(s) }, t("qltc.sc.addAppendix")) : null,
