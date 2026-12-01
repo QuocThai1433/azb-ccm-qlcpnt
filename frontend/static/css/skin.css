@@ -123,14 +123,14 @@ dialog.cb-dlg { border-radius: var(--radius-lg); }
 
 /* Thanh bên */
 #navbar { position: sticky; top: 0; align-self: start; height: 100vh; z-index: 40; }
-.sidebar { height: 100%; display: flex; flex-direction: column; gap: var(--s4); padding: var(--s5) var(--s3) var(--s4); background: var(--side-bg); color: var(--side-text); overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--side-line) transparent; border-right: 1px solid rgba(255, 255, 255, 0.06); }
+.sidebar { height: 100%; display: flex; flex-direction: column; gap: var(--s4); padding: var(--s4) var(--s3) 0; background: var(--side-bg); color: var(--side-text); overflow: hidden; border-right: 1px solid rgba(255, 255, 255, 0.06); }
 .sidebar .logo-link { padding: 0 var(--s3); }
 .sidebar .logo { height: 46px; }
-.side-nav { display: flex; flex-direction: column; gap: var(--s5); padding-bottom: var(--s5); }
+.side-nav { display: flex; flex-direction: column; gap: var(--s4); flex: 1 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--side-line) transparent; padding-bottom: var(--s3); }
 .side-sec { display: flex; flex-direction: column; gap: 2px; }
 .side-title { margin: 0 0 var(--s1); padding: 0 var(--s3); font-size: var(--fs-xs); font-weight: 600; color: var(--side-dim); }
 .side-link {
-  position: relative; display: flex; align-items: center; gap: var(--s3); min-height: 40px; padding: 0 var(--s3); border-radius: var(--radius);
+  position: relative; display: flex; align-items: center; gap: var(--s3); min-height: 36px; padding: 0 var(--s3); border-radius: var(--radius);
   color: var(--side-text); text-decoration: none; font-size: 0.9375rem; transition: background-color 0.15s, color 0.15s;
 }
 .side-link svg { flex: none; color: var(--side-dim); transition: color 0.15s; }
@@ -145,13 +145,13 @@ a.side-link:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
 .nav-count { margin-left: auto; }
 
 /* Đường ray quy trình B0–B7 */
-.side-project { display: flex; flex-direction: column; gap: 2px; margin: 0 var(--s1) var(--s3); padding: var(--s2) var(--s3); border-radius: var(--radius); background: var(--side-hover); border-left: 3px solid var(--azb-secondary); }
+.side-project { display: flex; flex-direction: column; gap: 2px; margin: 0 var(--s1) var(--s2); text-decoration: none; transition: background-color 0.15s; padding: var(--s2) var(--s3); border-radius: var(--radius); background: var(--side-hover); border-left: 3px solid var(--azb-secondary); }
 .proj-code-line { font-size: var(--fs-sm); color: #fff; font-variant-numeric: tabular-nums; }
 .proj-name-line { font-size: var(--fs-xs); color: var(--side-dim); line-height: 1.35; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .flow { position: relative; list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
 .flow::before { content: ""; position: absolute; left: 15px; top: 14px; bottom: 14px; width: 2px; background: var(--side-line); transform-origin: top; animation: rail-down 0.6s ease-out both; }
 @keyframes rail-down { from { transform: scaleY(0); } to { transform: scaleY(1); } }
-.flow .side-link { min-height: 38px; padding-left: var(--s6); gap: var(--s2); }
+.flow .side-link { min-height: 34px; padding-left: var(--s6); gap: var(--s2); }
 .flow .side-link::after { content: ""; position: absolute; left: 11px; top: 50%; width: 9px; height: 9px; margin-top: -4.5px; border-radius: 50%; background: var(--side-bg); border: 2px solid var(--side-dim); transition: border-color 0.15s, background-color 0.15s; }
 .flow a.side-link:hover::after { border-color: #fff; }
 .flow a.side-link[aria-current="page"]::after { border-color: var(--azb-secondary); background: var(--azb-secondary); }
@@ -168,6 +168,26 @@ a.side-link:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
 .flow a.side-link.flow-sub:hover, .flow a.side-link.flow-sub[aria-current="page"] { color: #fff; }
 .flow-item.is-off .side-link { color: var(--side-dim); cursor: default; }
 .flow-item.is-soon .side-link::after { border-style: dotted; }
+
+/* Thẻ dự án bấm được (vào Thông tin dự án) */
+a.side-project:hover, a.side-project[aria-current="page"] { background: rgba(255, 255, 255, 0.12); }
+a.side-project:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+/* Nhóm gập được (28/11/2026): tiêu đề là nút bấm, mũi tên xoay khi mở */
+.side-groups { display: flex; flex-direction: column; gap: 2px; padding-top: var(--s3); border-top: 1px solid var(--side-line); }
+.side-group > summary { list-style: none; }
+.side-group > summary::-webkit-details-marker { display: none; }
+.side-summary { display: flex; align-items: center; gap: var(--s2); min-height: 36px; padding: 0 var(--s3); border-radius: var(--radius); cursor: pointer; font-size: 0.9375rem; font-weight: 600; color: var(--side-text); transition: background-color 0.15s, color 0.15s; }
+.side-summary svg { flex: none; color: var(--side-dim); transition: transform 0.18s; transform: rotate(-90deg); }
+.side-group[open] > .side-summary svg { transform: none; }
+.side-summary:hover { background: var(--side-hover); color: #fff; }
+.side-summary:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
+.side-group-body { display: flex; flex-direction: column; gap: 2px; margin: 2px 0 var(--s2) var(--s4); padding-left: var(--s2); border-left: 1px solid var(--side-line); }
+.side-group-body .side-link { min-height: 34px; font-size: 0.875rem; }
+.side-sub { margin: var(--s2) 0 0; padding: 0 var(--s3); font-size: var(--fs-xs); font-weight: 600; color: var(--side-dim); }
+
+/* Chân thanh bên: thùng rác luôn thấy, không cuộn mất */
+.side-foot { flex: none; padding: var(--s2) 0 var(--s3); border-top: 1px solid var(--side-line); }
 
 /* Thanh trên */
 .topbar { position: sticky; top: 0; z-index: 30; background: var(--panel); border-bottom: 1px solid var(--line-2); }
@@ -209,7 +229,7 @@ a.side-link:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
   .project-pick .dd { flex: 1 1 auto; min-width: 0; }
   .account-name { display: none; }
   .account-btn, .theme-btn { min-height: var(--tap-h); }
-  .side-link, .flow .side-link, .flow .side-link.flow-sub { min-height: var(--tap-h); }
+  .side-link, .flow .side-link, .flow .side-link.flow-sub, .side-group-body .side-link, .side-summary { min-height: var(--tap-h); }
   .account-menu button, .account-menu a { min-height: var(--tap-h); display: flex; align-items: center; }
 }
 

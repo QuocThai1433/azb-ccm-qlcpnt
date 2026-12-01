@@ -127,13 +127,13 @@ function navLinks() {
     { path: "/du-an", label: t("nav.projects"), ic: "folder" },
     { path: "/viec-cho", label: t("nav.inbox"), ic: "inbox", count: true },
     state.canViewLibrary ? { path: "/thu-vien-mau", label: t("nav.library"), ic: "library" } : null,
-    { path: "/thung-rac", label: t("nav.trash"), ic: "trash" },
   ].filter(Boolean);
+  const trash = { path: "/thung-rac", label: t("nav.trash"), ic: "trash" };   // ghim ở chân thanh bên (28/11/2026 gọn lại)
   // Các bước nghiệp vụ B0–B7 nằm thành một đường ray riêng ở thanh bên (27/11/2026); B6 dùng chung dữ liệu với B2.
   const flow = { B0: "/du-an/b0", B1: "/du-an/b1", B2: "/du-an/b2", B3: "/du-an/b3", B4: "/du-an/b4", B5: "/du-an/b5", B6: "/du-an/b6", B7: "/du-an/b7" };
   // Tách quy trình khỏi chức năng (27/11/2026): nhóm "Dự án" (thẻ dự án + thông tin), nhóm "Thiết lập" (dữ liệu nền
   // làm trước B1: mã chi phí, ánh xạ mã). NCR thuộc B4 nên là mục con của B4 trong đường ray, không đứng ở nhóm nào khác.
-  const project = [{ path: "/du-an/thong-tin", label: t("nav.projectInfo") }];
+  // Thông tin dự án: bấm vào thẻ dự án ở đầu đường ray (không còn là mục riêng).
   const setup = [
     { path: "/du-an/ma-chi-phi", label: t("nav.costCodes") },
     { path: "/du-an/anh-xa-ma", label: t("nav.codeMappings") },
@@ -146,6 +146,9 @@ function navLinks() {
     state.canViewQltc ? { path: "/hop-dong/thanh-toan", label: t("nav.payments") } : null,
     state.canViewQltc ? { path: "/hop-dong/quyet-toan", label: t("nav.settlements") } : null,
     state.canViewQltc && state.canViewReport ? { path: "/hop-dong/bao-cao", label: t("nav.contractReport") } : null,
+  ].filter(Boolean);
+  // Danh mục dùng chung của mô-đun hợp đồng: ít dùng hơn nên nằm dưới nhãn phụ trong cùng nhóm.
+  const contractSetup = [
     state.canViewQltc ? { path: "/hop-dong/doi-tac", label: t("nav.partners") } : null,
     state.canViewQltc ? { path: "/hop-dong/danh-muc", label: t("nav.qltcCatalog") } : null,
     state.canViewQltc ? { path: "/hop-dong/quy-trinh-duyet", label: t("nav.approvalProcesses") } : null,
@@ -158,7 +161,25 @@ function navLinks() {
     state.canEditCatalog ? { path: "/quan-tri/danh-muc-ma", label: t("nav.catalog"), ic: "grid" } : null,
     state.canViewAudit ? { path: "/quan-tri/nhat-ky", label: t("nav.audit"), ic: "clock" } : null,
   ].filter(Boolean);
-  return { items, flow, project, setup, contracts, subs, admin };
+  return { items, trash, flow, setup, contracts, contractSetup, subs, admin };
+}
+
+// ---------- nhóm gập được ở thanh bên (28/11/2026) ----------
+// Trục chính (việc chung, dự án + đường ray B0–B7) luôn mở; nhóm phụ gập lại, nhớ lựa chọn của người dùng,
+// và tự bung ra khi trang đang mở nằm trong nhóm.
+const GROUPS_KEY = "ccm.navgroups";
+function readGroups() { try { return JSON.parse(localStorage.getItem(GROUPS_KEY)) || {}; } catch { return {}; } }
+function saveGroup(id, open) {
+  try { localStorage.setItem(GROUPS_KEY, JSON.stringify({ ...readGroups(), [id]: open })); } catch { /* trình duyệt chặn lưu thì thôi */ }
+}
+
+function sideGroup(id, title, ...children) {
+  const summary = h("summary", { class: "side-summary" }, h("span", { class: "side-label" }, title), icon("chevron", 14));
+  // Lưu sau khi trình duyệt đã đổi trạng thái; chỉ lưu khi người dùng bấm, không lưu lần tự bung theo trang đang mở.
+  summary.addEventListener("click", () => setTimeout(() => saveGroup(id, summary.parentElement.open), 0));
+  const group = h("details", { class: "side-group", dataset: { group: id } }, summary, h("div", { class: "side-group-body" }, ...children));
+  group.open = readGroups()[id] === true;
+  return group;
 }
 
 /** Một mục ở thanh bên: biểu tượng (nếu có), nhãn, số đếm (nếu có). */
@@ -203,23 +224,29 @@ function paintFlow() {
 
 /** Thanh bên: logo, mục chung, đường ray quy trình B0–B7, mục của dự án đang chọn, quản trị. */
 function renderNavbar() {
-  const { items, flow, project, setup, contracts, subs, admin } = navLinks();
+  const { items, trash, flow, setup, contracts, contractSetup, subs, admin } = navLinks();
   const countBadge = h("span", { class: "nav-count", hidden: true });
 
   const nav = h("nav", { class: "side-nav", id: "nav", "aria-label": t("app.short") },
-    sideSection(t("nav.general"), ...items.map((i) => sideLink(i, countBadge))),
-    sideSection(t("nav.currentProject"), h("div", { id: "side-project", class: "side-project" }), ...project.map((i) => sideLink(i))),
-    sideSection(t("nav.setup"), ...setup.map((i) => sideLink(i))),
-    sideSection(t("project.stepsLabel"), h("ol", { class: "flow", id: "flow" }, ...flowSteps(flow, subs))),
-    sideSection(t("nav.contracts"), ...contracts.map((i) => sideLink(i))),
-    admin.length ? sideSection(t("nav.admin"), ...admin.map((i) => sideLink(i))) : null);
+    h("div", { class: "side-sec" }, ...items.map((i) => sideLink(i, countBadge))),
+    sideSection(t("nav.currentProject"),
+      h("a", { id: "side-project", class: "side-project", href: link("/du-an/thong-tin"), dataset: { path: "/du-an/thong-tin" }, title: t("nav.projectInfo") }),
+      h("ol", { class: "flow", id: "flow" }, ...flowSteps(flow, subs))),
+    h("div", { class: "side-groups" },
+      sideGroup("setup", t("nav.setup"), ...setup.map((i) => sideLink(i))),
+      sideGroup("contracts", t("nav.contracts"),
+        ...contracts.map((i) => sideLink(i)),
+        contractSetup.length ? h("p", { class: "side-sub" }, t("nav.contractSetup")) : null,
+        ...contractSetup.map((i) => sideLink(i))),
+      admin.length ? sideGroup("admin", t("nav.admin"), ...admin.map((i) => sideLink(i))) : null));
   nav.addEventListener("click", (e) => { if (e.target.closest("a")) setNavOpen(false); });
 
   const scrim = h("div", { class: "scrim", onclick: () => setNavOpen(false) });
   mount($("navbar"), h("div", { class: "sidebar" },
     h("a", { class: "logo-link", href: link("/trang-chu"), "aria-label": t("app.name") },
       h("img", { class: "logo", src: "/static/img/logo-white.png", alt: "AZB – Build Trust on Discipline" })),
-    nav), scrim);
+    nav,
+    h("div", { class: "side-foot" }, sideLink(trash))), scrim);
 
   const paintCount = () => {
     countBadge.hidden = !state.inboxCount;
@@ -231,8 +258,12 @@ function renderNavbar() {
 }
 
 function markActive(path) {
-  document.querySelectorAll("#nav a[data-path]").forEach((a) => {
-    if (a.dataset.path === path) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+  document.querySelectorAll("#navbar a[data-path]").forEach((a) => {
+    if (a.dataset.path === path) {
+      a.setAttribute("aria-current", "page");
+      const group = a.closest("details.side-group");
+      if (group) { group.open = true; a.scrollIntoView({ block: "nearest" }); }   // trang đang mở nằm trong nhóm gập thì bung nhóm ra và cuộn tới
+    } else a.removeAttribute("aria-current");
   });
 }
 
@@ -252,6 +283,7 @@ function renderProjectbar() {
   if (card) mount(card, current
     ? [h("strong", { class: "proj-code-line" }, current.code), h("span", { class: "proj-name-line" }, current.name)]
     : h("span", { class: "proj-name-line" }, t("project.none")));
+  card?.setAttribute("aria-label", current ? `${t("nav.projectInfo")}: ${current.code} ${current.name}` : t("nav.projectInfo"));
   paintFlow();
 }
 

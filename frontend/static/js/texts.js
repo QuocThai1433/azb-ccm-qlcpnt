@@ -38,9 +38,9 @@ export const TEXTS = {
   nav: {
     general: "Chung", home: "Trang chủ", inbox: "Việc chờ tôi", trash: "Thùng rác", admin: "Quản trị",
     users: "Người dùng", registrations: "Yêu cầu đăng ký", departments: "Phòng ban", audit: "Nhật ký hoạt động", menu: "Mở menu",
-    projects: "Dự án", currentProject: "Dự án đang chọn", setup: "Thiết lập dữ liệu nền", projectInfo: "Thông tin dự án", costCodes: "Mã chi phí",
+    projects: "Dự án", currentProject: "Dự án đang chọn", setup: "Dữ liệu nền", contractSetup: "Thiết lập", projectInfo: "Thông tin dự án", costCodes: "Mã chi phí",
     codeMappings: "Ánh xạ mã", library: "Thư viện mẫu", catalog: "Danh mục mã chuẩn", b0: "B0 Hợp đồng", b1: "B1 Ngân sách", b2: "B2 Kế hoạch", b3: "B3 Thực tế", b4: "B4 So sánh", b5: "B5 Đổi ngân sách", b6: "B6 Điều chỉnh", b7: "B7 Quyết toán", ncr: "NCR",
-    contracts: "Hợp đồng và thanh toán", approvals: "Hồ sơ cần xử lý", partners: "Đối tác", qltcCatalog: "Danh mục dùng chung", approvalProcesses: "Quy trình duyệt", khkk: "Kế hoạch ký kết", subcontracts: "Hợp đồng, phụ lục", payments: "Thanh toán", settlements: "Quyết toán hợp đồng", profitPlans: "Kế hoạch doanh thu chi phí", contractReport: "Báo cáo hợp đồng",
+    contracts: "Hợp đồng & thanh toán", approvals: "Hồ sơ cần xử lý", partners: "Đối tác", qltcCatalog: "Danh mục dùng chung", approvalProcesses: "Quy trình duyệt", khkk: "Kế hoạch ký kết", subcontracts: "Hợp đồng, phụ lục", payments: "Thanh toán", settlements: "Quyết toán hợp đồng", profitPlans: "Kế hoạch doanh thu chi phí", contractReport: "Báo cáo hợp đồng",
   },
   account: { menu: "Tài khoản", changePassword: "Đổi mật khẩu", logout: "Đăng xuất", signedInAs: "Đăng nhập với" },
   project: {

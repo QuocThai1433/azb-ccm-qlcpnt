@@ -92,3 +92,5 @@ Trang `/du-an/b3` ở 375px (chủ đề sáng, 16 dòng chi phí tab Chi phí, 
 
 ## Hộp so sánh phiên bản B2 (28/11/2026)
 Dựng thử bằng dữ liệu giả (2 hạng mục × 16 tuần) ở 375px, sáng và tối: trang không tràn ngang, hộp rộng 337px, bảng cuộn ngang riêng; cột "Tổng chênh" đứng thứ hai nên thấy ngay. Chưa thử với dữ liệu thật qua máy chủ.
+
+**Thanh bên gập nhóm (01/12/2026):** trục chính luôn mở, nhóm Dữ liệu nền / Hợp đồng & thanh toán / Quản trị gập được, Thùng rác ghim ở chân. Đã thử tài khoản QT, chủ đề tối, 375px: không tràn ngang, mọi mục và tiêu đề nhóm cao ≥ 44px, nhóm chứa trang đang mở tự bung. Chưa thử với dự án thật (thẻ dự án có tên dài) và chủ đề sáng ở 375px.
