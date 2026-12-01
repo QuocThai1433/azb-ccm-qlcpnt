@@ -69,6 +69,9 @@ def me(db: Session = Depends(get_db), ctx: AuthContext = Depends(require_user_al
         "can_edit_catalog": can(access, "catalog.edit"),   # menu "Danh mục mã chuẩn" (spec 002 A3)
         "can_view_library": can(access, "library.view"),   # menu "Thư viện mẫu" (spec 012)
         "can_edit_library": can(access, "library.edit"),   # nút tạo, tải lên, xoá trong thư viện mẫu
+        "can_view_qltc": can(access, "qltc.view"),         # nhóm menu "Hợp đồng và thanh toán" (spec 013)
+        "can_edit_qltc": can(access, "qltc.edit"),         # thêm, sửa đối tác và danh mục
+        "can_config_approval": can(access, "approval.config"),   # sửa quy trình duyệt
     }
 
 

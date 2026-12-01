@@ -3,6 +3,8 @@ Phần mềm quản lý chi phí của nhà thầu xây dựng theo vòng lặp 
 
 **Trạng thái (26/11/2026):** `spec.md` đợt 1 (000–008) **đã được lão đại duyệt** (câu hỏi Q1–Q16 chưa trả lời dùng giá trị mặc định). **Spec 001 (nền tảng) và spec 009 (tự đăng ký, chờ QT duyệt) đã gộp vào `main`**. **Spec 002 đã gộp vào `main`.** **Spec 003–008 (B0, B1, B2, B3, B4, B6 tối giản) đã code xong trên nhánh `claude/003-008-b0-den-b6`, chờ lão đại xem lại rồi gộp** (cột Excel còn tạm, chưa đo hiệu năng, chưa thử PostgreSQL). **Spec 012 (Thư viện mẫu dùng chung, thư mục B0–B7 và file mẫu, QT/DT/phòng CCM được ghi) đã code xong trên nhánh `claude/du-an-hien-co-0b8d10` (27/11/2026), chờ gộp.** Làm theo `specs/README.md`: spec → plan → tasks → code. Câu hỏi còn mở (Q1–Q18) ở `specs/000-tong-quan/spec.md` mục 14.
 
+**Bổ sung 01/12/2026 (mô-đun QLTC, hợp đồng thầu phụ và thanh toán, theo sổ tay lão đại cung cấp):** spec gốc `specs/013-quan-ly-hop-dong-thanh-toan/` (kèm `doi-chieu-so-tay.md`: từng trường y chang sổ tay, làm thêm được, bớt thì không). **013 (nền: đối tác, danh mục, quy trình duyệt, công thức, vai trò GS/TK/CTDA) đã code xong trên nhánh `claude/qltc-feature-implementation-c655e0`** (migration 0016, hướng dẫn `docs/huong-dan/15`); 014–019 chưa làm.
+
 **Bổ sung 27/11/2026:** B5 (spec 010, phiếu đổi ngân sách → Rev02+) và B7 (spec 011, quyết toán, đóng dự án `DONG`) đã code xong trên nhánh `claude/buoc-5-6-7-thieu-80b064`; hướng dẫn `docs/huong-dan/12` và `13`; chưa xem bằng trình duyệt thật.
 
 ## Lệnh thường dùng
@@ -16,7 +18,7 @@ Phần mềm quản lý chi phí của nhà thầu xây dựng theo vòng lặp 
 
 ## Cấu trúc
 - `specs/` – đặc tả theo tính năng `NNN-ten/` (spec.md → plan.md → tasks.md); `specs/README.md` là chỉ mục, `specs/000-tong-quan/spec.md` là gốc.
-- `docs/quyet-dinh.md` – quyết định có ngày; `docs/mau/` – file Excel mẫu đã ẩn số liệu thật; `docs/huong-dan/` – bộ hướng dẫn (01 người dùng, 02 quản trị, 03 máy chủ, 04 lập trình viên, 05 dự án và mã chi phí, 06 nhập Excel, 07 B0, 08 B1, 09 B2/B6, 10 B3, 11 B4/NCR, 12 B5, 13 B7, 14 thư viện mẫu; mỗi tính năng xong thì cập nhật); `docs/ra-soat-001.md`, `docs/ra-soat-002.md`, `docs/kiem-tra-375px.md` – kết quả rà soát và kiểm khổ điện thoại (kiểm lại mỗi khi sửa giao diện).
+- `docs/quyet-dinh.md` – quyết định có ngày; `docs/mau/` – file Excel mẫu đã ẩn số liệu thật; `docs/huong-dan/` – bộ hướng dẫn (01 người dùng, 02 quản trị, 03 máy chủ, 04 lập trình viên, 05 dự án và mã chi phí, 06 nhập Excel, 07 B0, 08 B1, 09 B2/B6, 10 B3, 11 B4/NCR, 12 B5, 13 B7, 14 thư viện mẫu, 15 QLTC phần nền; mỗi tính năng xong thì cập nhật); `docs/ra-soat-001.md`, `docs/ra-soat-002.md`, `docs/kiem-tra-375px.md` – kết quả rà soát và kiểm khổ điện thoại (kiểm lại mỗi khi sửa giao diện).
 - `docs/nghiep-vu.md` – diễn giải từng bước B0–B7, vai trò, dữ liệu.
 - `docs/so-do-ky-thuat.md` – kiến trúc, mô hình dữ liệu, máy trạng thái (Mermaid) cho dev.
 - `docs/so-do-nguoi-dung.md` – sơ đồ tính năng cho người dùng không biết tech. Bản team cùng sửa nằm trên Claude Docs (link trong file); câu trả lời của team ở đó là nguồn chốt nghiệp vụ.

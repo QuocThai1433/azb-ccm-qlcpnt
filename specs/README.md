@@ -26,6 +26,9 @@ Cập nhật: 26/11/2026. Trạng thái: **spec.md đợt 1 (000–008) đã đ�
 | 012 | `012-thu-vien-mau` | nền (bổ sung 27/11/2026) | Thư viện mẫu dùng chung: cây thư mục B0–B7 + thư mục con tự tạo, tải file mẫu, QT, DT và phòng CCM được ghi. **Đã duyệt và làm xong 27/11/2026** (`nghiem-thu.md`, 12 test TC1–TC12), chờ gộp `main` | 001 |
 | 009 | `009-tu-dang-ky` | nền (bổ sung 26/11/2026) | Tự đăng ký tài khoản, chờ QT duyệt; sửa "không tự đăng ký" của 001. **Đã làm xong, nghiệm thu và gộp `main` 26/11/2026** (`nghiem-thu.md`) | 001 |
 
+## Mô-đun mở rộng: hợp đồng thầu phụ và thanh toán (QLTC, đề xuất 01/12/2026)
+Gốc: `013-quan-ly-hop-dong-thanh-toan/spec.md` (**013 đã code xong 01/12/2026, chờ gộp; 014–019 chưa viết spec con**). Nguồn là sổ tay QLTC V2 lão đại cung cấp. Chia thành 013 (nền, bộ máy duyệt) → 014 (kế hoạch ký kết) → 016 (hợp đồng/phụ lục) → 017 (thanh toán) → 018 (quyết toán hợp đồng) → 015 (kế hoạch doanh thu chi phí) → 019 (in, xuất). Spec con viết sau khi 013 được duyệt.
+
 ## Thứ tự làm đề xuất
 001 → 002 → 003 → 004 → 005 → 006 → 007 → 008. Mỗi tính năng làm xong (test xanh, hướng dẫn viết) rồi mới sang tính năng sau. `plan.md` và `tasks.md` viết lần lượt theo thứ tự này, không viết hết một lượt.
 

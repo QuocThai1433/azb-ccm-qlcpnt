@@ -69,6 +69,10 @@ PERMISSIONS: dict[str, Permission] = {
     # Thư viện mẫu dùng chung cả hệ thống (spec 012, lão đại chốt 27/11/2026)
     "library.view": _p(R.QT, scope="system", ccm_members=True, any_role=True),
     "library.edit": _p(R.QT, scope="system", ccm_members=True, anywhere=(R.DT,)),
+    # Mô-đun QLTC: hợp đồng thầu phụ và thanh toán (spec 013, lão đại duyệt 01/12/2026)
+    "qltc.view": _p(R.QT, scope="system", ccm_members=True, any_role=True),         # xem đối tác, danh mục, quy trình
+    "qltc.edit": _p(R.QT, scope="system", ccm_members=True, anywhere=(R.QS,)),      # sửa đối tác, danh mục
+    "approval.config": _p(R.QT, scope="system", ccm_members=True),                  # cấu hình quy trình duyệt
 }
 
 

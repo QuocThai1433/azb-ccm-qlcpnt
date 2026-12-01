@@ -45,6 +45,9 @@ EXPECTED = {
     "audit.view": ("project", {"QT", "PM"}, False, set()),
     "library.view": ("system", {"QT"}, False, set()),     # + CCM và mọi người có vai trò (cờ riêng, test_012)
     "library.edit": ("system", {"QT"}, False, set()),     # + CCM và DT ở bất kỳ dự án (cờ riêng, test_012)
+    "qltc.view": ("system", {"QT"}, False, set()),        # + CCM và mọi người có vai trò (cờ riêng, test_013)
+    "qltc.edit": ("system", {"QT"}, False, set()),        # + CCM và QS ở bất kỳ dự án (cờ riêng, test_013)
+    "approval.config": ("system", {"QT"}, False, set()),  # + CCM (cờ riêng, test_013)
 }
 
 

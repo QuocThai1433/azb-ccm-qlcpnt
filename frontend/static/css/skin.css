@@ -260,3 +260,26 @@ body, .topbar, .panel, .page-head, .cb-table-wrap, .footer, .tile { transition: 
 /* Tên tệp đính kèm bấm được để mở xem: giữ dáng chữ đậm như tiêu đề ô, chỉ gạch chân khi rê/chọn */
 a.file-link { color: var(--link, var(--azb-primary)); text-decoration: none; overflow-wrap: anywhere; }
 a.file-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+/* ===== QLTC (spec 013): danh sách tài khoản, bước duyệt, đường duyệt ===== */
+.sub-title { margin: var(--s3) 0 0; font-size: var(--fs-md); font-weight: 600; color: var(--text); }
+.acct-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 8px; }
+.acct-list li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s3); padding: var(--s3); }
+.acct-list li + li { border-top: 1px solid var(--line); }
+.acct-main { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; overflow-wrap: anywhere; }
+.steps-editor { display: flex; flex-direction: column; gap: var(--s3); }
+.step-row { border: 1px solid var(--line); border-radius: 8px; padding: var(--s3) var(--s4) var(--s4); margin: 0; min-width: 0; display: flex; flex-direction: column; gap: var(--s3); }
+.step-row > legend { padding: 0 6px; font-weight: 600; color: var(--azb-primary); }
+.timeline { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.timeline li { position: relative; display: flex; gap: var(--s3); padding: 0 0 var(--s4) 0; }
+.timeline li:not(:last-child)::before { content: ""; position: absolute; left: 7px; top: 18px; bottom: 0; width: 2px; background: var(--line-2); }
+.tl-dot { flex: none; width: 16px; height: 16px; margin-top: 3px; border-radius: 50%; border: 2px solid var(--line-2); background: var(--panel); }
+.tl-done .tl-dot { background: var(--ok); border-color: var(--ok); }
+.tl-now .tl-dot { background: var(--azb-secondary); border-color: var(--azb-secondary); box-shadow: 0 0 0 4px rgba(244, 122, 32, 0.2); }
+.tl-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.tl-sub { display: block; font-size: var(--fs-sm); color: var(--text-2); }
+.tl-state { font-size: var(--fs-xs); font-weight: 600; color: var(--text-2); }
+.tl-now .tl-state { color: var(--azb-secondary-text); }
+.tl-done .tl-state { color: var(--ok-text); }
+.tl-wait { opacity: 0.85; }
+.cb-table .sticky-last .cb-btn { white-space: nowrap; }

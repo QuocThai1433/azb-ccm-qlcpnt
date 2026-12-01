@@ -112,7 +112,7 @@ def test_tc6_grant_role_rules(make_user, make_project, grant, login_as):
 def test_role_catalog_for_the_ui(make_user, login_as, client):
     make_user("a@azb.test")
     items = login_as("a@azb.test").get("/api/roles").json()["items"]
-    assert [i["code"] for i in items] == ["QT", "DT", "QS", "CHT", "PM", "TP", "NV", "KT", "MH", "CT", "TGD"]
+    assert [i["code"] for i in items] == ["QT", "DT", "QS", "CHT", "PM", "TP", "NV", "KT", "MH", "CT", "TGD", "GS", "TK", "CTDA"]
     assert {i["code"] for i in items if i["system"]} == {"QT"}     # chỉ QT là vai trò toàn hệ thống
     assert client.get("/api/roles").status_code == 401
 

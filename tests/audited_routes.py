@@ -112,4 +112,20 @@ B7 = {
     ("POST", f"{P}/settlement/reject"): "settlement.reject",
 }
 
-EXTERNAL: dict = {**B0, **B1, **B2, **B3, **B4, **B5, **B7, **LIBRARY}
+QLTC = {
+    ("POST", "/api/qltc/partners"): "partner.create",
+    ("PATCH", "/api/qltc/partners/{partner_id}"): "partner.update",
+    ("POST", "/api/qltc/partners/{partner_id}/remove"): "trash.delete",
+    ("POST", "/api/qltc/partners/{partner_id}/accounts"): "partner.account_add",
+    ("PATCH", "/api/qltc/partner-accounts/{account_id}"): "partner.account_update",
+    ("POST", "/api/qltc/partner-accounts/{account_id}/remove"): "partner.account_remove",
+    ("POST", "/api/qltc/catalogs"): "catalog.create",
+    ("PATCH", "/api/qltc/catalogs/{item_id}"): "catalog.update",
+    ("POST", "/api/qltc/catalogs/{item_id}/remove"): "trash.delete",
+    ("POST", "/api/approval/processes"): "approval.process_create",
+    ("PUT", "/api/approval/processes/{process_id}"): "approval.process_update",
+    ("POST", "/api/approval/processes/{process_id}/remove"): "trash.delete",
+    ("POST", "/api/approval/instances/{instance_id}/decide"): "approval.approve",   # hoặc approval.return
+}
+
+EXTERNAL: dict = {**B0, **B1, **B2, **B3, **B4, **B5, **B7, **LIBRARY, **QLTC}

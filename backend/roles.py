@@ -15,6 +15,9 @@ KT = "KT"      # Kế toán
 MH = "MH"      # Mua hàng
 CT = "CT"      # Công trường (nhập liệu)
 TGD = "TGD"    # Tổng Giám đốc
+GS = "GS"      # Giám sát (QLTC: ký thông báo thanh toán, chỉ xem)
+TK = "TK"      # Thư ký (QLTC: chỉ xem)
+CTDA = "CTDA"  # Chủ trì dự án (QLTC: lập kế hoạch ký kết, báo cáo tài chính)
 
 ROLE_NAMES: dict[str, str] = {
     QT: "Quản trị hệ thống",
@@ -28,6 +31,9 @@ ROLE_NAMES: dict[str, str] = {
     MH: "Mua hàng",
     CT: "Công trường",
     TGD: "Tổng Giám đốc",
+    GS: "Giám sát",
+    TK: "Thư ký",
+    CTDA: "Chủ trì dự án",
 }
 
 SYSTEM_ROLES = frozenset({QT})                          # gán không kèm dự án

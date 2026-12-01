@@ -28,11 +28,20 @@ const libraryAccess = (loader) => async () => {
   return loader();
 };
 
+const qltcAccess = (loader) => async () => {
+  if (!state.canViewQltc) throw new ApiError(403, {});
+  return loader();
+};
+
 const ROUTES = [
   { path: "/trang-chu", load: () => import("./pages/home.js") },
   { path: "/viec-cho", load: () => import("./pages/inbox.js") },
   { path: "/thung-rac", load: () => import("./pages/trash.js") },
   { path: "/thu-vien-mau", load: libraryAccess(() => import("./pages/library.js")) },
+  { path: "/hop-dong/ho-so-can-xu-ly", load: () => import("./pages/approvals.js") },
+  { path: "/hop-dong/doi-tac", load: qltcAccess(() => import("./pages/qltc-partners.js")) },
+  { path: "/hop-dong/danh-muc", load: qltcAccess(() => import("./pages/qltc-catalog.js")) },
+  { path: "/hop-dong/quy-trinh-duyet", load: qltcAccess(() => import("./pages/approval-processes.js")) },
   { path: "/quan-tri/nguoi-dung", load: adminOnly(() => import("./pages/users.js")) },
   { path: "/quan-tri/yeu-cau-dang-ky", load: adminOnly(() => import("./pages/registrations.js")) },
   { path: "/quan-tri/phong-ban", load: adminOnly(() => import("./pages/departments.js")) },
@@ -118,6 +127,12 @@ function navLinks() {
     { path: "/du-an/ma-chi-phi", label: t("nav.costCodes") },
     { path: "/du-an/anh-xa-ma", label: t("nav.codeMappings") },
   ];
+  const contracts = [
+    { path: "/hop-dong/ho-so-can-xu-ly", label: t("nav.approvals") },
+    state.canViewQltc ? { path: "/hop-dong/doi-tac", label: t("nav.partners") } : null,
+    state.canViewQltc ? { path: "/hop-dong/danh-muc", label: t("nav.qltcCatalog") } : null,
+    state.canViewQltc ? { path: "/hop-dong/quy-trinh-duyet", label: t("nav.approvalProcesses") } : null,
+  ].filter(Boolean);
   const subs = { B4: { path: "/du-an/ncr", label: t("nav.ncr") } };
   const admin = [
     state.isAdmin ? { path: "/quan-tri/nguoi-dung", label: t("nav.users"), ic: "users" } : null,
@@ -126,7 +141,7 @@ function navLinks() {
     state.canEditCatalog ? { path: "/quan-tri/danh-muc-ma", label: t("nav.catalog"), ic: "grid" } : null,
     state.canViewAudit ? { path: "/quan-tri/nhat-ky", label: t("nav.audit"), ic: "clock" } : null,
   ].filter(Boolean);
-  return { items, flow, project, setup, subs, admin };
+  return { items, flow, project, setup, contracts, subs, admin };
 }
 
 /** Một mục ở thanh bên: biểu tượng (nếu có), nhãn, số đếm (nếu có). */
@@ -171,7 +186,7 @@ function paintFlow() {
 
 /** Thanh bên: logo, mục chung, đường ray quy trình B0–B7, mục của dự án đang chọn, quản trị. */
 function renderNavbar() {
-  const { items, flow, project, setup, subs, admin } = navLinks();
+  const { items, flow, project, setup, contracts, subs, admin } = navLinks();
   const countBadge = h("span", { class: "nav-count", hidden: true });
 
   const nav = h("nav", { class: "side-nav", id: "nav", "aria-label": t("app.short") },
@@ -179,6 +194,7 @@ function renderNavbar() {
     sideSection(t("nav.currentProject"), h("div", { id: "side-project", class: "side-project" }), ...project.map((i) => sideLink(i))),
     sideSection(t("nav.setup"), ...setup.map((i) => sideLink(i))),
     sideSection(t("project.stepsLabel"), h("ol", { class: "flow", id: "flow" }, ...flowSteps(flow, subs))),
+    sideSection(t("nav.contracts"), ...contracts.map((i) => sideLink(i))),
     admin.length ? sideSection(t("nav.admin"), ...admin.map((i) => sideLink(i))) : null);
   nav.addEventListener("click", (e) => { if (e.target.closest("a")) setNavOpen(false); });
 
@@ -250,6 +266,9 @@ export async function boot() {
   state.canEditCatalog = !!me.can_edit_catalog;
   state.canViewLibrary = !!me.can_view_library;
   state.canEditLibrary = !!me.can_edit_library;
+  state.canViewQltc = !!me.can_view_qltc;
+  state.canEditQltc = !!me.can_edit_qltc;
+  state.canConfigApproval = !!me.can_config_approval;
   try { state.projects = (await api.get("/projects", { page_size: 200 })).items; } catch { state.projects = []; }
   restoreProject();
   // Địa chỉ có ?project=ID (ví dụ bấm từ việc chờ tôi) thì mở thẳng dự án đó nếu người này thấy được.

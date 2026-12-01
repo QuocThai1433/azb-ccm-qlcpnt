@@ -115,6 +115,10 @@ Người dùng có thể có nhiều vai trò ở các dự án khác nhau. Quy�
 | Xem giá trị hợp đồng và lãi dự kiến | DT (chỉ hợp đồng), QS, PM/SM, TP/NV của P.CCM, TGD |
 | Thư viện mẫu: xem cây thư mục, tải file mẫu (spec 012) | QT, mọi người có ít nhất một vai trò, mọi người thuộc P.CCM |
 | Thư viện mẫu: tạo, đổi tên, xoá thư mục; tải lên, xoá file (spec 012) | QT, DT (ở ít nhất một dự án), mọi người thuộc P.CCM (phòng ban, không cần vai trò) |
+| QLTC: xem đối tác, danh mục dùng chung, quy trình duyệt (spec 013) | QT, mọi người có ít nhất một vai trò, mọi người thuộc P.CCM |
+| QLTC: sửa đối tác, danh mục dùng chung (spec 013) | QT, QS (ở ít nhất một dự án), mọi người thuộc P.CCM |
+| QLTC: cấu hình quy trình duyệt (spec 013) | QT, mọi người thuộc P.CCM |
+| QLTC: vai trò mới GS (giám sát), TK (thư ký), CTDA (chủ trì dự án), gán theo dự án (spec 013); quyền từng loại hồ sơ ghi ở spec 014–018 | – |
 
 ## 8. Vòng đời dự án
 `BAN_GIAO` (B0) → `LAP_NGAN_SACH` (B1) → `LAP_KE_HOACH` (B2) → `THUC_HIEN` (B3, B4 lặp theo kỳ; B6 khi cần). Trạng thái sau (`DONG`, "Đã đóng") thuộc B7 (spec 011, làm ngày 27/11/2026).
