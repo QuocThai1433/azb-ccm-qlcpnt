@@ -117,6 +117,7 @@ export const TEXTS = {
       colValue: "Tổng giá trị", colStart: "Bắt đầu", colEnd: "Kết thúc", colUpdated: "Cập nhật", colProgress: "Đánh giá tiến độ",
       time: "Thời gian", cost: "Chi phí", today: "Hôm nay", notStarted: "Chưa bắt đầu", pastEnd: "Quá hạn", noDates: "Chưa đủ ngày", noReport: "Chưa có báo cáo kỳ",
       seeB4: "Xem ở bước B4", zeroBudget: "Ngân sách bằng 0", period: "Kỳ {k}", planMark: "Kế hoạch luỹ kế: {pct}",
+      planZero: "Kế hoạch luỹ kế đến hết kỳ {k} bằng 0: KH chi tiết (B2) chưa có tiền ở các tuần của kỳ này, hoặc không gắn vào mã lá của Rev hiện hành.",
       noContract: "Chưa có", noValueHint: "Bạn không có quyền xem giá trị hợp đồng", open: "Mở thông tin dự án {code} {name}",
       legend: "Thanh xanh lớn là thời gian dự án (phần đặc là đã qua), vạch cam là hôm nay. Thanh mỏng bên dưới là chi phí thực tế so với ngân sách, vạch đen là kế hoạch luỹ kế; màu xanh lá, vàng, đỏ là mức Ổn, Chú ý, Vượt của báo cáo kỳ mới nhất.",
       progressTitle: "Tiến độ các dự án", progressLead: "So thời gian đã qua, kế hoạch luỹ kế và chi phí thực tế của từng dự án. Bấm một dự án để mở thông tin.",

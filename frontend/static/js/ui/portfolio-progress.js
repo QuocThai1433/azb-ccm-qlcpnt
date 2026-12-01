@@ -95,6 +95,8 @@ function columnChart(data, { onOpen }) {
     if (row.time.state === "NOT_STARTED") extra.push(h("div", { class: "pc-tip-note" }, t("home.pf.notStarted")));
     if (row.cost) extra.push(h("div", { class: "pc-tip-note" }, `${levelNames[row.cost.level]} · ${t("home.pf.period", { k: row.cost.period })}`));
     else extra.push(h("div", { class: "pc-tip-note" }, missingNote(row)));
+    // Kế hoạch luỹ kế bằng 0 trong khi ngân sách có: báo rõ để không nhầm với lỗi hiển thị
+    if (row.cost && row.cost.pv === 0 && row.cost.bac > 0) extra.push(h("div", { class: "pc-tip-note" }, `⚠ ${t("home.pf.planZero", { k: row.cost.period })}`));
     tip.replaceChildren(h("div", { class: "pc-tip-title" }, `${row.code} · ${row.name}`), ...lines, ...extra, h("div", { class: "pc-tip-hint" }, t("home.pf.tipOpen")));
   }
   function placeTip(clientX, clientY) {
