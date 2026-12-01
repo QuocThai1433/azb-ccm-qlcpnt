@@ -34,6 +34,7 @@ def test_tc1_visibility(rn):
     r = rows(rn.as_("admin"))
     assert [p["code"] for p in r] == ["B-01"] and r[0]["name"] == "Du an thu nghiem B"
     assert [p["code"] for p in rows(rn.as_("pm"))] == ["B-01"]
+    assert rn.as_("pm").get(URL).json()["today"] == clock.today().isoformat()             # trục Gantt dùng ngày của máy chủ
     set_project(rn, deleted_at=clock.now())                                      # dự án vào Thùng rác không còn trong bảng
     assert rows(rn.as_("admin")) == []
 

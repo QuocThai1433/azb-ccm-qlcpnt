@@ -438,7 +438,7 @@ def portfolio(db: Session, access: Access) -> dict:
             # lý do không có thanh chi phí, để giao diện ghi đúng chữ: NO_REPORT (chưa chốt kỳ), NO_RIGHT (xem ở B4)
             "cost_note": None if cost else ("NO_REPORT" if (can(access, "reports.view", p.id) and full_scope) else "NO_RIGHT"),
         })
-    return {"projects": out, "level_names": LEVEL_NAMES}
+    return {"projects": out, "level_names": LEVEL_NAMES, "today": today.isoformat()}   # `today` để trục Gantt dùng cùng ngày với máy chủ
 
 
 def _inbox_provider(db: Session, access: Access, user: User) -> list[inbox.InboxItem]:
