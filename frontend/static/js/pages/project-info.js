@@ -96,6 +96,7 @@ export async function render() {
     };
 
     return h("div", { class: "stack" },
+      progressBox,
       notice ? h("p", { class: "cb-form-error", role: "alert" }, notice) : null,
       readOnly ? h("p", { class: "hint cell-sub" }, icon("lock", 13), " ", t("info.readOnly")) : null,
       !project.pm_user_id ? h("div", { class: "warn-box", role: "status" }, icon("alert", 18), h("div", {}, h("p", { class: "title" }, t("info.pmWarn")), h("p", { class: "hint" }, t("info.pmWarnHint")))) : null,
@@ -114,8 +115,7 @@ export async function render() {
         period1.element, period1Warn,
         h("div", { class: "cb-cols" }, field(t("fields.threshold5"), th5, t("fields.thresholdHint")), field(t("fields.threshold6"), th6, t("fields.thresholdHint"))),
         field(t("fields.ncrDays"), ncr, t("fields.ncrHint")))),
-      can.edit ? h("div", {}, h("button", { type: "button", class: "cb-btn primary", onclick: save }, t("info.save"))) : null,
-      progressBox);
+      can.edit ? h("div", {}, h("button", { type: "button", class: "cb-btn primary", onclick: save }, t("info.save"))) : null);
   }
 
   // Tiến độ riêng của dự án này (biểu đồ cột + Gantt, cùng dữ liệu bảng tổng ở Trang chủ); lỗi hay thiếu quyền thì khối này ẩn, trang vẫn dùng được.
