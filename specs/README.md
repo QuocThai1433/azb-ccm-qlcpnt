@@ -27,6 +27,7 @@ Cập nhật: 26/11/2026. Trạng thái: **spec.md đợt 1 (000–008) đã đ�
 | 014 | `014-ke-hoach-ky-ket-hop-dong` | QLTC (01/12/2026) | Kế hoạch ký kết hợp đồng: hồ sơ, dòng chi tiết, nhập/xuất Excel, gửi duyệt, cập nhật bản, bản đã ký. **Đã code xong 01/12/2026**, chờ gộp | 013 |
 | 016 | `016-hop-dong-phu-luc` | QLTC (01/12/2026) | Hợp đồng và phụ lục thầu phụ: 34 + 41 trường, bảng đơn giá khối lượng (nhóm, công thức, Excel), phương thức thanh toán, tài liệu, nhập liệu CCM, bản đã ký. **Đã code xong 01/12/2026**, chờ gộp | 013, 014 |
 | 017 | `017-thanh-toan` | QLTC (01/12/2026) | Thanh toán: có hợp đồng (bill, tạm ứng, hoàn ứng, hạn mức), không hợp đồng, mua hàng tập trung, chi phí BCH. **Đã code xong 01/12/2026**, chờ gộp | 013, 014, 016 |
+| 018 | `018-quyet-toan-hop-dong` | QLTC (01/12/2026) | Quyết toán hợp đồng thầu phụ: bill từ đợt cuối, giữ lại bảo hành, bảo lãnh, ngày hết bảo hành. **Đã code xong 01/12/2026**, chờ gộp | 013, 016, 017 |
 | 009 | `009-tu-dang-ky` | nền (bổ sung 26/11/2026) | Tự đăng ký tài khoản, chờ QT duyệt; sửa "không tự đăng ký" của 001. **Đã làm xong, nghiệm thu và gộp `main` 26/11/2026** (`nghiem-thu.md`) | 001 |
 
 ## Mô-đun mở rộng: hợp đồng thầu phụ và thanh toán (QLTC, đề xuất 01/12/2026)

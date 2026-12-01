@@ -8,6 +8,7 @@ from .b1 import Rev, RevApproval, RevLine  # noqa: F401
 from .b2 import PlanApproval, PlanCell, PlanVersion, SupplyLine  # noqa: F401
 from .b3 import CostLine, CostSourceRule, OutputLine, Period, StockMove  # noqa: F401
 from .payment import Payment, PaymentLine  # noqa: F401
+from .settlement import ContractSettlement, ContractSettlementLine  # noqa: F401
 from .subcontract import PaymentTerm, Subcontract, SubcontractLine  # noqa: F401
 from .khkk import ContractPlan, ContractPlanLine  # noqa: F401
 from .library import LibraryFile, LibraryFolder  # noqa: F401

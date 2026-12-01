@@ -173,4 +173,17 @@ PAYMENT = {
     ("POST", f"{P}/payments/{{pay_id}}/docs/{{att_id}}/remove"): "payment.doc_remove",
 }
 
-EXTERNAL: dict = {**B0, **B1, **B2, **B3, **B4, **B5, **B7, **LIBRARY, **QLTC, **KHKK, **SUBCONTRACT, **PAYMENT}
+CSETTLE = {
+    ("POST", f"{P}/settlements"): "settlement.create",
+    ("PATCH", f"{P}/settlements/{{qt_id}}"): "settlement.update",
+    ("POST", f"{P}/settlements/{{qt_id}}/remove"): "trash.delete",
+    ("POST", f"{P}/settlements/{{qt_id}}/lines"): "settlement.line_create",
+    ("PATCH", f"{P}/settlements/{{qt_id}}/lines/{{line_id}}"): "settlement.line_update",
+    ("POST", f"{P}/settlements/{{qt_id}}/lines/{{line_id}}/remove"): "settlement.line_remove",
+    ("POST", f"{P}/settlements/{{qt_id}}/load-bill"): "settlement.bill_load",
+    ("POST", f"{P}/settlements/{{qt_id}}/submit"): "approval.start",
+    ("POST", f"{P}/settlements/{{qt_id}}/docs"): "settlement.doc_add",
+    ("POST", f"{P}/settlements/{{qt_id}}/docs/{{att_id}}/remove"): "settlement.doc_remove",
+}
+
+EXTERNAL: dict = {**B0, **B1, **B2, **B3, **B4, **B5, **B7, **LIBRARY, **QLTC, **KHKK, **SUBCONTRACT, **PAYMENT, **CSETTLE}
