@@ -474,6 +474,7 @@ dialog.cb-dlg.wide:has(.cmp) { width: min(880px, calc(100% - 24px)); }
 .pc-key { display: inline-block; width: 12px; height: 12px; border-radius: 3px; flex: none; }
 .pc-key.s1 { background: var(--viz-1); } .pc-key.s2 { background: var(--viz-2); } .pc-key.s3 { background: var(--viz-3); }
 .pc-wrap { position: relative; }
+.pc-card, .pf-section { min-width: 0; max-width: 100%; position: relative; }
 .pc-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 .pc-svg { display: block; max-width: none; font-family: var(--font); overflow: visible; }
 .pc-grid { stroke: var(--line); stroke-width: 1; }
