@@ -51,11 +51,12 @@ function legend() {
 
 /** Bảng ẩn cùng số liệu: đường đi đầy đủ cho trình đọc màn hình (ui-ux-chart: chart.table). */
 function hiddenTable(rows) {
-  return h("table", { class: "visually-hidden" },
+  // Bọc trong khối ẩn: riêng phần tử table không chịu khung 1px của lớp ẩn nên làm giãn trang ở khổ hẹp (lỗi 375px, 01/12/2026).
+  return h("div", { class: "visually-hidden" }, h("table", {},
     h("caption", {}, t("home.pf.progressTitle")),
     h("thead", {}, h("tr", {}, h("th", { scope: "col" }, t("home.colCode")), ...SERIES.map((s) => h("th", { scope: "col" }, s.name())))),
     h("tbody", {}, rows.map((r) => h("tr", {}, h("th", { scope: "row" }, `${r.code} ${r.name}`),
-      ...SERIES.map((s) => h("td", {}, s.value(r) == null ? "—" : pct(s.value(r))))))));
+      ...SERIES.map((s) => h("td", {}, s.value(r) == null ? "—" : pct(s.value(r)))))))));
 }
 
 // ------------------------------------------------------------------ biểu đồ cột nhóm
