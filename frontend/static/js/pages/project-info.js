@@ -5,9 +5,10 @@ import { h, icon, mount } from "../dom.js";
 import { state } from "../state.js";
 import { t } from "../texts.js";
 import { badge } from "../ui/badge.js";
-import { modal, showFieldErrors, toast } from "../ui/dialogs.js";
+import { ask, modal, showFieldErrors, toast } from "../ui/dialogs.js";
 import { dateField, field, isMonday, percentInput, percentValue, pmPicker } from "../ui/forms.js";
 import { pageHead, panel, reportError } from "../ui/page.js";
+import { progressPanel } from "../ui/portfolio-progress.js";
 import { emptyState, errorState, loadingState } from "../ui/states.js";
 
 export async function render() {
@@ -53,11 +54,22 @@ export async function render() {
       const dates = { start_date: start.read(), end_date: end.read(), period1_start: period1.read() };
       const bad = Object.entries(dates).filter(([, d]) => !d.valid);
       if (bad.length) { showFieldErrors(box, Object.fromEntries(bad.map(([k]) => [k, t("fields.invalidDate")]))); return; }
+      let delayReason;
+      if (project.end_date && dates.end_date.iso && dates.end_date.iso > project.end_date) {
+        // Dời ngày hoàn thành sang muộn hơn = dự án trễ: hỏi lý do, máy chủ tự ghi ngày giờ dời.
+        delayReason = await ask({
+          title: t("info.delayTitle"), message: t("info.delayMsg", { from: isoToView(project.end_date), to: isoToView(dates.end_date.iso) }),
+          label: t("info.delayLabel"), multiline: true, okText: t("info.delayOk"),
+          validate: (v) => (v.length < 10 ? t("info.delayShort") : ""),
+        });
+        if (delayReason == null) return;
+      }
       try {
         await api.patch(`/projects/${project.id}`, {
           name: name.value, location: location.value, investor: investor.value,
           start_date: dates.start_date.iso, end_date: dates.end_date.iso, period1_start: dates.period1_start.iso,
           threshold5: percentValue(th5), threshold6: percentValue(th6), ncr_explain_days: Number(ncr.value) || ncr.value,
+          ...(delayReason ? { end_delay_reason: delayReason } : {}),
           version: project.version,
         });
         toast(t("info.saved"), { type: "ok" });
@@ -102,10 +114,22 @@ export async function render() {
         period1.element, period1Warn,
         h("div", { class: "cb-cols" }, field(t("fields.threshold5"), th5, t("fields.thresholdHint")), field(t("fields.threshold6"), th6, t("fields.thresholdHint"))),
         field(t("fields.ncrDays"), ncr, t("fields.ncrHint")))),
-      can.edit ? h("div", {}, h("button", { type: "button", class: "cb-btn primary", onclick: save }, t("info.save"))) : null);
+      can.edit ? h("div", {}, h("button", { type: "button", class: "cb-btn primary", onclick: save }, t("info.save"))) : null,
+      progressBox);
+  }
+
+  // Tiến độ riêng của dự án này (biểu đồ cột + Gantt, cùng dữ liệu bảng tổng ở Trang chủ); lỗi hay thiếu quyền thì khối này ẩn, trang vẫn dùng được.
+  const progressBox = h("div");
+  async function loadProgress() {
+    try {
+      const data = await api.get("/dashboard/portfolio");
+      const row = data.projects.find((r) => r.project_id === state.projectId);
+      if (row) mount(progressBox, progressPanel({ ...data, projects: [row] }, { title: t("home.pf.infoTitle"), lead: t("home.pf.infoLead") }));
+    } catch (error) { /* không có số liệu thì thôi */ }
   }
 
   await load();
+  loadProgress();
   return root;
 }
 

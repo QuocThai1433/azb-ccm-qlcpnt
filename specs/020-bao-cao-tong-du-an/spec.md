@@ -11,7 +11,7 @@ Trang chủ có thêm bảng một dòng một dự án để lãnh đạo nhìn
 | Mã, Tên dự án | `projects.code`, `projects.name` | không thiếu |
 | Tổng giá trị | `contracts.value` (VND chưa VAT, B0), chữ gọn `moneyWords`, rê chuột ra số đầy đủ | chưa khai hợp đồng: "Chưa có"; không có quyền `contract_value.view`: "—" (máy chủ không gửi số) |
 | Bắt đầu, Kết thúc | `projects.start_date`, `end_date` (dd/mm/yyyy) | "—" |
-| Cập nhật | lớn nhất của `projects.updated_at` và thời điểm chốt báo cáo kỳ mới nhất | luôn có |
+| Cập nhật | ngày giờ **dời ngày hoàn thành dự kiến** gần nhất (dự án trễ): hệ thống tự ghi khi ai đó đổi ngày hoàn thành sang ngày muộn hơn, bắt buộc nhập lý do (≥ 10 ký tự), lưu ở `projects.end_moved_at/_from/_reason` (migration 0022). Rê chuột ra thấy ngày cũ và lý do. Sửa thông tin khác, dời sớm hơn: không tính (lão đại chốt phương án A, 02/12/2026) | chưa dời lần nào: "—" |
 | Đánh giá tiến độ | xem mục 3 | xem mục 3 |
 
 ## 3. Khối "Tiến độ các dự án" (tách khỏi bảng, sửa 01/12/2026 theo lời lão đại "tách mục tiến độ ra, tạo biểu đồ hình cột, thiết kế đẹp")
@@ -49,7 +49,7 @@ Bảng ngay dưới dải số liệu, rồi khối tiến độ, rồi thẻ d�
 | TC2 | Tổng giá trị: có hợp đồng, chưa có hợp đồng, không có quyền xem giá trị (không lộ số) | như trên |
 | TC3 | Thanh thời gian: chưa bắt đầu, đang chạy, quá hạn, thiếu ngày, kết thúc ≤ bắt đầu | như trên |
 | TC4 | Thanh chi phí: chưa chốt kỳ, đã chốt (khớp `level_of`), BAC = 0, người chỉ thấy mã phòng mình | như trên |
-| TC5 | Cập nhật = mốc mới nhất giữa dự án và báo cáo | như trên |
+| TC5 | Cập nhật chỉ có khi dời ngày hoàn thành muộn hơn (thiếu lý do thì 422); sửa tên, dời sớm hơn không làm xuất hiện | như trên |
 | TC6 | Trục Gantt: gồm mọi dự án có ngày và hôm nay, vạch chia tháng/quý/năm đúng, không dự án nào có ngày thì không có trục | `tests/js/gantt.test.mjs` |
 | TC7 | Giao diện (biểu đồ cột, Gantt, bảng): sáng, tối, 375px, bấm dòng mở đúng dự án, lỗi tải có nút thử lại | kiểm tay bằng trình duyệt (01/12/2026, xem `docs/kiem-tra-375px.md`) |
 

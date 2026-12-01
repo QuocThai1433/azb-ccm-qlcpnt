@@ -114,7 +114,7 @@ export const TEXTS = {
     statProjects: "Dự án của bạn", statInbox: "Việc chờ tôi", statOverdue: "NCR quá hạn", noOverview: "Chưa có số liệu tổng hợp",
     pf: {
       title: "Báo cáo tổng các dự án", lead: "Bấm một dự án để xem thông tin đã khai báo ban đầu.",
-      colValue: "Tổng giá trị", colStart: "Bắt đầu", colEnd: "Kết thúc", colUpdated: "Cập nhật", colProgress: "Đánh giá tiến độ",
+      colValue: "Tổng giá trị", colStart: "Bắt đầu", colEnd: "Kết thúc", colUpdated: "Cập nhật", movedTip: "Dời từ {from}. Lý do: {reason}", colProgress: "Đánh giá tiến độ",
       time: "Thời gian", cost: "Chi phí", today: "Hôm nay", notStarted: "Chưa bắt đầu", pastEnd: "Quá hạn", noDates: "Chưa đủ ngày", noReport: "Chưa có báo cáo kỳ",
       seeB4: "Xem ở bước B4", zeroBudget: "Ngân sách bằng 0", period: "Kỳ {k}", planMark: "Kế hoạch luỹ kế: {pct}",
       planZero: "Kế hoạch luỹ kế đến hết kỳ {k} bằng 0: KH chi tiết (B2) chưa có tiền ở các tuần của kỳ này, hoặc không gắn vào mã lá của Rev hiện hành.",
@@ -126,6 +126,10 @@ export const TEXTS = {
       tipOpen: "Bấm để mở dự án", noReportShort: "Chưa chốt kỳ", noProgress: "Chưa có số liệu tiến độ", noProgressHint: "Dự án cần có ngày bắt đầu và kết thúc, hoặc báo cáo kỳ đã chốt, để vẽ biểu đồ.",
       columnNote: "Số trên đầu cột là phần trăm. Kế hoạch và chi phí tính trên ngân sách hiện hành; chấm màu dưới tên dự án là mức Ổn, Chú ý, Vượt của B4.",
       loadError: "Không tải được bảng tổng các dự án",
+      allCode: "Tất cả", allName: "Tất cả dự án", totalLead: "Gộp mọi dự án của bạn: thời gian tính theo tổng số ngày, kế hoạch và chi phí tính theo tổng ngân sách. Muốn xem riêng từng dự án, mở Thông tin dự án.",
+      totalCost: "Kế hoạch và chi phí cộng từ {k}/{n} dự án đã có báo cáo kỳ chốt", totalCostShort: "{k}/{n} dự án có báo cáo kỳ",
+      totalNote: "Số trên đầu cột là phần trăm. Thời gian cộng theo số ngày của các dự án có đủ ngày; kế hoạch và chi phí chỉ cộng dự án đã chốt kỳ và bạn được xem.",
+      chartLabelOne: "Biểu đồ cột tiến độ của {name}, thang phần trăm", infoTitle: "Tiến độ dự án", infoLead: "So thời gian đã qua, kế hoạch luỹ kế và chi phí thực tế của dự án này.",
     },
   },
   inbox: {
@@ -510,6 +514,7 @@ export const TEXTS = {
     title: "Thông tin", titleEm: "dự án", lead: "Thông tin chung, ngưỡng cảnh báo và kỳ của dự án đang chọn.",
     pickProject: "Chọn một dự án để xem thông tin", pickProjectHint: "Chọn dự án ở thanh phía trên, hoặc vào mục Dự án.",
     sectionGeneral: "Thông tin chung", sectionPeriods: "Kỳ và ngưỡng",
+    delayTitle: "Dời ngày hoàn thành dự kiến?", delayMsg: "Từ {from} sang {to}. Dự án sẽ được ghi nhận là đã dời hạn.", delayLabel: "Lý do dời (ít nhất 10 ký tự)", delayOk: "Dời hạn", delayShort: "Nhập lý do rõ hơn, ít nhất 10 ký tự.",
     status: "Bước hiện tại", pmWarn: "Dự án chưa có PM/SM", pmWarnHint: "Cần đặt PM/SM trước khi chuyển sang bước nhận bàn giao.",
     setPm: "Đặt PM/SM", changePm: "Đổi PM/SM", pmTitle: "Đặt PM/SM cho dự án {code}", pmOk: "Đặt PM/SM", pmSaved: "Đã đặt PM/SM.",
     pmNote: "Đổi PM/SM không tự gỡ vai trò của PM/SM cũ. Muốn gỡ, vào Quản trị, Người dùng.",

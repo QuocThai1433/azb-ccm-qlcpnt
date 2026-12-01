@@ -38,6 +38,29 @@ const SERIES = [
 
 const hasData = (row) => SERIES.some((s) => s.value(row) != null);
 
+/** Gộp mọi dự án thành MỘT dòng: thời gian = tổng ngày đã qua / tổng ngày dự án; kế hoạch, chi phí = tổng PV, AC / tổng ngân sách
+ *  (chỉ cộng dự án đã có báo cáo kỳ chốt mà người xem được phép thấy). Trả null nếu không có dự án nào. */
+export function totalRow(projects) {
+  if (!projects.length) return null;
+  let days = 0, passed = 0;
+  for (const r of projects) {
+    if (r.time.state === "NO_DATES") continue;
+    const span = dayNum(r.end_date) - dayNum(r.start_date);
+    days += span;
+    passed += (span * (r.time.pct ?? 0)) / 100;
+  }
+  const withCost = projects.filter((r) => r.cost && r.cost.bac > 0);
+  const bac = withCost.reduce((a, r) => a + r.cost.bac, 0);
+  const sum = (k) => withCost.reduce((a, r) => a + r.cost[k], 0);
+  const per = (x) => (bac > 0 ? Math.round((x * 1000) / bac) / 10 : null);
+  return {
+    code: t("home.pf.allCode"), name: t("home.pf.allName"), total: true, count: projects.length,
+    time: days > 0 ? { state: "RUNNING", pct: Math.round((passed * 1000) / days) / 10 } : { state: "NO_DATES", pct: null },
+    cost: bac > 0 ? { pv_pct: per(sum("pv")), ac_pct: per(sum("ac")), period: null, level: null, reports: withCost.length } : null,
+    cost_note: "NO_REPORT",
+  };
+}
+
 /** Câu giải thích khi dòng thiếu dãy số nào đó (để người đọc biết vì sao không có cột). */
 function missingNote(row) {
   if (row.cost) return null;
@@ -79,7 +102,7 @@ function columnChart(data, { onOpen }) {
   const top = Math.ceil(max / step) * step;
   const y = (v) => T + ph * (1 - v / top);
 
-  const wrap = h("div", { class: "pc-wrap" });
+  const wrap = h("div", { class: `pc-wrap${n === 1 ? " is-single" : ""}` });
   const scroll = h("div", { class: "pc-scroll" });
   const tip = h("div", { class: "pc-tip", role: "status", hidden: true });
   wrap.append(scroll, tip);
@@ -93,11 +116,12 @@ function columnChart(data, { onOpen }) {
     const extra = [];
     if (row.time.state === "PAST_END") extra.push(h("div", { class: "pc-tip-note" }, t("home.pf.pastEnd")));
     if (row.time.state === "NOT_STARTED") extra.push(h("div", { class: "pc-tip-note" }, t("home.pf.notStarted")));
-    if (row.cost) extra.push(h("div", { class: "pc-tip-note" }, `${levelNames[row.cost.level]} · ${t("home.pf.period", { k: row.cost.period })}`));
+    if (row.cost && row.total) extra.push(h("div", { class: "pc-tip-note" }, t("home.pf.totalCost", { k: row.cost.reports, n: row.count })));
+    else if (row.cost) extra.push(h("div", { class: "pc-tip-note" }, `${levelNames[row.cost.level]} · ${t("home.pf.period", { k: row.cost.period })}`));
     else extra.push(h("div", { class: "pc-tip-note" }, missingNote(row)));
-    // Kế hoạch luỹ kế bằng 0 trong khi ngân sách có: báo rõ để không nhầm với lỗi hiển thị
-    if (row.cost && row.cost.pv === 0 && row.cost.bac > 0) extra.push(h("div", { class: "pc-tip-note" }, `⚠ ${t("home.pf.planZero", { k: row.cost.period })}`));
-    tip.replaceChildren(h("div", { class: "pc-tip-title" }, `${row.code} · ${row.name}`), ...lines, ...extra, h("div", { class: "pc-tip-hint" }, t("home.pf.tipOpen")));
+    // Kế hoạch luỹ kế bằng 0 (dự án có ngân sách): báo rõ để không nhầm với lỗi hiển thị. Dòng tổng không có kỳ riêng nên không báo.
+    if (row.cost && !row.total && row.cost.pv_pct === 0) extra.push(h("div", { class: "pc-tip-note" }, `⚠ ${t("home.pf.planZero", { k: row.cost.period })}`));
+    tip.replaceChildren(h("div", { class: "pc-tip-title" }, `${row.code} · ${row.name}`), ...lines, ...extra, onOpen ? h("div", { class: "pc-tip-hint" }, t("home.pf.tipOpen")) : null);
   }
   function placeTip(clientX, clientY) {
     const box = wrap.getBoundingClientRect();
@@ -116,7 +140,7 @@ function columnChart(data, { onOpen }) {
     const cell = (W - L - R) / n;
     const bw = Math.max(6, Math.min(24, Math.floor((cell - 28) / 3) - 2));
     const gw = bw * 3 + 4;
-    const svg = svgEl("svg", { width: W, height: H, viewBox: `0 0 ${W} ${H}`, class: "pc-svg", role: "group", "aria-label": t("home.pf.chartLabel", { n }) });
+    const svg = svgEl("svg", { width: W, height: H, viewBox: `0 0 ${W} ${H}`, class: "pc-svg", role: "group", "aria-label": n === 1 ? t("home.pf.chartLabelOne", { name: rows[0].name }) : t("home.pf.chartLabel", { n }) });
     for (let v = 0; v <= top; v += step) {
       svg.append(
         svgEl("line", { class: v === 0 ? "pc-axis" : v === 100 ? "pc-ref" : "pc-grid", x1: L, x2: W - R, y1: y(v), y2: y(v) }),
@@ -126,7 +150,7 @@ function columnChart(data, { onOpen }) {
       const gx = L + cell * i + (cell - gw) / 2;
       const cx = L + cell * i + cell / 2;
       const label = [row.code, row.name, ...SERIES.map((s) => `${s.name()}: ${s.value(row) == null ? "—" : pct(s.value(row))}`)].join(", ");
-      const g = svgEl("g", { class: "pc-group", tabindex: 0, role: "button", "aria-label": `${label}. ${t("home.pf.tipOpen")}` });
+      const g = svgEl("g", { class: "pc-group", tabindex: 0, role: onOpen ? "button" : "group", "aria-label": onOpen ? `${label}. ${t("home.pf.tipOpen")}` : label });
       g.append(svgEl("rect", { class: "pc-band", x: L + cell * i + 2, y: T - 6, width: cell - 4, height: ph + B + 6, rx: 8 }));
       SERIES.forEach((s, k) => {
         const v = s.value(row);
@@ -137,7 +161,9 @@ function columnChart(data, { onOpen }) {
         if (bw >= 14) g.append(svgEl("text", { class: "pc-val", x: x + bw / 2, y: y(v) - 5, "text-anchor": "middle" }, `${Math.round(v)}`));
       });
       g.append(svgEl("text", { class: "pc-code", x: cx, y: T + ph + 20, "text-anchor": "middle" }, row.code));
-      if (row.cost) {
+      if (row.cost && row.total) {
+        g.append(svgEl("text", { class: "pc-level muted", x: cx, y: T + ph + 40, "text-anchor": "middle" }, t("home.pf.totalCostShort", { k: row.cost.reports, n: row.count })));
+      } else if (row.cost) {
         const name = levelNames[row.cost.level];
         g.append(svgEl("circle", { class: `pc-dot ${LEVEL_KIND[row.cost.level]}`, cx: cx - name.length * 3.1 - 6, cy: T + ph + 36, r: 4 }),
           svgEl("text", { class: "pc-level", x: cx + 4, y: T + ph + 40, "text-anchor": "middle" }, name));
@@ -149,8 +175,8 @@ function columnChart(data, { onOpen }) {
       g.addEventListener("pointerleave", () => { tip.hidden = true; });
       g.addEventListener("focus", () => { const r = g.getBoundingClientRect(); fillTip(row); placeTip(r.left + r.width / 2, r.top + 40); });
       g.addEventListener("blur", () => { tip.hidden = true; });
-      g.addEventListener("click", () => onOpen(row));
-      g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onOpen(row); } if (e.key === "Escape") tip.hidden = true; });
+      if (onOpen) g.addEventListener("click", () => onOpen(row));
+      g.addEventListener("keydown", (e) => { if (onOpen && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); onOpen(row); } if (e.key === "Escape") tip.hidden = true; });
       svg.append(g);
     });
     scroll.replaceChildren(svg);
@@ -219,9 +245,9 @@ function ganttView(data, { onOpen }) {
   const scale = ganttScale(data.projects, data.today);
   const names = data.level_names;
   const head = h("div", { class: "gv-row gv-head" }, h("span", { class: "gv-label gt-title" }, t("home.colName")), axisHead(scale));
-  const body = data.projects.map((row) => h("div", { class: "gv-row is-clickable", onclick: (e) => { if (!e.target.closest("button")) onOpen(row); } },
+  const body = data.projects.map((row) => h("div", { class: `gv-row${onOpen ? " is-clickable" : ""}`, onclick: onOpen ? (e) => { if (!e.target.closest("button")) onOpen(row); } : null },
     h("div", { class: "gv-label" },
-      h("button", { type: "button", class: "pf-open", "aria-label": t("home.pf.open", { code: row.code, name: row.name }), onclick: () => onOpen(row) }, row.code),
+      onOpen ? h("button", { type: "button", class: "pf-open", "aria-label": t("home.pf.open", { code: row.code, name: row.name }), onclick: () => onOpen(row) }, row.code) : h("strong", {}, row.code),
       h("span", { class: "gv-name" }, row.name)),
     ganttCell(row, scale, names)));
   return h("div", { class: "gv-scroll" }, h("div", { class: "gv" }, head, ...body),
@@ -235,10 +261,10 @@ const readView = () => { try { return localStorage.getItem(STORE) === "gantt" ? 
 const saveView = (v) => { try { localStorage.setItem(STORE, v); } catch (error) { /* trình duyệt chặn lưu: bỏ qua */ } };
 
 /** Khối tiến độ: tiêu đề, mốc số liệu, nút đổi cách xem, biểu đồ. `onOpen(row)` mở dự án. */
-export function progressPanel(data, { onOpen }) {
+export function progressPanel(data, { onOpen = null, title = t("home.pf.progressTitle"), lead = t("home.pf.progressLead"), gantt = true } = {}) {
   const body = h("div", { class: "pc-body" });
   const buttons = {};
-  let view = readView();
+  let view = gantt ? readView() : "column";
 
   function paint() {
     for (const [k, b] of Object.entries(buttons)) { b.setAttribute("aria-pressed", String(k === view)); b.classList.toggle("primary", k === view); }
@@ -247,7 +273,7 @@ export function progressPanel(data, { onOpen }) {
       return;
     }
     body.replaceChildren(
-      view === "column" ? h("div", {}, legend(), columnChart(data, { onOpen }), h("p", { class: "pf-legend muted small" }, t("home.pf.columnNote")), hiddenTable(data.projects))
+      view === "column" ? h("div", {}, legend(), columnChart(data, { onOpen }), h("p", { class: "pf-legend muted small" }, data.projects.some((r) => r.total) ? t("home.pf.totalNote") : t("home.pf.columnNote")), hiddenTable(data.projects))
         : ganttView(data, { onOpen }));
   }
   const toggle = (key, text) => {
@@ -255,9 +281,9 @@ export function progressPanel(data, { onOpen }) {
     return buttons[key];
   };
   const head = h("div", { class: "pc-head" },
-    h("div", {}, h("h2", { class: "pc-title", id: "pc-title" }, t("home.pf.progressTitle")),
-      h("p", { class: "muted small" }, t("home.pf.progressLead"), " ", t("home.pf.asOf", { date: date(data.today) }))),
-    h("div", { class: "pc-toggle", role: "group", "aria-label": t("home.pf.viewLabel") }, toggle("column", t("home.pf.viewColumn")), toggle("gantt", t("home.pf.viewGantt"))));
+    h("div", {}, h("h2", { class: "pc-title", id: "pc-title" }, title),
+      h("p", { class: "muted small" }, lead, " ", t("home.pf.asOf", { date: date(data.today) }))),
+    gantt ? h("div", { class: "pc-toggle", role: "group", "aria-label": t("home.pf.viewLabel") }, toggle("column", t("home.pf.viewColumn")), toggle("gantt", t("home.pf.viewGantt"))) : null);
   paint();
   return h("section", { class: "pc-card", "aria-labelledby": "pc-title" }, head, body);
 }

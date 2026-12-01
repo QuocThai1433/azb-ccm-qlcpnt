@@ -5,7 +5,7 @@ from sqlalchemy import select
 
 from backend import clock
 from backend.db import session_scope
-from backend.models import Contract, PeriodReport, Project
+from backend.models import Contract, CostLine, OutputLine, PeriodReport, Project, StockMove
 from backend.services import b4 as svc
 from tests.test_006_b3 import close, rn  # noqa: F401  (fixture rn dùng chung)
 from tests.test_007_b4 import overrun
@@ -121,14 +121,24 @@ def test_tc4_zero_budget(rn):
 
 # ---------- TC5: thời gian cập nhật ----------
 
-def test_tc5_updated_at_is_latest(rn):
-    overrun(rn)
-    old = only(rn.as_("pm"))["updated_at"]
-    close(rn.as_("qs"), rn, 1, True)
-    with session_scope(rn.app.state.session_factory) as db:
-        gen = db.scalar(select(PeriodReport).where(PeriodReport.project_id == rn.pid)).generated_at
-    new = only(rn.as_("pm"))["updated_at"]
-    assert new >= old and new >= gen.isoformat()
+def test_tc5_updated_is_end_date_move(rn):
+    # Cột Cập nhật chỉ có khi dự án dời ngày hoàn thành sang muộn hơn; sửa thông tin khác không làm xuất hiện.
+    set_project(rn, end_date=date(2027, 3, 28), end_moved_at=None, end_moved_from=None, end_moved_reason=None)
+    pm = rn.as_("admin")                                                          # QT sửa được mọi dự án
+    assert only(pm)["updated_at"] is None
+    v = lambda: pm.get(f"/api/projects/{rn.pid}").json()["project"]["version"]
+    r = pm.patch(f"/api/projects/{rn.pid}", headers=pm.csrf, json={"name": "Ten moi", "version": v()})
+    assert r.status_code == 200 and only(pm)["updated_at"] is None
+    r = pm.patch(f"/api/projects/{rn.pid}", headers=pm.csrf, json={"end_date": "2027-02-01", "version": v()})     # dời sớm hơn: không tính
+    assert r.status_code == 200 and only(pm)["updated_at"] is None
+    r = pm.patch(f"/api/projects/{rn.pid}", headers=pm.csrf, json={"end_date": "2027-04-30", "version": v()})     # muộn hơn thiếu lý do
+    assert r.status_code == 422 and "end_delay_reason" in r.json()["fields"]
+    r = pm.patch(f"/api/projects/{rn.pid}", headers=pm.csrf, json={"end_date": "2027-04-30", "end_delay_reason": "ngắn", "version": v()})
+    assert r.status_code == 422
+    r = pm.patch(f"/api/projects/{rn.pid}", headers=pm.csrf, json={"end_date": "2027-04-30", "end_delay_reason": "Chủ đầu tư chậm bàn giao mặt bằng", "version": v()})
+    assert r.status_code == 200
+    row = only(pm)
+    assert row["updated_at"] is not None and row["moved_from"] == "2027-02-01" and "mặt bằng" in row["moved_reason"]
 
 
 def test_requires_login(rn, client):

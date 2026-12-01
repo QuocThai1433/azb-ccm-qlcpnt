@@ -476,6 +476,7 @@ dialog.cb-dlg.wide:has(.cmp) { width: min(880px, calc(100% - 24px)); }
 .pc-wrap { position: relative; }
 .pc-card, .pf-section { min-width: 0; max-width: 100%; position: relative; }
 .pc-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.pc-wrap.is-single { max-width: 560px; margin-inline: auto; }
 .pc-svg { display: block; max-width: none; font-family: var(--font); overflow: visible; }
 .pc-grid { stroke: var(--line); stroke-width: 1; }
 .pc-axis { stroke: var(--line-2); stroke-width: 1.5; }
