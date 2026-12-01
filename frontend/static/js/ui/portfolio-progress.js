@@ -5,7 +5,7 @@
 // Theo skill dataviz và ui-ux-chart: cột dày tối đa 24px, góc trên bo 4px, cách nhau 2px, màu dãy lấy ba ô đầu của bảng màu
 // đã kiểm bằng validate_palette.js (sáng và tối), nhãn số hiện sẵn trên đầu cột, chú giải luôn có, rê chuột hoặc Tab ra chi tiết,
 // có bảng ẩn cho trình đọc màn hình. Mọi chữ lấy từ dữ liệu đưa vào bằng textContent, không innerHTML.
-import { h } from "../dom.js";
+import { h, icon } from "../dom.js";
 import { date, number } from "../fmt.js";
 import { t } from "../texts.js";
 import { badge } from "./badge.js";
@@ -119,7 +119,9 @@ function columnChart(data, { onOpen }) {
     if (row.cost && row.total) extra.push(h("div", { class: "pc-tip-note" }, t("home.pf.totalCost", { k: row.cost.reports, n: row.count })));
     else if (row.cost) extra.push(h("div", { class: "pc-tip-note" }, `${levelNames[row.cost.level]} · ${t("home.pf.period", { k: row.cost.period })}`));
     else extra.push(h("div", { class: "pc-tip-note" }, missingNote(row)));
-    tip.replaceChildren(h("div", { class: "pc-tip-title" }, `${row.code} · ${row.name}`), ...lines, ...extra, onOpen ? h("div", { class: "pc-tip-hint" }, t("home.pf.tipOpen")) : null);
+    // replaceChildren(null) in ra chữ "null": chỉ nối phần tử có thật.
+    const title = row.total ? row.name : `${row.code} · ${row.name}`;
+    tip.replaceChildren(...[h("div", { class: "pc-tip-title" }, title), ...lines, ...extra, onOpen ? h("div", { class: "pc-tip-hint" }, t("home.pf.tipOpen")) : null].filter(Boolean));
   }
   function placeTip(clientX, clientY) {
     const box = wrap.getBoundingClientRect();
@@ -191,6 +193,51 @@ function columnChart(data, { onOpen }) {
   return wrap;
 }
 
+// ------------------------------------------------------------------ thẻ đo (một dòng: trang chủ, thông tin dự án)
+
+/** Dòng chú thích dưới số lớn của từng thẻ. */
+function meterCaption(s, row) {
+  if (s.key !== "time") return s.value(row) == null ? missingNote(row) : t(s.key === "plan" ? "home.pf.capPlan" : "home.pf.capCost");
+  const { state } = row.time;
+  if (state === "PAST_END") return t("home.pf.pastEnd");
+  if (state === "NOT_STARTED") return t("home.pf.notStarted");
+  if (state === "NO_DATES") return t("home.pf.noDates");
+  return row.start_date && row.end_date ? `${date(row.start_date)} – ${date(row.end_date)}` : t("home.pf.capTime");
+}
+
+/** Câu kết luận: chi phí thực tế đang thấp hơn, sát hay cao hơn kế hoạch luỹ kế (chỉ khi có đủ hai số). */
+function paceText(row) {
+  const c = row.cost;
+  if (!c || c.ac_pct == null || c.pv_pct == null) return null;
+  const diff = Math.round((c.ac_pct - c.pv_pct) * 10) / 10;
+  if (Math.abs(diff) < 0.5) return t("home.pf.paceEven");
+  return t(diff < 0 ? "home.pf.paceBelow" : "home.pf.paceAbove", { n: number(Math.abs(diff), 1) });
+}
+
+function meterView(data) {
+  const row = data.projects[0];
+  const names = data.level_names;
+  const cards = SERIES.map((s) => {
+    const v = s.value(row);
+    const fill = v == null ? 0 : clamp(v);
+    const track = h("div", { class: "pm-track", "aria-hidden": "true" }, setVars(h("span", { class: `pm-fill${v != null && v > 100 ? " over" : ""}` }), { "--w": fill }));
+    return h("div", { class: `pm-card ${s.cls}`, role: "group", "aria-label": `${s.name()}: ${v == null ? "—" : pct(v)}` },
+      h("div", { class: "pm-top" }, h("span", { class: `pc-key ${s.cls}`, "aria-hidden": "true" }), s.name()),
+      h("div", { class: "pm-val" }, v == null ? "—" : [number(v, 1), h("small", {}, "%")]),
+      track,
+      h("div", { class: "pm-scale", "aria-hidden": "true" }, h("span", {}, "0%"), h("span", {}, "100%")),
+      h("p", { class: "pm-cap" }, meterCaption(s, row)));
+  });
+  const pace = paceText(row);
+  const c = row.cost;
+  const foot = [];
+  if (pace) foot.push(h("span", { class: "pm-pace" }, icon("info", 16), pace));
+  if (c && row.total) foot.push(h("span", { class: "pm-key" }, t("home.pf.totalCost", { k: c.reports, n: row.count })));
+  else if (c) foot.push(badge(LEVEL_KIND[c.level], names[c.level]), h("span", { class: "pm-key" }, t("home.pf.period", { k: c.period })));
+  else foot.push(h("span", { class: "pm-key" }, missingNote(row)));
+  return h("div", { class: "pm-wrap" }, h("div", { class: "pm-grid" }, cards), h("div", { class: "pm-foot" }, foot));
+}
+
 // ------------------------------------------------------------------ Gantt
 
 function axisHead(scale) {
@@ -219,6 +266,7 @@ function ganttCell(row, scale, levelNames) {
   const cell = h("div", { class: "gt-cell", role: "img", "aria-label": label.join("; ") });
   const track = h("div", { class: "gt-track" });
   if (scale) {
+    track.append(...scale.ticks.map((tick) => setVars(h("span", { class: "gt-grid", "aria-hidden": "true" }), { "--x": tick.pct })));
     track.append(setVars(h("span", { class: "gt-now" }), { "--x": scale.today }));
     if (row.time.state !== "NO_DATES") {
       const left = scale.pct(dayNum(row.start_date));
@@ -270,8 +318,10 @@ export function progressPanel(data, { onOpen = null, title = t("home.pf.progress
       body.replaceChildren(emptyState({ title: t("home.pf.noProgress"), hint: t("home.pf.noProgressHint"), iconName: "info" }));
       return;
     }
+    const single = data.projects.length === 1;   // một dòng: thẻ đo lớn thay cho cụm ba cột mảnh trong khung rộng
+    const note = single ? (data.projects[0].total ? t("home.pf.totalMeterNote") : t("home.pf.meterNote")) : data.projects.some((r) => r.total) ? t("home.pf.totalNote") : t("home.pf.columnNote");
     body.replaceChildren(
-      view === "column" ? h("div", {}, legend(), columnChart(data, { onOpen }), h("p", { class: "pf-legend muted small" }, data.projects.some((r) => r.total) ? t("home.pf.totalNote") : t("home.pf.columnNote")), hiddenTable(data.projects))
+      view === "column" ? h("div", {}, single ? null : legend(), single ? meterView(data) : columnChart(data, { onOpen }), h("p", { class: "pf-legend muted small" }, note), hiddenTable(data.projects))
         : ganttView(data, { onOpen }));
   }
   const toggle = (key, text) => {

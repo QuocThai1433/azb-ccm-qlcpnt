@@ -81,7 +81,10 @@
 [data-theme="dark"] .pc-group:hover .pc-band, [data-theme="dark"] .pc-group:focus-visible .pc-band, [data-theme="dark"] .gv-row.is-clickable:hover { background: #13294d; fill: #13294d; }
 [data-theme="dark"] .gt-cost { background: #1b2d4b; }
 [data-theme="dark"] .gt-bar { background: #15305a; border-color: #2c5a96; }
-[data-theme="dark"] .gt-done { background: var(--brand-400); }
+[data-theme="dark"] .gt-done { background: linear-gradient(90deg, var(--brand-400), #7cc0ff); }
+[data-theme="dark"] .gt-done.late { background: linear-gradient(90deg, var(--bad-strong), var(--bad)); }
+[data-theme="dark"] .pm-card.s1 { --c: #3987e5; } [data-theme="dark"] .pm-card.s2 { --c: #d95926; } [data-theme="dark"] .pm-card.s3 { --c: #199e70; }
+[data-theme="dark"] .pc-toggle .cb-btn.primary { background: var(--brand-400); color: #0b1f3a; }
 [data-theme="dark"] .gt-pv { background: #e6edf7; }
 [data-theme="dark"] .gt-now-lbl { color: #1d1d1d; }
 [data-theme="dark"] .pf-open { color: var(--link); }

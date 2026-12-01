@@ -443,15 +443,17 @@ dialog.cb-dlg.wide:has(.cmp) { width: min(880px, calc(100% - 24px)); }
 .gt-now-lbl { top: -1px; bottom: auto; padding: 2px 6px; border-radius: 999px; background: var(--azb-secondary); color: #1d1d1d; font-weight: 700; z-index: 1; }
 /* ô Gantt */
 .gt-cell { isolation: isolate; display: flex; flex-direction: column; gap: 8px; padding: 6px 0 2px; }
-.gt-track { position: relative; height: 46px; background-image: linear-gradient(var(--line), var(--line)); background-size: 100% 1px; background-repeat: no-repeat; background-position: 0 100%; }
-.gt-now { position: absolute; top: -8px; bottom: -8px; left: var(--x); width: 2px; margin-left: -1px; background: var(--azb-secondary); z-index: 3; border-radius: 1px; pointer-events: none; }
-.gt-bar { position: absolute; top: 2px; height: 24px; left: var(--l); width: var(--w); min-width: 6px; border-radius: 6px; background: var(--brand-soft); border: 1px solid var(--brand-200); overflow: hidden; box-sizing: border-box; }
-.gt-done { display: block; height: 100%; width: var(--w); background: var(--azb-primary); border-radius: 5px 0 0 5px; }
-.gt-done.late { background: var(--bad); }
-.gt-cost { position: absolute; top: 32px; height: 10px; left: var(--l); width: var(--w); min-width: 6px; border-radius: 999px; background: #e8edf4; }
+.gt-track { position: relative; height: 50px; }
+.gt-grid { position: absolute; top: -10px; bottom: -10px; left: var(--x); border-left: 1px dashed var(--line); pointer-events: none; }
+.gt-now { position: absolute; top: -10px; bottom: -10px; left: var(--x); width: 2px; margin-left: -1px; background: var(--azb-secondary); z-index: 3; border-radius: 1px; pointer-events: none; }
+.gt-now::before { content: ""; position: absolute; top: 0; left: 50%; width: 8px; height: 8px; margin: 0 0 0 -4px; border-radius: 50%; background: var(--azb-secondary); box-shadow: 0 0 0 3px var(--panel); }
+.gt-bar { position: absolute; top: 4px; height: 24px; left: var(--l); width: var(--w); min-width: 10px; border-radius: 999px; background: var(--brand-soft); border: 1px solid var(--brand-200); overflow: hidden; box-sizing: border-box; box-shadow: var(--shadow-sm); }
+.gt-done { display: block; height: 100%; width: var(--w); background: linear-gradient(90deg, var(--azb-primary), var(--azb-grad-end)); border-radius: 999px; }
+.gt-done.late { background: linear-gradient(90deg, var(--bad-strong), var(--bad)); }
+.gt-cost { position: absolute; top: 37px; height: 8px; left: var(--l); width: var(--w); min-width: 8px; border-radius: 999px; background: #e8edf4; }
 .gt-cfill { display: block; height: 100%; width: var(--w); border-radius: 999px; background: var(--ok); }
 .gt-cfill.ok { background: var(--ok); } .gt-cfill.warn { background: var(--warn); } .gt-cfill.bad { background: var(--bad); }
-.gt-pv { position: absolute; top: -4px; bottom: -4px; left: var(--x); width: 2px; margin-left: -1px; background: var(--text); border-radius: 1px; z-index: 2; }
+.gt-pv { position: absolute; top: -5px; bottom: -5px; left: var(--x); width: 2px; margin-left: -1px; background: var(--text); border-radius: 1px; z-index: 2; }
 .gt-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px var(--s4); font-size: var(--fs-sm); color: var(--text); }
 .gt-meta strong { font-variant-numeric: tabular-nums; } .gt-meta strong.late { color: var(--bad-text); }
 .gt-key { color: var(--text-2); font-size: var(--fs-xs); }
@@ -464,11 +466,31 @@ dialog.cb-dlg.wide:has(.cmp) { width: min(880px, calc(100% - 24px)); }
 @keyframes pc-rise { from { transform: scaleY(0); } to { transform: scaleY(1); } }
 
 /* ===== Khối "Tiến độ các dự án": biểu đồ cột nhóm và Gantt (spec 020). Ba màu dãy lấy từ bảng màu dataviz đã kiểm bằng validate_palette.js ===== */
-.pc-card { --viz-1: #2a78d6; --viz-2: #eb6834; --viz-3: #1baf7a; margin-top: var(--s5); padding: var(--s5); background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
-.pc-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--s3) var(--s5); margin-bottom: var(--s4); }
+.pc-card { --viz-1: #2a78d6; --viz-2: #eb6834; --viz-3: #1baf7a; margin-top: var(--s5); padding: var(--s6); background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); }
+.pc-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--s3) var(--s5); margin-bottom: var(--s5); }
 .pc-title { margin: 0 0 var(--s1); font-size: var(--fs-h2); color: var(--text); }
 .pc-head p { margin: 0; max-width: 62ch; }
-.pc-toggle { display: inline-flex; gap: var(--s2); }
+/* nút đổi cách xem: thanh chọn một trong hai */
+.pc-toggle { display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px; background: var(--brand-soft); border: 1px solid var(--line); }
+.pc-toggle .cb-btn { border-color: transparent; background: transparent; box-shadow: none; border-radius: 999px; color: var(--text-2); }
+.pc-toggle .cb-btn.primary { background: var(--azb-primary); color: #fff; box-shadow: var(--shadow-btn); }
+/* thẻ đo (một dòng): số lớn, thanh 0–100%, chú thích */
+.pm-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s4); }
+.pm-card { --c: var(--viz-1); min-width: 0; padding: var(--s5); background: var(--panel); border: 1px solid var(--line); border-top: 3px solid var(--c); border-radius: var(--radius-lg); }
+.pm-card.s2 { --c: var(--viz-2); } .pm-card.s3 { --c: var(--viz-3); }
+.pm-top { display: flex; align-items: center; gap: var(--s2); font-size: var(--fs-sm); font-weight: 600; color: var(--text-2); }
+.pm-val { margin: var(--s3) 0 var(--s4); font-size: 2.75rem; line-height: 1; font-weight: 700; letter-spacing: -0.02em; color: var(--text); font-variant-numeric: tabular-nums; }
+.pm-val small { margin-left: 2px; font-size: 1.125rem; font-weight: 500; color: var(--text-2); letter-spacing: 0; }
+.pm-track { height: 12px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.pm-fill { display: block; height: 100%; width: var(--w); min-width: 6px; border-radius: 999px; background: var(--c); }
+.pm-fill.over { background: repeating-linear-gradient(135deg, var(--c) 0 6px, rgba(255, 255, 255, 0.4) 6px 12px); }
+.pm-scale { display: flex; justify-content: space-between; margin-top: 6px; font-size: var(--fs-xs); color: var(--muted); }
+.pm-cap { margin: var(--s3) 0 0; font-size: var(--fs-sm); color: var(--text-2); overflow-wrap: anywhere; }
+.pm-foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s4); margin-top: var(--s4); padding: var(--s3) var(--s4); background: var(--brand-soft); border-radius: var(--radius); font-size: var(--fs-sm); color: var(--text); }
+.pm-pace { display: inline-flex; align-items: center; gap: var(--s2); font-weight: 600; }
+.pm-key { color: var(--text-2); }
+@media (max-width: 860px) { .pm-grid { grid-template-columns: 1fr; } .pm-val { font-size: 2.25rem; } .pm-card { padding: var(--s4); } }
+@media (prefers-reduced-motion: no-preference) { .pm-fill { animation: grow 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; transform-origin: left; } }
 .pc-legend { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s5); margin: 0 0 var(--s3); padding: 0; list-style: none; font-size: var(--fs-sm); color: var(--text-2); }
 .pc-legend li { display: inline-flex; align-items: center; gap: var(--s2); }
 .pc-key { display: inline-block; width: 12px; height: 12px; border-radius: 3px; flex: none; }
@@ -502,8 +524,8 @@ dialog.cb-dlg.wide:has(.cmp) { width: min(880px, calc(100% - 24px)); }
 /* Gantt */
 .gv-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 .gv { min-width: 760px; }
-.gv-row { display: grid; grid-template-columns: 200px minmax(440px, 1fr); gap: var(--s5); align-items: center; padding: var(--s3) var(--s2); border-bottom: 1px solid var(--line); }
-.gv-row.is-clickable { cursor: pointer; transition: background-color 0.12s; }
+.gv-row { display: grid; grid-template-columns: 200px minmax(440px, 1fr); gap: var(--s5); align-items: center; padding: var(--s4) var(--s3); border-bottom: 1px solid var(--line); }
+.gv-row.is-clickable { cursor: pointer; border-radius: var(--radius); transition: background-color 0.12s; }
 .gv-row.is-clickable:hover { background: var(--brand-soft); }
 .gv-head { align-items: end; padding-bottom: 0; border-bottom: 1px solid var(--line-2); }
 .gv-label { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; }
