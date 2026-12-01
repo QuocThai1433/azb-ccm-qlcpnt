@@ -52,6 +52,10 @@ EXPECTED = {
     "khkk.edit": ("project", {"CTDA", "QS", "CHT"}, False, set()),
     "khkk.submit": ("project", {"CHT", "CTDA"}, False, set()),
     "khkk.attach": ("project", set(), False, {"TP", "NV"}),
+    "contract.view": ("project", {"QS", "CHT", "PM", "TGD", "GS", "TK", "CTDA", "TP", "NV"}, False, set()),
+    "contract.edit": ("project", {"QS", "CHT", "CTDA", "TP", "NV"}, False, set()),
+    "contract.submit": ("project", {"QS", "CHT", "CTDA"}, False, set()),
+    "contract.attach": ("project", set(), False, {"TP", "NV"}),
 }
 
 

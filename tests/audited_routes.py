@@ -142,4 +142,21 @@ KHKK = {
     ("POST", f"{P}/khkk/{{plan_id}}/signed/{{attachment_id}}/remove"): "khkk.signed_remove",
 }
 
-EXTERNAL: dict = {**B0, **B1, **B2, **B3, **B4, **B5, **B7, **LIBRARY, **QLTC, **KHKK}
+SUBCONTRACT = {
+    ("POST", f"{P}/subcontracts"): "subcontract.create",
+    ("PATCH", f"{P}/subcontracts/{{sc_id}}"): "subcontract.update",
+    ("PATCH", f"{P}/subcontracts/{{sc_id}}/ccm"): "subcontract.ccm_update",
+    ("POST", f"{P}/subcontracts/{{sc_id}}/remove"): "trash.delete",
+    ("POST", f"{P}/subcontracts/{{sc_id}}/lines"): "subcontract.line_create",
+    ("PATCH", f"{P}/subcontracts/{{sc_id}}/lines/{{line_id}}"): "subcontract.line_update",
+    ("POST", f"{P}/subcontracts/{{sc_id}}/lines/{{line_id}}/remove"): "subcontract.line_remove",
+    ("POST", f"{P}/subcontracts/{{sc_id}}/import"): "import.subcontract_lines",
+    ("POST", f"{P}/subcontracts/{{sc_id}}/terms"): "subcontract.term_create",
+    ("PATCH", f"{P}/subcontracts/{{sc_id}}/terms/{{term_id}}"): "subcontract.term_update",
+    ("POST", f"{P}/subcontracts/{{sc_id}}/terms/{{term_id}}/remove"): "subcontract.term_remove",
+    ("POST", f"{P}/subcontracts/{{sc_id}}/submit"): "approval.start",
+    ("POST", f"{P}/subcontracts/{{sc_id}}/docs"): "subcontract.doc_add",
+    ("POST", f"{P}/subcontracts/{{sc_id}}/docs/{{att_id}}/remove"): "subcontract.doc_remove",
+}
+
+EXTERNAL: dict = {**B0, **B1, **B2, **B3, **B4, **B5, **B7, **LIBRARY, **QLTC, **KHKK, **SUBCONTRACT}

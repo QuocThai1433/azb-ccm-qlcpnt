@@ -78,6 +78,11 @@ PERMISSIONS: dict[str, Permission] = {
     "khkk.edit": _p(R.CTDA, R.QS, R.CHT),                # lập, sửa; chỉ sửa hồ sơ do mình lập và chưa gửi duyệt
     "khkk.submit": _p(R.CHT, R.CTDA),                    # CHT kiểm tra rồi gửi duyệt
     "khkk.attach": _p(ccm_only=(R.TP, R.NV)),            # phòng CCM scan và đính kèm bản đã ký
+    # Hợp đồng và phụ lục hợp đồng thầu phụ (spec 016, sổ tay mục 3, 4 và bảng phân quyền mục 11)
+    "contract.view": _p(R.QS, R.CHT, R.PM, R.TGD, R.GS, R.TK, R.CTDA, R.TP, R.NV),
+    "contract.edit": _p(R.QS, R.CHT, R.CTDA, R.TP, R.NV),   # chỉ sửa hồ sơ do mình lập và chưa gửi duyệt
+    "contract.submit": _p(R.QS, R.CHT, R.CTDA),
+    "contract.attach": _p(ccm_only=(R.TP, R.NV)),            # phòng CCM nhập trường 27–33 và đính kèm bản đã ký
 }
 
 

@@ -41,6 +41,8 @@ const ROUTES = [
   { path: "/hop-dong/ho-so-can-xu-ly", load: () => import("./pages/approvals.js") },
   { path: "/hop-dong/ke-hoach-ky-ket", load: qltcAccess(() => import("./pages/khkk.js")) },
   { path: "/hop-dong/ke-hoach-ky-ket/chi-tiet", load: qltcAccess(() => import("./pages/khkk-detail.js")) },
+  { path: "/hop-dong/hop-dong", load: qltcAccess(() => import("./pages/subcontracts.js")) },
+  { path: "/hop-dong/hop-dong/chi-tiet", load: qltcAccess(() => import("./pages/subcontract-detail.js")) },
   { path: "/hop-dong/doi-tac", load: qltcAccess(() => import("./pages/qltc-partners.js")) },
   { path: "/hop-dong/danh-muc", load: qltcAccess(() => import("./pages/qltc-catalog.js")) },
   { path: "/hop-dong/quy-trinh-duyet", load: qltcAccess(() => import("./pages/approval-processes.js")) },
@@ -132,6 +134,7 @@ function navLinks() {
   const contracts = [
     { path: "/hop-dong/ho-so-can-xu-ly", label: t("nav.approvals") },
     state.canViewQltc ? { path: "/hop-dong/ke-hoach-ky-ket", label: t("nav.khkk") } : null,
+    state.canViewQltc ? { path: "/hop-dong/hop-dong", label: t("nav.subcontracts") } : null,
     state.canViewQltc ? { path: "/hop-dong/doi-tac", label: t("nav.partners") } : null,
     state.canViewQltc ? { path: "/hop-dong/danh-muc", label: t("nav.qltcCatalog") } : null,
     state.canViewQltc ? { path: "/hop-dong/quy-trinh-duyet", label: t("nav.approvalProcesses") } : null,
