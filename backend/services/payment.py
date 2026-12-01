@@ -18,7 +18,7 @@ from ..errors import AppError
 from ..models import (ApprovalInstance, ApprovalProcess, Attachment, Partner, Payment, PaymentLine, Project, RoleAssignment,
                       Subcontract, User)
 from ..permissions import Access
-from . import approval, audit, files, formula, khkk, trash
+from . import approval, audit, files, formula, khkk, profit_plan, trash
 from . import subcontract as sc
 from .common import check_version, not_found, rule
 from .excel_import import Parsed, RowError
@@ -175,8 +175,11 @@ def violations(db: Session, p: Payment, v: dict) -> list[str]:
     if p.kind == "NTP" and p.contract_id:
         contract = db.get(Subcontract, p.contract_id)
         budget = sum(l["payment_value"] for l in khkk.approved_lines(db, p.project_id) if l["partner_id"] == contract.partner_id)
+        where = "kế hoạch ký kết"
+        if budget == 0:     # không có trong kế hoạch ký kết thì lấy dự trù chi phí của kế hoạch doanh thu chi phí (BCTC, spec 015)
+            budget, where = profit_plan.approved_partner_budget(db, p.project_id).get(contract.partner_id, 0), "kế hoạch doanh thu chi phí"
         if budget > 0 and v["done_incl"] > budget:
-            out.append(f"Giá trị thực hiện {money_text(v['done_incl'])} vượt dự trù thanh toán trong kế hoạch ký kết ({money_text(budget)}).")
+            out.append(f"Giá trị thực hiện {money_text(v['done_incl'])} vượt dự trù thanh toán trong {where} ({money_text(budget)}).")
         if not contract.by_actual:
             adjusted = v["adjusted_incl"]
             tol = _tolerance_bp(contract.contract_type, adjusted)

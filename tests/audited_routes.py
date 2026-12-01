@@ -173,6 +173,20 @@ PAYMENT = {
     ("POST", f"{P}/payments/{{pay_id}}/docs/{{att_id}}/remove"): "payment.doc_remove",
 }
 
+BCTC = {
+    ("POST", f"{P}/profit-plans"): "bctc.create",
+    ("PATCH", f"{P}/profit-plans/{{plan_id}}"): "bctc.update",
+    ("POST", f"{P}/profit-plans/{{plan_id}}/remove"): "trash.delete",
+    ("POST", f"{P}/profit-plans/{{plan_id}}/lines"): "bctc.line_create",
+    ("PATCH", f"{P}/profit-plans/{{plan_id}}/lines/{{line_id}}"): "bctc.line_update",
+    ("POST", f"{P}/profit-plans/{{plan_id}}/lines/{{line_id}}/remove"): "bctc.line_remove",
+    ("POST", f"{P}/profit-plans/{{plan_id}}/import"): "import.bctc_lines",
+    ("POST", f"{P}/profit-plans/{{plan_id}}/submit"): "approval.start",
+    ("POST", f"{P}/profit-plans/{{plan_id}}/revise"): "bctc.revise",
+    ("POST", f"{P}/profit-plans/{{plan_id}}/signed"): "bctc.signed_add",
+    ("POST", f"{P}/profit-plans/{{plan_id}}/signed/{{attachment_id}}/remove"): "bctc.signed_remove",
+}
+
 CSETTLE = {
     ("POST", f"{P}/settlements"): "settlement.create",
     ("PATCH", f"{P}/settlements/{{qt_id}}"): "settlement.update",
@@ -186,4 +200,4 @@ CSETTLE = {
     ("POST", f"{P}/settlements/{{qt_id}}/docs/{{att_id}}/remove"): "settlement.doc_remove",
 }
 
-EXTERNAL: dict = {**B0, **B1, **B2, **B3, **B4, **B5, **B7, **LIBRARY, **QLTC, **KHKK, **SUBCONTRACT, **PAYMENT, **CSETTLE}
+EXTERNAL: dict = {**B0, **B1, **B2, **B3, **B4, **B5, **B7, **LIBRARY, **QLTC, **KHKK, **SUBCONTRACT, **PAYMENT, **CSETTLE, **BCTC}

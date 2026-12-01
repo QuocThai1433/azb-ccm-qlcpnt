@@ -19,7 +19,7 @@ Spec 011 đã loại "quyết toán từng thầu phụ, công nợ" khỏi đ�
 | Đăng nhập, người dùng, nhật ký, thùng rác, phân quyền theo dự án | **Có** (001) | Dùng nguyên |
 | Dự án, phòng ban | **Có** (002) | Dùng nguyên; "Gói thầu" của sổ tay = dự án (hoặc nhóm) |
 | Hợp đồng với chủ đầu tư, BOQ | **Có** (003) | Giữ; hợp đồng thầu phụ là bảng riêng |
-| Kế hoạch doanh thu chi phí (BCTC công trường) | **Một phần**: B1 có ngân sách Rev theo code, duyệt 3 cấp | 015 thêm doanh thu, lợi nhuận, tỷ suất LN theo hạng mục, nối với Rev |
+| Kế hoạch doanh thu chi phí (BCTC công trường) | **Đã làm ở 015**: doanh thu, chi phí, lợi nhuận, tỷ suất LN theo hạng mục, nối với Rev | 015 |
 | Việc chờ xử lý, duyệt trên hộp thư | **Một phần** (`inbox`) | Mở rộng nhận hồ sơ mới |
 | Đính kèm tệp, nhập Excel theo mẫu, thư viện mẫu | **Có** (`files`, `excel_import`, 012) | Dùng lại; thêm mẫu Excel mới |
 | Danh mục đối tác (NTP/NCC/ĐTC), số tài khoản, ngân hàng | **Chưa** | 013 mới |
