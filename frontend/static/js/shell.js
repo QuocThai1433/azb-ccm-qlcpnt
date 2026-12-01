@@ -271,11 +271,15 @@ function markActive(path) {
 // ---------- ô chọn dự án (thanh trên) và thẻ dự án (thanh bên) ----------
 
 function renderProjectbar() {
-  const select = h("select", { "aria-label": t("project.pick"), "data-search": state.projects.length > 8 ? "" : null },
+  const select = h("select", { "aria-label": t("project.pick"), "data-search": "" },
     ...(state.projects.length ? state.projects.map((p) => h("option", { value: String(p.id) }, `${p.code} – ${p.name}`)) : [h("option", { value: "" }, t("project.none"))]));
   select.value = state.projectId == null ? "" : String(state.projectId);
   select.disabled = !state.projects.length;
-  select.addEventListener("change", () => setProject(Number(select.value) || null));
+  select.addEventListener("change", () => {
+    const id = Number(select.value) || null;
+    if (id) navigate("/du-an/thong-tin");   // chọn dự án là mở luôn Thông tin dự án (lão đại dặn 01/12/2026)
+    setProject(id);
+  });
   mount($("projectbar"), h("span", { class: "label" }, `${t("project.label")}:`), select);
 
   // Thẻ dự án đang chọn trên đầu đường ray quy trình.
