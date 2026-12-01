@@ -152,6 +152,7 @@ ingress:
 | "Chưa có thư mục .venv" khi chạy `.bat` | Chưa cài (mục 2) | Làm mục 2 |
 | "Cơ sở dữ liệu chưa được khởi tạo" (khi chạy `create-admin.bat`) | Chưa chạy `migrate.bat` | Chạy `scripts\migrate.bat` |
 | Màn hình "Hệ thống gặp sự cố... mã E-..." hoặc "Cơ sở dữ liệu chưa được nâng cấp" | CSDL cũ/trống so với mã (gộp nhánh có migration mới, hoặc worktree mới có `data/` riêng) | Từ 27/11/2026 máy chủ SQLite **tự sao lưu rồi nâng cấp khi khởi động**: tắt và chạy lại `run.bat`. PostgreSQL: chạy `scripts\migrate.bat` trước. Bản sao lưu: `data\ccm.db.truoc-nang-cap-*.bak` |
+| `run-tunnel.bat` báo "Cannot determine default origin certificate path" hoặc "Chưa có file config.yml" | Chưa làm các bước "Cài một lần" ở mục 11 (máy chưa có thư mục `%USERPROFILE%\.cloudflared` với `cert.pem`, file tunnel `.json` và `config.yml`) | Chạy lần lượt `cloudflared tunnel login`, `create`, `route dns`, rồi tạo `config.yml` (mục 11). Script nay kiểm `config.yml` và nhắc các bước (01/12/2026) |
 | Máy khác không vào được | Chạy bằng `run.bat` thay vì `run-lan.bat`; hoặc tường lửa chặn cổng 8100 | Dùng `run-lan.bat`; mở cổng (mục 6) |
 | Báo cổng 8100 đang bận | Có chương trình khác (hoặc một bản CCM khác) đang dùng cổng | Tắt bản cũ, hoặc chạy cổng khác: `.\.venv\Scripts\python -X utf8 -m uvicorn backend.main:app --host 0.0.0.0 --port 8200` |
 | Mọi người bị khoá đăng nhập | Có người dò mật khẩu hoặc nhập sai nhiều | Khoá tự hết sau 15 phút; xem Nhật ký để biết email nào bị dò |
