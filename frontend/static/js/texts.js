@@ -106,7 +106,7 @@ export const TEXTS = {
   home: {
     overviewTitle: "Tình hình các dự án", lastPeriod: "Báo cáo mới nhất", noReport: "Chưa có", levels: "Ổn / Chú ý / Vượt", openNcr: "NCR đang mở",
     title: "Trang", titleEm: "chủ", hello: "Xin chào, {name}.",
-    leadProjects: "Chọn một dự án ở thanh phía trên để làm việc.",
+    leadProjects: "Bấm vào một dự án để mở thông tin và làm việc.",
     projectsTitle: "Dự án của bạn",
     noProjects: "Bạn chưa được gán vào dự án nào",
     noProjectsHint: "Nhờ quản trị viên gán vai trò cho bạn ở dự án cần làm việc, sau đó tải lại trang.",

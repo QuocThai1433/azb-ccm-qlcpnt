@@ -52,7 +52,8 @@ function projectCard(p, info) {
     "button", {
       type: "button", class: `proj-card${current ? " is-current" : ""}`,
       "aria-label": `${t("home.open")}: ${p.code} ${p.name}`,
-      onclick: () => { setProject(p.id); navigate(link("/trang-chu")); },
+      // Chọn xong thì sang Thông tin dự án (giống thẻ dự án ở thanh bên); ở lại Trang chủ thì người dùng thấy gần như không đổi gì.
+      onclick: () => { setProject(p.id); navigate(link("/du-an/thong-tin")); },
     },
     h("span", { class: "proj-top" }, h("span", { class: "proj-code mono" }, p.code), current ? badge("ok", t("home.current")) : null),
     h("span", { class: "proj-name" }, p.name),
