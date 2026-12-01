@@ -74,3 +74,9 @@
 [data-theme="dark"] .cb-state svg { background: #132c52; }
 [data-theme="dark"] .cb-secret { background: var(--warn-bg); border-color: #6b5714; }
 [data-theme="dark"] .warn-box { border-color: #6b5714; }
+
+/* Bảng báo cáo tổng (spec 020) */
+[data-theme="dark"] .pf-track { background: #1b2d4b; }
+[data-theme="dark"] .pf-mark { background: #e6edf7; }
+[data-theme="dark"] .pf-open { color: var(--link); }
+[data-theme="dark"] .cb-table tr.is-current td { background: #112a4d; }

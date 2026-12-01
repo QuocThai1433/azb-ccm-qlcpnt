@@ -117,3 +117,9 @@ def return_ncr(ncr_id: int, body: ReasonIn, c: PCtx = Depends(project_ctx), db: 
 @router.get("/dashboard/overview")
 def overview(db: Session = Depends(get_db), ctx: AuthContext = Depends(require_user)) -> dict:
     return svc.overview(db, load_access(db, ctx.user))
+
+
+@router.get("/dashboard/portfolio")
+def portfolio(db: Session = Depends(get_db), ctx: AuthContext = Depends(require_user)) -> dict:
+    """Bảng tổng các dự án ở trang chủ (spec 020)."""
+    return svc.portfolio(db, load_access(db, ctx.user))

@@ -1,0 +1,134 @@
+"""Bảng báo cáo tổng các dự án ở trang chủ (spec 020)."""
+from datetime import date, timedelta
+
+from sqlalchemy import select
+
+from backend import clock
+from backend.db import session_scope
+from backend.models import Contract, PeriodReport, Project
+from backend.services import b4 as svc
+from tests.test_006_b3 import close, rn  # noqa: F401  (fixture rn dùng chung)
+from tests.test_007_b4 import overrun
+
+URL = "/api/dashboard/portfolio"
+
+
+def rows(client) -> list[dict]:
+    return client.get(URL).json()["projects"]
+
+
+def only(client) -> dict:
+    (row,) = rows(client)
+    return row
+
+
+def set_project(rn, **fields):
+    with session_scope(rn.app.state.session_factory) as db:
+        for k, v in fields.items():
+            setattr(db.get(Project, rn.pid), k, v)
+
+
+# ---------- TC1: ai thấy dự án nào ----------
+
+def test_tc1_visibility(rn):
+    r = rows(rn.as_("admin"))
+    assert [p["code"] for p in r] == ["B-01"] and r[0]["name"] == "Du an thu nghiem B"
+    assert [p["code"] for p in rows(rn.as_("pm"))] == ["B-01"]
+    set_project(rn, deleted_at=clock.now())                                      # dự án vào Thùng rác không còn trong bảng
+    assert rows(rn.as_("admin")) == []
+
+
+def test_tc1_user_without_role_sees_nothing(rn, make_user, login_as):
+    make_user("la@azb.test", full_name="la")                                      # có tài khoản nhưng chưa có vai trò ở dự án nào
+    assert rows(login_as("la@azb.test")) == []
+
+
+# ---------- TC2: tổng giá trị ----------
+
+def test_tc2_value_contract_missing_and_permission(rn):
+    assert only(rn.as_("pm"))["value"] == 1_000_000_000 and only(rn.as_("pm"))["has_contract"]
+    cht = only(rn.as_("cht"))                                                     # CHT xem báo cáo nhưng không có quyền xem giá trị hợp đồng
+    assert cht["value"] is None and cht["has_contract"] is True
+    assert "1000000000" not in rn.as_("cht").get(URL).text                        # số không bị gửi ra rồi mới ẩn
+    with session_scope(rn.app.state.session_factory) as db:
+        db.delete(db.scalar(select(Contract).where(Contract.project_id == rn.pid)))
+    miss = only(rn.as_("pm"))
+    assert miss["value"] == 0 and miss["has_contract"] is False
+
+
+# ---------- TC3: thanh thời gian ----------
+
+def test_tc3_time_bar_states(rn):
+    today = clock.today()
+    p = rn.project()                                                              # fixture: bắt đầu thứ Hai cách đây 6 tuần, kéo dài 83 ngày
+    rn_row = only(rn.as_("pm"))["time"]
+    assert rn_row["state"] == "RUNNING" and rn_row["pct"] == round((today - p.start_date).days * 100 / 83, 1)
+    set_project(rn, start_date=today + timedelta(days=3), end_date=today + timedelta(days=30))
+    assert only(rn.as_("pm"))["time"] == {"state": "NOT_STARTED", "pct": 0.0}
+    set_project(rn, start_date=today - timedelta(days=30), end_date=today - timedelta(days=1))
+    assert only(rn.as_("pm"))["time"] == {"state": "PAST_END", "pct": 100.0}
+    set_project(rn, status="DONG")                                                # đã đóng thì không bị coi là quá hạn
+    assert only(rn.as_("pm"))["time"]["state"] == "RUNNING" and only(rn.as_("pm"))["time"]["pct"] == 100.0
+    set_project(rn, start_date=None)
+    assert only(rn.as_("pm"))["time"] == {"state": "NO_DATES", "pct": None}
+    set_project(rn, start_date=today, end_date=today)                             # kết thúc không sau bắt đầu
+    assert only(rn.as_("pm"))["time"]["state"] == "NO_DATES"
+
+
+def test_time_progress_pure():
+    d = date(2026, 1, 1)
+    assert svc._time_progress(d, d + timedelta(days=100), d + timedelta(days=25), False) == {"state": "RUNNING", "pct": 25.0}
+    assert svc._time_progress(d, d + timedelta(days=100), d + timedelta(days=100), False) == {"state": "RUNNING", "pct": 100.0}
+
+
+# ---------- TC4: thanh chi phí ----------
+
+def test_tc4_cost_bar_before_and_after_close(rn):
+    pm = rn.as_("pm")
+    r = only(pm)
+    assert r["cost"] is None and r["cost_note"] == "NO_REPORT"                    # chưa chốt kỳ nào
+    overrun(rn)
+    close(rn.as_("qs"), rn, 1, True)
+    r = only(pm)
+    c = r["cost"]
+    assert c["period"] == 1 and c["bac"] > 0 and c["ac"] > 0
+    assert c["level"] == svc.level_of(c["bac"], c["pv"], c["ac"], 500, 500)       # dùng đúng công thức B4, không đặt công thức mới
+    assert c["ac_pct"] == round(c["ac"] * 100 / c["bac"], 1) and c["pv_pct"] == round(c["pv"] * 100 / c["bac"], 1)
+    assert r["cost_note"] is None
+
+
+def test_tc4_scoped_department_gets_no_cost_bar(rn):
+    overrun(rn)
+    close(rn.as_("qs"), rn, 1, True)
+    r = only(rn.as_("tp.vt"))                                                     # chỉ thấy mã phòng Vật tư: không so với thời gian cả dự án
+    assert r["cost"] is None and r["cost_note"] == "NO_RIGHT" and r["value"] is None
+    assert only(rn.as_("dt"))["cost"] is None and only(rn.as_("dt"))["cost_note"] == "NO_RIGHT"   # DT có quyền giá trị nhưng không xem báo cáo
+    assert only(rn.as_("dt"))["value"] == 1_000_000_000
+
+
+def test_tc4_zero_budget(rn):
+    overrun(rn)
+    close(rn.as_("qs"), rn, 1, True)
+    with session_scope(rn.app.state.session_factory) as db:
+        from backend.models import ReportRow
+        rep = db.scalar(select(PeriodReport).where(PeriodReport.project_id == rn.pid))
+        for r in db.scalars(select(ReportRow).where(ReportRow.report_id == rep.id)):
+            r.bac = 0
+    c = only(rn.as_("pm"))["cost"]
+    assert c["bac"] == 0 and c["ac_pct"] is None and c["pv_pct"] is None and c["level"] in ("VUOT", "ON")
+
+
+# ---------- TC5: thời gian cập nhật ----------
+
+def test_tc5_updated_at_is_latest(rn):
+    overrun(rn)
+    old = only(rn.as_("pm"))["updated_at"]
+    close(rn.as_("qs"), rn, 1, True)
+    with session_scope(rn.app.state.session_factory) as db:
+        gen = db.scalar(select(PeriodReport).where(PeriodReport.project_id == rn.pid)).generated_at
+    new = only(rn.as_("pm"))["updated_at"]
+    assert new >= old and new >= gen.isoformat()
+
+
+def test_requires_login(rn, client):
+    assert client.get(URL).status_code in (401, 403)

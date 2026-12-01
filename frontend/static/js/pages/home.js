@@ -1,14 +1,15 @@
 // Trang chủ dạng bảng điều khiển: dải số liệu nhanh trong khối đầu trang, thẻ từng dự án (sức khoẻ, NCR, báo cáo mới nhất).
 // Số liệu tổng hợp lấy từ /dashboard/overview; người không có quyền xem vẫn thấy thẻ dự án (không có số liệu).
 import { api } from "../api.js";
-import { h, icon } from "../dom.js";
+import { h, icon, mount } from "../dom.js";
 import { link, navigate } from "../router.js";
 import { setProject, state } from "../state.js";
 import { t } from "../texts.js";
 import { badge } from "../ui/badge.js";
 import { countUp, spotlight, stagger } from "../ui/motion.js";
 import { pageHead } from "../ui/page.js";
-import { emptyState } from "../ui/states.js";
+import { portfolioTable } from "../ui/portfolio.js";
+import { emptyState, errorState, loadingState } from "../ui/states.js";
 
 async function loadOverview() {
   try {
@@ -17,6 +18,25 @@ async function loadOverview() {
   } catch (error) {
     return new Map();      // thiếu quyền hoặc lỗi tạm: trang chủ vẫn dùng được
   }
+}
+
+/** Khối bảng tổng: tự tải, lỗi thì chỉ khối này báo lỗi (có nút thử lại), phần còn lại của trang chủ vẫn dùng được. */
+function portfolioSection() {
+  const box = h("div");
+  const openProject = (row) => { setProject(row.project_id); navigate(link("/du-an/thong-tin")); };
+  async function load() {
+    mount(box, loadingState());
+    try {
+      const data = await api.get("/dashboard/portfolio");
+      mount(box, portfolioTable(data, { onOpen: openProject, currentId: state.projectId }), h("p", { class: "pf-legend muted small" }, t("home.pf.legend")));
+    } catch (error) {
+      mount(box, errorState(error, load));
+    }
+  }
+  load();
+  return h("section", { class: "stack", "aria-labelledby": "pf-title" },
+    h("div", { class: "section-title" }, h("h2", { id: "pf-title" }, t("home.pf.title")), h("p", { class: "muted small" }, t("home.pf.lead"))),
+    box);
 }
 
 function statTile({ iconName, label, value, tone = "", href = null }) {
@@ -85,6 +105,7 @@ export async function render() {
   return h(
     "section", { class: "stack" },
     head,
+    state.projects.length ? portfolioSection() : null,
     h("div", { class: "section-title" }, h("h2", {}, t("home.projectsTitle")), h("p", { class: "muted small", hidden: !state.projects.length }, t("home.leadProjects"))),
     state.projects.length ? grid : emptyState({ title: t("home.noProjects"), hint: t("home.noProjectsHint"), iconName: "folder" }),
   );

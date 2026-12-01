@@ -8,8 +8,8 @@ from sqlalchemy.orm import Session
 from .. import clock, money
 from ..cost_codes import STATUS_RUNNING
 from ..models import Ncr, NcrEvent, PeriodReport, PlanCell, PlanVersion, Project, ReportRow, Rev, User, VoFlag
-from ..permissions import Access, can, load_access, visible_project_ids
-from . import audit, b1 as b1svc, b2 as b2svc, b3 as b3svc, code_tree as ct, inbox, periods, weeks
+from ..permissions import Access, can, get_scope, load_access, visible_project_ids
+from . import audit, b0 as b0svc, b1 as b1svc, b2 as b2svc, b3 as b3svc, code_tree as ct, inbox, periods, weeks
 from .budget_common import Tree, load_tree
 from .common import not_found, require_reason, rule
 
@@ -389,6 +389,55 @@ def overview(db: Session, access: Access) -> dict:
                     "open_ncr": len(ncrs), "overdue_ncr": sum(1 for n in ncrs if n.status == "MO" and today > n.due_date),
                     "summary": s if can(access, "reports.view", p.id) else None})
     return {"projects": out}
+
+
+def _time_progress(start: date | None, end: date | None, today: date, closed: bool) -> dict:
+    """Thanh thời gian của bảng tổng (spec 020 mục 3). `state`: NO_DATES, NOT_STARTED, RUNNING, PAST_END."""
+    if start is None or end is None or end <= start:
+        return {"state": "NO_DATES", "pct": None}
+    if today < start:
+        return {"state": "NOT_STARTED", "pct": 0.0}
+    if today > end and not closed:
+        return {"state": "PAST_END", "pct": 100.0}
+    pct = min(100.0, (today - start).days * 100 / (end - start).days)
+    return {"state": "RUNNING", "pct": round(pct, 1)}
+
+
+def portfolio(db: Session, access: Access) -> dict:
+    """Bảng tổng các dự án ở trang chủ (spec 020): mỗi dự án người này thấy là một dòng."""
+    ids = visible_project_ids(db, access)
+    stmt = select(Project).where(Project.deleted_at.is_(None))
+    if ids is not None:
+        stmt = stmt.where(Project.id.in_(ids or {-1}))
+    out, today = [], clock.today()
+    for p in db.scalars(stmt.order_by(Project.code)):
+        reps = closed_reports(db, p.id)
+        contract = b0svc.get_contract(db, p.id)
+        if not can(access, "contract_value.view", p.id):
+            value = None
+        else:
+            value = contract.value if contract else 0
+        updated = max(p.updated_at, reps[-1].generated_at) if reps else p.updated_at
+        cost = None
+        full_scope = get_scope(access, p.id).all_codes
+        if can(access, "reports.view", p.id) and full_scope and reps:
+            rep = reps[-1]
+            rows = [derived(r) for r in _filter(_stored_rows(db, rep), load_tree(db, p.id), access, p) if r["level"] == 1]
+            bac, pv, ac = (sum(r[k] for r in rows) for k in ("bac", "pv_cum", "ac_cum"))
+            pct = (lambda x: None if bac <= 0 else round(x * 100 / bac, 1))
+            cost = {"period": rep.period_number, "bac": bac, "pv": pv, "ac": ac, "ac_pct": pct(ac), "pv_pct": pct(pv),
+                    "level": level_of(bac, pv, ac, rep.threshold5_bp, rep.threshold6_bp)}
+        out.append({
+            "project_id": p.id, "code": p.code, "name": p.name, "status": p.status,
+            "value": value, "has_contract": contract is not None,
+            "start_date": p.start_date.isoformat() if p.start_date else None, "end_date": p.end_date.isoformat() if p.end_date else None,
+            "updated_at": updated.isoformat(),
+            "time": _time_progress(p.start_date, p.end_date, today, p.status == "DONG"),
+            "cost": cost,
+            # lý do không có thanh chi phí, để giao diện ghi đúng chữ: NO_REPORT (chưa chốt kỳ), NO_RIGHT (xem ở B4)
+            "cost_note": None if cost else ("NO_REPORT" if (can(access, "reports.view", p.id) and full_scope) else "NO_RIGHT"),
+        })
+    return {"projects": out, "level_names": LEVEL_NAMES}
 
 
 def _inbox_provider(db: Session, access: Access, user: User) -> list[inbox.InboxItem]:
