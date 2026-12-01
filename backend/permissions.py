@@ -83,6 +83,11 @@ PERMISSIONS: dict[str, Permission] = {
     "contract.edit": _p(R.QS, R.CHT, R.CTDA, R.TP, R.NV),   # chỉ sửa hồ sơ do mình lập và chưa gửi duyệt
     "contract.submit": _p(R.QS, R.CHT, R.CTDA),
     "contract.attach": _p(ccm_only=(R.TP, R.NV)),            # phòng CCM nhập trường 27–33 và đính kèm bản đã ký
+    # Thanh toán (spec 017, sổ tay mục 5–8 và bảng phân quyền mục 11)
+    "payment.view": _p(R.QS, R.CHT, R.PM, R.TGD, R.GS, R.TK, R.CTDA, R.TP, R.NV, R.KT, R.MH),
+    "payment.edit": _p(R.QS, R.CHT, R.CTDA, R.GS, R.TK, R.TP, R.NV),   # thanh toán có hợp đồng và chi phí BCH; chỉ sửa hồ sơ do mình lập
+    "payment.submit": _p(R.QS, R.CTDA, R.NV),                          # gửi duyệt; đính kèm bản scan Thông báo thanh toán
+    "payment.mh": _p(R.MH),                                            # thanh toán mua hàng tập trung: lập, sửa, gửi duyệt
 }
 
 

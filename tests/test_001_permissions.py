@@ -56,6 +56,10 @@ EXPECTED = {
     "contract.edit": ("project", {"QS", "CHT", "CTDA", "TP", "NV"}, False, set()),
     "contract.submit": ("project", {"QS", "CHT", "CTDA"}, False, set()),
     "contract.attach": ("project", set(), False, {"TP", "NV"}),
+    "payment.view": ("project", {"QS", "CHT", "PM", "TGD", "GS", "TK", "CTDA", "TP", "NV", "KT", "MH"}, False, set()),
+    "payment.edit": ("project", {"QS", "CHT", "CTDA", "GS", "TK", "TP", "NV"}, False, set()),
+    "payment.submit": ("project", {"QS", "CTDA", "NV"}, False, set()),
+    "payment.mh": ("project", {"MH"}, False, set()),
 }
 
 

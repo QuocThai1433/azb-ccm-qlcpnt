@@ -159,4 +159,18 @@ SUBCONTRACT = {
     ("POST", f"{P}/subcontracts/{{sc_id}}/docs/{{att_id}}/remove"): "subcontract.doc_remove",
 }
 
-EXTERNAL: dict = {**B0, **B1, **B2, **B3, **B4, **B5, **B7, **LIBRARY, **QLTC, **KHKK, **SUBCONTRACT}
+PAYMENT = {
+    ("POST", f"{P}/payments"): "payment.create",
+    ("PATCH", f"{P}/payments/{{pay_id}}"): "payment.update",
+    ("POST", f"{P}/payments/{{pay_id}}/remove"): "trash.delete",
+    ("POST", f"{P}/payments/{{pay_id}}/lines"): "payment.line_create",
+    ("PATCH", f"{P}/payments/{{pay_id}}/lines/{{line_id}}"): "payment.line_update",
+    ("POST", f"{P}/payments/{{pay_id}}/lines/{{line_id}}/remove"): "payment.line_remove",
+    ("POST", f"{P}/payments/{{pay_id}}/load-bill"): "payment.bill_load",
+    ("POST", f"{P}/payments/{{pay_id}}/import"): "import.payment_bill",
+    ("POST", f"{P}/payments/{{pay_id}}/submit"): "approval.start",
+    ("POST", f"{P}/payments/{{pay_id}}/docs"): "payment.doc_add",
+    ("POST", f"{P}/payments/{{pay_id}}/docs/{{att_id}}/remove"): "payment.doc_remove",
+}
+
+EXTERNAL: dict = {**B0, **B1, **B2, **B3, **B4, **B5, **B7, **LIBRARY, **QLTC, **KHKK, **SUBCONTRACT, **PAYMENT}

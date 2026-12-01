@@ -23,6 +23,7 @@ function dueBadge(item) {
 /** Đường dẫn tới hồ sơ gốc (chỉ loại hồ sơ đã có màn hình). */
 function docLink(inst) {
   if (inst.doc_type === "KHKK" && inst.project_id) return link("/hop-dong/ke-hoach-ky-ket/chi-tiet", { id: inst.doc_id, project: inst.project_id });
+  if (inst.doc_type === "TT" && inst.project_id) return link("/hop-dong/thanh-toan/chi-tiet", { id: inst.doc_id, project: inst.project_id });
   if (inst.doc_type === "HD" && inst.project_id) return link("/hop-dong/hop-dong/chi-tiet", { id: inst.doc_id, project: inst.project_id });
   return null;
 }

@@ -126,6 +126,10 @@ Người dùng có thể có nhiều vai trò ở các dự án khác nhau. Quy�
 | QLTC: lập, sửa hợp đồng, phụ lục (chỉ hồ sơ do mình lập, chưa gửi duyệt) (spec 016) | QS, CHT, CTDA, TP, NV |
 | QLTC: gửi duyệt hợp đồng, phụ lục (spec 016) | QS, CHT, CTDA |
 | QLTC: nhập trường của phòng CCM và đính kèm bản đã ký của hợp đồng, phụ lục (spec 016) | TP/NV của P.CCM |
+| QLTC: xem thanh toán (spec 017) | QS, CHT, PM/SM, TGĐ, GS, TK, CTDA, TP, NV, KT, MH |
+| QLTC: lập, sửa thanh toán có hợp đồng và chi phí BCH (chỉ hồ sơ do mình lập, chưa gửi duyệt) (spec 017) | QS, CHT, CTDA, GS, TK, TP, NV |
+| QLTC: gửi duyệt thanh toán; đính kèm bản scan Thông báo thanh toán (spec 017) | QS, CTDA, NV |
+| QLTC: thanh toán mua hàng tập trung, lập, sửa, gửi duyệt (spec 017) | MH (mua hàng) |
 | QLTC: vai trò mới GS (giám sát), TK (thư ký), CTDA (chủ trì dự án), gán theo dự án (spec 013); quyền từng loại hồ sơ ghi ở spec 014–018 | – |
 
 ## 8. Vòng đời dự án
