@@ -9,7 +9,7 @@ import { badge } from "../ui/badge.js";
 import { countUp, spotlight, stagger } from "../ui/motion.js";
 import { pageHead } from "../ui/page.js";
 import { portfolioTable } from "../ui/portfolio.js";
-import { progressPanel } from "../ui/portfolio-progress.js";
+import { progressPanel, totalRow } from "../ui/portfolio-progress.js";
 import { emptyState, errorState, loadingState } from "../ui/states.js";
 
 async function loadOverview() {
@@ -29,7 +29,7 @@ function portfolioSection() {
     mount(box, loadingState());
     try {
       const data = await api.get("/dashboard/portfolio");
-      mount(box, portfolioTable(data, { onOpen: openProject, currentId: state.projectId }), progressPanel(data, { onOpen: openProject }));
+      mount(box, portfolioTable(data, { onOpen: openProject, currentId: state.projectId }), progressPanel({ ...data, projects: totalRow(data.projects) ? [totalRow(data.projects)] : [] }, { lead: t("home.pf.totalLead"), gantt: false }));
     } catch (error) {
       mount(box, errorState(error, load));
     }

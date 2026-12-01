@@ -125,6 +125,10 @@ export const TEXTS = {
       tipOpen: "Bấm để mở dự án", noReportShort: "Chưa chốt kỳ", noProgress: "Chưa có số liệu tiến độ", noProgressHint: "Dự án cần có ngày bắt đầu và kết thúc, hoặc báo cáo kỳ đã chốt, để vẽ biểu đồ.",
       columnNote: "Số trên đầu cột là phần trăm. Kế hoạch và chi phí tính trên ngân sách hiện hành; chấm màu dưới tên dự án là mức Ổn, Chú ý, Vượt của B4.",
       loadError: "Không tải được bảng tổng các dự án",
+      allCode: "Tất cả", allName: "Tất cả dự án", totalLead: "Gộp mọi dự án của bạn: thời gian tính theo tổng số ngày, kế hoạch và chi phí tính theo tổng ngân sách. Muốn xem riêng từng dự án, mở Thông tin dự án.",
+      totalCost: "Kế hoạch và chi phí cộng từ {k}/{n} dự án đã có báo cáo kỳ chốt", totalCostShort: "{k}/{n} dự án có báo cáo kỳ",
+      totalNote: "Số trên đầu cột là phần trăm. Thời gian cộng theo số ngày của các dự án có đủ ngày; kế hoạch và chi phí chỉ cộng dự án đã chốt kỳ và bạn được xem.",
+      chartLabelOne: "Biểu đồ cột tiến độ của {name}, thang phần trăm", infoTitle: "Tiến độ dự án", infoLead: "So thời gian đã qua, kế hoạch luỹ kế và chi phí thực tế của dự án này.",
     },
   },
   inbox: {
