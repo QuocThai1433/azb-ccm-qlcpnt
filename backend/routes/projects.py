@@ -47,6 +47,7 @@ class ProjectUpdateIn(BaseModel):
     threshold5: float | str | None = None
     threshold6: float | str | None = None
     ncr_explain_days: int | None = None
+    end_delay_reason: str | None = None   # bắt buộc khi dời ngày hoàn thành sang muộn hơn
     version: int | None = None
 
 

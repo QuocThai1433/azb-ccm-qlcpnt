@@ -417,7 +417,7 @@ def portfolio(db: Session, access: Access) -> dict:
             value = None
         else:
             value = contract.value if contract else 0
-        updated = max(p.updated_at, reps[-1].generated_at) if reps else p.updated_at
+        updated = p.end_moved_at                                                 # chỉ có khi dự án đã dời ngày hoàn thành (trễ)
         cost = None
         full_scope = get_scope(access, p.id).all_codes
         if can(access, "reports.view", p.id) and full_scope and reps:
@@ -431,7 +431,8 @@ def portfolio(db: Session, access: Access) -> dict:
             "project_id": p.id, "code": p.code, "name": p.name, "status": p.status,
             "value": value, "has_contract": contract is not None,
             "start_date": p.start_date.isoformat() if p.start_date else None, "end_date": p.end_date.isoformat() if p.end_date else None,
-            "updated_at": updated.isoformat(),
+            "updated_at": updated.isoformat() if updated else None, "moved_from": p.end_moved_from.isoformat() if p.end_moved_from else None,
+            "moved_reason": p.end_moved_reason,
             "time": _time_progress(p.start_date, p.end_date, today, p.status == "DONG"),
             "cost": cost,
             # lý do không có thanh chi phí, để giao diện ghi đúng chữ: NO_REPORT (chưa chốt kỳ), NO_RIGHT (xem ở B4)

@@ -29,7 +29,7 @@ export function portfolioTable(data, { onOpen, currentId = null }) {
       { key: "value", label: t("home.pf.colValue"), sortable: true, align: "right", render: valueCell, sortValue: (r) => r.value },
       { key: "start_date", label: t("home.pf.colStart"), sortable: true, render: (r) => dateOrDash(r.start_date) },
       { key: "end_date", label: t("home.pf.colEnd"), sortable: true, render: (r) => dateOrDash(r.end_date) },
-      { key: "updated_at", label: t("home.pf.colUpdated"), sortable: true, render: (r) => h("span", { title: datetime(r.updated_at) }, date(r.updated_at)) },
+      { key: "updated_at", label: t("home.pf.colUpdated"), sortable: true, render: (r) => (r.updated_at ? h("span", { title: t("home.pf.movedTip", { from: date(r.moved_from), reason: r.moved_reason || "" }) + " (" + datetime(r.updated_at) + ")" }, date(r.updated_at)) : h("span", { class: "muted" }, "—")) },
     ],
   });
 }
