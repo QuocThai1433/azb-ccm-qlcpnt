@@ -11,22 +11,20 @@ function isoOf(n) {
   return { y: d.getUTCFullYear(), m: d.getUTCMonth() };
 }
 
-/** Vạch chia theo tháng, quý hoặc năm tuỳ độ dài trục để nhãn không chồng nhau. Trả về [{ pct, label }]. */
-function ticksFor(min, max) {
+/** Vạch chia theo tháng, quý, nửa năm hoặc năm: chọn bước nhỏ nhất để không quá `maxTicks` vạch (nhãn không chen nhau). Trả về [{ pct, label }]. */
+function ticksFor(min, max, maxTicks = 8) {
   const span = max - min;
-  const step = span <= 450 ? 1 : span <= 1100 ? 3 : 12;     // số tháng giữa hai vạch
+  const months = span / 30.44;
+  const step = [1, 2, 3, 6, 12, 24, 60].find((m) => Math.ceil(months / m) <= maxTicks) ?? 60;   // số tháng giữa hai vạch
   const out = [];
   const first = isoOf(min);
   let y = first.y;
   let m = first.m;
-  for (let guard = 0; guard < 400; guard += 1) {
-    if (m % step === 0) {
-      const at = Math.floor(Date.UTC(y, m, 1) / DAY);
-      if (at > max) break;
-      if (at >= min) out.push({ pct: ((at - min) / span) * 100, label: step === 12 ? String(y) : `${String(m + 1).padStart(2, "0")}/${y}` });
-    } else if (Math.floor(Date.UTC(y, m, 1) / DAY) > max) {
-      break;
-    }
+  for (let guard = 0; guard < 600; guard += 1) {
+    const at = Math.floor(Date.UTC(y, m, 1) / DAY);
+    if (at > max) break;
+    const onStep = step >= 12 ? m === 0 && y % (step / 12) === 0 : m % step === 0;   // từ 12 tháng trở lên: chỉ tháng Giêng của năm chia hết
+    if (onStep && at >= min) out.push({ pct: ((at - min) / span) * 100, label: step >= 12 ? String(y) : `${String(m + 1).padStart(2, "0")}/${y}` });
     m += 1;
     if (m > 11) { m = 0; y += 1; }
   }
