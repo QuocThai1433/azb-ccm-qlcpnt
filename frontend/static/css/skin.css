@@ -283,3 +283,10 @@ a.file-link:hover { text-decoration: underline; text-underline-offset: 3px; }
 .tl-done .tl-state { color: var(--ok-text); }
 .tl-wait { opacity: 0.85; }
 .cb-table .sticky-last .cb-btn { white-space: nowrap; }
+
+/* ===== Hồ sơ QLTC (spec 014): lưới thông tin đầu hồ sơ ===== */
+.kv { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--s4) var(--s5); margin: 0; }
+.kv > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.kv dt { font-size: var(--fs-xs); color: var(--text-2); display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.kv dd { margin: 0; font-weight: 500; overflow-wrap: anywhere; }
+.tag-auto { font-size: 11px; font-weight: 500; color: var(--text-2); border: 1px solid var(--line-2); border-radius: 999px; padding: 0 6px; }

@@ -19,7 +19,7 @@ from .. import clock
 from .. import roles as R
 from ..errors import AppError
 from ..models import (ApprovalAction, ApprovalInstance, ApprovalInstanceStep, ApprovalProcess, ApprovalProcessStep,
-                      CatalogItem, Project, User)
+                      CatalogItem, Project, RoleAssignment, User)
 from ..permissions import Access, load_access, visible_project_ids
 from . import audit, inbox, trash
 from .common import check_version, not_found, require_reason, rule
@@ -424,9 +424,19 @@ def pending_for(db: Session, access: Access, user: User) -> list[dict]:
     return out
 
 
+def eligible_users(db: Session, project_id: int | None, role: str) -> list[dict]:
+    """Người có thể được chọn duyệt một bước đòi vai trò `role` (ở dự án `project_id`, hoặc ở bất kỳ dự án nếu None)."""
+    stmt = (select(User.id, User.full_name, User.email).join(RoleAssignment, RoleAssignment.user_id == User.id)
+            .where(RoleAssignment.role == role, RoleAssignment.revoked_at.is_(None), User.is_active.is_(True),
+                   User.deleted_at.is_(None)).order_by(User.full_name).distinct())
+    if project_id is not None:
+        stmt = stmt.where(RoleAssignment.project_id == project_id)
+    return [{"id": r[0], "full_name": r[1], "email": r[2]} for r in db.execute(stmt)]
+
+
 def _inbox_provider(db: Session, access: Access, user: User) -> list[inbox.InboxItem]:
     return [inbox.InboxItem(kind="qltc_approval", title=f"Duyệt {i['doc_type_name'].lower()}: {i['doc_label'] or i['doc_id']}",
-                            since=i["since"], link="#/approvals", project_id=i["project_id"], from_name=i["submitted_by"])
+                            since=i["since"], link="/hop-dong/ho-so-can-xu-ly", project_id=i["project_id"], from_name=i["submitted_by"])
             for i in pending_for(db, access, user)]
 
 

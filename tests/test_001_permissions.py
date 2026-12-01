@@ -48,6 +48,10 @@ EXPECTED = {
     "qltc.view": ("system", {"QT"}, False, set()),        # + CCM và mọi người có vai trò (cờ riêng, test_013)
     "qltc.edit": ("system", {"QT"}, False, set()),        # + CCM và QS ở bất kỳ dự án (cờ riêng, test_013)
     "approval.config": ("system", {"QT"}, False, set()),  # + CCM (cờ riêng, test_013)
+    "khkk.view": ("project", {"QS", "CHT", "PM", "TGD", "GS", "TK", "CTDA"}, False, {"TP", "NV"}),
+    "khkk.edit": ("project", {"CTDA", "QS", "CHT"}, False, set()),
+    "khkk.submit": ("project", {"CHT", "CTDA"}, False, set()),
+    "khkk.attach": ("project", set(), False, {"TP", "NV"}),
 }
 
 

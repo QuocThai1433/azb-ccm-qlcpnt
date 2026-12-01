@@ -73,6 +73,11 @@ PERMISSIONS: dict[str, Permission] = {
     "qltc.view": _p(R.QT, scope="system", ccm_members=True, any_role=True),         # xem đối tác, danh mục, quy trình
     "qltc.edit": _p(R.QT, scope="system", ccm_members=True, anywhere=(R.QS,)),      # sửa đối tác, danh mục
     "approval.config": _p(R.QT, scope="system", ccm_members=True),                  # cấu hình quy trình duyệt
+    # Kế hoạch ký kết hợp đồng (spec 014, sổ tay mục 1 và bảng phân quyền mục 11)
+    "khkk.view": _p(R.QS, R.CHT, R.PM, R.TGD, R.GS, R.TK, R.CTDA, ccm_only=(R.TP, R.NV)),   # CCM xem để đính kèm bản đã ký
+    "khkk.edit": _p(R.CTDA, R.QS, R.CHT),                # lập, sửa; chỉ sửa hồ sơ do mình lập và chưa gửi duyệt
+    "khkk.submit": _p(R.CHT, R.CTDA),                    # CHT kiểm tra rồi gửi duyệt
+    "khkk.attach": _p(ccm_only=(R.TP, R.NV)),            # phòng CCM scan và đính kèm bản đã ký
 }
 
 

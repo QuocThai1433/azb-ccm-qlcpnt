@@ -128,4 +128,18 @@ QLTC = {
     ("POST", "/api/approval/instances/{instance_id}/decide"): "approval.approve",   # hoặc approval.return
 }
 
-EXTERNAL: dict = {**B0, **B1, **B2, **B3, **B4, **B5, **B7, **LIBRARY, **QLTC}
+KHKK = {
+    ("POST", f"{P}/khkk"): "khkk.create",
+    ("PATCH", f"{P}/khkk/{{plan_id}}"): "khkk.update",
+    ("POST", f"{P}/khkk/{{plan_id}}/remove"): "trash.delete",
+    ("POST", f"{P}/khkk/{{plan_id}}/lines"): "khkk.line_create",
+    ("PATCH", f"{P}/khkk/{{plan_id}}/lines/{{line_id}}"): "khkk.line_update",
+    ("POST", f"{P}/khkk/{{plan_id}}/lines/{{line_id}}/remove"): "khkk.line_remove",
+    ("POST", f"{P}/khkk/{{plan_id}}/import"): "import.khkk_lines",
+    ("POST", f"{P}/khkk/{{plan_id}}/submit"): "approval.start",
+    ("POST", f"{P}/khkk/{{plan_id}}/revise"): "khkk.revise",
+    ("POST", f"{P}/khkk/{{plan_id}}/signed"): "khkk.signed_add",
+    ("POST", f"{P}/khkk/{{plan_id}}/signed/{{attachment_id}}/remove"): "khkk.signed_remove",
+}
+
+EXTERNAL: dict = {**B0, **B1, **B2, **B3, **B4, **B5, **B7, **LIBRARY, **QLTC, **KHKK}

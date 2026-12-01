@@ -7,6 +7,7 @@ from .b0 import (Attachment, BidEstimate, BoqLine, Contract, Handover, HandoverN
 from .b1 import Rev, RevApproval, RevLine  # noqa: F401
 from .b2 import PlanApproval, PlanCell, PlanVersion, SupplyLine  # noqa: F401
 from .b3 import CostLine, CostSourceRule, OutputLine, Period, StockMove  # noqa: F401
+from .khkk import ContractPlan, ContractPlanLine  # noqa: F401
 from .library import LibraryFile, LibraryFolder  # noqa: F401
 from .b4 import Ncr, NcrEvent, PeriodReport, ReportRow, VoFlag  # noqa: F401
 from .b5 import ChangeApproval, ChangeLine, ChangeRequest  # noqa: F401

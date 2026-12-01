@@ -2,10 +2,12 @@
 import { api } from "../api.js";
 import { h, mount } from "../dom.js";
 import { datetime } from "../fmt.js";
+import { link } from "../router.js";
 import { t } from "../texts.js";
 import { badge } from "../ui/badge.js";
 import { modal, toast } from "../ui/dialogs.js";
 import { field } from "../ui/forms.js";
+import { approvalTimeline } from "../ui/approval-timeline.js";
 import { pageHead, reportError } from "../ui/page.js";
 import { dataTable } from "../ui/table.js";
 import { errorState, loadingState } from "../ui/states.js";
@@ -16,6 +18,12 @@ function dueBadge(item) {
   if (item.overdue) return badge("bad", t("qltc.approvals.overdue"));
   const days = Math.ceil((new Date(item.due_at).getTime() - Date.now()) / 86400000);
   return days <= 0 ? badge("warn", t("qltc.approvals.dueToday")) : badge("info", t("qltc.approvals.dueIn", { n: days }));
+}
+
+/** Đường dẫn tới hồ sơ gốc (chỉ loại hồ sơ đã có màn hình). */
+function docLink(inst) {
+  if (inst.doc_type === "KHKK" && inst.project_id) return link("/hop-dong/ke-hoach-ky-ket/chi-tiet", { id: inst.doc_id, project: inst.project_id });
+  return null;
 }
 
 export async function render() {
@@ -51,20 +59,7 @@ export async function render() {
     let inst;
     try { inst = (await api.get(`/approval/instances/${id}`)).instance; } catch (error) { reportError(error); load(); return; }
     const current = inst.steps.find((s) => s.seq === inst.current_seq);
-    const roleLabel = (s) => (s.user_name ? t("qltc.approvals.assigned", { name: s.user_name }) : t("qltc.approvals.anyOf", { role: s.role_name }));
-    const stepState = (s) => (inst.status === "DA_DUYET" || s.seq < inst.current_seq ? "done" : s.seq === inst.current_seq && inst.status === "DANG_DUYET" ? "now" : "wait");
-
-    const timeline = h("ol", { class: "timeline" }, ...inst.steps.map((s) => h("li", { class: `tl-${stepState(s)}`, "aria-current": stepState(s) === "now" ? "step" : null },
-      h("span", { class: "tl-dot", "aria-hidden": "true" }),
-      h("span", { class: "tl-body" },
-        h("strong", {}, `${s.seq}. ${s.level}`),
-        h("span", { class: "tl-sub" }, `${s.department} · ${roleLabel(s)} · ${s.days} ngày`),
-        h("span", { class: "tl-state" }, { done: t("qltc.approvals.done"), now: t("qltc.approvals.now"), wait: t("qltc.approvals.waiting") }[stepState(s)])))));
-    const history = inst.actions.length
-      ? h("ul", { class: "acct-list" }, ...inst.actions.map((a) => h("li", {},
-        h("span", { class: "acct-main" }, h("strong", {}, t("qltc.approvals.decisionNames")[a.decision] || a.decision), ` · ${a.user_name || ""} · ${datetime(a.at)}`,
-          a.comment ? h("span", { class: "tl-sub" }, a.comment) : null))))
-      : null;
+    const { timeline, history } = approvalTimeline(inst);
 
     const rApprove = h("input", { type: "radio", name: "decision", value: "DUYET", checked: true });
     const retLabel = current && current.return_to_seq ? t("qltc.approvals.returnToStep", { n: current.return_to_seq }) : t("qltc.approvals.returnToAuthor");
@@ -77,6 +72,7 @@ export async function render() {
       okText: t("qltc.approvals.send"), hideOk: !canAct, cancelText: canAct ? t("common.cancel") : t("common.close"),
       body: h("div", { class: "stack" },
         h("p", { class: "hint" }, [inst.doc_type_name, " · ", t("qltc.approvals.cycle", { n: inst.cycle }), " · ", t("qltc.approvals.submittedBy", { name: inst.submitted_by })].join("")),
+        docLink(inst) ? h("p", {}, h("a", { class: "cb-btn sm", href: docLink(inst) }, t("qltc.approvals.openDoc"))) : null,
         h("h3", { class: "sub-title" }, t("qltc.approvals.timeline")), timeline,
         history ? [h("h3", { class: "sub-title" }, t("qltc.approvals.history")), history] : null,
         canAct
