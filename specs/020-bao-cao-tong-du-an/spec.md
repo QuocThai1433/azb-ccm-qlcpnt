@@ -11,7 +11,7 @@ Trang chủ có thêm bảng một dòng một dự án để lãnh đạo nhìn
 | Mã, Tên dự án | `projects.code`, `projects.name` | không thiếu |
 | Tổng giá trị | `contracts.value` (VND chưa VAT, B0), chữ gọn `moneyWords`, rê chuột ra số đầy đủ | chưa khai hợp đồng: "Chưa có"; không có quyền `contract_value.view`: "—" (máy chủ không gửi số) |
 | Bắt đầu, Kết thúc | `projects.start_date`, `end_date` (dd/mm/yyyy) | "—" |
-| Cập nhật | ngày giờ **dời ngày hoàn thành dự kiến** gần nhất (dự án trễ): hệ thống tự ghi khi ai đó đổi ngày hoàn thành sang ngày muộn hơn, bắt buộc nhập lý do (≥ 10 ký tự), lưu ở `projects.end_moved_at/_from/_reason` (migration 0022). Rê chuột ra thấy ngày cũ và lý do. Sửa thông tin khác, dời sớm hơn: không tính (lão đại chốt phương án A, 02/12/2026) | chưa dời lần nào: "—" |
+| Dời hạn lần cuối (đổi tên từ "Cập nhật" 02/12/2026; hiện chip cam "Dời dd/mm/yyyy", tooltip: ngày cũ, ngày mới, lý do, giờ) | ngày giờ **dời ngày hoàn thành dự kiến** gần nhất (dự án trễ): hệ thống tự ghi khi ai đó đổi ngày hoàn thành sang ngày muộn hơn, bắt buộc nhập lý do (≥ 10 ký tự), lưu ở `projects.end_moved_at/_from/_reason` (migration 0022). Rê chuột ra thấy ngày cũ và lý do. Sửa thông tin khác, dời sớm hơn: không tính (lão đại chốt phương án A, 02/12/2026) | chưa dời lần nào: "—" |
 | Đánh giá tiến độ | xem mục 3 | xem mục 3 |
 
 ## 3. Khối "Tiến độ các dự án" (tách khỏi bảng, sửa 01/12/2026 theo lời lão đại "tách mục tiến độ ra, tạo biểu đồ hình cột, thiết kế đẹp")
