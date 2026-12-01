@@ -8,6 +8,7 @@ import { badge } from "../ui/badge.js";
 import { ask, modal, showFieldErrors, toast } from "../ui/dialogs.js";
 import { dateField, field, isMonday, percentInput, percentValue, pmPicker } from "../ui/forms.js";
 import { pageHead, panel, reportError } from "../ui/page.js";
+import { progressPanel } from "../ui/portfolio-progress.js";
 import { emptyState, errorState, loadingState } from "../ui/states.js";
 
 export async function render() {
@@ -95,6 +96,7 @@ export async function render() {
     };
 
     return h("div", { class: "stack" },
+      progressBox,
       notice ? h("p", { class: "cb-form-error", role: "alert" }, notice) : null,
       readOnly ? h("p", { class: "hint cell-sub" }, icon("lock", 13), " ", t("info.readOnly")) : null,
       !project.pm_user_id ? h("div", { class: "warn-box", role: "status" }, icon("alert", 18), h("div", {}, h("p", { class: "title" }, t("info.pmWarn")), h("p", { class: "hint" }, t("info.pmWarnHint")))) : null,
@@ -116,7 +118,18 @@ export async function render() {
       can.edit ? h("div", {}, h("button", { type: "button", class: "cb-btn primary", onclick: save }, t("info.save"))) : null);
   }
 
+  // Tiến độ riêng của dự án này (biểu đồ cột + Gantt, cùng dữ liệu bảng tổng ở Trang chủ); lỗi hay thiếu quyền thì khối này ẩn, trang vẫn dùng được.
+  const progressBox = h("div");
+  async function loadProgress() {
+    try {
+      const data = await api.get("/dashboard/portfolio");
+      const row = data.projects.find((r) => r.project_id === state.projectId);
+      if (row) mount(progressBox, progressPanel({ ...data, projects: [row] }, { title: t("home.pf.infoTitle"), lead: t("home.pf.infoLead") }));
+    } catch (error) { /* không có số liệu thì thôi */ }
+  }
+
   await load();
+  loadProgress();
   return root;
 }
 
