@@ -5,7 +5,7 @@
 export const TEXTS = {
   app: {
     name: "CCM – Quản lý chi phí nhà thầu",
-    short: "CCM",
+    short: "CCM", tagline: "Quản lý chi phí nhà thầu",
     company: "Công ty Cổ phần AZB",
     footer: "© AZB · Phần mềm CCM",
   },

@@ -126,6 +126,11 @@ dialog.cb-dlg { border-radius: var(--radius-lg); }
 .sidebar { height: 100%; display: flex; flex-direction: column; gap: var(--s4); padding: var(--s4) var(--s3) 0; background: var(--side-bg); color: var(--side-text); overflow: hidden; border-right: 1px solid rgba(255, 255, 255, 0.06); }
 .sidebar .logo-link { padding: 0 var(--s3); }
 .sidebar .logo { height: 46px; }
+.sidebar .logo-link { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s2); text-decoration: none; }
+.sidebar .logo { width: auto; max-width: 100%; }
+.app-name { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--s2); color: #fff; line-height: 1.2; }
+.app-name strong { font-size: 1.125rem; letter-spacing: 0.04em; }
+.app-name span { font-size: var(--fs-xs); color: var(--side-dim); }
 .side-nav { display: flex; flex-direction: column; gap: var(--s4); flex: 1 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--side-line) transparent; padding-bottom: var(--s3); }
 .side-sec { display: flex; flex-direction: column; gap: 2px; }
 .side-title { margin: 0 0 var(--s1); padding: 0 var(--s3); font-size: var(--fs-xs); font-weight: 600; color: var(--side-dim); }

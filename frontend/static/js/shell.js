@@ -244,7 +244,8 @@ function renderNavbar() {
   const scrim = h("div", { class: "scrim", onclick: () => setNavOpen(false) });
   mount($("navbar"), h("div", { class: "sidebar" },
     h("a", { class: "logo-link", href: link("/trang-chu"), "aria-label": t("app.name") },
-      h("img", { class: "logo", src: "/static/img/logo-white.png", alt: "AZB – Build Trust on Discipline" })),
+      h("img", { class: "logo", src: "/static/img/logo-white.png", alt: "AZB – Build Trust on Discipline" }),
+      h("span", { class: "app-name" }, h("strong", {}, t("app.short")), h("span", {}, t("app.tagline")))),
     nav,
     h("div", { class: "side-foot" }, sideLink(trash))), scrim);
 
