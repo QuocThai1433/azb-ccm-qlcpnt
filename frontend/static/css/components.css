@@ -427,3 +427,26 @@ dialog.cb-dlg::backdrop { background: rgba(10, 25, 45, 0.5); backdrop-filter: bl
 .cmp-range { white-space: nowrap; }
 .cmp-weeks { display: block; }
 dialog.cb-dlg.wide:has(.cmp) { width: min(880px, calc(100% - 24px)); }
+
+/* ===== Bảng báo cáo tổng các dự án (spec 020, 01/12/2026) ===== */
+.cb-table tr.is-clickable { cursor: pointer; }
+.cb-table tr.is-current td { background: var(--brand-soft); }
+.cb-table td.pf-name { min-width: 200px; font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
+.cb-table td.pf-col-prog, .cb-table th.pf-col-prog { min-width: 260px; }
+.pf-open { all: unset; cursor: pointer; box-sizing: border-box; min-height: 28px; display: inline-flex; align-items: center; font-family: ui-monospace, Consolas, monospace; font-weight: 700; color: var(--azb-primary); text-decoration: underline dashed; text-underline-offset: 4px; }
+.pf-open:focus-visible { outline: 2px solid var(--brand-400); outline-offset: 2px; border-radius: 4px; }
+.pf-prog { display: flex; flex-direction: column; gap: 6px; }
+.pf-line { display: grid; grid-template-columns: 64px minmax(80px, 1fr) minmax(44px, auto); align-items: center; gap: var(--s2); }
+.pf-lbl { color: var(--text-2); font-size: var(--fs-xs); }
+.pf-val { font-variant-numeric: tabular-nums; font-size: var(--fs-xs); color: var(--text); text-align: right; white-space: nowrap; }
+.pf-note { grid-column: 2 / -1; color: var(--muted); font-size: var(--fs-xs); }
+.pf-track { position: relative; height: 8px; border-radius: 999px; background: #e8edf4; overflow: visible; }
+.pf-fill { display: block; height: 100%; width: var(--w, 0); border-radius: 999px; background: var(--brand-400); }
+.pf-fill.ok { background: var(--ok); } .pf-fill.warn { background: var(--warn); } .pf-fill.bad { background: var(--bad); } .pf-fill.info { background: var(--brand-400); }
+.pf-mark { position: absolute; top: -3px; bottom: -3px; left: var(--x, 0); width: 2px; margin-left: -1px; background: var(--text); border-radius: 1px; }
+.pf-level { display: flex; align-items: center; gap: var(--s2); }
+.pf-legend { margin: var(--s2) 0 0; }
+@media (max-width: 768px) {
+  .pf-open { min-height: var(--tap-h); }
+}
+@media (prefers-reduced-motion: no-preference) { .pf-fill { animation: grow 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; transform-origin: left; } }

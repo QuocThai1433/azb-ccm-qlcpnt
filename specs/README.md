@@ -29,6 +29,7 @@ Cập nhật: 26/11/2026. Trạng thái: **spec.md đợt 1 (000–008) đã đ�
 | 017 | `017-thanh-toan` | QLTC (01/12/2026) | Thanh toán: có hợp đồng (bill, tạm ứng, hoàn ứng, hạn mức), không hợp đồng, mua hàng tập trung, chi phí BCH. **Đã code xong 01/12/2026**, chờ gộp | 013, 014, 016 |
 | 018 | `018-quyet-toan-hop-dong` | QLTC (01/12/2026) | Quyết toán hợp đồng thầu phụ: bill từ đợt cuối, giữ lại bảo hành, bảo lãnh, ngày hết bảo hành. **Đã code xong 01/12/2026**, chờ gộp | 013, 016, 017 |
 | 019 | `019-in-xuat-bao-cao` | QLTC (01/12/2026) | In Word (chấp thuận, thông báo thanh toán, thông báo và biên bản quyết toán), xuất Excel, báo cáo hợp đồng. **Đã code xong 01/12/2026**, chờ gộp | 014–018 |
+| 020 | `020-bao-cao-tong-du-an` | trang chủ (01/12/2026) | Bảng báo cáo tổng các dự án ở trang chủ: mã, tên, giá trị hợp đồng, bắt đầu, kết thúc, cập nhật, thanh so sánh thời gian và chi phí; bấm dòng mở Thông tin dự án. **Đã code xong 01/12/2026**, chờ gộp | 003, 007 |
 | 015 | `015-ke-hoach-doanh-thu-chi-phi` | QLTC (01/12/2026) | Kế hoạch doanh thu chi phí (BCTC): doanh thu, chi phí, lợi nhuận, tỉ suất, duyệt, cập nhật bản, đối chiếu Rev. **Đã code xong 01/12/2026**, chờ gộp | 013, 014 |
 | 009 | `009-tu-dang-ky` | nền (bổ sung 26/11/2026) | Tự đăng ký tài khoản, chờ QT duyệt; sửa "không tự đăng ký" của 001. **Đã làm xong, nghiệm thu và gộp `main` 26/11/2026** (`nghiem-thu.md`) | 001 |
 

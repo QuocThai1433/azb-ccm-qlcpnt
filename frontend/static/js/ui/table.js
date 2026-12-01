@@ -13,7 +13,7 @@ function compare(a, b) {
   return String(a).localeCompare(String(b), "vi", { numeric: true, sensitivity: "base" });
 }
 
-export function dataTable({ caption, columns, rows, empty, pager = null, stickyFirst = false, rowClass = null }) {
+export function dataTable({ caption, columns, rows, empty, pager = null, stickyFirst = false, rowClass = null, onRowClick = null }) {
   const wrapper = h("div", { class: "cb-table-block" });
   if (!rows.length) {
     wrapper.append(h("div", { class: "cb-table-wrap" }, emptyState(empty)));
@@ -35,7 +35,12 @@ export function dataTable({ caption, columns, rows, empty, pager = null, stickyF
     const ordered = sortKey
       ? [...rows].sort((a, b) => sortDir * compare(columns.find((c) => c.key === sortKey).sortValue?.(a) ?? a[sortKey], columns.find((c) => c.key === sortKey).sortValue?.(b) ?? b[sortKey]))
       : rows;
-    tbody.replaceChildren(...ordered.map((row) => h("tr", { class: rowClass ? rowClass(row) : null }, ...columns.map((c, i) => cell(c, row, i === 0)))));
+    // onRowClick: bấm cả dòng (chuột, cảm ứng). Người dùng bàn phím vẫn có nút/liên kết trong ô, nên bấm vào nút/liên kết thì để nút tự xử lý.
+    const rowProps = (row) => ({
+      class: [rowClass ? rowClass(row) : "", onRowClick ? "is-clickable" : ""].filter(Boolean).join(" ") || null,
+      onclick: onRowClick ? (e) => { if (!e.target.closest("a, button, input, select, textarea")) onRowClick(row); } : null,
+    });
+    tbody.replaceChildren(...ordered.map((row) => h("tr", rowProps(row), ...columns.map((c, i) => cell(c, row, i === 0)))));
   }
   function paintHead() {
     thead.replaceChildren(h("tr", {}, ...columns.map((c, i) => {

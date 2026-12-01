@@ -112,6 +112,15 @@ export const TEXTS = {
     noProjectsHint: "Nhờ quản trị viên gán vai trò cho bạn ở dự án cần làm việc, sau đó tải lại trang.",
     colCode: "Mã dự án", colName: "Tên dự án", open: "Chọn dự án này", current: "Đang chọn",
     statProjects: "Dự án của bạn", statInbox: "Việc chờ tôi", statOverdue: "NCR quá hạn", noOverview: "Chưa có số liệu tổng hợp",
+    pf: {
+      title: "Báo cáo tổng các dự án", lead: "Bấm một dự án để xem thông tin đã khai báo ban đầu.",
+      colValue: "Tổng giá trị", colStart: "Bắt đầu", colEnd: "Kết thúc", colUpdated: "Cập nhật", colProgress: "Đánh giá tiến độ",
+      time: "Thời gian", cost: "Chi phí", notStarted: "Chưa bắt đầu", pastEnd: "Quá hạn", noDates: "Chưa đủ ngày", noReport: "Chưa có báo cáo kỳ",
+      seeB4: "Xem ở bước B4", zeroBudget: "Ngân sách bằng 0", period: "Kỳ {k}", planMark: "Kế hoạch luỹ kế: {pct}",
+      noContract: "Chưa có", noValueHint: "Bạn không có quyền xem giá trị hợp đồng", open: "Mở thông tin dự án {code} {name}",
+      legend: "Vạch đứng là kế hoạch luỹ kế; thanh chi phí đổi màu theo mức Ổn, Chú ý, Vượt của báo cáo kỳ mới nhất.",
+      loadError: "Không tải được bảng tổng các dự án",
+    },
   },
   inbox: {
     title: "Việc chờ", titleEm: "tôi", lead: "Các phiếu cần bạn duyệt, kiểm tra hoặc giải trình, việc chờ lâu nhất ở trên cùng.",
