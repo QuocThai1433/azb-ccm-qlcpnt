@@ -114,7 +114,7 @@ export const TEXTS = {
     statProjects: "Dự án của bạn", statInbox: "Việc chờ tôi", statOverdue: "NCR quá hạn", noOverview: "Chưa có số liệu tổng hợp",
     pf: {
       title: "Báo cáo tổng các dự án", lead: "Bấm một dự án để xem thông tin đã khai báo ban đầu.",
-      colValue: "Tổng giá trị", colStart: "Bắt đầu", colEnd: "Kết thúc", colUpdated: "Cập nhật", colProgress: "Đánh giá tiến độ",
+      colValue: "Tổng giá trị", colStart: "Bắt đầu", colEnd: "Kết thúc", colUpdated: "Cập nhật", movedTip: "Dời từ {from}. Lý do: {reason}", colProgress: "Đánh giá tiến độ",
       time: "Thời gian", cost: "Chi phí", notStarted: "Chưa bắt đầu", pastEnd: "Quá hạn", noDates: "Chưa đủ ngày", noReport: "Chưa có báo cáo kỳ",
       seeB4: "Xem ở bước B4", zeroBudget: "Ngân sách bằng 0", period: "Kỳ {k}", planMark: "Kế hoạch luỹ kế: {pct}",
       noContract: "Chưa có", noValueHint: "Bạn không có quyền xem giá trị hợp đồng", open: "Mở thông tin dự án {code} {name}",
@@ -504,6 +504,7 @@ export const TEXTS = {
     title: "Thông tin", titleEm: "dự án", lead: "Thông tin chung, ngưỡng cảnh báo và kỳ của dự án đang chọn.",
     pickProject: "Chọn một dự án để xem thông tin", pickProjectHint: "Chọn dự án ở thanh phía trên, hoặc vào mục Dự án.",
     sectionGeneral: "Thông tin chung", sectionPeriods: "Kỳ và ngưỡng",
+    delayTitle: "Dời ngày hoàn thành dự kiến?", delayMsg: "Từ {from} sang {to}. Dự án sẽ được ghi nhận là đã dời hạn.", delayLabel: "Lý do dời (ít nhất 10 ký tự)", delayOk: "Dời hạn", delayShort: "Nhập lý do rõ hơn, ít nhất 10 ký tự.",
     status: "Bước hiện tại", pmWarn: "Dự án chưa có PM/SM", pmWarnHint: "Cần đặt PM/SM trước khi chuyển sang bước nhận bàn giao.",
     setPm: "Đặt PM/SM", changePm: "Đổi PM/SM", pmTitle: "Đặt PM/SM cho dự án {code}", pmOk: "Đặt PM/SM", pmSaved: "Đã đặt PM/SM.",
     pmNote: "Đổi PM/SM không tự gỡ vai trò của PM/SM cũ. Muốn gỡ, vào Quản trị, Người dùng.",

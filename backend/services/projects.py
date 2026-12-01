@@ -13,7 +13,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from .. import roles as R
+from .. import clock, roles as R
 from ..cost_codes import (NCR_DAYS_MAX, NCR_DAYS_MIN, PROJECT_CODE_MAX, PROJECT_CODE_MIN, PROJECT_STATUSES,
                           STATUS_BUDGET, STATUS_CLOSED, STATUS_HANDOVER, STATUS_NAMES, STATUS_PLAN, STATUS_RUNNING,
                           THRESHOLD_DEFAULT_BP, THRESHOLD_MAX_BP, THRESHOLD_MIN_BP, NCR_DAYS_DEFAULT)
@@ -151,6 +151,9 @@ def project_out(project: Project, db: Session | None = None, access: Access | No
         "period1_start": project.period1_start.isoformat() if project.period1_start else None,
         "threshold5": bp_to_percent(project.threshold5_bp), "threshold6": bp_to_percent(project.threshold6_bp),
         "ncr_explain_days": project.ncr_explain_days, "version": project.version,
+        "end_moved_at": project.end_moved_at.isoformat() if project.end_moved_at else None,
+        "end_moved_from": project.end_moved_from.isoformat() if project.end_moved_from else None,
+        "end_moved_reason": project.end_moved_reason,
     }
     if pm_names is not None:
         out["pm_name"] = pm_names.get(project.pm_user_id)
@@ -169,7 +172,7 @@ def project_out(project: Project, db: Session | None = None, access: Access | No
 
 def _snapshot(p: Project) -> dict:
     return {"code": p.code, "name": p.name, "status": p.status, "location": p.location, "investor": p.investor,
-            "start_date": p.start_date, "end_date": p.end_date, "pm_user_id": p.pm_user_id,
+            "start_date": p.start_date, "end_date": p.end_date, "end_moved_reason": p.end_moved_reason, "pm_user_id": p.pm_user_id,
             "period1_start": p.period1_start, "threshold5_bp": p.threshold5_bp, "threshold6_bp": p.threshold6_bp,
             "ncr_explain_days": p.ncr_explain_days}
 
@@ -270,7 +273,7 @@ def create_project(db: Session, actor: User, *, code: str, name: str, location: 
 def update_project(db: Session, actor: User, project_id: int, *, version: int | None, name: Any = _UNSET,
                    location: Any = _UNSET, investor: Any = _UNSET, start_date: Any = _UNSET, end_date: Any = _UNSET,
                    period1_start: Any = _UNSET, threshold5: Any = _UNSET, threshold6: Any = _UNSET,
-                   ncr_explain_days: Any = _UNSET, ip: str | None = None) -> Project:
+                   ncr_explain_days: Any = _UNSET, end_delay_reason: Any = _UNSET, ip: str | None = None) -> Project:
     """Sửa thông tin dự án (QT và PM/SM của dự án). Không nhận `code`, `status`, `pm_user_id`."""
     project = get_project(db, project_id)
     code_tree.check_version(project, version)
@@ -287,6 +290,15 @@ def update_project(db: Session, actor: User, project_id: int, *, version: int | 
     _check_dates(new_start, new_end, new_p1 if period1_start is not _UNSET else None)
     if period1_start is not _UNSET and period1_start != project.period1_start and has_closed_period(db, project):
         raise AppError.from_key("period_locked", status=409, fields={"period1_start": "Đã có kỳ được chốt."})
+    if project.end_date and new_end and new_end > project.end_date:
+        # Dời ngày hoàn thành sang muộn hơn = dự án trễ: bắt buộc lý do, hệ thống tự ghi ngày giờ dời.
+        reason = (end_delay_reason if end_delay_reason is not _UNSET else None) or ""
+        reason = reason.strip()
+        if len(reason) < 10:
+            raise _bad("end_delay_reason", "Nhập lý do dời ngày hoàn thành, ít nhất 10 ký tự.")
+        if len(reason) > 500:
+            raise _bad("end_delay_reason", "Lý do dời tối đa 500 ký tự.")
+        project.end_moved_at, project.end_moved_from, project.end_moved_reason = clock.now(), project.end_date, reason
     project.start_date, project.end_date, project.period1_start = new_start, new_end, new_p1
     if threshold5 is not _UNSET:
         project.threshold5_bp = percent_to_bp(threshold5, "threshold5")

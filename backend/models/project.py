@@ -1,11 +1,11 @@
 """Dự án (spec 002 mục 2). Trạng thái do dịch vụ chuyển trạng thái đổi, không có API nhận trường `status`."""
-from datetime import date
+from datetime import date, datetime
 
 from sqlalchemy import Date, ForeignKey, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column
 
 from ..cost_codes import (NCR_DAYS_DEFAULT, PROJECT_CODE_MAX, STATUS_HANDOVER, THRESHOLD_DEFAULT_BP)
-from .base import Base, BaseEntity
+from .base import Base, BaseEntity, UTCDateTime
 
 
 class Project(BaseEntity, Base):
@@ -18,6 +18,10 @@ class Project(BaseEntity, Base):
     investor: Mapped[str | None] = mapped_column(String(300), default=None)
     start_date: Mapped[date | None] = mapped_column(Date, default=None)
     end_date: Mapped[date | None] = mapped_column(Date, default=None)
+    # Lần dời ngày hoàn thành dự kiến gần nhất (dự án trễ): hệ thống tự ghi khi đổi sang ngày muộn hơn.
+    end_moved_at: Mapped[datetime | None] = mapped_column(UTCDateTime, default=None)
+    end_moved_from: Mapped[date | None] = mapped_column(Date, default=None)
+    end_moved_reason: Mapped[str | None] = mapped_column(String(500), default=None)
     # PM/SM phụ trách chính; người này cũng có dòng vai trò PM ở dự án (quyết định D1).
     pm_user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), default=None)
     period1_start: Mapped[date | None] = mapped_column(Date, default=None)   # phải là thứ Hai (R6)

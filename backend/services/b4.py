@@ -1,13 +1,13 @@
 """B4: so sánh kế hoạch với thực tế, báo cáo kỳ bất biến, cờ VO, NCR, bảng điều khiển (spec 007)."""
 from collections import defaultdict
-from datetime import date, datetime, timedelta
+from datetime import date, timedelta
 
-from sqlalchemy import func, select
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from .. import clock, money
 from ..cost_codes import STATUS_RUNNING
-from ..models import CostLine, Ncr, NcrEvent, OutputLine, PeriodReport, PlanCell, PlanVersion, Project, ReportRow, Rev, StockMove, User, VoFlag
+from ..models import Ncr, NcrEvent, PeriodReport, PlanCell, PlanVersion, Project, ReportRow, Rev, User, VoFlag
 from ..permissions import Access, can, get_scope, load_access, visible_project_ids
 from . import audit, b0 as b0svc, b1 as b1svc, b2 as b2svc, b3 as b3svc, code_tree as ct, inbox, periods, weeks
 from .budget_common import Tree, load_tree
@@ -403,17 +403,6 @@ def _time_progress(start: date | None, end: date | None, today: date, closed: bo
     return {"state": "RUNNING", "pct": round(pct, 1)}
 
 
-def _progress_updated(db: Session, project_id: int, reps: list) -> "datetime | None":
-    """Mốc cập nhật TIẾN ĐỘ mới nhất của dự án (spec 020 mục 2). Không tính lần sửa thông tin dự án.
-    Gồm: ghi nhận chi phí/sản lượng/xuất nhập kho (B3), duyệt kế hoạch (B1, B2), chốt báo cáo kỳ (B4)."""
-    marks = [reps[-1].generated_at] if reps else []
-    for model in (CostLine, OutputLine, StockMove):
-        marks.append(db.scalar(select(func.max(model.updated_at)).where(model.project_id == project_id, model.deleted_at.is_(None))))
-    marks.append(db.scalar(select(func.max(PlanVersion.approved_at)).where(PlanVersion.project_id == project_id, PlanVersion.deleted_at.is_(None))))
-    marks = [m for m in marks if m is not None]
-    return max(marks) if marks else None
-
-
 def portfolio(db: Session, access: Access) -> dict:
     """Bảng tổng các dự án ở trang chủ (spec 020): mỗi dự án người này thấy là một dòng."""
     ids = visible_project_ids(db, access)
@@ -428,7 +417,7 @@ def portfolio(db: Session, access: Access) -> dict:
             value = None
         else:
             value = contract.value if contract else 0
-        updated = _progress_updated(db, p.id, reps)
+        updated = p.end_moved_at                                                 # chỉ có khi dự án đã dời ngày hoàn thành (trễ)
         cost = None
         full_scope = get_scope(access, p.id).all_codes
         if can(access, "reports.view", p.id) and full_scope and reps:
@@ -442,7 +431,8 @@ def portfolio(db: Session, access: Access) -> dict:
             "project_id": p.id, "code": p.code, "name": p.name, "status": p.status,
             "value": value, "has_contract": contract is not None,
             "start_date": p.start_date.isoformat() if p.start_date else None, "end_date": p.end_date.isoformat() if p.end_date else None,
-            "updated_at": updated.isoformat() if updated else None,
+            "updated_at": updated.isoformat() if updated else None, "moved_from": p.end_moved_from.isoformat() if p.end_moved_from else None,
+            "moved_reason": p.end_moved_reason,
             "time": _time_progress(p.start_date, p.end_date, today, p.status == "DONG"),
             "cost": cost,
             # lý do không có thanh chi phí, để giao diện ghi đúng chữ: NO_REPORT (chưa chốt kỳ), NO_RIGHT (xem ở B4)
