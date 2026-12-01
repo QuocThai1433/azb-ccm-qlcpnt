@@ -115,10 +115,10 @@ export const TEXTS = {
     pf: {
       title: "Báo cáo tổng các dự án", lead: "Bấm một dự án để xem thông tin đã khai báo ban đầu.",
       colValue: "Tổng giá trị", colStart: "Bắt đầu", colEnd: "Kết thúc", colUpdated: "Cập nhật", colProgress: "Đánh giá tiến độ",
-      time: "Thời gian", cost: "Chi phí", notStarted: "Chưa bắt đầu", pastEnd: "Quá hạn", noDates: "Chưa đủ ngày", noReport: "Chưa có báo cáo kỳ",
+      time: "Thời gian", cost: "Chi phí", today: "Hôm nay", notStarted: "Chưa bắt đầu", pastEnd: "Quá hạn", noDates: "Chưa đủ ngày", noReport: "Chưa có báo cáo kỳ",
       seeB4: "Xem ở bước B4", zeroBudget: "Ngân sách bằng 0", period: "Kỳ {k}", planMark: "Kế hoạch luỹ kế: {pct}",
       noContract: "Chưa có", noValueHint: "Bạn không có quyền xem giá trị hợp đồng", open: "Mở thông tin dự án {code} {name}",
-      legend: "Vạch đứng là kế hoạch luỹ kế; thanh chi phí đổi màu theo mức Ổn, Chú ý, Vượt của báo cáo kỳ mới nhất.",
+      legend: "Thanh xanh lớn là thời gian dự án (phần đặc là đã qua), vạch cam là hôm nay. Thanh mỏng bên dưới là chi phí thực tế so với ngân sách, vạch đen là kế hoạch luỹ kế; màu xanh lá, vàng, đỏ là mức Ổn, Chú ý, Vượt của báo cáo kỳ mới nhất.",
       loadError: "Không tải được bảng tổng các dự án",
     },
   },

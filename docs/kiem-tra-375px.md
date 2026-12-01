@@ -95,5 +95,5 @@ Dựng thử bằng dữ liệu giả (2 hạng mục × 16 tuần) ở 375px, s
 
 **Thanh bên gập nhóm (01/12/2026):** trục chính luôn mở, nhóm Dữ liệu nền / Hợp đồng & thanh toán / Quản trị gập được, Thùng rác ghim ở chân. Đã thử tài khoản QT, chủ đề tối, 375px: không tràn ngang, mọi mục và tiêu đề nhóm cao ≥ 44px, nhóm chứa trang đang mở tự bung. Chưa thử với dự án thật (thẻ dự án có tên dài) và chủ đề sáng ở 375px.
 
-## Bảng báo cáo tổng ở trang chủ (01/12/2026)
-Dữ liệu thử 5 dự án (tên rất dài, không ngày, chưa có hợp đồng, quá hạn, đủ báo cáo kỳ), tài khoản QT. 375px sáng: trang không tràn ngang (rộng nội dung = 375), bảng cuộn ngang trong khung (956px), cột Mã dính trái, nút mã cao 44px. Chủ đề tối ở khổ rộng: tương phản và thanh đúng màu. Ép lỗi API: khối bảng báo lỗi có nút Thử lại, thẻ dự án bên dưới vẫn hiện. **Chưa thử:** chủ đề tối ở 375px, bàn phím (Tab, Enter) và dữ liệu thật.
+## Bảng báo cáo tổng ở trang chủ, biểu đồ Gantt (01/12/2026)
+Dữ liệu thử 5 dự án (tên rất dài, không ngày, chưa có hợp đồng, quá hạn, đủ báo cáo kỳ), tài khoản QT. Khổ 1440px sáng và tối: bảng vừa khung, không cuộn ngang, cột Gantt rộng 473px, vạch hôm nay xuyên các dòng. 375px sáng: trang không tràn ngang (rộng nội dung = 375), bảng cuộn ngang trong khung (1116px), cột Mã dính trái; lỗi vạch đen đè lên cột Mã khi cuộn đã sửa bằng `isolation: isolate`. Ép lỗi API: khối bảng báo lỗi có nút Thử lại, thẻ dự án bên dưới vẫn hiện. **Chưa thử:** chủ đề tối ở 375px, bàn phím (Tab, Enter), dữ liệu thật, nhiều hơn 5 dự án.

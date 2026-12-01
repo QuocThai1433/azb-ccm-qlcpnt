@@ -76,7 +76,10 @@
 [data-theme="dark"] .warn-box { border-color: #6b5714; }
 
 /* Bảng báo cáo tổng (spec 020) */
-[data-theme="dark"] .pf-track { background: #1b2d4b; }
-[data-theme="dark"] .pf-mark { background: #e6edf7; }
+[data-theme="dark"] .gt-cost { background: #1b2d4b; }
+[data-theme="dark"] .gt-bar { background: #15305a; border-color: #2c5a96; }
+[data-theme="dark"] .gt-done { background: var(--brand-400); }
+[data-theme="dark"] .gt-pv { background: #e6edf7; }
+[data-theme="dark"] .gt-now-lbl { color: #1d1d1d; }
 [data-theme="dark"] .pf-open { color: var(--link); }
 [data-theme="dark"] .cb-table tr.is-current td { background: #112a4d; }

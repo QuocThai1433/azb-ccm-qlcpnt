@@ -34,7 +34,7 @@ function portfolioSection() {
     }
   }
   load();
-  return h("section", { class: "stack", "aria-labelledby": "pf-title" },
+  return h("section", { class: "stack pf-section", "aria-labelledby": "pf-title" },
     h("div", { class: "section-title" }, h("h2", { id: "pf-title" }, t("home.pf.title")), h("p", { class: "muted small" }, t("home.pf.lead"))),
     box);
 }
