@@ -14,6 +14,13 @@ function valueCell(row) {
 const dateOrDash = (iso) => (iso ? date(iso) : h("span", { class: "muted" }, "—"));
 
 /** `onOpen(row)` được gọi khi bấm dòng hoặc nút ở cột Mã. */
+/** Ô "Dời hạn lần cuối": chip cam kèm ngày dời, rê chuột thấy ngày cũ, ngày mới và lý do; chưa dời thì "—". */
+function movedCell(r) {
+  if (!r.updated_at) return h("span", { class: "muted" }, "—");
+  const tip = t("home.pf.movedTip", { from: date(r.moved_from), to: date(r.end_date), reason: r.moved_reason || "" }) + " (" + datetime(r.updated_at) + ")";
+  return h("span", { class: "pf-moved", title: tip }, t("home.pf.moved", { date: date(r.updated_at) }));
+}
+
 export function portfolioTable(data, { onOpen, currentId = null }) {
   const open = (row) => h("button", { type: "button", class: "pf-open", "aria-label": t("home.pf.open", { code: row.code, name: row.name }), onclick: () => onOpen(row) }, row.code);
   return dataTable({
@@ -29,7 +36,7 @@ export function portfolioTable(data, { onOpen, currentId = null }) {
       { key: "value", label: t("home.pf.colValue"), sortable: true, align: "right", render: valueCell, sortValue: (r) => r.value },
       { key: "start_date", label: t("home.pf.colStart"), sortable: true, render: (r) => dateOrDash(r.start_date) },
       { key: "end_date", label: t("home.pf.colEnd"), sortable: true, render: (r) => dateOrDash(r.end_date) },
-      { key: "updated_at", label: t("home.pf.colUpdated"), sortable: true, render: (r) => (r.updated_at ? h("span", { title: t("home.pf.movedTip", { from: date(r.moved_from), reason: r.moved_reason || "" }) + " (" + datetime(r.updated_at) + ")" }, date(r.updated_at)) : h("span", { class: "muted" }, "—")) },
+      { key: "updated_at", label: t("home.pf.colUpdated"), sortable: true, render: movedCell },
     ],
   });
 }

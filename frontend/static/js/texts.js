@@ -114,7 +114,7 @@ export const TEXTS = {
     statProjects: "Dự án của bạn", statInbox: "Việc chờ tôi", statOverdue: "NCR quá hạn", noOverview: "Chưa có số liệu tổng hợp",
     pf: {
       title: "Báo cáo tổng các dự án", lead: "Bấm một dự án để xem thông tin đã khai báo ban đầu.",
-      colValue: "Tổng giá trị", colStart: "Bắt đầu", colEnd: "Kết thúc", colUpdated: "Cập nhật", movedTip: "Dời từ {from}. Lý do: {reason}", colProgress: "Đánh giá tiến độ",
+      colValue: "Tổng giá trị", colStart: "Bắt đầu", colEnd: "Kết thúc", colUpdated: "Dời hạn lần cuối", movedTip: "Dời từ {from} sang {to}. Lý do: {reason}", moved: "Dời {date}", colProgress: "Đánh giá tiến độ",
       time: "Thời gian", cost: "Chi phí", today: "Hôm nay", notStarted: "Chưa bắt đầu", pastEnd: "Quá hạn", noDates: "Chưa đủ ngày", noReport: "Chưa có báo cáo kỳ",
       seeB4: "Xem ở bước B4", zeroBudget: "Ngân sách bằng 0", period: "Kỳ {k}", planMark: "Kế hoạch luỹ kế: {pct}",
       noContract: "Chưa có", noValueHint: "Bạn không có quyền xem giá trị hợp đồng", open: "Mở thông tin dự án {code} {name}",
