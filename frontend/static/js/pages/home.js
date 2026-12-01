@@ -29,7 +29,7 @@ function portfolioSection() {
     mount(box, loadingState());
     try {
       const data = await api.get("/dashboard/portfolio");
-      mount(box, portfolioTable(data, { onOpen: openProject, currentId: state.projectId }), progressPanel(data, { onOpen: openProject }));
+      mount(box, portfolioTable(data, { onOpen: openProject, currentId: state.projectId }), progressPanel(data, { onOpen: openProject, currentId: state.projectId }));
     } catch (error) {
       mount(box, errorState(error, load));
     }

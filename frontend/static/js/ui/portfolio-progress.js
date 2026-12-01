@@ -165,65 +165,83 @@ function columnChart(data, { onOpen }) {
   return wrap;
 }
 
-// ------------------------------------------------------------------ Gantt
+// ------------------------------------------------------------------ Gantt: bản vẽ tiến độ
+// Ba cột: Dự án | dòng thời gian (lưới tháng mờ, vạch cam hôm nay chạy suốt) | Đánh giá (số liệu và mức Ổn/Chú ý/Vượt).
+// Thanh: phần đặc là thời gian đã qua, phần gạch sọc là còn lại (ký hiệu mặt cắt trong bản vẽ); đỏ khi quá hạn.
 
-function axisHead(scale) {
-  const axis = h("div", { class: "gt-axis", "aria-hidden": "true" });
-  if (!scale) return axis;
-  axis.append(...scale.ticks.map((tick) => setVars(h("span", { class: "gt-tick" }, tick.label), { "--x": tick.pct })),
-    setVars(h("span", { class: "gt-now-lbl" }, t("home.pf.today")), { "--x": scale.today }));
-  return axis;
-}
-
-function metaLine(row, levelNames) {
+function scoreCell(row, levelNames) {
   const { state, pct: tp } = row.time;
-  const timeText = state === "NO_DATES" ? t("home.pf.noDates") : state === "NOT_STARTED" ? t("home.pf.notStarted") : state === "PAST_END" ? t("home.pf.pastEnd") : pct(tp);
+  const timeText = state === "NO_DATES" ? "—" : state === "NOT_STARTED" ? t("home.pf.notStarted") : state === "PAST_END" ? t("home.pf.pastEnd") : pct(tp);
   const c = row.cost;
   const costText = c ? (c.ac_pct == null ? t("home.pf.zeroBudget") : pct(c.ac_pct)) : missingNote(row);
-  return h("div", { class: "gt-meta" },
-    h("span", {}, h("span", { class: "gt-key" }, `${t("home.pf.time")} `), h("strong", { class: state === "PAST_END" ? "late" : "" }, timeText)),
-    h("span", {}, h("span", { class: "gt-key" }, `${t("home.pf.cost")} `), h("strong", {}, costText)),
-    c ? badge(LEVEL_KIND[c.level], levelNames[c.level]) : null,
-    c ? h("span", { class: "gt-key" }, t("home.pf.period", { k: c.period })) : null);
+  return h("div", { class: "gv-score" },
+    h("div", { class: "gv-kv" }, h("span", { class: "gv-key" }, t("home.pf.time")), h("strong", { class: state === "PAST_END" ? "late" : "" }, timeText)),
+    h("div", { class: "gv-kv" }, h("span", { class: "gv-key" }, t("home.pf.cost")), h("strong", { class: c ? "" : "muted" }, costText)),
+    c ? h("div", { class: "gv-level" }, badge(LEVEL_KIND[c.level], levelNames[c.level]), h("span", { class: "gv-key" }, t("home.pf.period", { k: c.period }))) : null);
 }
 
-function ganttCell(row, scale, levelNames) {
-  const label = [`${t("home.pf.time")}: ${row.time.pct == null ? t("home.pf.noDates") : pct(row.time.pct)}`];
-  if (row.cost) label.push(`${t("home.pf.cost")}: ${row.cost.ac_pct == null ? t("home.pf.zeroBudget") : pct(row.cost.ac_pct)}, ${levelNames[row.cost.level]}`);
-  const cell = h("div", { class: "gt-cell", role: "img", "aria-label": label.join("; ") });
-  const track = h("div", { class: "gt-track" });
-  if (scale) {
-    track.append(setVars(h("span", { class: "gt-now" }), { "--x": scale.today }));
-    if (row.time.state !== "NO_DATES") {
-      const left = scale.pct(dayNum(row.start_date));
-      const width = scale.pct(dayNum(row.end_date)) - left;
-      const bar = setVars(h("span", { class: "gt-bar" }, setVars(h("span", { class: `gt-done${row.time.state === "PAST_END" ? " late" : ""}` }), { "--w": clamp(row.time.pct ?? 0) })), { "--l": left, "--w": width });
-      bar.title = `${date(row.start_date)} – ${date(row.end_date)}`;
-      track.append(bar);
-      const c = row.cost;
-      if (c && c.ac_pct != null) {
-        const cost = setVars(h("span", { class: "gt-cost" }, setVars(h("span", { class: `gt-cfill ${LEVEL_KIND[c.level]}` }), { "--w": clamp(c.ac_pct) })), { "--l": left, "--w": width });
-        if (c.pv_pct != null) cost.append(setVars(h("span", { class: "gt-pv", title: t("home.pf.planMark", { pct: pct(c.pv_pct) }) }), { "--x": clamp(c.pv_pct) }));
-        cost.title = `${t("home.pf.cost")}: ${pct(c.ac_pct)}`;
-        track.append(cost);
-      }
-    }
+function laneCell(row, scale) {
+  const lane = h("div", { class: "gv-c gv-lane" });
+  if (!scale || row.time.state === "NO_DATES") {
+    lane.append(h("span", { class: "gv-empty" }, t("home.pf.noDatesLong")));
+    return lane;
   }
-  cell.append(track, metaLine(row, levelNames));
-  return cell;
+  const left = scale.pct(dayNum(row.start_date));
+  const width = scale.pct(dayNum(row.end_date)) - left;
+  const late = row.time.state === "PAST_END";
+  const bar = setVars(h("span", { class: `gv-bar${late ? " late" : ""}` }, setVars(h("span", { class: "gv-done" }), { "--w": clamp(row.time.pct ?? 0) })), { "--l": left, "--w": width });
+  const toRight = left + width > 72;          // thanh nằm sát mép phải thì ghi ngày căn phải để không tràn
+  const dates = setVars(h("span", { class: `gv-dates${toRight ? " r" : ""}` }, `${date(row.start_date)} – ${date(row.end_date)}`), toRight ? { "--r": 100 - (left + width) } : { "--l": left });
+  lane.append(bar, dates);
+  return lane;
+}
+
+function axisHead(scale) {
+  const axis = h("div", { class: "gv-c gv-h gv-axis", "aria-hidden": "true" });
+  if (!scale) return axis;
+  axis.append(...scale.ticks.map((tick) => setVars(h("span", { class: "gv-tick" }, tick.label), { "--x": tick.pct })),
+    setVars(h("span", { class: "gv-now-lbl" }, t("home.pf.today")), { "--x": scale.today }));
+  return axis;
 }
 
 function ganttView(data, { onOpen }) {
   const scale = ganttScale(data.projects, data.today);
   const names = data.level_names;
-  const head = h("div", { class: "gv-row gv-head" }, h("span", { class: "gv-label gt-title" }, t("home.colName")), axisHead(scale));
-  const body = data.projects.map((row) => h("div", { class: "gv-row is-clickable", onclick: (e) => { if (!e.target.closest("button")) onOpen(row); } },
-    h("div", { class: "gv-label" },
+  const n = data.projects.length;
+  const grid = h("div", { class: "gv" });
+  const headName = h("div", { class: "gv-c gv-h gv-name" }, t("home.pf.colProject"));
+  const headScore = h("div", { class: "gv-c gv-h gv-assess" }, t("home.pf.colAssess"));
+  grid.append(headName, axisHead(scale), headScore);
+  if (scale) {
+    // Hai lớp phủ cùng cột thời gian: lưới tháng nằm dưới thanh, vạch hôm nay nằm trên thanh.
+    const plot = h("div", { class: "gv-plot", "aria-hidden": "true" }, ...scale.ticks.map((tick) => setVars(h("span", { class: "gv-line" }), { "--x": tick.pct })));
+    const nowLayer = h("div", { class: "gv-plot gv-top", "aria-hidden": "true" }, setVars(h("span", { class: "gv-now" }), { "--x": scale.today }));
+    for (const layer of [plot, nowLayer]) layer.style.gridRow = `2 / span ${n}`;
+    grid.append(plot, nowLayer);
+  }
+  data.projects.forEach((row, i) => {
+    const label = [`${t("home.pf.time")}: ${row.time.pct == null ? t("home.pf.noDates") : pct(row.time.pct)}`];
+    if (row.cost) label.push(`${t("home.pf.cost")}: ${row.cost.ac_pct == null ? t("home.pf.zeroBudget") : pct(row.cost.ac_pct)}, ${names[row.cost.level]}`);
+    const name = h("div", { class: "gv-c gv-name" },
       h("button", { type: "button", class: "pf-open", "aria-label": t("home.pf.open", { code: row.code, name: row.name }), onclick: () => onOpen(row) }, row.code),
-      h("span", { class: "gv-name" }, row.name)),
-    ganttCell(row, scale, names)));
-  return h("div", { class: "gv-scroll" }, h("div", { class: "gv" }, head, ...body),
-    h("p", { class: "pf-legend muted small" }, t("home.pf.legend")));
+      h("span", { class: "gv-nm" }, row.name));
+    const lane = laneCell(row, scale);
+    lane.setAttribute("role", "img");
+    lane.setAttribute("aria-label", label.join("; "));
+    const score = h("div", { class: "gv-c gv-scorecell" }, scoreCell(row, names));
+    const cells = [name, lane, score];
+    cells.forEach((el, k) => {
+      el.classList.add("gv-row-cell");
+      el.style.gridRow = String(i + 2);
+      el.style.gridColumn = String(k + 1);
+      el.addEventListener("pointerenter", () => cells.forEach((c) => c.classList.add("is-hover")));
+      el.addEventListener("pointerleave", () => cells.forEach((c) => c.classList.remove("is-hover")));
+      el.addEventListener("click", (e) => { if (!e.target.closest("button")) onOpen(row); });
+    });
+    if (row.project_id === data.current_id) name.classList.add("is-current");
+    grid.append(...cells);
+  });
+  return h("div", {}, h("div", { class: "gv-scroll" }, grid), h("p", { class: "pf-legend muted small" }, t("home.pf.legend")));
 }
 
 // ------------------------------------------------------------------ khối tổng
@@ -233,7 +251,8 @@ const readView = () => { try { return localStorage.getItem(STORE) === "gantt" ? 
 const saveView = (v) => { try { localStorage.setItem(STORE, v); } catch (error) { /* trình duyệt chặn lưu: bỏ qua */ } };
 
 /** Khối tiến độ: tiêu đề, mốc số liệu, nút đổi cách xem, biểu đồ. `onOpen(row)` mở dự án. */
-export function progressPanel(data, { onOpen }) {
+export function progressPanel(data, { onOpen, currentId = null }) {
+  data = { ...data, current_id: currentId };
   const body = h("div", { class: "pc-body" });
   const buttons = {};
   let view = readView();

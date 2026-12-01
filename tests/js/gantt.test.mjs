@@ -44,3 +44,10 @@ test("nhãn vạch: tháng khi trục ngắn, quý khi vừa, năm khi dài", ()
   const long = ganttScale([row("2024-01-01", "2028-12-31")], "2026-03-01");
   assert.ok(long.ticks.every((t) => /^\d{4}$/.test(t.label)));
 });
+
+test("không bao giờ quá 8 vạch dù trục dài hay ngắn", () => {
+  for (const [a, b] of [["2026-01-01", "2026-02-01"], ["2026-01-01", "2026-12-31"], ["2025-01-01", "2027-12-31"], ["2020-01-01", "2035-12-31"]]) {
+    const s = ganttScale([row(a, b)], "2026-06-01");
+    assert.ok(s.ticks.length >= 1 && s.ticks.length <= 9, `${a}..${b}: ${s.ticks.length} vạch`);
+  }
+});

@@ -78,11 +78,11 @@
 /* Bảng báo cáo tổng và khối tiến độ (spec 020); ba màu dãy là bậc tối đã kiểm của bảng màu dataviz */
 [data-theme="dark"] .pc-card { --viz-1: #3987e5; --viz-2: #d95926; --viz-3: #199e70; }
 [data-theme="dark"] .pc-tip { background: #112a4d; border-color: #2c5a96; }
-[data-theme="dark"] .pc-group:hover .pc-band, [data-theme="dark"] .pc-group:focus-visible .pc-band, [data-theme="dark"] .gv-row.is-clickable:hover { background: #13294d; fill: #13294d; }
-[data-theme="dark"] .gt-cost { background: #1b2d4b; }
-[data-theme="dark"] .gt-bar { background: #15305a; border-color: #2c5a96; }
-[data-theme="dark"] .gt-done { background: var(--brand-400); }
-[data-theme="dark"] .gt-pv { background: #e6edf7; }
-[data-theme="dark"] .gt-now-lbl { color: #1d1d1d; }
+[data-theme="dark"] .pc-group:hover .pc-band, [data-theme="dark"] .pc-group:focus-visible .pc-band { fill: #13294d; }
 [data-theme="dark"] .pf-open { color: var(--link); }
 [data-theme="dark"] .cb-table tr.is-current td { background: #112a4d; }
+[data-theme="dark"] .gv-bar { border-color: #2c5a96; background: repeating-linear-gradient(135deg, #2c5a96 0 2px, #15305a 2px 8px); }
+[data-theme="dark"] .gv-done { background: var(--brand-400); }
+[data-theme="dark"] .gv-bar.late { border-color: var(--bad); }
+[data-theme="dark"] .gv-row-cell.is-hover { background: rgba(124, 192, 255, 0.08); }
+[data-theme="dark"] .gv-name.is-hover { background: #13294d; }
