@@ -7,7 +7,8 @@ STATIC = Path(__file__).resolve().parent.parent / "frontend" / "static"
 def test_motion_khong_chay_lap_va_ton_trong_giam_chuyen_dong():
     skin = (STATIC / "css" / "skin.css").read_text(encoding="utf-8")
     khoi = skin[skin.index("Hiệu ứng học từ cuongmeai.com"):]
-    assert "infinite" not in khoi, "Không thêm chuyển động chạy lặp mãi (quy tắc thiet-ke-giao-dien.md)"
+    # Ngoại lệ duy nhất được phép chạy lặp: vòng sóng `ring` ở số việc chờ (thiet-ke-giao-dien.md)
+    assert khoi.count("infinite") == 1 and "ring 2s" in khoi, "Không thêm chuyển động chạy lặp mãi"
     assert "prefers-reduced-motion: reduce" in khoi
     assert "style=" not in khoi
 

@@ -15,6 +15,7 @@ export function countUp(el, target, ms = 900) {
     if (k < 1) requestAnimationFrame(step);
   };
   requestAnimationFrame(step);
+  setTimeout(() => { el.textContent = String(end); }, ms + 150);   // dự phòng: tab ẩn làm requestAnimationFrame dừng thì số vẫn đúng
 }
 
 /** Đánh số thứ tự `--i` cho các phần tử con để CSS cho hiện lần lượt. */
@@ -65,4 +66,39 @@ export function initMotion(view) {
   };
   new MutationObserver(mark).observe(view, { childList: true });
   mark();
+}
+
+/**
+ * Đợt 2 (02/12/2026): thanh bên vào lần lượt, số đếm từ 0, gợn sóng khi bấm nút.
+ * Gọi một lần sau khi thanh bên đã vẽ. Giảm chuyển động thì không làm gì.
+ */
+export function initMotionExtras(navbar, view) {
+  if (reduced()) return;
+  if (navbar) {
+    navbar.querySelectorAll(".side-link, .side-summary").forEach((el, i) => el.style.setProperty("--i", String(Math.min(i, 24))));
+    navbar.classList.add("nav-intro");
+    setTimeout(() => navbar.classList.remove("nav-intro"), 1500);
+  }
+  document.addEventListener("pointerdown", (event) => {
+    const btn = event.target.closest?.(".cb-btn");
+    if (!btn || btn.disabled || btn.getAttribute("aria-disabled") === "true") return;
+    const box = btn.getBoundingClientRect();
+    const size = Math.max(box.width, box.height) * 2;
+    const dot = document.createElement("span");
+    dot.className = "cb-ripple";
+    dot.setAttribute("aria-hidden", "true");
+    dot.style.width = dot.style.height = `${size}px`;
+    dot.style.left = `${event.clientX - box.left - size / 2}px`;
+    dot.style.top = `${event.clientY - box.top - size / 2}px`;
+    btn.appendChild(dot);
+    dot.addEventListener("animationend", () => dot.remove(), { once: true });
+  }, { passive: true });
+  // Số nguyên trần ở thẻ số liệu thì đếm từ 0 lên mỗi khi trang vừa vẽ (số đã định dạng như "1.234" giữ nguyên).
+  const counters = () => view.querySelectorAll(".stat-n, .tile-num").forEach((el) => {
+    if (el.dataset.counted || !/^\d{1,7}$/.test(el.textContent.trim())) return;
+    el.dataset.counted = "1";
+    countUp(el, Number(el.textContent.trim()));
+  });
+  new MutationObserver(counters).observe(view, { childList: true, subtree: true });
+  counters();
 }

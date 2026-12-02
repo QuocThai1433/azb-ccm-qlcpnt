@@ -7,7 +7,7 @@ import { t } from "./texts.js";
 import { modal } from "./ui/dialogs.js";
 import { initDates } from "./ui/datepicker.js";
 import { initSelects } from "./ui/select.js";
-import { initMotion } from "./ui/motion.js";
+import { initMotion, initMotionExtras } from "./ui/motion.js";
 import { ApiError } from "./api.js";
 
 // Quyền hiển thị menu chỉ để gọn giao diện; máy chủ vẫn kiểm quyền thật ở mọi yêu cầu (R14).
@@ -345,7 +345,8 @@ export async function boot() {
     redirectToLogin();
   });
 
-  initMotion($("view"));   // hiệu ứng kiểu cuongmeai.com: vệt sáng thẻ số liệu, khối hiện dần khi cuộn
+  initMotion($("view"));
+  initMotionExtras($("navbar"), $("view"));   // hiệu ứng kiểu cuongmeai.com: vệt sáng thẻ số liệu, khối hiện dần khi cuộn
   let lastProject = state.projectId;
   const router = startRouter($("view"), ROUTES, {
     onRoute: ({ path, query }) => {
