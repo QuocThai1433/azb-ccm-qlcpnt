@@ -33,3 +33,36 @@ export function spotlight(container, selector) {
     card.style.setProperty("--my", `${event.clientY - box.top}px`);
   });
 }
+
+/**
+ * Bật hiệu ứng chung cho cả ứng dụng (gọi một lần ở shell.js):
+ * - vệt sáng đi theo con trỏ trên thẻ số liệu (.stat, a.tile);
+ * - khối .panel nằm dưới màn hình hiện dần khi cuộn tới (mỗi lần đổi trang, chỉ khối ngoài khung nhìn).
+ * Giảm chuyển động hoặc trình duyệt không có IntersectionObserver thì không làm gì cả: mọi thứ hiện ngay.
+ */
+export function initMotion(view) {
+  if (reduced() || !("IntersectionObserver" in window)) return;
+  spotlight(document.body, ".stat, a.tile");
+  const watcher = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      watcher.unobserve(entry.target);
+      const el = entry.target;
+      el.classList.add("rv-in");   // .rv đã được vẽ từ trước nên chuyển động chạy ngay, không cần chờ khung hình
+      setTimeout(() => { el.classList.remove("rv", "rv-in"); el.style.removeProperty("transition-delay"); }, 650);   // trả lại trạng thái bình thường, không giữ transform
+    }
+  }, { rootMargin: "0px 0px -8% 0px" });
+  const mark = () => {
+    const limit = window.innerHeight;
+    let n = 0;
+    view.querySelectorAll(".panel").forEach((el) => {
+      if (el.closest("dialog") || el.classList.contains("rv")) return;
+      if (el.getBoundingClientRect().top < limit) return;   // đang thấy sẵn thì để yên
+      el.classList.add("rv");
+      el.style.setProperty("transition-delay", `${Math.min(n++, 3) * 0.04}s`);
+      watcher.observe(el);
+    });
+  };
+  new MutationObserver(mark).observe(view, { childList: true });
+  mark();
+}
