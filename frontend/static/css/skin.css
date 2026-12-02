@@ -86,10 +86,6 @@ a.tile:hover { border-color: var(--brand-400); border-left-color: var(--azb-seco
 .cb-btn.primary:hover { background: var(--azb-primary-dark); }
 [data-theme="dark"] .cb-btn.primary { background: #0a5aa8; border-color: #0a5aa8; }
 .cb-badge { border-radius: 4px; }
-.proj-card, .proj-card:hover { border-radius: var(--radius); box-shadow: none; }
-.proj-card:hover { transform: none; }
-.proj-card::before { display: none; }
-.proj-card::after { background: var(--azb-secondary); }
 dialog.cb-dlg { border-radius: var(--radius-lg); }
 .cb-dlg-head, [data-theme="dark"] .cb-dlg-head { background: var(--panel); border-bottom: 1px solid var(--line); }
 .cb-toast { border-radius: var(--radius); }

@@ -102,3 +102,6 @@ Dữ liệu thử 5 dự án (tên rất dài, không ngày, chưa có hợp đ�
 
 ## Khối tiến độ làm lại: thẻ đo, biểu đồ cột, Gantt (01/12/2026)
 Dựng khối bằng số liệu giả (tổng gộp, một dự án, ba dự án có một dự án chưa có báo cáo kỳ) trong CSDL tạm, tài khoản QT. Sáng và tối đều đọc được; 375px sáng: ba thẻ đo xếp dọc, `scrollWidth` = 375, không tràn ngang. Biểu đồ cột xem ở khổ rộng; Gantt là bản của spec 020 (không đổi). **Chưa thử:** biểu đồ cột ở 375px sau khi làm lại, tối ở 375px, bàn phím, dữ liệu thật.
+
+## Trang chủ gọn lại (02/12/2026)
+Bỏ lưới thẻ dự án, hai ô số liệu một dòng, cột Tình hình trong bảng, khối tiến độ thu gọn. Dữ liệu thử 4 dự án (CSDL tạm, tài khoản QT) cộng bảng dựng bằng số liệu giả có báo cáo kỳ và NCR quá hạn. Khổ 1280px sáng: không tràn, cột Tình hình đủ thanh màu, chữ và NCR. 375px tối: `scrollWidth` bằng `clientWidth` (375), hai ô số liệu xếp dọc, bảng cuộn ngang trong khung, ba thẻ đo xếp dọc. Chưa thử 375px sáng và dự án thật có nhiều báo cáo.

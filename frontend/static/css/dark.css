@@ -66,7 +66,6 @@
 [data-theme="dark"] dialog.cb-dlg { border: 1px solid var(--line-2); }
 [data-theme="dark"] .tree-row.is-selected { background: #112a4f; }
 [data-theme="dark"] .proj-health .bar { background: #1b2d4b; }
-[data-theme="dark"] .proj-code { background: #050f20; border: 1px solid var(--line-2); }
 [data-theme="dark"] .cb-field input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), [data-theme="dark"] .cb-field textarea,
 [data-theme="dark"] .dd-btn, [data-theme="dark"] .dd-search { background-color: #0a1628; }
 [data-theme="dark"] .dd-btn { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%2398a8c0' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }

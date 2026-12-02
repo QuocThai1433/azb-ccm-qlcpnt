@@ -325,7 +325,7 @@ const readView = () => { try { return localStorage.getItem(STORE) === "gantt" ? 
 const saveView = (v) => { try { localStorage.setItem(STORE, v); } catch (error) { /* trình duyệt chặn lưu: bỏ qua */ } };
 
 /** Khối tiến độ: tiêu đề, mốc số liệu, nút đổi cách xem, biểu đồ. `onOpen(row)` mở dự án. */
-export function progressPanel(data, { onOpen = null, title = t("home.pf.progressTitle"), lead = t("home.pf.progressLead"), gantt = true } = {}) {
+export function progressPanel(data, { onOpen = null, title = t("home.pf.progressTitle"), lead = t("home.pf.progressLead"), gantt = true, compact = false } = {}) {
   const body = h("div", { class: "pc-body" });
   const buttons = {};
   let view = gantt ? readView() : "column";
@@ -351,5 +351,5 @@ export function progressPanel(data, { onOpen = null, title = t("home.pf.progress
       h("p", { class: "muted small" }, lead, " ", t("home.pf.asOf", { date: date(data.today) }))),
     gantt ? h("div", { class: "pc-toggle", role: "group", "aria-label": t("home.pf.viewLabel") }, toggle("column", t("home.pf.viewColumn")), toggle("gantt", t("home.pf.viewGantt"))) : null);
   paint();
-  return h("section", { class: "pc-card", "aria-labelledby": "pc-title" }, head, body);
+  return h("section", { class: `pc-card${compact ? " pc-compact" : ""}`, "aria-labelledby": "pc-title" }, head, body);
 }

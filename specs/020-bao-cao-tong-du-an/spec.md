@@ -40,7 +40,7 @@ Cột **Dự án** (mã, tên, dính trái khi cuộn) | **dòng thời gian** |
 - API: `GET /api/dashboard/portfolio` → `{"projects": [...]}` sắp theo mã.
 
 ## 5. Giao diện
-Bảng ngay dưới dải số liệu, rồi khối tiến độ, rồi thẻ dự án (thẻ giữ nguyên). Cột sắp xếp được: mã, tên, giá trị, bắt đầu, kết thúc, cập nhật (hiện ngày, rê chuột ra giờ). Dòng bấm được (cả bàn phím qua nút ở cột Mã). Điện thoại 375px: bảng và biểu đồ cuộn ngang trong khung riêng, cột Mã dính trái, nút đổi cách xem cao 44px. Trạng thái: đang tải, rỗng, lỗi (có nút thử lại), chưa có số liệu.
+Bảng ngay dưới dải số liệu, rồi khối tiến độ gộp (thu gọn). **Từ 02/12/2026 không còn lưới thẻ dự án**: sức khoẻ Ổn/Chú ý/Vượt của báo cáo kỳ chốt mới nhất, kỳ và số NCR mở (đỏ khi có quá hạn) nằm ở cột thứ bảy **Tình hình** (dữ liệu `/dashboard/overview`; người xem không có số liệu này thì ẩn cột). Cột sắp xếp được: mã, tên, giá trị, bắt đầu, kết thúc, cập nhật (hiện ngày, rê chuột ra giờ); cột Tình hình không sắp xếp. Dòng bấm được (cả bàn phím qua nút ở cột Mã). Điện thoại 375px: bảng và biểu đồ cuộn ngang trong khung riêng, cột Mã dính trái, nút đổi cách xem cao 44px. Trạng thái: đang tải, rỗng, lỗi (có nút thử lại), chưa có số liệu.
 
 ## 6. Tiêu chí kiểm
 | Mã | Tiêu chí | Test |

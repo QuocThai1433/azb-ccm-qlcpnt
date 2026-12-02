@@ -21,7 +21,29 @@ function movedCell(r) {
   return h("span", { class: "pf-moved", title: tip }, t("home.pf.moved", { date: date(r.updated_at) }));
 }
 
-export function portfolioTable(data, { onOpen, currentId = null }) {
+const LEVELS = [["ON", "ok"], ["CHU_Y", "warn"], ["VUOT", "bad"]];
+
+/** Ô "Tình hình" (gộp từ thẻ dự án cũ, 02/12/2026): thanh Ổn/Chú ý/Vượt của báo cáo kỳ chốt mới nhất, kỳ, NCR.
+ *  Có chữ kèm chấm màu để người mù màu vẫn đọc được. `info` là một phần tử của /dashboard/overview. */
+function healthCell(info, levelNames) {
+  if (!info) return h("span", { class: "muted" }, "—");
+  const total = LEVELS.reduce((s, [key]) => s + (info.counts[key] || 0), 0);
+  const ncr = info.open_ncr
+    ? h("span", { class: info.overdue_ncr ? "proj-ncr late" : "proj-ncr" }, t("home.pf.ncrCell", { n: info.open_ncr }) + (info.overdue_ncr ? t("home.pf.ncrLate", { n: info.overdue_ncr }) : ""))
+    : null;
+  if (!total) return h("div", { class: "pf-health" }, h("span", { class: "muted small" }, t("home.pf.noReport")), ncr);
+  const seg = (kind, n) => { const el = h("span", { class: `seg ${kind}` }); el.style.setProperty("--w", `${(n / total) * 100}%`); return el; };
+  const label = LEVELS.map(([key]) => `${levelNames[key]}: ${info.counts[key] || 0}`).join(", ");
+  return h("div", { class: "pf-health" },
+    h("div", { class: "proj-health" }, h("div", { class: "bar", role: "img", "aria-label": label }, ...LEVELS.map(([key, kind]) => (info.counts[key] ? seg(kind, info.counts[key]) : null)))),
+    h("div", { class: "pf-lv-row small" },
+      ...LEVELS.filter(([key]) => info.counts[key]).map(([key, kind]) => h("span", { class: "pf-lv" }, h("span", { class: `dot ${kind}`, "aria-hidden": "true" }), `${info.counts[key]} ${levelNames[key]}`)),
+      info.last_period ? h("span", { class: "muted" }, t("home.pf.period", { k: info.last_period })) : null),
+    ncr);
+}
+
+/** `overview`: Map project_id → số liệu tổng hợp (có thể rỗng nếu người xem không có quyền xem báo cáo: ẩn cột Tình hình). */
+export function portfolioTable(data, { onOpen, currentId = null, overview = null }) {
   const open = (row) => h("button", { type: "button", class: "pf-open", "aria-label": t("home.pf.open", { code: row.code, name: row.name }), onclick: () => onOpen(row) }, row.code);
   return dataTable({
     caption: t("home.pf.title"),
@@ -37,6 +59,7 @@ export function portfolioTable(data, { onOpen, currentId = null }) {
       { key: "start_date", label: t("home.pf.colStart"), sortable: true, render: (r) => dateOrDash(r.start_date) },
       { key: "end_date", label: t("home.pf.colEnd"), sortable: true, render: (r) => dateOrDash(r.end_date) },
       { key: "updated_at", label: t("home.pf.colUpdated"), sortable: true, render: movedCell },
+      ...(overview && overview.size ? [{ key: "health", label: t("home.pf.colHealth"), className: "pf-health-col", render: (r) => healthCell(overview.get(r.project_id), data.level_names) }] : []),
     ],
   });
 }
