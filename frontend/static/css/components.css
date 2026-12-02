@@ -428,42 +428,17 @@ dialog.cb-dlg::backdrop { background: rgba(10, 25, 45, 0.5); backdrop-filter: bl
 .cmp-weeks { display: block; }
 dialog.cb-dlg.wide:has(.cmp) { width: min(880px, calc(100% - 24px)); }
 
-/* ===== Bảng báo cáo tổng các dự án: biểu đồ Gantt (spec 020, 01/12/2026) ===== */
+/* ===== Bảng báo cáo tổng các dự án (spec 020) ===== */
 .cb-table tr.is-clickable { cursor: pointer; }
 .cb-table tr.is-current td { background: var(--brand-soft); }
 .cb-table td.pf-name { min-width: 200px; font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
 .cb-table td { vertical-align: middle; }
 .pf-open { all: unset; cursor: pointer; box-sizing: border-box; min-height: 28px; display: inline-flex; align-items: center; font-family: ui-monospace, Consolas, monospace; font-weight: 700; color: var(--azb-primary); }
+.pf-moved { display: inline-block; padding: 2px 8px; border-radius: 999px; background: var(--warn-bg); color: var(--warn-text); font-size: 13px; font-weight: 500; white-space: nowrap; }
 .pf-open:hover { text-decoration: underline; text-underline-offset: 4px; }
 .pf-open:focus-visible { outline: 2px solid var(--brand-400); outline-offset: 2px; border-radius: 4px; text-decoration: underline; }
-.gt-title { font-size: var(--fs-xs); font-weight: 600; color: var(--text-2); }
-.gt-axis { position: relative; height: 26px; border-bottom: 1px solid var(--line-2); font-weight: 400; }
-.gt-tick, .gt-now-lbl { position: absolute; left: var(--x); bottom: 2px; transform: translateX(-50%); font-size: 11px; line-height: 1; color: var(--text-2); white-space: nowrap; }
-.gt-tick::after { content: ""; position: absolute; left: 50%; bottom: -4px; height: 4px; border-left: 1px solid var(--line-2); }
-.gt-now-lbl { top: -1px; bottom: auto; padding: 2px 6px; border-radius: 999px; background: var(--azb-secondary); color: #1d1d1d; font-weight: 700; z-index: 1; }
-/* ô Gantt */
-.gt-cell { isolation: isolate; display: flex; flex-direction: column; gap: 8px; padding: 6px 0 2px; }
-.gt-track { position: relative; height: 50px; }
-.gt-grid { position: absolute; top: -10px; bottom: -10px; left: var(--x); border-left: 1px dashed var(--line); pointer-events: none; }
-.gt-now { position: absolute; top: -10px; bottom: -10px; left: var(--x); width: 2px; margin-left: -1px; background: var(--azb-secondary); z-index: 3; border-radius: 1px; pointer-events: none; }
-.gt-now::before { content: ""; position: absolute; top: 0; left: 50%; width: 8px; height: 8px; margin: 0 0 0 -4px; border-radius: 50%; background: var(--azb-secondary); box-shadow: 0 0 0 3px var(--panel); }
-.gt-bar { position: absolute; top: 4px; height: 24px; left: var(--l); width: var(--w); min-width: 10px; border-radius: 999px; background: var(--brand-soft); border: 1px solid var(--brand-200); overflow: hidden; box-sizing: border-box; box-shadow: var(--shadow-sm); }
-.gt-done { display: block; height: 100%; width: var(--w); background: linear-gradient(90deg, var(--azb-primary), var(--azb-grad-end)); border-radius: 999px; }
-.gt-done.late { background: linear-gradient(90deg, var(--bad-strong), var(--bad)); }
-.gt-cost { position: absolute; top: 37px; height: 8px; left: var(--l); width: var(--w); min-width: 8px; border-radius: 999px; background: #e8edf4; }
-.gt-cfill { display: block; height: 100%; width: var(--w); border-radius: 999px; background: var(--ok); }
-.gt-cfill.ok { background: var(--ok); } .gt-cfill.warn { background: var(--warn); } .gt-cfill.bad { background: var(--bad); }
-.gt-pv { position: absolute; top: -5px; bottom: -5px; left: var(--x); width: 2px; margin-left: -1px; background: var(--text); border-radius: 1px; z-index: 2; }
-.gt-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px var(--s4); font-size: var(--fs-sm); color: var(--text); }
-.gt-meta strong { font-variant-numeric: tabular-nums; } .gt-meta strong.late { color: var(--bad-text); }
-.gt-key { color: var(--text-2); font-size: var(--fs-xs); }
 .pf-legend { margin: var(--s2) 0 0; }
 @media (max-width: 768px) { .pf-open { min-height: var(--tap-h); } }
-@media (prefers-reduced-motion: no-preference) {
-  .gt-done, .gt-cfill { animation: grow 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; transform-origin: left; }
-  .pc-bar { animation: pc-rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; transform-box: fill-box; transform-origin: center bottom; }
-}
-@keyframes pc-rise { from { transform: scaleY(0); } to { transform: scaleY(1); } }
 
 /* ===== Khối "Tiến độ các dự án": biểu đồ cột nhóm và Gantt (spec 020). Ba màu dãy lấy từ bảng màu dataviz đã kiểm bằng validate_palette.js ===== */
 .pc-card { --viz-1: #2a78d6; --viz-2: #eb6834; --viz-3: #1baf7a; margin-top: var(--s5); padding: var(--s6); background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); }
@@ -521,13 +496,48 @@ dialog.cb-dlg.wide:has(.cmp) { width: min(880px, calc(100% - 24px)); }
 .pc-tip-row strong { min-width: 52px; font-variant-numeric: tabular-nums; }
 .pc-tip-name, .pc-tip-note, .pc-tip-hint { color: var(--text-2); }
 .pc-tip-note { margin-top: var(--s1); } .pc-tip-hint { margin-top: var(--s2); padding-top: var(--s2); border-top: 1px dashed var(--line-2); font-size: var(--fs-xs); }
-/* Gantt */
+/* Gantt: bản vẽ tiến độ ba cột (Dự án | thời gian | Đánh giá) */
 .gv-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-.gv { min-width: 760px; }
-.gv-row { display: grid; grid-template-columns: 200px minmax(440px, 1fr); gap: var(--s5); align-items: center; padding: var(--s4) var(--s3); border-bottom: 1px solid var(--line); }
-.gv-row.is-clickable { cursor: pointer; border-radius: var(--radius); transition: background-color 0.12s; }
-.gv-row.is-clickable:hover { background: var(--brand-soft); }
-.gv-head { align-items: end; padding-bottom: 0; border-bottom: 1px solid var(--line-2); }
-.gv-label { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; }
-.gv-name { font-size: var(--fs-sm); color: var(--text); overflow-wrap: anywhere; }
+.gv { position: relative; display: grid; grid-template-columns: 210px minmax(440px, 1fr) 176px; min-width: 870px; }
+.gv-c { min-width: 0; border-bottom: 1px solid var(--line); transition: background-color 0.12s; }
+.gv-h { align-self: end; padding: 0 var(--s3) var(--s2); border-bottom: 1px solid var(--line-2); font-size: var(--fs-xs); font-weight: 600; color: var(--text-2); }
+.gv-h.gv-name { grid-row: 1; grid-column: 1; }
+.gv-h.gv-assess { grid-row: 1; grid-column: 3; }
+.gv-axis { grid-row: 1; grid-column: 2; position: relative; height: 46px; padding: 0; }
+.gv-tick, .gv-now-lbl { position: absolute; left: var(--x); transform: translateX(-50%); white-space: nowrap; }
+.gv-tick { bottom: 6px; font-size: 12px; font-weight: 400; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.gv-tick::after { content: ""; position: absolute; left: 50%; bottom: -6px; height: 5px; border-left: 1px solid var(--line-2); }
+.gv-now-lbl { top: 2px; padding: 2px 8px; border-radius: 999px; background: var(--azb-secondary); color: #1d1d1d; font-size: 12px; font-weight: 700; z-index: 2; }
+.gv-plot { grid-column: 2; position: relative; pointer-events: none; z-index: 0; }
+.gv-plot.gv-top { z-index: 2; }
+.gv-line { position: absolute; top: 0; bottom: 0; left: var(--x); border-left: 1px solid var(--line); }
+.gv-now { position: absolute; top: -4px; bottom: 0; left: var(--x); width: 2px; margin-left: -1px; background: var(--azb-secondary); border-radius: 1px; }
+.gv-row-cell { cursor: pointer; }
+.gv-static .gv-row-cell { cursor: default; }
+.gv-code { font-family: ui-monospace, Consolas, monospace; color: var(--text); }
+.gv-row-cell.is-hover { background: rgba(0, 76, 151, 0.06); }
+.gv-name { position: sticky; left: 0; z-index: 3; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; padding: var(--s3); background: var(--panel); }
+.gv-name.is-hover { background: var(--brand-soft); }
+.gv-name.is-current { box-shadow: inset 3px 0 0 var(--azb-secondary); }
+.gv-nm { font-size: var(--fs-sm); color: var(--text); line-height: 1.35; overflow-wrap: anywhere; }
+.gv-lane { position: relative; height: 72px; padding: 0; }
+.gv-bar { position: absolute; top: 14px; left: var(--l); width: var(--w); min-width: 8px; height: 28px; box-sizing: border-box; overflow: hidden; border: 1px solid var(--brand-400); border-radius: 6px; z-index: 1;
+  background: repeating-linear-gradient(135deg, var(--brand-200) 0 2px, var(--brand-soft) 2px 8px); }
+.gv-bar.late { border-color: var(--bad); }
+.gv-done { display: block; height: 100%; width: var(--w); background: var(--azb-primary); }
+.gv-bar.late .gv-done { background: var(--bad); }
+.gv-dates { position: absolute; top: 47px; left: var(--l); font-size: 12px; color: var(--text-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.gv-dates.r { left: auto; right: calc(var(--r) * 1%); }
+.gv-empty { position: absolute; left: var(--s3); top: 50%; transform: translateY(-50%); font-size: var(--fs-sm); color: var(--muted); }
+.gv-scorecell { display: flex; align-items: center; padding: 0 var(--s3); }
+.gv-score { display: flex; flex-direction: column; gap: 4px; }
+.gv-kv { display: flex; align-items: baseline; gap: var(--s2); font-size: var(--fs-sm); }
+.gv-kv strong { font-variant-numeric: tabular-nums; color: var(--text); }
+.gv-kv strong.late { color: var(--bad-text); }
+.gv-kv strong.muted { color: var(--muted); font-weight: 500; }
+.gv-key { color: var(--text-2); font-size: var(--fs-xs); min-width: 62px; }
+.gv-level { display: flex; align-items: center; gap: var(--s2); margin-top: 2px; }
+.gv-level .gv-key { min-width: 0; }
+@media (max-width: 768px) { .gv { grid-template-columns: 132px minmax(440px, 1fr) 176px; min-width: 790px; } .gv-name { padding: var(--s2); } .gv-nm { font-size: var(--fs-xs); } }
+@media (prefers-reduced-motion: no-preference) { .gv-done { animation: grow 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; transform-origin: left; } }
 @media (max-width: 768px) { .pc-card { padding: var(--s3); } .pc-toggle .cb-btn { min-height: var(--tap-h); } }
