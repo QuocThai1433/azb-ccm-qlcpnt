@@ -3,7 +3,13 @@
 import { h } from "../dom.js";
 import { date, datetime, money, moneyWords } from "../fmt.js";
 import { t } from "../texts.js";
+import { badge } from "./badge.js";
 import { dataTable } from "./table.js";
+
+const STATUS_KIND = { BAN_GIAO: "info", LAP_NGAN_SACH: "info", LAP_KE_HOACH: "info", THUC_HIEN: "ok", DONG: "warn" };
+
+/** Dự án đã kết thúc = đã đóng ở B7 (trạng thái DONG); mọi trạng thái còn lại là đang hoạt động. */
+export const isFinished = (row) => row.status === "DONG";
 
 function valueCell(row) {
   if (row.value == null) return h("span", { class: "muted", title: t("home.pf.noValueHint") }, "—");
@@ -55,6 +61,7 @@ export function portfolioTable(data, { onOpen, currentId = null, overview = null
     columns: [
       { key: "code", label: t("home.colCode"), sortable: true, render: open },
       { key: "name", label: t("home.colName"), sortable: true, className: "pf-name" },
+      { key: "status", label: t("home.pf.colStatus"), sortable: true, render: (r) => badge(STATUS_KIND[r.status] || "neutral", r.status_name || r.status), sortValue: (r) => r.status_name },
       { key: "value", label: t("home.pf.colValue"), sortable: true, align: "right", render: valueCell, sortValue: (r) => r.value },
       { key: "start_date", label: t("home.pf.colStart"), sortable: true, render: (r) => dateOrDash(r.start_date) },
       { key: "end_date", label: t("home.pf.colEnd"), sortable: true, render: (r) => dateOrDash(r.end_date) },

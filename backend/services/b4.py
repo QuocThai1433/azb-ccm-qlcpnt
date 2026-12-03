@@ -6,7 +6,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from .. import clock, money
-from ..cost_codes import STATUS_RUNNING
+from ..cost_codes import STATUS_NAMES, STATUS_RUNNING
 from ..models import Ncr, NcrEvent, PeriodReport, PlanCell, PlanVersion, Project, ReportRow, Rev, User, VoFlag
 from ..permissions import Access, can, get_scope, load_access, visible_project_ids
 from . import audit, b0 as b0svc, b1 as b1svc, b2 as b2svc, b3 as b3svc, code_tree as ct, inbox, periods, weeks
@@ -429,7 +429,7 @@ def portfolio(db: Session, access: Access) -> dict:
             cost = {"period": rep.period_number, "bac": bac, "pv": pv, "ac": ac, "ac_pct": pct(ac), "pv_pct": pct(pv),
                     "level": level_of(bac, pv, ac, rep.threshold5_bp, rep.threshold6_bp)}
         out.append({
-            "project_id": p.id, "code": p.code, "name": p.name, "status": p.status,
+            "project_id": p.id, "code": p.code, "name": p.name, "status": p.status, "status_name": STATUS_NAMES.get(p.status, p.status),
             "cover_url": cover_url(p),                                              # ảnh đại diện (slide ở Trang chủ); None nếu chưa có
             "value": value, "has_contract": contract is not None,
             "start_date": p.start_date.isoformat() if p.start_date else None, "end_date": p.end_date.isoformat() if p.end_date else None,

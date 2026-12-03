@@ -8,7 +8,7 @@ import { setProject, state } from "../state.js";
 import { t } from "../texts.js";
 import { attentionPanel, contextText, heroPanel, ncrTotals, tallyLevels } from "../ui/home-hero.js";
 import { pageHead } from "../ui/page.js";
-import { portfolioTable } from "../ui/portfolio.js";
+import { isFinished, portfolioTable } from "../ui/portfolio.js";
 import { totalRow } from "../ui/portfolio-progress.js";
 import { emptyState, errorState, loadingState } from "../ui/states.js";
 
@@ -24,10 +24,34 @@ async function loadOverview() {
 /** Chọn dự án rồi mở Thông tin dự án (bảng và slide ở hero dùng chung). */
 const openProject = (row) => { setProject(row.project_id); navigate(link("/du-an/thong-tin")); };
 
+/** Bảng dự án có bộ lọc Tất cả / Đang hoạt động / Đã kết thúc (chỉ lọc bảng; hero và biểu đồ vẫn tính mọi dự án). */
 function tableSection(data, overview) {
+  const FILTERS = [
+    ["all", t("home.pf.filterAll"), () => true],
+    ["active", t("home.pf.filterActive"), (r) => !isFinished(r)],
+    ["done", t("home.pf.filterDone"), isFinished],
+  ];
+  const body = h("div", {});
+  const buttons = {};
+  let current = "all";
+  function paint() {
+    for (const [k, b] of Object.entries(buttons)) { b.setAttribute("aria-pressed", String(k === current)); b.classList.toggle("primary", k === current); }
+    const test = FILTERS.find(([k]) => k === current)[2];
+    const rows = data.projects.filter(test);
+    body.replaceChildren(rows.length || !data.projects.length
+      ? portfolioTable({ ...data, projects: rows }, { onOpen: openProject, currentId: state.projectId, overview })
+      : emptyState({ title: t("home.pf.filterEmpty"), hint: t("home.pf.filterEmptyHint"), iconName: "folder" }));
+  }
+  const bar = h("div", { class: "pc-toggle", role: "group", "aria-label": t("home.pf.filterLabel") },
+    ...FILTERS.map(([key, text, test]) => {
+      const n = data.projects.filter(test).length;
+      buttons[key] = h("button", { type: "button", class: "cb-btn sm", "aria-pressed": "false", onclick: () => { current = key; paint(); } }, `${text} (${n})`);
+      return buttons[key];
+    }));
+  paint();
   return h("section", { class: "stack pf-section", "aria-labelledby": "pf-title" },
     h("div", { class: "section-title" }, h("h2", { id: "pf-title" }, t("home.pf.title")), h("p", { class: "muted small" }, t("home.pf.lead"))),
-    portfolioTable(data, { onOpen: openProject, currentId: state.projectId, overview }));
+    bar, body);
 }
 
 /** Phần dưới đầu trang: tự tải, lỗi thì chỉ phần này báo lỗi (có nút thử lại). `context` là dòng ngữ cảnh ở đầu trang, điền khi có số liệu. */

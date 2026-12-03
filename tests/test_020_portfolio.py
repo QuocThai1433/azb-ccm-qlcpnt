@@ -39,6 +39,15 @@ def test_tc1_visibility(rn):
     assert rows(rn.as_("admin")) == []
 
 
+def test_status_name_for_active_and_finished_filter(rn):
+    """Mỗi dòng có trạng thái dự án (chữ tiếng Việt) để giao diện lọc Đang hoạt động / Đã kết thúc (DONG)."""
+    row = only(rn.as_("admin"))
+    assert row["status"] != "DONG" and row["status_name"]
+    set_project(rn, status="DONG")
+    row = only(rn.as_("admin"))
+    assert row["status"] == "DONG" and row["status_name"] == "Đã đóng"
+
+
 def test_tc1_user_without_role_sees_nothing(rn, make_user, login_as):
     make_user("la@azb.test", full_name="la")                                      # có tài khoản nhưng chưa có vai trò ở dự án nào
     assert rows(login_as("la@azb.test")) == []

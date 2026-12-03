@@ -125,6 +125,8 @@ export const TEXTS = {
     },
     pf: {
       title: "Báo cáo tổng các dự án", lead: "Bấm một dòng để mở dự án và làm việc.",
+      colStatus: "Trạng thái", filterLabel: "Lọc dự án", filterActive: "Đang hoạt động", filterDone: "Đã kết thúc", filterAll: "Tất cả",
+      filterEmpty: "Không có dự án nào ở mục này.", filterEmptyHint: "Chọn mục khác để xem các dự án còn lại.",
       colHealth: "Tình hình", ncrCell: "NCR mở: {n}", ncrLate: ", {n} quá hạn",
       colValue: "Tổng giá trị", colStart: "Bắt đầu", colEnd: "Kết thúc", colUpdated: "Dời hạn lần cuối", movedTip: "Dời từ {from} sang {to}. Lý do: {reason}", moved: "Dời {date}", colProgress: "Đánh giá tiến độ",
       time: "Thời gian", cost: "Chi phí", today: "Hôm nay", notStarted: "Chưa bắt đầu", pastEnd: "Quá hạn", noDates: "Chưa đủ ngày", noDatesLong: "Chưa đủ ngày bắt đầu và kết thúc để vẽ thanh", colProject: "Dự án", colAssess: "Đánh giá", noReport: "Chưa có báo cáo kỳ",
