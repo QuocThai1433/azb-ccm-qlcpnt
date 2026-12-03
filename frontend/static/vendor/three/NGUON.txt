@@ -1,6 +1,0 @@
-Three.js r187 (npm: three@0.187.0), giay phep MIT (xem LICENSE).
-Nguon: https://registry.npmjs.org/three/-/three-0.187.0.tgz
-SHA-1 cua goi: face29ee2de9bcc31a1b573a76f224e35e0b2894 (khop voi kho npm).
-Chi lay 2 tep trong build/: three.module.js (659 KB) va three.core.js (1,47 MB); khong sua noi dung.
-Tai ngay 03/12/2026 theo yeu cau cua lao dai. Dung cho canh 3D o hero Trang chu (ui/home-3d.js), tai khi can, khong goi internet.
-Nang cap: tai ban moi cung cach, doi 2 tep va ghi lai SHA-1 o day.

@@ -116,7 +116,6 @@ export const TEXTS = {
       noCost: "Chưa dự án nào chốt kỳ báo cáo nên chưa có số liệu chi phí.",
       noRight: "Bạn chưa được xem số liệu chi phí. Mở từng dự án để xem phần bạn phụ trách.",
       count: "{n} dự án", value: "Tổng giá trị {v}", valueHidden: "(chưa gồm {k} dự án bạn không được xem giá trị)",
-      off3d: "Tắt 3D", on3d: "Bật 3D",
       carousel: "Tiến độ chi phí của từng dự án", allProjects: "Tất cả dự án của bạn", openProject: "Mở dự án",
       prev: "Dự án trước", next: "Dự án kế tiếp", pause: "Tạm dừng", play: "Chạy tiếp",
       noCostOne: "Dự án này chưa chốt kỳ báo cáo nên chưa có số liệu chi phí.", noRightOne: "Bạn chưa được xem số liệu chi phí của dự án này.",

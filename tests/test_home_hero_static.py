@@ -82,46 +82,7 @@ def test_the_do_cu_da_go_bo_khoi_css_va_mot_cho_dung_thuoc():
     assert "meterView" not in portfolio and "rulerBlock" in portfolio
 
 
-# ---------------------------------------------------------------- cảnh 3D Three.js ở hero Trang chủ (03/12/2026)
-
-def test_three_vendor_nguyen_ven_va_co_giay_phep():
-    vendor = STATIC / "vendor" / "three"
-    # kích thước đúng bản three@0.187.0 đã tải và kiểm SHA-1 (xem NGUON.txt): đổi là do ai đó sửa hoặc thay thư viện
-    assert (vendor / "three.module.js").stat().st_size == 658900
-    assert (vendor / "three.core.js").stat().st_size == 1474799
-    assert "MIT License" in (vendor / "LICENSE").read_text(encoding="utf-8")
-    nguon = (vendor / "NGUON.txt").read_text(encoding="utf-8")
-    assert "face29ee2de9bcc31a1b573a76f224e35e0b2894" in nguon and "0.187.0" in nguon
-
-
-def test_home_3d_chay_cuc_bo_ton_trong_giam_chuyen_dong_va_don_sach():
-    js = (STATIC / "js" / "ui" / "home-3d.js").read_text(encoding="utf-8")
-    assert "/static/vendor/three/three.module.js" in js
-    assert "http://" not in js.replace("http://localhost", "") and "https://" not in js, "không gọi thư viện từ internet"
-    assert ".innerHTML" not in js and "style=" not in js
-    assert "prefers-reduced-motion: reduce" in js and "max-width: 768px" in js, "tắt 3D khi giảm chuyển động và khi màn hẹp"
-    for dau_hieu in ("IntersectionObserver", "visibilitychange", "isConnected", "forceContextLoss", "disposeTree"):
-        assert dau_hieu in js, f"thiếu {dau_hieu}: phải dừng khi ẩn và huỷ sạch khi rời trang"
-
-
-def test_home_3d_co_nut_tat_va_ban_dich_chu():
-    texts = (STATIC / "js" / "texts.js").read_text(encoding="utf-8")
-    assert 'off3d: "Tắt 3D"' in texts and 'on3d: "Bật 3D"' in texts
-    hero = (STATIC / "js" / "ui" / "home-hero.js").read_text(encoding="utf-8")
-    assert "savePref" in hero and "prefersOn" in hero
-
-
 # ---------------------------------------------------------------- băng chuyền hero và nền 3D (03/12/2026, thay thước 3D)
-
-def test_thuoc_3d_da_go_ve_thuoc_phang_chi_con_nen():
-    css = (STATIC / "css" / "components.css").read_text(encoding="utf-8")
-    assert ".rl-3d" not in css and ".rl-canvas" not in css, "thước đã trả về dạng phẳng"
-    assert ".hm-bg" in css and ".hm-has-bg" in css
-    assert "rulerModel" not in (STATIC / "js" / "ui" / "progress-ruler.js").read_text(encoding="utf-8")
-    js3d = (STATIC / "js" / "ui" / "home-3d.js").read_text(encoding="utf-8")
-    assert "hero.prepend(canvas)" in js3d and "pointer-events" not in js3d   # canvas nằm dưới nội dung, không bắt chuột (CSS lo)
-    assert "pointer-events: none" in css
-
 
 def test_bang_chuyen_ton_trong_giam_chuyen_dong_va_co_nut_tam_dung():
     js = (STATIC / "js" / "ui" / "hero-slides.js").read_text(encoding="utf-8")
@@ -142,3 +103,14 @@ def test_bang_chuyen_animation_chi_trong_no_preference():
     gia_tri = [m.group(2).strip() for m in re.finditer(r"(^|[;{\s])animation\s*:\s*([^;}]+)", ngoai)]
     assert all(v == "none" for v in gia_tri), f"animation (trừ none) phải nằm trong @media no-preference: {gia_tri}"
     assert ".hm-show.is-paused .hm-dot-bar::after { animation-play-state: paused; }" in khoi
+
+
+def test_khong_con_nen_3d_lao_dai_da_bo():
+    """Lão đại bỏ nền 3D (03/12/2026): không còn Three.js, mô-đun 3D, canvas nền hay nút Tắt 3D. Muốn thêm lại phải hỏi lão đại."""
+    assert not (STATIC / "vendor").exists()
+    assert not (STATIC / "js" / "ui" / "home-3d.js").exists()
+    for duong_dan in (STATIC / "js").rglob("*.js"):
+        text = duong_dan.read_text(encoding="utf-8")
+        assert "vendor/three" not in text and "home-3d" not in text, duong_dan.name
+    css = (STATIC / "css" / "components.css").read_text(encoding="utf-8")
+    assert ".hm-bg" not in css and ".hm-has-bg" not in css and ".rl-canvas" not in css

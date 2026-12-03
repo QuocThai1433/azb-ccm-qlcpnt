@@ -660,14 +660,7 @@ a.hm-row:focus-visible { outline: 2px solid var(--brand-400); outline-offset: 2p
 }
 
 
-/* ===== Hero Trang chủ: băng chuyền từng dự án và nền 3D phía sau (03/12/2026; ui/hero-slides.js, ui/home-3d.js) ===== */
-.hm-qrow { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s3); margin-bottom: var(--s4); }
-.hm-qrow .hm-q { margin: 0; }
-.hm-3d { flex: none; }
-.hm-hero.hm-has-bg { position: relative; overflow: hidden; }
-.hm-hero.hm-has-bg > :not(.hm-bg) { position: relative; z-index: 1; }
-.hm-bg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; display: block; opacity: 0; pointer-events: none; }
-.hm-bg.is-ready { opacity: 1; }
+/* ===== Hero Trang chủ: băng chuyền từng dự án (03/12/2026; ui/hero-slides.js) ===== */
 /* băng chuyền: mọi slide chồng trong một ô lưới (chiều cao theo slide cao nhất), chỉ slide đang chọn hiện */
 .hm-stage { display: grid; }
 .hm-slide { grid-area: 1 / 1; min-width: 0; opacity: 0; visibility: hidden; transform: translateY(8px); }
@@ -691,8 +684,7 @@ a.hm-row:focus-visible { outline: 2px solid var(--brand-400); outline-offset: 2p
 .hm-dots { flex: 1; }
 @media (hover: hover) { .hm-dot:hover .hm-dot-bar { background: var(--control-border); } }
 @media (max-width: 768px) {
-  .hm-qrow { flex-direction: column; }
-  .hm-slide-head { flex-wrap: wrap; }
+    .hm-slide-head { flex-wrap: wrap; }
   .hm-ctl { flex-wrap: wrap; }
   .hm-nav, .hm-pp { min-height: var(--tap-h); }
   .hm-dots { justify-content: center; }
@@ -711,5 +703,4 @@ a.hm-row:focus-visible { outline: 2px solid var(--brand-400); outline-offset: 2p
   .hm-slide.is-active .rl-lane { animation: rl-run 0.7s var(--ease-out) backwards; }
   .hm-slide.is-active .rl-lane.s2 { animation-delay: 0.06s; } .hm-slide.is-active .rl-lane.s3 { animation-delay: 0.12s; }
   .hm-slide.is-active .rl-gap { animation: rl-fade 0.4s ease-out 0.7s backwards; }
-  .hm-bg { transition: opacity 0.6s var(--ease-out); }
-}
+  }

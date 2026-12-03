@@ -8,7 +8,6 @@ import { date, moneyWords } from "../fmt.js";
 import { t } from "../texts.js";
 import { badge } from "./badge.js";
 import { slideshow } from "./hero-slides.js";
-import { canUse3d, enable3d, prefersOn, savePref } from "./home-3d.js";
 import { countUp } from "./motion.js";
 import { hasRulerData, rulerBlock } from "./progress-ruler.js";
 import { emptyState } from "./states.js";
@@ -62,32 +61,14 @@ export function contextText(projects) {
 export function heroPanel(row, { today, rightsHidden = false, projects = [], levelNames = {}, onOpen = null } = {}) {
   const title = h("h2", { class: "hm-q", id: "hm-title" }, t("home.hm.title"));
   if (!hasRulerData(row)) {
-    return h("section", { class: "hm-hero", "aria-labelledby": "hm-title" }, h("div", { class: "hm-qrow" }, title),
+    return h("section", { class: "hm-hero", "aria-labelledby": "hm-title" }, title,
       emptyState({ title: t("home.pf.noProgress"), hint: t("home.pf.noProgressHint"), iconName: "info" }));
   }
   const slides = buildSlides(row, projects, { levelNames, onOpen, rightsHidden });
-  const toggle = canUse3d() ? h("button", { type: "button", class: "cb-btn sm hm-3d" }) : null;
-  const section = h("section", { class: "hm-hero", "aria-labelledby": "hm-title" },
-    h("div", { class: "hm-qrow" }, title, toggle),
+  return h("section", { class: "hm-hero", "aria-labelledby": "hm-title" },
+    title,
     slideshow(slides, { ms: 7000, label: t("home.hm.carousel") }),
     h("p", { class: "hm-foot muted small" }, t("home.pf.asOf", { date: date(today) })));
-
-  // Nền 3D (ui/home-3d.js) chỉ là trang trí phía sau, không mang số liệu; nút bên phải bật/tắt và nhớ lựa chọn. Thước ở trên luôn là DOM phẳng.
-  if (toggle) {
-    let handle = null, starting = false;
-    const label = () => { toggle.textContent = handle || starting ? t("home.hm.off3d") : t("home.hm.on3d"); };
-    const start = async () => {
-      if (handle || starting) return;
-      starting = true; label();
-      handle = await enable3d(section);
-      starting = false; label();
-    };
-    const stop = () => { if (handle) { handle.destroy(); handle = null; } label(); };
-    toggle.addEventListener("click", () => { const on = !(handle || starting); savePref(on); if (on) start(); else stop(); });
-    label();
-    if (prefersOn()) start();
-  }
-  return section;
 }
 
 /** Slide đầu là tổng mọi dự án (nếu có từ hai dự án trở lên), rồi từng dự án có số liệu để vẽ. Chỉ một dự án thì chỉ có slide của dự án đó. */
