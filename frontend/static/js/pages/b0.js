@@ -57,6 +57,15 @@ export async function render() {
     value.readOnly = !mode();
     const signed = dateField(t("b0.fSigned"), "signed_date", isoToView(c?.signed_date));
     const completion = dateField(t("b0.fCompletion"), "completion_date", isoToView(c?.completion_date));
+    // Điều khoản tài chính (theo mẫu Bravo): bốn tỷ lệ % và số tiền tạm ứng.
+    const refund = f("refund", c?.refund ?? ""), retention = f("retention", c?.retention ?? "");
+    const warrantyRetention = f("warranty_retention", c?.warranty_retention ?? ""), payRate = f("payment", c?.payment ?? "");
+    for (const el of [refund, retention, warrantyRetention, payRate]) el.inputMode = "decimal";
+    const advance = moneyInput("advance_value", c?.advance_value != null ? String(c.advance_value) : "");
+    advance.readOnly = !mode();
+    const contractEnd = dateField(t("b0.fContractEnd"), "contract_end_date", isoToView(c?.contract_end_date));
+    const liquidation = dateField(t("b0.fLiquidation"), "liquidation_date", isoToView(c?.liquidation_date));
+    const guaranteeEnd = dateField(t("b0.fGuaranteeEnd"), "guarantee_end_date", isoToView(c?.guarantee_end_date));
     const payment = h("textarea", { name: "payment_terms", rows: 2, readonly: !mode() }, c?.payment_terms || "");
     const notes = h("textarea", { name: "notes", rows: 2, readonly: !mode() }, c?.notes || "");
     const save = async () => {
@@ -66,6 +75,9 @@ export async function render() {
         number: number.value, name: name.value, investor: investor.value, value: moneyValue(value) === "" ? null : moneyValue(value),
         signed_date: signed.read().iso, completion_date: completion.read().iso, vat: vat.value || null,
         duration_days: duration.value ? Number(duration.value) : null, payment_terms: payment.value, notes: notes.value, reason,
+        refund: refund.value || null, retention: retention.value || null, warranty_retention: warrantyRetention.value || null,
+        contract_end_date: contractEnd.read().iso, liquidation_date: liquidation.read().iso, guarantee_end_date: guaranteeEnd.read().iso,
+        payment: payRate.value || null, advance_value: moneyValue(advance) === "" ? null : moneyValue(advance),
       };
       await run(() => (c ? api.patch(`${base}/contract`, { ...body, version: c.version }) : api.post(`${base}/contract`, body)), t("b0.contractSaved"));
     };
@@ -74,6 +86,12 @@ export async function render() {
       h("div", { class: "cb-cols" }, signed.element, field(t("b0.fInvestor"), investor)),
       h("div", { class: "cb-cols" }, field(t("b0.fValue"), value), field(t("b0.fVat"), vat)),
       h("div", { class: "cb-cols" }, field(t("b0.fDuration"), duration), completion.element),
+      h("h3", { class: "h3" }, t("b0.termsHead")),
+      h("div", { class: "cb-cols" }, field(t("b0.fRefund"), refund), field(t("b0.fRetention"), retention)),
+      h("div", { class: "cb-cols" }, field(t("b0.fWarrantyRetention"), warrantyRetention), field(t("b0.fPayRate"), payRate)),
+      field(t("b0.fAdvance"), advance),
+      h("div", { class: "cb-cols" }, contractEnd.element, liquidation.element),
+      h("div", { class: "cb-cols" }, guaranteeEnd.element),
       field(t("b0.fPayment"), payment), field(t("b0.fNotes"), notes),
       mode() ? h("div", {}, h("button", { type: "button", class: "cb-btn primary", onclick: save }, t("b0.contractEdit"))) : null));
   }

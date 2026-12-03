@@ -627,6 +627,8 @@ export const TEXTS = {
     contract: "Hợp đồng", contractEdit: "Lưu hợp đồng", contractSaved: "Đã lưu hợp đồng.", noContract: "Chưa có hợp đồng",
     fNumber: "Số hợp đồng", fName: "Tên hợp đồng", fSigned: "Ngày ký", fInvestor: "Chủ đầu tư", fValue: "Giá trị hợp đồng (VND, chưa VAT)",
     fVat: "VAT (%) tham khảo", fDuration: "Thời hạn thi công (ngày)", fCompletion: "Ngày hoàn thành", fPayment: "Điều khoản thanh toán", fNotes: "Ghi chú",
+    fRefund: "Tỷ lệ hoàn ứng (%)", fRetention: "Tỷ lệ giữ lại (%)", fWarrantyRetention: "Tỷ lệ giữ lại bảo hành (%)",
+    fPayRate: "Tỷ lệ thanh toán (%)", fAdvance: "Tạm ứng (VND)", termsHead: "Điều khoản tài chính", fContractEnd: "Ngày kết thúc hợp đồng", fLiquidation: "Ngày thanh lý", fGuaranteeEnd: "Ngày kết thúc bảo lãnh",
     colNote: "Ghi chú",
     notes: "Lưu ý quan trọng", noNotes: "Không có lưu ý", addNote: "Thêm lưu ý", level: "Mức", L_THAP: "Thấp", L_TB: "Trung bình", L_CAO: "Cao",
     attachments: "Tệp đính kèm", addFile: "Đính kèm tệp", addFiles: "Đính kèm tệp", kind: "Loại tệp",

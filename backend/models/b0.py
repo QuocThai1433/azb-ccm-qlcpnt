@@ -23,6 +23,15 @@ class Contract(BaseEntity, Base):
     completion_date: Mapped[date | None] = mapped_column(Date, default=None)
     payment_terms: Mapped[str | None] = mapped_column(Text, default=None)
     notes: Mapped[str | None] = mapped_column(Text, default=None)
+    # Điều khoản tài chính theo mẫu Bravo (04/12/2026): tỷ lệ lưu phần vạn (10,5% = 1050), tạm ứng là số tiền VND.
+    refund_bp: Mapped[int | None] = mapped_column(Integer, default=None)             # tỷ lệ hoàn ứng
+    retention_bp: Mapped[int | None] = mapped_column(Integer, default=None)          # tỷ lệ giữ lại
+    warranty_retention_bp: Mapped[int | None] = mapped_column(Integer, default=None)  # tỷ lệ giữ lại bảo hành
+    payment_bp: Mapped[int | None] = mapped_column(Integer, default=None)            # tỷ lệ thanh toán
+    advance_value: Mapped[int | None] = mapped_column(BigInteger, default=None)      # tạm ứng (VND)
+    contract_end_date: Mapped[date | None] = mapped_column(Date, default=None)       # ngày kết thúc hợp đồng
+    liquidation_date: Mapped[date | None] = mapped_column(Date, default=None)        # ngày thanh lý
+    guarantee_end_date: Mapped[date | None] = mapped_column(Date, default=None)      # ngày kết thúc bảo lãnh
 
 
 class BoqLine(BaseEntity, Base):
