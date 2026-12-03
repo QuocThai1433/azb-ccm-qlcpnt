@@ -37,7 +37,7 @@ function barRow({ kind, shape, name, value, pctValue, scale }) {
 export function profitHero(n) {
   const diff = n.diff != null ? n.diff : n.real - n.plan;
   const tone = diff === 0 ? "even" : diff > 0 ? "good" : "bad";   // lãi cao hơn kế hoạch là tốt (xanh), thấp hơn là xấu (đỏ); câu chữ và biểu tượng luôn đi kèm màu
-  const iconName = diff === 0 ? "info" : diff > 0 ? "check" : "alert";
+  const iconName = diff === 0 ? "equal" : diff > 0 ? "up" : "down";
   const sentence = diff === 0 ? t("b7.paceEven") : t(diff > 0 ? "b7.paceUp" : "b7.paceDown", { v: moneyWords(Math.abs(diff)) });
   const scale = profitScale(n.plan, n.real);
   const neg = n.real < 0;
@@ -46,8 +46,8 @@ export function profitHero(n) {
     h("div", { class: "hm-top" },
       h("div", {}, h("p", { class: `hm-figure pf-fig${neg ? " neg" : ""}` }, `${neg ? "−" : ""}${moneyWords(Math.abs(n.real))}`),
         h("p", { class: "hm-numlabel" }, `${t("b7.realProfit")}${percentText(n.real_pct)}`)),
-      h("p", { class: `hm-pace ${tone}` }, icon(iconName, 20), h("span", {}, sentence))),
+      h("p", { class: `hm-pace ${tone}` }, icon(iconName, 14), h("span", {}, sentence))),
     h("div", { class: "pb" },
-      barRow({ kind: "plan", shape: "diamond", name: t("b7.planProfit"), value: n.plan, pctValue: n.plan_pct, scale }),
-      barRow({ kind: "real", shape: "square", name: t("b7.realProfit"), value: n.real, pctValue: n.real_pct, scale })));
+      barRow({ kind: "plan", shape: "bar", name: t("b7.planProfit"), value: n.plan, pctValue: n.plan_pct, scale }),
+      barRow({ kind: "real", shape: "dot", name: t("b7.realProfit"), value: n.real, pctValue: n.real_pct, scale })));
 }

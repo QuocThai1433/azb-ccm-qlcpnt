@@ -16,11 +16,11 @@ export function rulerTop(values) {
   return Math.ceil(max / 25) * 25;
 }
 
-/** Ba mốc, thứ tự cố định; hình khác nhau (vòng, thoi, vuông) để không chỉ dựa vào màu. */
+/** Ba mốc, thứ tự cố định; hình khác nhau (vòng rỗng, vạch đứng, chấm đặc) để không chỉ dựa vào màu. */
 export const MARKS = [
   { key: "time", cls: "s1", shape: "ring", name: () => t("home.pf.sTime"), value: (r) => (r.time.state === "NO_DATES" ? null : r.time.pct) },
-  { key: "plan", cls: "s2", shape: "diamond", name: () => t("home.pf.sPlan"), value: (r) => (r.cost ? r.cost.pv_pct : null) },
-  { key: "cost", cls: "s3", shape: "square", name: () => t("home.pf.sCost"), value: (r) => (r.cost ? r.cost.ac_pct : null) },
+  { key: "plan", cls: "s2", shape: "bar", name: () => t("home.pf.sPlan"), value: (r) => (r.cost ? r.cost.pv_pct : null) },
+  { key: "cost", cls: "s3", shape: "dot", name: () => t("home.pf.sCost"), value: (r) => (r.cost ? r.cost.ac_pct : null) },
 ];
 
 /** Lý do thiếu số chi phí (để người đọc biết vì sao không có mốc). */
@@ -116,13 +116,13 @@ export function rulerBlock(row, { marks = ["time", "plan", "cost"], captions = f
   const c = row.cost;
   const diff = c && c.ac_pct != null && c.pv_pct != null ? c.ac_pct - c.pv_pct : null;
   const tone = diff == null || Math.abs(diff) < 0.5 ? "even" : diff < 0 ? "below" : "above";
-  const iconName = { even: "info", below: "check", above: "alert" }[tone];
+  const iconName = diff == null ? "info" : { even: "equal", below: "down", above: "up" }[tone];   // mũi tên lên = chi cao hơn kế hoạch, xuống = thấp hơn
   const sentence = paceText(row) || fallback || t("home.hm.noCost");
 
   const block = h("div", { class: "rl-block" },
     h("div", { class: "hm-top" },
       h("div", {}, h("p", { class: "hm-figure" }, num, h("small", {}, "%")), h("p", { class: "hm-numlabel" }, useCost ? t("home.hm.costLabel") : t("home.hm.timeLabel"))),
-      h("p", { class: `hm-pace ${tone}` }, icon(iconName, 20), h("span", {}, sentence))),
+      h("p", { class: `hm-pace ${diff == null ? "none" : tone}` }, icon(iconName, 14), h("span", {}, sentence))),
     ruler(active, values),
     readouts(active, values, row, { captions, today }));
   // Chạy lại số đếm khi khối được hiện lại (băng chuyền ở hero Trang chủ); giá trị cuối luôn đúng.

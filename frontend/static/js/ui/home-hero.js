@@ -77,13 +77,17 @@ export function heroPanel(row, { today, rightsHidden = false, projects = [], lev
     h("p", { class: "hm-foot muted small" }, t("home.pf.asOf", { date: date(today) })));
 }
 
-/** Slide đầu là tổng mọi dự án (nếu có từ hai dự án trở lên), rồi từng dự án có số liệu để vẽ. Chỉ một dự án thì chỉ có slide của dự án đó. */
+/** Slide đầu là tổng mọi dự án (nếu có từ hai dự án trở lên), rồi MỌI dự án (03/12/2026: kể cả dự án chưa có số liệu, hiện ảnh và lời nhắn, để đủ như số dự án).
+ *  Chỉ một dự án thì chỉ có slide của dự án đó. */
 function buildSlides(total, projects, { levelNames, onOpen, rightsHidden }) {
-  const withData = projects.filter((p) => hasRulerData(p));
-  const rows = withData.length === 1 && projects.length === 1 ? withData : [{ ...total, isTotal: true }, ...withData];
+  const rows = projects.length === 1 ? projects : [{ ...total, isTotal: true }, ...projects];
   return rows.map((r) => {
     const isTotal = r.isTotal === true;
-    const block = rulerBlock(r, { fallback: isTotal ? (rightsHidden ? t("home.hm.noRight") : t("home.hm.noCost")) : (r.cost_note === "NO_RIGHT" ? t("home.hm.noRightOne") : t("home.hm.noCostOne")) });
+    const hasData = hasRulerData(r);
+    const fallback = isTotal ? (rightsHidden ? t("home.hm.noRight") : t("home.hm.noCost")) : (r.cost_note === "NO_RIGHT" ? t("home.hm.noRightOne") : t("home.hm.noCostOne"));
+    const block = hasData
+      ? rulerBlock(r, { fallback })
+      : h("div", { class: "hm-nodata" }, h("p", { class: "hm-nodata-title" }, t("home.pf.noProgress")), h("p", { class: "muted" }, t("home.hm.noDataHint")));
     const lead = isTotal
       ? [h("strong", { class: "hm-slide-code" }, t("home.hm.allProjects")), h("span", { class: "hm-slide-name" }, t("home.hm.count", { n: projects.length }))]
       : [h("strong", { class: "hm-slide-code" }, r.code), h("span", { class: "hm-slide-name" }, r.name)];

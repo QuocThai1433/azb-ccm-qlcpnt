@@ -7,9 +7,9 @@ import { profitScale } from "../../frontend/static/js/ui/profit-compare.js";
 const row = (time, cost) => ({ time, cost });
 
 test("câu kết luận: thấp hơn, sát, cao hơn kế hoạch; thiếu số thì không kết luận", () => {
-  assert.match(paceText(row({}, { ac_pct: 41, pv_pct: 44 })), /thấp hơn kế hoạch 3 điểm/);
-  assert.match(paceText(row({}, { ac_pct: 50, pv_pct: 40 })), /cao hơn kế hoạch 10 điểm/);
-  assert.match(paceText(row({}, { ac_pct: 40.2, pv_pct: 40 })), /sát kế hoạch/);
+  assert.match(paceText(row({}, { ac_pct: 41, pv_pct: 44 })), /thấp hơn kế hoạch 3 điểm/i);
+  assert.match(paceText(row({}, { ac_pct: 50, pv_pct: 40 })), /cao hơn kế hoạch 10 điểm/i);
+  assert.match(paceText(row({}, { ac_pct: 40.2, pv_pct: 40 })), /sát kế hoạch/i);
   assert.equal(paceText(row({}, null)), null);
   assert.equal(paceText(row({}, { ac_pct: null, pv_pct: 40 })), null);
 });
