@@ -8,6 +8,7 @@ import { t } from "../texts.js";
 import { badge } from "../ui/badge.js";
 import { ask, confirmBox, modal, toast } from "../ui/dialogs.js";
 import { field, moneyInput, moneyValue } from "../ui/forms.js";
+import { beforeAfterTable } from "../ui/money-strip.js";
 import { pageHead, panel, reportError } from "../ui/page.js";
 import { emptyState, errorState, loadingState } from "../ui/states.js";
 import { dataTable } from "../ui/table.js";
@@ -174,11 +175,14 @@ export async function render() {
   }
 
   function previewBlock(p) {
-    const stat = (label, value, cls = "") => h("div", { class: `stat ${cls}` }, h("div", { class: "muted small" }, label), h("div", { class: "stat-n" }, money(value)));
+    // Bảng trước → sau → chênh (03/12/2026, thay sáu ô cùng cỡ): mỗi khoản một hàng, thấy ngay phiếu làm đổi bao nhiêu.
+    const row = (label, before, after, neg = false, extra = "") => ({ label, before: money(before), after: `${money(after)}${extra}`, delta: signed(after - before), neg });
     return panel(h("h3", {}, t("b5.preview")),
-      h("div", { class: "stat-grid" }, stat(t("b5.contractBefore"), p.contract_before), stat(t("b5.contractAfter"), p.contract_after),
-        stat(t("b5.totalBefore"), p.total_before), stat(t("b5.totalAfter"), p.total_after),
-        stat(t("b5.profitBefore"), p.profit_before), stat(`${t("b5.profitAfter")} (${p.profit_pct_after}%)`, p.profit_after)),
+      beforeAfterTable([
+        row(t("b5.rowContract"), p.contract_before, p.contract_after),
+        row(t("b5.rowTotal"), p.total_before, p.total_after),
+        row(t("b5.rowProfit"), p.profit_before, p.profit_after, p.profit_after < 0, p.profit_pct_after != null ? ` (${p.profit_pct_after}%)` : ""),
+      ], { label: "", before: t("b5.pvBefore"), after: t("b5.pvAfter"), delta: t("b5.pvDelta") }, t("b5.previewCaption")),
       p.negative ? h("p", { class: "warn-box", role: "status" }, icon("alert", 16), t("b5.profitNeg")) : null);
   }
 

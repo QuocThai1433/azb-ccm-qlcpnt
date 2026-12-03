@@ -1,18 +1,16 @@
 // Khối đầu Trang chủ (03/12/2026, thiết kế lại cho Tổng Giám đốc và phòng CCM):
-//   - "Thước tiến độ": MỘT trục 0–100 % có ba mốc (thời gian đã qua, kế hoạch luỹ kế, chi phí thực tế) và vùng chênh giữa kế hoạch
-//     với thực tế, kèm số lớn và câu kết luận. Thay cụm ba thẻ đo giống hệt nhau.
+//   - Hero "Chi phí đã đi nhanh hơn kế hoạch chưa?": số lớn, câu kết luận và thước tiến độ (ui/progress-ruler.js).
 //   - "Cần chú ý": việc chờ tôi, NCR quá hạn, sức khoẻ ngân sách của các dự án.
 // Chỉ đổi cách trình bày: số liệu lấy từ /dashboard/portfolio và /dashboard/overview, công thức gộp là `totalRow()` có sẵn.
 // Mọi chữ lấy từ dữ liệu đưa vào bằng textContent (hàm `h`), không dùng innerHTML.
 import { h, icon } from "../dom.js";
-import { date, moneyWords, number } from "../fmt.js";
+import { date, moneyWords } from "../fmt.js";
 import { t } from "../texts.js";
-import { countDecimal, countUp } from "./motion.js";
-import { paceText } from "./portfolio-progress.js";
+import { countUp } from "./motion.js";
+import { hasRulerData, rulerBlock } from "./progress-ruler.js";
 import { emptyState } from "./states.js";
 
-const pct = (v) => `${number(v, 1)}%`;
-const clamp = (v) => Math.max(0, Math.min(100, v));
+export { rulerTop } from "./progress-ruler.js";
 
 export const LEVELS = [["ON", "ok"], ["CHU_Y", "warn"], ["VUOT", "bad"]];
 
@@ -54,82 +52,20 @@ export function contextText(projects) {
   return parts.join(" · ");
 }
 
-/** Trục thước: 100 % là mốc, vượt 100 % thì dài thêm theo bậc 25 để mốc không rơi khỏi trục. */
-export function rulerTop(values) {
-  const max = Math.max(100, ...values.filter((v) => v != null));
-  return Math.ceil(max / 25) * 25;
-}
-
-// ------------------------------------------------------------------ thước tiến độ
-
-/** Ba mốc, thứ tự cố định; hình khác nhau (vòng, thoi, vuông) để không chỉ dựa vào màu. */
-const MARKS = [
-  { key: "time", cls: "s1", shape: "ring", name: () => t("home.pf.sTime"), value: (r) => (r.time.state === "NO_DATES" ? null : r.time.pct) },
-  { key: "plan", cls: "s2", shape: "diamond", name: () => t("home.pf.sPlan"), value: (r) => (r.cost ? r.cost.pv_pct : null) },
-  { key: "cost", cls: "s3", shape: "square", name: () => t("home.pf.sCost"), value: (r) => (r.cost ? r.cost.ac_pct : null) },
-];
-
-function atPct(el, vars) {
-  for (const [k, v] of Object.entries(vars)) el.style.setProperty(k, `${v}%`);
-  return el;
-}
-
-function ruler(values) {
-  const top = rulerTop(values);
-  const x = (v) => (clamp((v / top) * 100));
-  const track = h("div", { class: "rl-track" });
-  const [, plan, cost] = values;
-
-  if (plan != null && cost != null && plan !== cost) {
-    track.append(atPct(h("span", { class: `rl-gap ${cost > plan ? "above" : "below"}` }), { "--l": x(Math.min(plan, cost)), "--w": x(Math.abs(cost - plan)) }));
-  }
-  if (top > 100) track.append(atPct(h("span", { class: "rl-ref" }), { "--x": x(100) }));
-  MARKS.forEach((m, i) => {
-    if (values[i] == null) return;
-    track.append(atPct(h("span", { class: `rl-lane ${m.cls}` }, h("span", { class: `rl-mk ${m.shape}` })), { "--x": x(values[i]) }));
-  });
-
-  const ticks = h("div", { class: "rl-ticks" });
-  for (let v = 0; v <= top; v += 25) ticks.append(atPct(h("span", { class: "rl-tick" }, `${v}%`), { "--x": x(v) }));
-  return h("div", { class: "rl", "aria-hidden": "true" }, track, ticks);   // giá trị đã có đủ chữ ở danh sách bên dưới nên thước ẩn với trình đọc màn hình
-}
-
-function readouts(row, values) {
-  return h("ul", { class: "rl-read" }, MARKS.map((m, i) => h("li", { class: m.cls },
-    h("span", { class: `rl-key ${m.shape} ${m.cls}`, "aria-hidden": "true" }),
-    h("div", {}, h("span", { class: "rl-name" }, m.name()), h("strong", { class: "rl-val" }, values[i] == null ? "—" : pct(values[i])),
-      values[i] == null ? h("span", { class: "rl-why" }, m.key === "time" ? t("home.pf.noDates") : t("home.pf.noReportShort")) : null))));
-}
+// ------------------------------------------------------------------ hero
 
 /** Hộp hero. `row` là dòng gộp từ `totalRow()`; `rightsHidden`: người xem không được xem chi phí của dự án nào. */
 export function heroPanel(row, { today, rightsHidden = false } = {}) {
-  const values = MARKS.map((m) => m.value(row));
   const title = h("h2", { class: "hm-q", id: "hm-title" }, t("home.hm.title"));
-  if (values.every((v) => v == null)) {
+  if (!hasRulerData(row)) {
     return h("section", { class: "hm-hero", "aria-labelledby": "hm-title" }, title,
       emptyState({ title: t("home.pf.noProgress"), hint: t("home.pf.noProgressHint"), iconName: "info" }));
   }
-
-  const useCost = values[2] != null;
-  const big = useCost ? values[2] : values[0];
-  const num = h("span", { class: "hm-num" }, "0");
-  countDecimal(num, big, (v) => number(v, 1));
-  const pace = paceText(row);
-  const diff = row.cost && row.cost.ac_pct != null && row.cost.pv_pct != null ? row.cost.ac_pct - row.cost.pv_pct : null;
-  const tone = diff == null ? "even" : Math.abs(diff) < 0.5 ? "even" : diff < 0 ? "below" : "above";
-  const iconName = { even: "info", below: "check", above: "alert" }[tone];
-  const sentence = pace || (rightsHidden ? t("home.hm.noRight") : t("home.hm.noCost"));
-
   const foot = [t("home.pf.asOf", { date: date(today) })];
   if (row.cost && row.total) foot.push(t("home.pf.totalCost", { k: row.cost.reports, n: row.count }));
-
   return h("section", { class: "hm-hero", "aria-labelledby": "hm-title" },
     title,
-    h("div", { class: "hm-top" },
-      h("div", {}, h("p", { class: "hm-figure" }, num, h("small", {}, "%")), h("p", { class: "hm-numlabel" }, useCost ? t("home.hm.costLabel") : t("home.hm.timeLabel"))),
-      h("p", { class: `hm-pace ${tone}` }, icon(iconName, 20), h("span", {}, sentence))),
-    ruler(values),
-    readouts(row, values),
+    rulerBlock(row, { fallback: rightsHidden ? t("home.hm.noRight") : t("home.hm.noCost") }),
     h("p", { class: "hm-foot muted small" }, foot.join(" ")));
 }
 
@@ -144,17 +80,19 @@ function attnRow({ iconName, label, value, sub = null, tone = "", href = null, i
   return h("li", {}, el);
 }
 
-function healthBlock(tally, levelNames) {
-  const total = tally.ON + tally.CHU_Y + tally.VUOT + tally.NONE;
-  if (!total) return null;                        // không dự án nào có số liệu hay chờ chốt kỳ (ví dụ không có quyền xem chi phí): không kết luận
-  const segs = [...LEVELS.map(([key, kind]) => [kind, tally[key], levelNames[key]]), ["none", tally.NONE, t("home.hm.noPeriod")]].filter(([, n]) => n > 0);
+/** Thanh phân đoạn Ổn / Chú ý / Vượt (và "chưa chốt kỳ" nếu `tally.NONE`) kèm chú giải. Dùng ở Trang chủ (đếm dự án) và B4 (đếm mã chi phí).
+ *  `title`/`note` = null thì bỏ dòng đó. Trả null nếu không có gì để đếm. */
+export function healthBlock(tally, levelNames, { title = t("home.hm.healthTitle"), note = t("home.hm.healthNote") } = {}) {
+  const total = tally.ON + tally.CHU_Y + tally.VUOT + (tally.NONE || 0);
+  if (!total) return null;                        // không có gì để đếm (ví dụ không có quyền xem chi phí): không kết luận
+  const segs = [...LEVELS.map(([key, kind]) => [kind, tally[key], levelNames[key]]), ["none", tally.NONE || 0, t("home.hm.noPeriod")]].filter(([, n]) => n > 0);
   const label = segs.map(([, n, name]) => `${name}: ${n}`).join(", ");
-  const bar = h("div", { class: "hm-bar", role: "img", "aria-label": `${t("home.hm.healthTitle")}. ${label}` },
+  const bar = h("div", { class: "hm-bar", role: "img", "aria-label": `${title || ""}${title ? ". " : ""}${label}` },
     segs.map(([kind, n]) => { const s = h("span", { class: `hm-seg ${kind}` }); s.style.setProperty("--n", String(n)); return s; }));
   return h("div", { class: "hm-health" },
-    h("h3", {}, t("home.hm.healthTitle")), bar,
+    title ? h("h3", {}, title) : null, bar,
     h("ul", { class: "hm-legend" }, segs.map(([kind, n, name]) => h("li", {}, h("span", { class: `hm-sw ${kind}`, "aria-hidden": "true" }), h("strong", {}, String(n)), name))),
-    h("p", { class: "muted small hm-health-note" }, t("home.hm.healthNote")));
+    note ? h("p", { class: "muted small hm-health-note" }, note) : null);
 }
 
 /** `ncr`: { open, overdue } hoặc null (người xem không có quyền xem báo cáo thì không có hàng NCR). */

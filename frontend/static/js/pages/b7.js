@@ -7,7 +7,9 @@ import { t } from "../texts.js";
 import { badge } from "../ui/badge.js";
 import { ask, confirmBox, modal, toast } from "../ui/dialogs.js";
 import { dateField, field, moneyInput, moneyValue } from "../ui/forms.js";
+import { moneyStrip } from "../ui/money-strip.js";
 import { pageHead, panel, reportError } from "../ui/page.js";
+import { profitHero } from "../ui/profit-compare.js";
 import { emptyState, errorState, loadingState } from "../ui/states.js";
 import { dataTable } from "../ui/table.js";
 
@@ -86,11 +88,15 @@ export async function render() {
 
   function numbersBlock(s) {
     const n = s.numbers;
-    const stat = (label, value, extra = "") => h("div", { class: "stat" }, h("div", { class: "muted small" }, label), h("div", { class: "stat-n" }, money(value)), extra ? h("div", { class: "muted small" }, extra) : null);
-    return panel(
-      h("div", { class: "stat-grid" },
-        stat(t("b7.contract"), n.contract), stat(t("b7.budget", { n: String(s.rev_number ?? "").padStart(2, "0") }), n.budget), stat(t("b7.actual"), n.actual), stat(t("b7.settle"), s.settle_value),
-        stat(t("b7.planProfit"), n.plan, `${n.plan_pct}%`), stat(t("b7.realProfit"), n.real, `${n.real_pct}%`), stat(t("b7.diff"), n.diff)),
+    // Hero là lãi thực tế so với kế hoạch (số quyết toán quan trọng nhất); bốn khoản gốc là một dải bên dưới thay cho bảy ô cùng cỡ.
+    return h("div", { class: "stack" },
+      h("div", { class: "hm hm-solo" }, profitHero(n)),
+      moneyStrip([
+        { label: t("b7.contract"), value: n.contract },
+        { label: t("b7.budget", { n: String(s.rev_number ?? "").padStart(2, "0") }), value: n.budget },
+        { label: t("b7.actual"), value: n.actual },
+        { label: t("b7.settle"), value: s.settle_value },
+      ], { label: t("b7.stripLabel") }),
       n.negative ? h("p", { class: "warn-box", role: "status" }, icon("alert", 16), t("b7.profitNeg")) : null,
       h("p", { class: "muted small" }, s.snapshot ? t("b7.snap", { at: datetime(s.snap_at) }) : t("b7.live")));
   }

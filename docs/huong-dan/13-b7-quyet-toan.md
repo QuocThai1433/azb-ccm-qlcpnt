@@ -17,6 +17,7 @@ Trang B7 liệt kê từng việc còn thiếu kèm cách xử lý:
    - **Lãi thực tế** = giá trị quyết toán − chi phí thực tế (kèm % trên giá trị quyết toán).
    - **Chênh** = lãi thực tế − lãi kế hoạch. Dương nghĩa là làm tốt hơn kế hoạch.
    - Bảng theo từng mã cấp 1: ngân sách, thực tế, còn lại.
+   - **Cách nhìn (từ 03/12/2026):** đầu hồ sơ là khối **"Lãi thực tế có đạt kế hoạch không?"**: số lớn là lãi thực tế, câu kết luận nói lãi cao hơn hay thấp hơn kế hoạch bao nhiêu (số này chính là *Chênh* ở trên), và hai thanh so **lãi kế hoạch** với **lãi thực tế** trên cùng một trục. Lãi âm thì số lớn và thanh chuyển đỏ, thanh chạy sang trái của vạch 0 và có khung cảnh báo "Lãi âm". Bốn khoản gốc (giá trị hợp đồng, ngân sách Rev, chi phí thực tế, giá trị quyết toán) là một dải ngay dưới; rê chuột để xem số đầy đủ.
 3. Khi đủ điều kiện, bấm **Gửi duyệt**. Số liệu được **chụp lại lúc gửi** và không đổi sau đó, kể cả khi có thêm dữ liệu.
 
 Kế toán thấy giá trị quyết toán mình nhập nhưng không thấy lãi (theo quyền xem lãi).

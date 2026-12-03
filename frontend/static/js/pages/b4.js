@@ -1,14 +1,17 @@
 // B4: so sánh kế hoạch với thực tế (spec 007): bảng điều khiển, báo cáo kỳ, dòng cấu thành, cờ VO.
 import { api } from "../api.js";
 import { h, icon, mount } from "../dom.js";
-import { date, datetime, money, moneyWords } from "../fmt.js";
+import { date, datetime, money } from "../fmt.js";
 import { link } from "../router.js";
 import { state } from "../state.js";
 import { t } from "../texts.js";
 import { badge } from "../ui/badge.js";
 import { barChart, lineChart } from "../ui/charts.js";
 import { ask, modal, toast } from "../ui/dialogs.js";
+import { healthBlock } from "../ui/home-hero.js";
+import { moneyStrip } from "../ui/money-strip.js";
 import { pageHead, panel, reportError } from "../ui/page.js";
+import { rulerBlock } from "../ui/progress-ruler.js";
 import { emptyState, errorState, loadingState } from "../ui/states.js";
 import { dataTable } from "../ui/table.js";
 
@@ -59,9 +62,13 @@ export async function render() {
 
   function view(dash, reports, rep) {
     const s = dash.summary;
-    // Số tiền hiện chữ gọn ("284 tỷ") cho vừa thẻ; rê chuột ra số đầy đủ. Số mã (ổn/chú ý/vượt) có vạch màu và nhãn chữ.
-    const stat = (label, value, kind) => h("div", { class: `stat${kind ? ` stat-${kind}` : ""}` }, h("div", { class: "muted small" }, label), h("div", { class: "stat-n" }, String(value)));
-    const sum = (label, v) => { const el = stat(label, moneyWords(v)); el.title = `${money(v)} đ`; return el; };
+    // Đầu trang (03/12/2026, thay bảy ô cùng cỡ): hero "chi nhanh hơn kế hoạch chưa?" với thước (hai mốc kế hoạch, thực tế), khối mức ổn/chú ý/vượt,
+    // rồi MỘT dải bốn khoản tiền. Số tiền chữ gọn ("284 tỷ"), rê chuột ra số đầy đủ. Tỷ lệ tính trên ngân sách như cột "Thực tế/Kế hoạch" của B4.
+    const pctOf = (v) => (s.bac > 0 ? Math.round((v * 1000) / s.bac) / 10 : null);
+    const ruleRow = { time: { state: "NO_DATES", pct: null }, cost: s.bac > 0 ? { pv_pct: pctOf(s.pv), ac_pct: pctOf(s.ac) } : null, cost_note: "NO_REPORT" };
+    const ruleBlock = rulerBlock(ruleRow, { marks: ["plan", "cost"], captions: true, fallback: t("b4.noBudget") });
+    const levelNames = { ON: t("b4.statOn"), CHU_Y: t("b4.statWarn"), VUOT: t("b4.statBad") };
+    const health = healthBlock({ ...s.counts, NONE: 0 }, levelNames, { title: null, note: t("b4.healthNote") });
     const picker = h("select", { "aria-label": t("b4.pickReport"), onchange: (e) => { chosen = e.target.value; load(); } },
       h("option", { value: "" }, t("b4.latest")), ...reports.map((r) => h("option", { value: String(r.period), selected: String(r.period) === chosen }, `${t("b3.period")} ${r.period}`)));
     const columns = [
@@ -85,8 +92,14 @@ export async function render() {
       rep.provisional
         ? h("p", { class: "warn-box", role: "status" }, icon("alert", 16), t("b4.provisionalHint"))
         : h("p", { class: "muted small" }, t("b4.basis", { rev: rep.rev, plan: rep.plan_version, at: datetime(rep.generated_at), t5: rep.thresholds.t5_bp / 100, t6: rep.thresholds.t6_bp / 100 })),
-      h("div", { class: "stat-grid" }, stat(t("b4.statOn"), s.counts.ON, "ok"), stat(t("b4.statWarn"), s.counts.CHU_Y, "warn"), stat(t("b4.statBad"), s.counts.VUOT, "bad"),
-        sum(t("b4.bac"), s.bac), sum(t("b4.pv"), s.pv), sum(t("b4.ac"), s.ac), sum(t("b4.fc"), s.fc)),
+      h("div", { class: "hm" },
+        h("section", { class: "hm-hero", "aria-labelledby": "b4-hero-title" }, h("h2", { class: "hm-q", id: "b4-hero-title" }, t("b4.heroTitle")),
+          ruleBlock || emptyState({ title: t("b4.noBudget"), iconName: "info" })),
+        h("section", { class: "hm-attn", "aria-labelledby": "b4-health-title" }, h("h2", { id: "b4-health-title" }, t("b4.healthTitle")),
+          health || h("p", { class: "muted" }, t("b4.noRows")))),
+      moneyStrip([
+        { label: t("b4.bac"), value: s.bac }, { label: t("b4.pv"), value: s.pv }, { label: t("b4.ac"), value: s.ac }, { label: t("b4.fc"), value: s.fc, emph: true },
+      ], { label: t("b4.stripLabel") }),
       h("div", { class: "cb-cols" },
         panel(h("h3", {}, t("b4.chartLine")), lineChart(dash.series, t("b4.chartLine")), dash.series.length < 2 ? h("p", { class: "muted small chart-note" }, t("b4.lineHint")) : null, h("div", { class: "legend" }, h("span", { class: "lg lg-pv" }, t("b4.legendPv")), h("span", { class: "lg lg-ac" }, t("b4.legendAc")))),
         panel(h("h3", {}, t("b4.chartBar")), barChart(dash.bars, t("b4.chartBar")), h("div", { class: "legend" }, h("span", { class: "lg lg-ok" }, t("b4.statOn")), h("span", { class: "lg lg-warn" }, t("b4.statWarn")), h("span", { class: "lg lg-bad" }, t("b4.statBad"))), h("p", { class: "muted small chart-note" }, t("b4.barHint")))),

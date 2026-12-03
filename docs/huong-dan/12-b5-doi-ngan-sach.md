@@ -12,7 +12,7 @@ Nếu chỉ lệch tiến độ (tổng ngân sách mỗi code vẫn đúng) th�
 ## QS lập phiếu
 1. Vào **B5 Đổi ngân sách**, bấm **Lập phiếu mới**. Chọn loại, nhập tiêu đề, **lý do (ít nhất 20 ký tự)**, số văn bản của chủ đầu tư nếu có. Phiếu VO nhập thêm "Giá trị hợp đồng tăng thêm".
 2. Mở phiếu, bấm **Thêm dòng**: chọn mã chi phí lá và nhập **chênh lệch** (số dương để tăng, số âm để giảm). Mỗi mã một dòng; ngân sách mới của mã không được âm. Mỗi nhánh chỉ đổi ở nút lá mà Rev đang dùng.
-3. Khối **Tác động** cho thấy ngay hợp đồng và tổng Rev trước và sau đổi, **lãi trước và sau**. Lãi sau âm thì hiện cảnh báo; vẫn gửi được nhưng người duyệt phải nhập lý do "duyệt dù lãi âm".
+3. Khối **Tác động** (từ 03/12/2026 là một bảng ba hàng: giá trị hợp đồng, tổng Rev, lãi; ba cột Trước, Sau, Chênh) cho thấy ngay hợp đồng và tổng Rev trước và sau đổi, **lãi trước và sau** (kèm % lãi sau). Lãi sau âm thì hiện cảnh báo; vẫn gửi được nhưng người duyệt phải nhập lý do "duyệt dù lãi âm".
 4. Bấm **Gửi duyệt**. Hệ thống kiểm lại (có code nào sẽ âm không, dòng nào trùng nhánh) và nói rõ cần sửa gì. Gửi xong QS không sửa được nữa.
 5. Phiếu sai hướng thì **Bỏ phiếu** (chỉ khi còn Nháp; vào Thùng rác).
 

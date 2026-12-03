@@ -78,7 +78,6 @@
 [data-theme="dark"] .pc-card { --viz-1: #3987e5; --viz-2: #d95926; --viz-3: #199e70; }
 [data-theme="dark"] .pc-tip { background: #112a4d; border-color: #2c5a96; }
 [data-theme="dark"] .pc-group:hover .pc-band, [data-theme="dark"] .pc-group:focus-visible .pc-band { fill: #13294d; }
-[data-theme="dark"] .pm-card.s1 { --c: #3987e5; } [data-theme="dark"] .pm-card.s2 { --c: #d95926; } [data-theme="dark"] .pm-card.s3 { --c: #199e70; }
 [data-theme="dark"] .pc-toggle .cb-btn.primary { background: var(--brand-400); color: #0b1f3a; }
 [data-theme="dark"] .pf-open { color: var(--link); }
 [data-theme="dark"] .cb-table tr.is-current td { background: #112a4d; }

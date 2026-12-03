@@ -5,11 +5,12 @@
 // Theo skill dataviz và ui-ux-chart: cột dày tối đa 24px, góc trên bo 4px, cách nhau 2px, màu dãy lấy ba ô đầu của bảng màu
 // đã kiểm bằng validate_palette.js (sáng và tối), nhãn số hiện sẵn trên đầu cột, chú giải luôn có, rê chuột hoặc Tab ra chi tiết,
 // có bảng ẩn cho trình đọc màn hình. Mọi chữ lấy từ dữ liệu đưa vào bằng textContent, không innerHTML.
-import { h, icon } from "../dom.js";
+import { h } from "../dom.js";
 import { date, number } from "../fmt.js";
 import { t } from "../texts.js";
 import { badge } from "./badge.js";
 import { dayNum, ganttScale } from "./gantt-scale.js";
+import { missingNote, rulerBlock } from "./progress-ruler.js";
 import { emptyState } from "./states.js";
 
 const NS = "http://www.w3.org/2000/svg";
@@ -59,12 +60,6 @@ export function totalRow(projects) {
     cost: bac > 0 ? { pv_pct: per(sum("pv")), ac_pct: per(sum("ac")), period: null, level: null, reports: withCost.length } : null,
     cost_note: "NO_REPORT",
   };
-}
-
-/** Câu giải thích khi dòng thiếu dãy số nào đó (để người đọc biết vì sao không có cột). */
-function missingNote(row) {
-  if (row.cost) return null;
-  return row.cost_note === "NO_REPORT" ? t("home.pf.noReportShort") : t("home.pf.seeB4");
 }
 
 /** Chú giải: ô màu cùng hình với cột, tên dãy. */
@@ -195,49 +190,18 @@ function columnChart(data, { onOpen }) {
   return wrap;
 }
 
-// ------------------------------------------------------------------ thẻ đo (một dòng: trang chủ, thông tin dự án)
+// ------------------------------------------------------------------ một dòng (Thông tin dự án): thước tiến độ
 
-/** Dòng chú thích dưới số lớn của từng thẻ. */
-function meterCaption(s, row) {
-  if (s.key !== "time") return s.value(row) == null ? missingNote(row) : t(s.key === "plan" ? "home.pf.capPlan" : "home.pf.capCost");
-  const { state } = row.time;
-  if (state === "PAST_END") return t("home.pf.pastEnd");
-  if (state === "NOT_STARTED") return t("home.pf.notStarted");
-  if (state === "NO_DATES") return t("home.pf.noDates");
-  return row.start_date && row.end_date ? `${date(row.start_date)} – ${date(row.end_date)}` : t("home.pf.capTime");
-}
-
-/** Câu kết luận: chi phí thực tế đang thấp hơn, sát hay cao hơn kế hoạch luỹ kế (chỉ khi có đủ hai số). */
-export function paceText(row) {
-  const c = row.cost;
-  if (!c || c.ac_pct == null || c.pv_pct == null) return null;
-  const diff = Math.round((c.ac_pct - c.pv_pct) * 10) / 10;
-  if (Math.abs(diff) < 0.5) return t("home.pf.paceEven");
-  return t(diff < 0 ? "home.pf.paceBelow" : "home.pf.paceAbove", { n: number(Math.abs(diff), 1) });
-}
-
-function meterView(data) {
+/** Thước tiến độ của một dự án (03/12/2026, thay ba thẻ đo): số lớn, kết luận, thước ba mốc, giá trị kèm chú thích, mức Ổn/Chú ý/Vượt và kỳ. */
+function singleView(data) {
   const row = data.projects[0];
   const names = data.level_names;
-  const cards = SERIES.map((s) => {
-    const v = s.value(row);
-    const fill = v == null ? 0 : clamp(v);
-    const track = h("div", { class: "pm-track", "aria-hidden": "true" }, setVars(h("span", { class: `pm-fill${v != null && v > 100 ? " over" : ""}` }), { "--w": fill }));
-    return h("div", { class: `pm-card ${s.cls}`, role: "group", "aria-label": `${s.name()}: ${v == null ? "—" : pct(v)}` },
-      h("div", { class: "pm-top" }, h("span", { class: `pc-key ${s.cls}`, "aria-hidden": "true" }), s.name()),
-      h("div", { class: "pm-val" }, v == null ? "—" : [number(v, 1), h("small", {}, "%")]),
-      track,
-      h("div", { class: "pm-scale", "aria-hidden": "true" }, h("span", {}, "0%"), h("span", {}, "100%")),
-      h("p", { class: "pm-cap" }, meterCaption(s, row)));
-  });
-  const pace = paceText(row);
   const c = row.cost;
   const foot = [];
-  if (pace) foot.push(h("span", { class: "pm-pace" }, icon("info", 16), pace));
   if (c && row.total) foot.push(h("span", { class: "pm-key" }, t("home.pf.totalCost", { k: c.reports, n: row.count })));
   else if (c) foot.push(badge(LEVEL_KIND[c.level], names[c.level]), h("span", { class: "pm-key" }, t("home.pf.period", { k: c.period })));
-  else foot.push(h("span", { class: "pm-key" }, missingNote(row)));
-  return h("div", { class: "pm-wrap" }, h("div", { class: "pm-grid" }, cards), h("div", { class: "pm-foot" }, foot));
+  // Chưa có số chi phí thì không thêm dải chân: kết luận và từng giá trị ở trên đã nói rõ lý do (`missingNote`).
+  return h("div", {}, rulerBlock(row, { captions: true, today: data.today }), foot.length ? h("div", { class: "pm-foot" }, foot) : null);
 }
 
 // ------------------------------------------------------------------ Gantt: bản vẽ tiến độ
@@ -325,7 +289,7 @@ const readView = () => { try { return localStorage.getItem(STORE) === "gantt" ? 
 const saveView = (v) => { try { localStorage.setItem(STORE, v); } catch (error) { /* trình duyệt chặn lưu: bỏ qua */ } };
 
 /** Khối tiến độ: tiêu đề, mốc số liệu, nút đổi cách xem, biểu đồ. `onOpen(row)` mở dự án. */
-export function progressPanel(data, { onOpen = null, title = t("home.pf.progressTitle"), lead = t("home.pf.progressLead"), gantt = true, compact = false } = {}) {
+export function progressPanel(data, { onOpen = null, title = t("home.pf.progressTitle"), lead = t("home.pf.progressLead"), gantt = true } = {}) {
   const body = h("div", { class: "pc-body" });
   const buttons = {};
   let view = gantt ? readView() : "column";
@@ -336,10 +300,12 @@ export function progressPanel(data, { onOpen = null, title = t("home.pf.progress
       body.replaceChildren(emptyState({ title: t("home.pf.noProgress"), hint: t("home.pf.noProgressHint"), iconName: "info" }));
       return;
     }
-    const single = data.projects.length === 1;   // một dòng: thẻ đo lớn thay cho cụm ba cột mảnh trong khung rộng
-    const note = single ? (data.projects[0].total ? t("home.pf.totalMeterNote") : t("home.pf.meterNote")) : data.projects.some((r) => r.total) ? t("home.pf.totalNote") : t("home.pf.columnNote");
+    const single = data.projects.length === 1;   // một dòng: thước tiến độ thay cho cụm ba cột mảnh trong khung rộng
+    const note = single ? (data.projects[0].total ? t("home.pf.totalRulerNote") : t("home.pf.rulerNote")) : data.projects.some((r) => r.total) ? t("home.pf.totalNote") : t("home.pf.columnNote");
     body.replaceChildren(
-      view === "column" ? h("div", {}, single ? null : legend(), single ? meterView(data) : columnChart(data, { onOpen }), h("p", { class: "pf-legend muted small" }, note), hiddenTable(data.projects))
+      view === "column"
+        ? (single ? h("div", {}, singleView(data), h("p", { class: "pf-legend muted small" }, note))   // danh sách giá trị của thước đã là bảng số cho trình đọc màn hình
+          : h("div", {}, legend(), columnChart(data, { onOpen }), h("p", { class: "pf-legend muted small" }, note), hiddenTable(data.projects)))
         : ganttView(data, { onOpen }));
   }
   const toggle = (key, text) => {
@@ -351,5 +317,5 @@ export function progressPanel(data, { onOpen = null, title = t("home.pf.progress
       h("p", { class: "muted small" }, lead, " ", t("home.pf.asOf", { date: date(data.today) }))),
     gantt ? h("div", { class: "pc-toggle", role: "group", "aria-label": t("home.pf.viewLabel") }, toggle("column", t("home.pf.viewColumn")), toggle("gantt", t("home.pf.viewGantt"))) : null);
   paint();
-  return h("section", { class: `pc-card${compact ? " pc-compact" : ""}`, "aria-labelledby": "pc-title" }, head, body);
+  return h("section", { class: "pc-card", "aria-labelledby": "pc-title" }, head, body);
 }
