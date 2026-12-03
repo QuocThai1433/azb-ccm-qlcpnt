@@ -19,7 +19,7 @@
 | Giá trị hợp đồng (VND) | Số nguyên ≥ 0. Giả định là **giá chưa VAT** (Q7) |
 | VAT (%) | Tuỳ chọn, không đặt mặc định (người nhập tự điền theo hợp đồng). Chỉ để tham khảo, mọi phép so sánh dùng giá chưa VAT |
 | Thời hạn thi công | Số ngày, hoặc ngày hoàn thành |
-| Điều khoản thanh toán | Văn bản tự do |
+| ~~Điều khoản thanh toán~~ | Đã bỏ khỏi giao diện 04/12/2026 (lão đại: "bỏ luôn"). Cột `payment_terms` giữ trong CSDL để không mất dữ liệu cũ, API vẫn nhận nhưng form không còn gửi |
 | Ghi chú | Văn bản tự do |
 
 ## 3. BOQ hợp đồng (đã bỏ khỏi giao diện 27/11/2026)
