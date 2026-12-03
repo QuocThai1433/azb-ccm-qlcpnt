@@ -87,3 +87,6 @@
 [data-theme="dark"] .gv-bar.late { border-color: var(--bad); }
 [data-theme="dark"] .gv-row-cell.is-hover { background: rgba(124, 192, 255, 0.08); }
 [data-theme="dark"] .gv-name.is-hover { background: #13294d; }
+
+/* Trang chủ thiết kế lại 03/12/2026: ba màu dãy bậc tối như biểu đồ tiến độ */
+[data-theme="dark"] .hm { --viz-1: #3987e5; --viz-2: #d95926; --viz-3: #199e70; }

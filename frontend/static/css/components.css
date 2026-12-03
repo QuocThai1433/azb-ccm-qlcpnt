@@ -534,3 +534,96 @@ dialog.cb-dlg.wide:has(.cmp) { width: min(880px, calc(100% - 24px)); }
 .pc-compact .pm-cap { margin-top: var(--s2); }
 .pc-compact .pm-foot { margin-top: var(--s3); }
 @media (max-width: 768px) { .pc-compact { padding: var(--s3); } }
+
+/* ===== Trang chủ thiết kế lại 03/12/2026: hero "Thước tiến độ" và khối "Cần chú ý" (ui/home-hero.js) =====
+   Ba mốc dùng cùng ba màu dãy với biểu đồ ở Thông tin dự án (xanh dương, cam, xanh ngọc) và có hình khác nhau (vòng, thoi, vuông) để không chỉ dựa vào màu. */
+.hm { --viz-1: #2a78d6; --viz-2: #eb6834; --viz-3: #1baf7a; display: grid; grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr); gap: var(--s4); align-items: stretch; }
+.hm-hero, .hm-attn { min-width: 0; padding: var(--s5) var(--s6); background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); }
+.hm-context { margin: 0; font-variant-numeric: tabular-nums; }
+.hm-context[hidden] { display: none; }
+.hm-q { margin: 0 0 var(--s4); font-size: var(--fs-h2); font-weight: 600; color: var(--text); text-wrap: balance; }
+.hm-top { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: end; gap: var(--s3) var(--s6); margin-bottom: var(--s6); }
+.hm-figure { margin: 0; font-size: 3.5rem; line-height: 1; font-weight: 700; letter-spacing: -0.02em; color: var(--text); font-variant-numeric: tabular-nums; }
+.hm-figure small { margin-left: 2px; font-size: 1.5rem; font-weight: 500; color: var(--text-2); letter-spacing: 0; }
+.hm-numlabel { margin: var(--s2) 0 0; font-size: var(--fs-sm); color: var(--text-2); }
+.hm-pace { display: flex; align-items: flex-start; gap: var(--s2); max-width: 36ch; margin: 0; font-size: var(--fs-lg); font-weight: 600; line-height: 1.4; color: var(--text); text-wrap: balance; }
+.hm-pace svg { flex: none; margin-top: 2px; }
+.hm-pace.below svg { color: var(--ok-text); } .hm-pace.above svg { color: var(--bad-text); } .hm-pace.even svg { color: var(--info-text); }
+/* thước: một trục 0–100 %; mốc trượt từ 0 tới vị trí đúng một lần khi tải trang */
+.rl { position: relative; padding: 12px 14px 0; }
+.rl-track { position: relative; height: 10px; border-radius: 999px; background: var(--line); }
+.rl-gap { position: absolute; top: -6px; bottom: -6px; left: var(--l); width: var(--w); border-radius: 4px; }
+.rl-gap.below { background: color-mix(in srgb, var(--viz-3) 24%, transparent); }
+.rl-gap.above { background: color-mix(in srgb, var(--bad) 26%, transparent); }
+.rl-ref { position: absolute; top: -12px; bottom: -12px; left: var(--x); border-left: 1px dashed var(--line-2); }
+.rl-lane { position: absolute; inset: 0; }
+.rl-mk { position: absolute; left: var(--x); top: 50%; box-sizing: border-box; transition: scale 0.15s var(--ease-out); }
+.rl-mk.ring { width: 16px; height: 16px; margin: -8px 0 0 -8px; border: 3px solid var(--viz-1); border-radius: 50%; background: var(--panel); }
+.rl-mk.diamond { width: 14px; height: 14px; margin: -7px 0 0 -7px; rotate: 45deg; border: 2px solid var(--panel); background: var(--viz-2); }
+.rl-mk.square { width: 18px; height: 18px; margin: -9px 0 0 -9px; border: 2px solid var(--panel); border-radius: 4px; background: var(--viz-3); box-shadow: 0 0 0 1px var(--viz-3); }
+.rl-ticks { position: relative; height: 24px; margin-top: var(--s4); }
+.rl-tick { position: absolute; left: var(--x); transform: translateX(-50%); font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+/* danh sách giá trị: vừa là chú giải vừa là bảng số cho trình đọc màn hình */
+.rl-read { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s3); margin: var(--s4) 0 0; padding: 0; list-style: none; }
+.rl-read li { display: flex; align-items: center; gap: var(--s3); min-width: 0; padding: var(--s3); border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg); }
+.rl-read li > div { display: flex; flex-direction: column; min-width: 0; }
+.rl-name { font-size: var(--fs-sm); color: var(--text-2); }
+.rl-val { font-size: var(--fs-h2); font-weight: 700; line-height: 1.3; font-variant-numeric: tabular-nums; color: var(--text); }
+.rl-why { font-size: var(--fs-xs); color: var(--muted); }
+.rl-key { flex: none; box-sizing: border-box; width: 14px; height: 14px; }
+.rl-key.ring { border: 3px solid var(--viz-1); border-radius: 50%; }
+.rl-key.diamond { width: 12px; height: 12px; rotate: 45deg; background: var(--viz-2); }
+.rl-key.square { border-radius: 3px; background: var(--viz-3); }
+.hm-foot { margin: var(--s4) 0 0; max-width: 72ch; }
+@media (hover: hover) {
+  .hm-hero:has(.rl-read li.s1:hover) .rl-lane.s1 .rl-mk, .hm-hero:has(.rl-read li.s2:hover) .rl-lane.s2 .rl-mk, .hm-hero:has(.rl-read li.s3:hover) .rl-lane.s3 .rl-mk { scale: 1.3; }
+}
+/* cần chú ý */
+.hm-attn { display: flex; flex-direction: column; gap: var(--s4); }
+.hm-attn h2 { margin: 0; font-size: var(--fs-h2); font-weight: 600; color: var(--text); }
+.hm-list { display: flex; flex-direction: column; gap: var(--s2); margin: 0; padding: 0; list-style: none; }
+.hm-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "ic label num" "ic sub num"; align-items: center; gap: 0 var(--s3); min-height: var(--tap-h); padding: var(--s2) var(--s3); border: 1px solid var(--line); border-left: 4px solid var(--line-2); border-radius: var(--radius); background: var(--bg); color: var(--text); text-decoration: none; transition: background-color 0.15s, border-color 0.15s, scale 0.15s var(--ease-out); }
+.hm-row.hot { border-left-color: var(--azb-secondary); }
+.hm-row.late { border-left-color: var(--bad); }
+.hm-ic { grid-area: ic; display: inline-flex; color: var(--text-2); }
+.hm-row.late .hm-ic { color: var(--bad-text); }
+.hm-label { grid-area: label; font-size: var(--fs-sm); font-weight: 600; }
+.hm-sub { grid-area: sub; font-size: var(--fs-xs); color: var(--text-2); }
+.hm-n { grid-area: num; font-size: 1.75rem; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+.hm-row.late .hm-n { color: var(--bad-text); }
+a.hm-row:active { scale: 0.97; }
+a.hm-row:focus-visible { outline: 2px solid var(--brand-400); outline-offset: 2px; }
+@media (hover: hover) { a.hm-row:hover { background: var(--brand-soft); border-color: var(--brand-200); } a.hm-row.hot:hover { border-left-color: var(--azb-secondary); } }
+.hm-health { padding-top: var(--s4); border-top: 1px solid var(--line); }
+.hm-health h3 { margin: 0 0 var(--s3); font-size: var(--fs-sm); font-weight: 600; color: var(--text-2); }
+.hm-bar { display: flex; gap: 2px; height: 12px; }
+.hm-seg { flex: var(--n) 1 0%; min-width: 6px; border-radius: 3px; transform-origin: left; }
+.hm-seg.ok, .hm-sw.ok { background: var(--ok); } .hm-seg.warn, .hm-sw.warn { background: var(--warn); } .hm-seg.bad, .hm-sw.bad { background: var(--bad); }
+.hm-seg.none, .hm-sw.none { background: repeating-linear-gradient(135deg, var(--line-2) 0 2px, var(--line) 2px 6px); }
+.hm-sw { flex: none; width: 10px; height: 10px; border-radius: 3px; }
+.hm-legend { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s4); margin: var(--s3) 0 0; padding: 0; list-style: none; font-size: var(--fs-sm); color: var(--text-2); }
+.hm-legend li { display: inline-flex; align-items: center; gap: 6px; }
+.hm-legend strong { color: var(--text); font-variant-numeric: tabular-nums; }
+.hm-health-note { margin: var(--s3) 0 0; }
+@media (max-width: 1024px) { .hm { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 768px) {
+  .hm-hero, .hm-attn { padding: var(--s4); }
+  .hm-top { grid-template-columns: minmax(0, 1fr); margin-bottom: var(--s5); }
+  .hm-figure { font-size: 2.75rem; }
+  .rl-read { grid-template-columns: minmax(0, 1fr); gap: var(--s2); }
+  .rl-read li { padding: var(--s2) var(--s3); }
+}
+/* chuyển động: chỉ khi người dùng không bật "giảm chuyển động" */
+@keyframes rl-run { from { transform: translateX(calc(var(--x) * -1)); } }
+@keyframes rl-fade { from { opacity: 0; } }
+@keyframes hm-in { from { opacity: 0; transform: translateY(4px); } }
+@media (prefers-reduced-motion: no-preference) {
+  .rl-lane { animation: rl-run 0.7s var(--ease-out) backwards; }
+  .rl-lane.s2 { animation-delay: 0.06s; } .rl-lane.s3 { animation-delay: 0.12s; }
+  .rl-gap { animation: rl-fade 0.4s ease-out 0.7s backwards; }
+  .hm-list > li { animation: hm-in 0.3s var(--ease-out) calc(0.12s + var(--i, 0) * 50ms) backwards; }
+  .hm-seg { animation: grow 0.6s var(--ease-out) 0.2s backwards; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rl-mk, .hm-row { transition: none; }
+}

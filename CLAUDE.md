@@ -7,6 +7,8 @@ Phần mềm quản lý chi phí của nhà thầu xây dựng theo vòng lặp 
 
 **Trang chủ gọn lại 02/12/2026:** bỏ lưới thẻ dự án (trùng bảng) và ô đếm dự án, gộp hai ô NCR; sức khoẻ, kỳ, NCR thành cột Tình hình trong bảng.
 
+**Trang chủ thiết kế lại 03/12/2026 (cho Tổng Giám đốc và phòng CCM, đã chạy thử bằng số liệu giả, chờ lão đại xem lại):** đầu trang là hero "Chi phí đã đi nhanh hơn kế hoạch chưa?" với **thước tiến độ** (ba mốc thời gian, kế hoạch luỹ kế, chi phí thực tế trên một trục 0–100 %) và khối **Cần chú ý** (việc chờ tôi, NCR quá hạn, sức khoẻ ngân sách), rồi tới bảng dự án; thay dải hai ô và khối tiến độ gộp của 02/12. Mã `ui/home-hero.js`, `pages/home.js`; chi tiết ở `.claude/rules/giao-dien-azb.md` và `docs/quyet-dinh.md`. Không đổi API hay công thức.
+
 **Bổ sung 01/12/2026 (trang chủ):** bảng báo cáo tổng các dự án (spec 020: mã, tên, giá trị hợp đồng, bắt đầu, kết thúc, cập nhật; khối tiến độ tách riêng; bấm dòng mở Thông tin dự án) **đã gộp vào `main` 01/12/2026**; API `GET /dashboard/portfolio` (`services/b4.py: portfolio`), giao diện `ui/portfolio.js` (bảng) và `ui/portfolio-progress.js` (khối Tiến độ: biểu đồ cột nhóm mặc định, Gantt là cách xem thứ hai), hướng dẫn trong `docs/huong-dan/01` mục 4.
 
 **Bổ sung 27/11/2026:** B5 (spec 010, phiếu đổi ngân sách → Rev02+) và B7 (spec 011, quyết toán, đóng dự án `DONG`) đã code xong trên nhánh `claude/buoc-5-6-7-thieu-80b064`; hướng dẫn `docs/huong-dan/12` và `13`; chưa xem bằng trình duyệt thật.

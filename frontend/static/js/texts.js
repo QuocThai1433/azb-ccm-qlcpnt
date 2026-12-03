@@ -111,6 +111,15 @@ export const TEXTS = {
     noProjectsHint: "Nhờ quản trị viên gán vai trò cho bạn ở dự án cần làm việc, sau đó tải lại trang.",
     colCode: "Mã dự án", colName: "Tên dự án", open: "Chọn dự án này", current: "Đang chọn",
     statInbox: "Việc chờ tôi",
+    hm: {
+      title: "Chi phí đã đi nhanh hơn kế hoạch chưa?", costLabel: "chi phí thực tế trên ngân sách", timeLabel: "thời gian đã qua",
+      noCost: "Chưa dự án nào chốt kỳ báo cáo nên chưa có số liệu chi phí.",
+      noRight: "Bạn chưa được xem số liệu chi phí. Mở từng dự án để xem phần bạn phụ trách.",
+      count: "{n} dự án", value: "Tổng giá trị {v}", valueHidden: "(chưa gồm {k} dự án bạn không được xem giá trị)",
+      attnTitle: "Cần chú ý", inboxOpen: "Mở danh sách việc", inboxNone: "Không có việc chờ",
+      ncrLate: "NCR quá hạn", ncrOpen: "{n} NCR đang mở", ncrNone: "Không có NCR đang mở",
+      healthTitle: "Sức khoẻ ngân sách", noPeriod: "Chưa chốt kỳ", healthNote: "Số dự án theo mức Ổn, Chú ý, Vượt của báo cáo kỳ đã chốt mới nhất.",
+    },
     pf: {
       title: "Báo cáo tổng các dự án", lead: "Bấm một dòng để mở dự án và làm việc.",
       colHealth: "Tình hình", ncrCell: "NCR mở: {n}", ncrLate: ", {n} quá hạn",

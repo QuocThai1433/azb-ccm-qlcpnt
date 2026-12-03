@@ -208,7 +208,7 @@ function meterCaption(s, row) {
 }
 
 /** Câu kết luận: chi phí thực tế đang thấp hơn, sát hay cao hơn kế hoạch luỹ kế (chỉ khi có đủ hai số). */
-function paceText(row) {
+export function paceText(row) {
   const c = row.cost;
   if (!c || c.ac_pct == null || c.pv_pct == null) return null;
   const diff = Math.round((c.ac_pct - c.pv_pct) * 10) / 10;

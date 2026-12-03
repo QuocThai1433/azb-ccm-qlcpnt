@@ -18,6 +18,20 @@ export function countUp(el, target, ms = 900) {
   setTimeout(() => { el.textContent = String(end); }, ms + 150);   // dự phòng: tab ẩn làm requestAnimationFrame dừng thì số vẫn đúng
 }
 
+/** Như `countUp` nhưng cho số lẻ: `format(giá trị)` trả chuỗi hiển thị (ví dụ `number(v, 1)`). Giá trị cuối luôn đúng dù hiệu ứng bị bỏ qua. */
+export function countDecimal(el, target, format, ms = 800) {
+  const end = Number(target) || 0;
+  if (reduced() || end === 0) { el.textContent = format(end); return; }
+  const start = performance.now();
+  const step = (now) => {
+    const k = Math.min(1, (now - start) / ms);
+    el.textContent = format(end * (1 - Math.pow(1 - k, 4)));
+    if (k < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+  setTimeout(() => { el.textContent = format(end); }, ms + 150);   // dự phòng như countUp
+}
+
 /** Đánh số thứ tự `--i` cho các phần tử con để CSS cho hiện lần lượt. */
 export function stagger(container, selector) {
   container.querySelectorAll(selector).forEach((el, i) => el.style.setProperty("--i", String(Math.min(i, 12))));
