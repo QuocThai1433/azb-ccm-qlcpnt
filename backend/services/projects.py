@@ -163,6 +163,7 @@ def project_out(project: Project, db: Session | None = None, access: Access | No
         "end_moved_at": project.end_moved_at.isoformat() if project.end_moved_at else None,
         "end_moved_from": project.end_moved_from.isoformat() if project.end_moved_from else None,
         "end_moved_reason": project.end_moved_reason,
+        "end_baseline": project.end_baseline.isoformat() if project.end_baseline else None,
     }
     if pm_names is not None:
         out["pm_name"] = pm_names.get(project.pm_user_id)
@@ -290,7 +291,7 @@ def create_project(db: Session, actor: User, *, code: str, name: str, location: 
     project = Project(
         code=code, code_key=code.casefold(), name=name,
         location=_check_text(location, "location", "Địa điểm"), investor=_check_text(investor, "investor", "Chủ đầu tư"),
-        start_date=start_date, end_date=end_date, period1_start=period1_start, status=STATUS_HANDOVER,
+        start_date=start_date, end_date=end_date, end_baseline=end_date, period1_start=period1_start, status=STATUS_HANDOVER,
         threshold5_bp=percent_to_bp(threshold5, "threshold5") if threshold5 is not None else THRESHOLD_DEFAULT_BP,
         threshold6_bp=percent_to_bp(threshold6, "threshold6") if threshold6 is not None else THRESHOLD_DEFAULT_BP,
         ncr_explain_days=_check_ncr_days(ncr_explain_days), created_by=actor.id, updated_by=actor.id)
@@ -341,6 +342,8 @@ def update_project(db: Session, actor: User, project_id: int, *, version: int | 
         if len(reason) > 500:
             raise _bad("end_delay_reason", "Lý do dời tối đa 500 ký tự.")
         project.end_moved_at, project.end_moved_from, project.end_moved_reason = clock.now(), project.end_date, reason
+    if project.end_baseline is None and new_end:
+        project.end_baseline = new_end                                           # lần đầu có ngày hoàn thành = mốc hợp đồng
     project.start_date, project.end_date, project.period1_start = new_start, new_end, new_p1
     if threshold5 is not _UNSET:
         project.threshold5_bp = percent_to_bp(threshold5, "threshold5")

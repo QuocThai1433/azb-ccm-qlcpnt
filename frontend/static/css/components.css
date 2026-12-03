@@ -411,6 +411,7 @@ dialog.cb-dlg.wide:has(.cmp) { width: min(880px, calc(100% - 24px)); }
 .cb-table td.pf-name { min-width: 200px; font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
 .cb-table td { vertical-align: middle; }
 .pf-open { all: unset; cursor: pointer; box-sizing: border-box; min-height: 28px; display: inline-flex; align-items: center; font-family: ui-monospace, Consolas, monospace; font-weight: 700; color: var(--azb-primary); }
+.pf-moved.ahead { background: var(--ok-bg); color: var(--ok-text); }
 .pf-moved { display: inline-block; padding: 2px 8px; border-radius: 999px; background: var(--warn-bg); color: var(--warn-text); font-size: 13px; font-weight: 500; white-space: nowrap; }
 .pf-open:hover { text-decoration: underline; text-underline-offset: 4px; }
 .pf-open:focus-visible { outline: 2px solid var(--brand-400); outline-offset: 2px; border-radius: 4px; text-decoration: underline; }

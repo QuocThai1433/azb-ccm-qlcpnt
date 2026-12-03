@@ -435,6 +435,9 @@ def portfolio(db: Session, access: Access) -> dict:
             "start_date": p.start_date.isoformat() if p.start_date else None, "end_date": p.end_date.isoformat() if p.end_date else None,
             "updated_at": updated.isoformat() if updated else None, "moved_from": p.end_moved_from.isoformat() if p.end_moved_from else None,
             "moved_reason": p.end_moved_reason,
+            # Vượt/trễ so với ngày hoàn thành chốt hợp đồng: dương = sớm hơn (vượt tiến độ), âm = muộn hơn (trễ); None nếu thiếu ngày
+            "end_baseline": p.end_baseline.isoformat() if p.end_baseline else None,
+            "schedule_days": (p.end_baseline - p.end_date).days if p.end_baseline and p.end_date else None,
             "time": _time_progress(p.start_date, p.end_date, today, p.status == "DONG"),
             "cost": cost,
             # lý do không có thanh chi phí, để giao diện ghi đúng chữ: NO_REPORT (chưa chốt kỳ), NO_RIGHT (xem ở B4)

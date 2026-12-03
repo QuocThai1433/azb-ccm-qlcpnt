@@ -18,6 +18,8 @@ class Project(BaseEntity, Base):
     investor: Mapped[str | None] = mapped_column(String(300), default=None)
     start_date: Mapped[date | None] = mapped_column(Date, default=None)
     end_date: Mapped[date | None] = mapped_column(Date, default=None)
+    # Ngày hoàn thành theo kế hoạch chốt hợp đồng (ghi một lần, không đổi khi dời hạn): mốc để tính vượt/trễ tiến độ.
+    end_baseline: Mapped[date | None] = mapped_column(Date, default=None)
     # Lần dời ngày hoàn thành dự kiến gần nhất (dự án trễ): hệ thống tự ghi khi đổi sang ngày muộn hơn.
     end_moved_at: Mapped[datetime | None] = mapped_column(UTCDateTime, default=None)
     end_moved_from: Mapped[date | None] = mapped_column(Date, default=None)
