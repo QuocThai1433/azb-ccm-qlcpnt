@@ -81,7 +81,14 @@ def _reason_for(mode: str, reason: str | None) -> str | None:
 def _contract_snapshot(c: Contract) -> dict:
     return {"number": c.number, "name": c.name, "signed_date": c.signed_date, "investor": c.investor, "value": c.value,
             "vat_bp": c.vat_bp, "duration_days": c.duration_days, "completion_date": c.completion_date,
-            "payment_terms": c.payment_terms, "notes": c.notes}
+            "payment_terms": c.payment_terms, "notes": c.notes, "refund_bp": c.refund_bp, "retention_bp": c.retention_bp,
+            "warranty_retention_bp": c.warranty_retention_bp, "payment_bp": c.payment_bp, "advance_value": c.advance_value,
+            "contract_end_date": c.contract_end_date, "liquidation_date": c.liquidation_date, "guarantee_end_date": c.guarantee_end_date}
+
+
+# Tỷ lệ điều khoản tài chính: khoá nhận vào -> (cột lưu, nhãn dùng trong câu báo lỗi)
+RATE_FIELDS = {"refund": ("refund_bp", "Tỷ lệ hoàn ứng"), "retention": ("retention_bp", "Tỷ lệ giữ lại"),
+               "warranty_retention": ("warranty_retention_bp", "Tỷ lệ giữ lại bảo hành"), "payment": ("payment_bp", "Tỷ lệ thanh toán")}
 
 
 def _clean_contract(data: dict[str, Any], partial: bool) -> dict[str, Any]:
@@ -104,7 +111,14 @@ def _clean_contract(data: dict[str, Any], partial: bool) -> dict[str, Any]:
         out["value"] = money.parse_vnd(data["value"], "value")
     if "vat" in data:
         out["vat_bp"] = None if data["vat"] in (None, "") else _percent_bp(data["vat"], "vat")
-    for key in ("duration_days", "completion_date", "payment_terms", "notes"):
+    for key, (column, label) in RATE_FIELDS.items():
+        if key in data:
+            out[column] = None if data[key] in (None, "") else _percent_bp(data[key], key, label)
+    if "advance_value" in data:
+        out["advance_value"] = None if data["advance_value"] in (None, "") else money.parse_vnd(data["advance_value"], "advance_value")
+        if out["advance_value"] is not None and out["advance_value"] < 0:
+            raise rule("validation", "Tạm ứng không được âm.", "Nhập số tiền từ 0 trở lên.", 422, {"advance_value": "Không được âm."})
+    for key in ("duration_days", "completion_date", "contract_end_date", "liquidation_date", "guarantee_end_date", "payment_terms", "notes"):
         if key in data:
             out[key] = data[key]
     if out.get("duration_days") is not None and out["duration_days"] < 0:
@@ -112,14 +126,14 @@ def _clean_contract(data: dict[str, Any], partial: bool) -> dict[str, Any]:
     return out
 
 
-def _percent_bp(value: Any, field: str) -> int:
+def _percent_bp(value: Any, field: str, label: str = "VAT") -> int:
     from decimal import Decimal, InvalidOperation
     try:
         d = Decimal(str(value).replace(",", "."))
     except InvalidOperation:
-        raise rule("validation", "VAT chưa đúng.", "Nhập phần trăm, ví dụ 10.", 422, {field: "Nhập phần trăm."}) from None
+        raise rule("validation", f"{label} chưa đúng.", "Nhập phần trăm, ví dụ 10.", 422, {field: "Nhập phần trăm."}) from None
     if d < 0 or d > 100 or d != d.quantize(Decimal("0.01")):
-        raise rule("validation", "VAT chưa đúng.", "Từ 0 đến 100, tối đa hai chữ số thập phân.", 422, {field: "Từ 0 đến 100."})
+        raise rule("validation", f"{label} chưa đúng.", "Từ 0 đến 100, tối đa hai chữ số thập phân.", 422, {field: "Từ 0 đến 100."})
     return int(d * 100)
 
 
