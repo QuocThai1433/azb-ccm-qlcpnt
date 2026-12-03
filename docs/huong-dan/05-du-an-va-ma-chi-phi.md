@@ -38,12 +38,11 @@ Bấm **Tạo dự án**. Hộp thoại có ba mục (cuộn xuống để xem h
 | Ngày khởi công, ngày hoàn thành dự kiến | Ngày hoàn thành không được trước ngày khởi công |
 | PM/SM phụ trách | Gõ tên hoặc email để tìm, rồi chọn. Có thể bỏ trống lúc tạo nhưng phải đặt trước khi bàn giao |
 | Ngày bắt đầu kỳ 1 | Phải là **thứ Hai** (kỳ gồm hai tuần). Chọn sai thì hộp thoại cảnh báo ngay |
-| Ngưỡng ⑤ và ⑥ | Phần trăm từ 0 đến 100, tối đa hai chữ số thập phân, mặc định 5. ⑤ là ngưỡng đổi ngân sách, ⑥ là ngưỡng điều chỉnh kế hoạch chi tiết |
+| Ngưỡng ⑤ và ⑥ | Hộp tạo dự án không hỏi (từ 03/12/2026); dự án mới nhận mặc định 5 %. ⑤ là ngưỡng đổi ngân sách, ⑥ là ngưỡng điều chỉnh kế hoạch chi tiết. Muốn đổi thì sửa ở Thông tin dự án (phần trăm từ 0 đến 100, tối đa hai chữ số thập phân) |
 | Hạn giải trình NCR | Từ 1 đến 90 ngày, mặc định 7 |
-| Mã chi phí sao chép | Mặc định tích hết các nhánh đang dùng của danh mục chuẩn. Bỏ tích nhánh dự án không cần |
 
 Dự án mới luôn ở bước **Bàn giao**. Bước chỉ do hệ thống chuyển theo quy trình, không sửa tay được.
-Hệ thống **sao chép** các nhánh mã đã tích vào dự án. Sau đó sửa danh mục chuẩn **không làm đổi** mã của dự án đã tạo (để số liệu cũ không bị đổi bất ngờ).
+Hệ thống tự **sao chép** mọi nhánh đang dùng của danh mục chuẩn vào dự án (từ 03/12/2026 hộp tạo dự án không còn ô chọn nhánh; nhánh không cần thì ngừng dùng ở cây mã của dự án). Sau đó sửa danh mục chuẩn **không làm đổi** mã của dự án đã tạo (để số liệu cũ không bị đổi bất ngờ).
 
 ### 2.3. Sửa thông tin dự án
 Menu **DỰ ÁN ĐANG CHỌN → Thông tin dự án**. QT và PM/SM của dự án sửa được tên, địa điểm, ngày, ngưỡng, hạn NCR. Mã dự án chỉ đọc.
