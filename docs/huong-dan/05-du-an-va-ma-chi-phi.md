@@ -110,7 +110,8 @@ Mỗi nguồn dữ liệu khác (Bravo, Excel công trường, mã cũ của cô
 - Khi nhập dữ liệu mà gặp mã chưa có trong cây và chưa ánh xạ, hệ thống báo lỗi và gợi ý **Thêm vào ánh xạ** (các tính năng nhập dữ liệu sau này dùng chức năng này).
 
 ## 5. Danh mục mã chuẩn (QT và P.CCM)
-Menu **QUẢN TRỊ → Danh mục mã chuẩn** (chỉ hiện với người có quyền). Cách dùng giống cây mã của dự án, thêm nút **Thêm mã cấp 1** và **chú thích**: sửa ở đây không đổi dự án đã tạo.
+**Từ 03/12/2026 mục này đã bị gỡ khỏi menu** (lão đại thay bằng Danh mục đối tượng và Danh mục công việc, xem hướng dẫn 15); trang `/quan-tri/danh-muc-ma` không còn. Máy chủ (API `/api/cost-code-catalog`) và dữ liệu cây chuẩn vẫn giữ nên tạo dự án mới vẫn sao được cây mã; phần dưới là mô tả cũ.
+Menu cũ **QUẢN TRỊ → Danh mục mã chuẩn** (chỉ hiện với người có quyền). Cách dùng giống cây mã của dự án, thêm nút **Thêm mã cấp 1** và **chú thích**: sửa ở đây không đổi dự án đã tạo.
 
 ![Danh mục mã chuẩn](anh/danh-muc-chuan.jpg)
 

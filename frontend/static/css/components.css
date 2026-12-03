@@ -232,6 +232,10 @@ dialog.cb-dlg::backdrop { background: rgba(10, 25, 45, 0.5); backdrop-filter: bl
 .code-split { display: grid; grid-template-columns: minmax(280px, 5fr) minmax(0, 6fr); gap: var(--s4); align-items: start; }
 .code-tree-panel { padding: var(--s2); max-height: 70vh; overflow: auto; min-width: 0; }
 .code-detail { min-width: 0; }
+/* Danh mục đối tượng và Danh mục công việc (kiểu Bravo): cây nhóm bên trái, bảng bên phải */
+.obj-split { display: grid; grid-template-columns: minmax(220px, 280px) minmax(0, 1fr); gap: var(--s4); align-items: start; }
+.obj-split .code-tree-panel { position: sticky; top: var(--s3); }
+.obj-main { display: flex; flex-direction: column; gap: var(--s3); min-width: 0; }
 .tree { display: flex; flex-direction: column; }
 .tree-row { display: flex; gap: var(--s2); align-items: flex-start; min-height: 36px; padding: 6px var(--s2); border: 1px solid transparent; border-radius: var(--radius); cursor: pointer; }
 .tree-row:hover { background: var(--brand-soft); }
@@ -244,6 +248,7 @@ dialog.cb-dlg::backdrop { background: rgba(10, 25, 45, 0.5); backdrop-filter: bl
 .tree-row.lv2 { padding-left: calc(var(--s2) + 20px); }
 .tree-row.lv3 { padding-left: calc(var(--s2) + 40px); }
 .tree-row.lv4 { padding-left: calc(var(--s2) + 60px); }
+.tree-row.lv5 { padding-left: calc(var(--s2) + 80px); }
 .tree-caret { width: 16px; flex: none; text-align: center; color: var(--text-2); user-select: none; }
 .tree-main { display: flex; flex-wrap: wrap; gap: 2px var(--s2); align-items: baseline; min-width: 0; }
 .tree-code { font-weight: 700; font-variant-numeric: tabular-nums; }
@@ -256,7 +261,8 @@ dialog.cb-dlg::backdrop { background: rgba(10, 25, 45, 0.5); backdrop-filter: bl
 .kv dd { margin: 0; overflow-wrap: anywhere; }
 
 @media (max-width: 768px) {
-  .code-split { grid-template-columns: minmax(0, 1fr); }
+  .code-split, .obj-split { grid-template-columns: minmax(0, 1fr); }
+  .obj-split .code-tree-panel { position: static; }
   .code-tree-panel { max-height: 55vh; }
   .tree-row { min-height: var(--tap-h); align-items: center; }
   /* Khổ hẹp: cấp 3 và 4 không thụt thêm, thay bằng đường dẫn ở dòng phụ để khỏi tràn ngang. */

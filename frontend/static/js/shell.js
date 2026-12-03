@@ -19,10 +19,6 @@ const auditAccess = (loader) => async () => {
   if (!state.canViewAudit) throw new ApiError(403, {});
   return loader();
 };
-const catalogAccess = (loader) => async () => {
-  if (!state.canEditCatalog) throw new ApiError(403, {});
-  return loader();
-};
 
 const libraryAccess = (loader) => async () => {
   if (!state.canViewLibrary) throw new ApiError(403, {});
@@ -52,13 +48,13 @@ const ROUTES = [
   { path: "/hop-dong/quyet-toan", load: qltcAccess(() => import("./pages/settlements.js")) },
   { path: "/hop-dong/quyet-toan/chi-tiet", load: qltcAccess(() => import("./pages/settlement-detail.js")) },
   { path: "/hop-dong/doi-tac", load: qltcAccess(() => import("./pages/qltc-partners.js")) },
+  { path: "/hop-dong/danh-muc-cong-viec", load: qltcAccess(() => import("./pages/work-catalog.js")) },
   { path: "/hop-dong/danh-muc", load: qltcAccess(() => import("./pages/qltc-catalog.js")) },
   { path: "/hop-dong/quy-trinh-duyet", load: qltcAccess(() => import("./pages/approval-processes.js")) },
   { path: "/quan-tri/nguoi-dung", load: adminOnly(() => import("./pages/users.js")) },
   { path: "/quan-tri/yeu-cau-dang-ky", load: adminOnly(() => import("./pages/registrations.js")) },
   { path: "/quan-tri/phong-ban", load: adminOnly(() => import("./pages/departments.js")) },
   { path: "/quan-tri/nhat-ky", load: auditAccess(() => import("./pages/audit.js")) },
-  { path: "/quan-tri/danh-muc-ma", load: catalogAccess(() => import("./pages/catalog.js")) },
   { path: "/du-an", load: () => import("./pages/projects.js") },
   { path: "/du-an/thong-tin", load: () => import("./pages/project-info.js") },
   { path: "/du-an/ma-chi-phi", load: () => import("./pages/cost-codes.js") },
@@ -151,6 +147,7 @@ function navLinks() {
   // Danh mục dùng chung của mô-đun hợp đồng: ít dùng hơn nên nằm dưới nhãn phụ trong cùng nhóm.
   const contractSetup = [
     state.canViewQltc ? { path: "/hop-dong/doi-tac", label: t("nav.partners") } : null,
+    state.canViewQltc ? { path: "/hop-dong/danh-muc-cong-viec", label: t("nav.workCatalog") } : null,
     state.canViewQltc ? { path: "/hop-dong/danh-muc", label: t("nav.qltcCatalog") } : null,
     state.canViewQltc ? { path: "/hop-dong/quy-trinh-duyet", label: t("nav.approvalProcesses") } : null,
   ].filter(Boolean);
@@ -159,7 +156,6 @@ function navLinks() {
     state.isAdmin ? { path: "/quan-tri/nguoi-dung", label: t("nav.users"), ic: "users" } : null,
     state.isAdmin ? { path: "/quan-tri/yeu-cau-dang-ky", label: t("nav.registrations"), ic: "inbox" } : null,
     state.isAdmin ? { path: "/quan-tri/phong-ban", label: t("nav.departments"), ic: "folder" } : null,
-    state.canEditCatalog ? { path: "/quan-tri/danh-muc-ma", label: t("nav.catalog"), ic: "grid" } : null,
     state.canViewAudit ? { path: "/quan-tri/nhat-ky", label: t("nav.audit"), ic: "clock" } : null,
   ].filter(Boolean);
   return { items, trash, flow, setup, contracts, contractSetup, subs, admin };

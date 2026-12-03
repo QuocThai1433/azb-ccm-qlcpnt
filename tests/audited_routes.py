@@ -119,6 +119,8 @@ QLTC = {
     ("POST", "/api/qltc/partners/{partner_id}/accounts"): "partner.account_add",
     ("PATCH", "/api/qltc/partner-accounts/{account_id}"): "partner.account_update",
     ("POST", "/api/qltc/partner-accounts/{account_id}/remove"): "partner.account_remove",
+    ("POST", "/api/qltc/work-items"): "work_item.create",
+    ("PATCH", "/api/qltc/work-items/{item_id}"): "work_item.update",
     ("POST", "/api/qltc/catalogs"): "catalog.create",
     ("PATCH", "/api/qltc/catalogs/{item_id}"): "catalog.update",
     ("POST", "/api/qltc/catalogs/{item_id}/remove"): "trash.delete",

@@ -5,6 +5,8 @@ from sqlalchemy.orm import Session
 
 from ..deps import get_db
 from ..permissions import PermittedContext, require_permission
+from ..pagination import PageParams, page_params
+from ..services import object_catalog
 from ..services import qltc_catalog as svc
 
 router = APIRouter()
@@ -24,6 +26,12 @@ class PartnerIn(BaseModel):
     tax_code: str | None = None
     note: str | None = None
     active: bool | None = None
+    group_code: str | None = None
+    object_type: str | None = None
+    legal_form: str | None = None
+    province: str | None = None
+    contact: str | None = None
+    phone: str | None = None
     version: int | None = None
 
 
@@ -55,14 +63,16 @@ def _data(body: BaseModel, *drop: str) -> dict:
 
 @router.get("/qltc/meta")
 def meta(ctx: PermittedContext = Depends(viewer)) -> dict:
-    return {"partner_kinds": [{"code": k, "name": v} for k, v in svc.PARTNER_KINDS.items()],
+    return {"partner_groups": [{"code": c, "name": n, "parent": p} for c, n, p, _k in svc.PARTNER_GROUPS],
+            "partner_kinds": [{"code": k, "name": v} for k, v in svc.PARTNER_KINDS.items()],
             "catalog_kinds": [{"code": k, "name": v} for k, v in svc.CATALOG_KINDS.items()]}
 
 
 @router.get("/qltc/partners")
 def list_partners(kind: str | None = None, q: str | None = Query(None, max_length=100), include_inactive: bool = True,
+                  group: str | None = None,
                   db: Session = Depends(get_db), ctx: PermittedContext = Depends(viewer)) -> dict:
-    return {"items": svc.list_partners(db, kind, q, include_inactive)}
+    return {"items": svc.list_partners(db, kind, q, include_inactive, group)}
 
 
 @router.post("/qltc/partners")
@@ -133,3 +143,40 @@ def remove_item(item_id: int, body: RemoveIn, request: Request, db: Session = De
                 ctx: PermittedContext = Depends(editor)) -> dict:
     svc.remove_item(db, ctx.auth.user, item_id, body.reason, _ip(request))
     return {"ok": True}
+
+
+# ---------- Danh mục công việc (03/12/2026) ----------
+
+class WorkItemIn(BaseModel):
+    code: str | None = None
+    name: str | None = None
+    unit: str | None = None
+    group_code: str | None = None
+    cost_type: str | None = None
+    active: bool | None = None
+    version: int | None = None
+
+
+@router.get("/qltc/work-tree")
+def work_tree(db: Session = Depends(get_db), ctx: PermittedContext = Depends(viewer)) -> dict:
+    return {**object_catalog.work_tree(db), "cost_types": [{"code": k, "name": v} for k, v in object_catalog.COST_TYPES.items()]}
+
+
+@router.get("/qltc/work-items")
+def list_work_items(group: str | None = None, q: str | None = Query(None, max_length=100), include_inactive: bool = True,
+                    params: PageParams = Depends(page_params), db: Session = Depends(get_db),
+                    ctx: PermittedContext = Depends(viewer)) -> dict:
+    items, total = object_catalog.list_items(db, params, group, q, include_inactive)
+    return {"items": items, "total": total, "page": params.page, "page_size": params.page_size}
+
+
+@router.post("/qltc/work-items")
+def create_work_item(body: WorkItemIn, request: Request, db: Session = Depends(get_db),
+                     ctx: PermittedContext = Depends(editor)) -> dict:
+    return {"item": object_catalog.item_out(object_catalog.create_item(db, ctx.auth.user, _data(body), _ip(request)))}
+
+
+@router.patch("/qltc/work-items/{item_id}")
+def update_work_item(item_id: int, body: WorkItemIn, request: Request, db: Session = Depends(get_db),
+                     ctx: PermittedContext = Depends(editor)) -> dict:
+    return {"item": object_catalog.item_out(object_catalog.update_item(db, ctx.auth.user, item_id, _data(body), body.version, _ip(request)))}
