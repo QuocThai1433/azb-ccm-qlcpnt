@@ -120,3 +120,6 @@ Dựng bằng số liệu giả (đưa vào `/dashboard/portfolio`, `/dashboard`
 
 ## Trang chủ gọn lại (02/12/2026)
 Bỏ lưới thẻ dự án, hai ô số liệu một dòng, cột Tình hình trong bảng, khối tiến độ thu gọn. Dữ liệu thử 4 dự án (CSDL tạm, tài khoản QT) cộng bảng dựng bằng số liệu giả có báo cáo kỳ và NCR quá hạn. Khổ 1280px sáng: không tràn, cột Tình hình đủ thanh màu, chữ và NCR. 375px tối: `scrollWidth` bằng `clientWidth` (375), hai ô số liệu xếp dọc, bảng cuộn ngang trong khung, ba thẻ đo xếp dọc. Chưa thử 375px sáng và dự án thật có nhiều báo cáo.
+
+## Thao tác nhiều dự án (03/12/2026, spec 021)
+Dựng trên CSDL tạm 27 dự án, tài khoản QT, cổng 8765. **Xem gộp theo bước**: không tràn ngang ở 375px; bộ lọc xếp hai cột, ô tìm kiếm chiếm cả hàng; mỗi nhóm thu gọn; bảng trong nhóm là bảng cuộn ngang trong khung (chưa chuyển thành thẻ xếp dọc như plan nói, ghi vào "việc còn dở"). **Ghi nhiều dự án**: hộp 360px, mỗi dòng thành khối hai cột (dự án, mã, đối tượng chiếm cả hàng), nút Thêm dòng và Ghi tất cả bấm được; sáng và tối đều đủ tương phản, dòng lỗi có vạch đỏ và lý do bên dưới. **Nhập Excel nhiều dự án**: hộp vừa màn hình, bảng tóm tắt từng dự án cuộn trong khung, không tràn ngang. Chưa kiểm bằng điện thoại thật.

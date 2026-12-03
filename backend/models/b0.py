@@ -108,6 +108,20 @@ class Handover(BaseEntity, Base):
     return_reason: Mapped[str | None] = mapped_column(Text, default=None)
 
 
+class ImportGroup(BaseEntity, Base):
+    """Lô nhập chung nhiều dự án (spec 021): một tệp Excel, nhiều lô con (`ImportBatch.group_id`), tệp gốc lưu một lần."""
+
+    __tablename__ = "import_groups"
+
+    kind: Mapped[str] = mapped_column(String(30))
+    source: Mapped[str | None] = mapped_column(String(30), default=None)
+    filename: Mapped[str] = mapped_column(String(300))
+    sha256: Mapped[str] = mapped_column(String(64), index=True)
+    rows: Mapped[int] = mapped_column(Integer, default=0)
+    project_count: Mapped[int] = mapped_column(Integer, default=0)
+    stored_name: Mapped[str | None] = mapped_column(String(64), default=None)
+
+
 class ImportBatch(BaseEntity, Base):
     """Lô nhập từ Excel (BOQ, dự toán, Rev, kế hoạch, chi phí thực tế...). Giữ mã băm để cảnh báo nhập lại cùng tệp."""
 
@@ -120,3 +134,4 @@ class ImportBatch(BaseEntity, Base):
     sha256: Mapped[str] = mapped_column(String(64), index=True)
     rows: Mapped[int] = mapped_column(Integer, default=0)
     stored_name: Mapped[str | None] = mapped_column(String(64), default=None)   # tệp gốc lưu để truy vết (R10)
+    group_id: Mapped[int | None] = mapped_column(ForeignKey("import_groups.id"), default=None, index=True)   # lô chung nhiều dự án (spec 021)

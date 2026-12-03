@@ -1,5 +1,6 @@
 // NCR: phiếu báo cáo không phù hợp khi một code cấp 1 vượt dự trù (spec 007 mục 6).
 import { api } from "../api.js";
+import { scopeEntry } from "../ui/scope-toggle.js";
 import { h, mount } from "../dom.js";
 import { date, datetime, money } from "../fmt.js";
 import { state } from "../state.js";
@@ -15,6 +16,7 @@ const CONCLUSIONS = ["DA_KHAC_PHUC", "CHAP_NHAN_VUOT", "CAP_NHAT_NGAN_SACH"];
 
 export async function render() {
   const root = h("section", { class: "stack" }, pageHead(t("ncr.title"), t("ncr.titleEm"), t("ncr.lead")));
+  if (await scopeEntry("ncr", root)) return root;   // chế độ "Tất cả dự án" (spec 021)
   if (state.projectId == null) {
     root.append(emptyState({ title: t("b4.pickProject"), iconName: "folder" }));
     return root;

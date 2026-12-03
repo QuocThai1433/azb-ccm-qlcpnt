@@ -1,5 +1,6 @@
 // B7: hồ sơ quyết toán và đóng dự án (spec 011): điều kiện đóng, số liệu tự lấy, lãi thực tế so với kế hoạch, duyệt 2 cấp.
 import { api } from "../api.js";
+import { scopeEntry } from "../ui/scope-toggle.js";
 import { h, icon, mount } from "../dom.js";
 import { date, datetime, money } from "../fmt.js";
 import { state } from "../state.js";
@@ -18,6 +19,7 @@ const signed = (n) => (n > 0 ? `+${money(n)}` : money(n));
 
 export async function render() {
   const root = h("section", { class: "stack" }, pageHead(t("b7.title"), t("b7.titleEm"), t("b7.lead")));
+  if (await scopeEntry("b7", root)) return root;   // chế độ "Tất cả dự án" (spec 021)
   if (state.projectId == null) {
     root.append(emptyState({ title: t("b7.pickProject"), iconName: "folder" }));
     return root;

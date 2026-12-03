@@ -404,6 +404,28 @@ def _time_progress(start: date | None, end: date | None, today: date, closed: bo
     return {"state": "RUNNING", "pct": round(pct, 1)}
 
 
+def cost_summary(db: Session, access: Access, p: Project) -> tuple[dict | None, str | None]:
+    """Chi phí so với kế hoạch từ báo cáo kỳ chốt mới nhất của một dự án (dùng cho `portfolio` và xem gộp spec 021).
+
+    Trả `(cost, cost_note)`: `cost` là None nếu chưa chốt kỳ hoặc người xem không đủ quyền/phạm vi; `cost_note` nói lý do
+    (NO_REPORT: chưa chốt kỳ, NO_RIGHT: không đủ quyền xem), None khi có `cost`.
+    """
+    reps = closed_reports(db, p.id)
+    cost = None
+    full_scope = get_scope(access, p.id).all_codes
+    if can(access, "reports.view", p.id) and full_scope and reps:
+        rep = reps[-1]
+        rows = [derived(r) for r in _filter(_stored_rows(db, rep), load_tree(db, p.id), access, p) if r["level"] == 1]
+        bac, pv, ac = (sum(r[k] for r in rows) for k in ("bac", "pv_cum", "ac_cum"))
+        pct = (lambda x: None if bac <= 0 else round(x * 100 / bac, 1))
+        cost = {"period": rep.period_number, "bac": bac, "pv": pv, "ac": ac, "ac_pct": pct(ac), "pv_pct": pct(pv),
+                "level": level_of(bac, pv, ac, rep.threshold5_bp, rep.threshold6_bp)}
+    if cost:
+        return cost, None
+    # lý do không có thanh chi phí, để giao diện ghi đúng chữ: NO_REPORT (chưa chốt kỳ), NO_RIGHT (xem ở B4)
+    return None, ("NO_REPORT" if (can(access, "reports.view", p.id) and full_scope) else "NO_RIGHT")
+
+
 def portfolio(db: Session, access: Access) -> dict:
     """Bảng tổng các dự án ở trang chủ (spec 020): mỗi dự án người này thấy là một dòng."""
     ids = visible_project_ids(db, access)
@@ -412,22 +434,13 @@ def portfolio(db: Session, access: Access) -> dict:
         stmt = stmt.where(Project.id.in_(ids or {-1}))
     out, today = [], clock.today()
     for p in db.scalars(stmt.order_by(Project.code)):
-        reps = closed_reports(db, p.id)
         contract = b0svc.get_contract(db, p.id)
         if not can(access, "contract_value.view", p.id):
             value = None
         else:
             value = contract.value if contract else 0
         updated = p.end_moved_at                                                 # chỉ có khi dự án đã dời ngày hoàn thành (trễ)
-        cost = None
-        full_scope = get_scope(access, p.id).all_codes
-        if can(access, "reports.view", p.id) and full_scope and reps:
-            rep = reps[-1]
-            rows = [derived(r) for r in _filter(_stored_rows(db, rep), load_tree(db, p.id), access, p) if r["level"] == 1]
-            bac, pv, ac = (sum(r[k] for r in rows) for k in ("bac", "pv_cum", "ac_cum"))
-            pct = (lambda x: None if bac <= 0 else round(x * 100 / bac, 1))
-            cost = {"period": rep.period_number, "bac": bac, "pv": pv, "ac": ac, "ac_pct": pct(ac), "pv_pct": pct(pv),
-                    "level": level_of(bac, pv, ac, rep.threshold5_bp, rep.threshold6_bp)}
+        cost, cost_note = cost_summary(db, access, p)
         out.append({
             "project_id": p.id, "code": p.code, "name": p.name, "status": p.status, "status_name": STATUS_NAMES.get(p.status, p.status),
             "cover_url": cover_url(p),                                              # ảnh đại diện (slide ở Trang chủ); None nếu chưa có
@@ -440,8 +453,7 @@ def portfolio(db: Session, access: Access) -> dict:
             "schedule_days": (p.end_baseline - p.end_date).days if p.end_baseline and p.end_date else None,
             "time": _time_progress(p.start_date, p.end_date, today, p.status == "DONG"),
             "cost": cost,
-            # lý do không có thanh chi phí, để giao diện ghi đúng chữ: NO_REPORT (chưa chốt kỳ), NO_RIGHT (xem ở B4)
-            "cost_note": None if cost else ("NO_REPORT" if (can(access, "reports.view", p.id) and full_scope) else "NO_RIGHT"),
+            "cost_note": cost_note,
         })
     return {"projects": out, "level_names": LEVEL_NAMES, "today": today.isoformat()}   # `today` để trục Gantt dùng cùng ngày với máy chủ
 

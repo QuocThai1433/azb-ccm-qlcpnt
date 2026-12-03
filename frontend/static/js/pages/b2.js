@@ -1,5 +1,6 @@
 // B2/B6: kế hoạch chi tiết theo tuần (spec 005) và phiên bản điều chỉnh (spec 008).
 import { api } from "../api.js";
+import { scopeEntry } from "../ui/scope-toggle.js";
 import { h, icon, mount } from "../dom.js";
 import { date, datetime, money, moneyWords } from "../fmt.js";
 import { state } from "../state.js";
@@ -17,6 +18,7 @@ import { compareBody } from "../ui/plan-compare.js";
 export async function render(ctx = {}) {
   const b6 = ctx.b6 === true;     // trang B6 dùng lại màn hình B2: cùng phiên bản kế hoạch, khác tiêu đề
   const root = h("section", { class: "stack" }, b6 ? pageHead(t("b6.title"), t("b6.titleEm"), t("b6.lead")) : pageHead(t("b2.title"), t("b2.titleEm"), t("b2.lead")));
+  if (await scopeEntry((b6 ? "b6" : "b2"), root)) return root;   // chế độ "Tất cả dự án" (spec 021)
   if (state.projectId == null) {
     root.append(emptyState({ title: t("b2.pickProject"), iconName: "folder" }));
     return root;

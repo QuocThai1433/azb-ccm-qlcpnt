@@ -236,7 +236,8 @@ def _parse_date(text: str) -> date | None:
     return None
 
 
-def cost_spec(c: PCtx, db: Session, source: str) -> ImportSpec:
+def cost_spec(c: PCtx, db: Session, source: str, batch_id: int | None = None) -> ImportSpec:
+    """`c` chỉ cần có `.project`. `batch_id`: lô nhập gắn vào từng dòng (nhập nhiều dự án, spec 021)."""
     def validate(db_: Session, parsed: Parsed):
         errors = list(parsed.errors)
         tree = load_tree(db_, c.project.id)
@@ -298,7 +299,7 @@ def cost_spec(c: PCtx, db: Session, source: str) -> ImportSpec:
 
     def write(db_: Session, actor: User, items: list[dict], ip: str | None) -> int:
         for it in items:
-            db_.add(CostLine(project_id=c.project.id, source=source, created_by=actor.id, updated_by=actor.id, **it))
+            db_.add(CostLine(project_id=c.project.id, source=source, batch_id=batch_id, created_by=actor.id, updated_by=actor.id, **it))
         return len(items)
 
     return ImportSpec(kind="cost", columns=COST_COLUMNS, validate=validate, write=write, label="dòng chi phí", max_rows=IMPORT_MAX_ROWS, keep_original=True,

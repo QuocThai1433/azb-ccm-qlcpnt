@@ -31,3 +31,6 @@ Team trả lời trong bảng "Câu hỏi cần team chốt" của tài liệu c
 
 ## Cập nhật 27/11/2026
 Lão đại yêu cầu làm đầy đủ B5 và B7: spec 010 (phiếu đổi ngân sách, Rev02+, VO, lãi sau đổi) và spec 011 (hồ sơ quyết toán, điều kiện đóng, đóng dự án `DONG`). Đã code, test xanh, hướng dẫn 12 và 13. **Chưa xem bằng trình duyệt thật** (cổng thử bị từ chối) và chưa kiểm khổ 375px cho hai trang mới. Câu hỏi còn mở: B5 có cần phòng xác nhận như B1 không; VO có được giảm hợp đồng không; quản trị có được mở lại dự án đã đóng không; có cần đính kèm biên bản quyết toán không.
+
+## Cập nhật 03/12/2026
+Spec 021 (thao tác nhiều dự án một lần: xem gộp theo bước, nhập Excel nhiều dự án, ghi nhận thủ công nhiều dự án) đã code xong trên nhánh làm việc, hướng dẫn `docs/huong-dan/22`. Còn mở: cột nhận dạng dự án trong file Bravo thật (Q21-2); thử PostgreSQL; đo hiệu năng danh sách gộp với dữ liệu thật (đo 26 dự án giả: dưới 110 ms mỗi bước); cân nhắc lưu tổng theo dự án nếu số dự án lên hàng trăm.

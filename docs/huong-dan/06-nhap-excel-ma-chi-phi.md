@@ -74,3 +74,6 @@ Hệ thống **không lưu tệp** của bạn lên máy chủ: tệp chỉ đư
 
 ## 5. Khi công ty gửi file mẫu
 Lão đại hoặc người quản lý gửi file mẫu (đã ẩn số liệu thật) vào thư mục `docs/mau/`. Lập trình viên đổi bảng cột trong `backend/services/excel_import.py` (hai danh sách `TREE_COLUMNS` và `MAP_COLUMNS`), cập nhật tệp mẫu và hướng dẫn này. Không phải sửa quy trình nhập.
+
+## 6. Tệp có nhiều dự án (03/12/2026)
+Riêng tệp **chi phí thực tế** có bản nhập nhiều dự án một tệp: thêm cột **Công trình** (mã hoặc tên dự án) ở đầu mỗi dòng, cột này tạm như các cột khác cho tới khi có file Bravo thật (Q21-2). Cách dùng ở [hướng dẫn 22](22-nhieu-du-an.md).

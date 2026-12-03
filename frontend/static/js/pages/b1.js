@@ -1,5 +1,6 @@
 // B1: Rev ngân sách (spec 004): lập, nhập số theo lá, gửi lấy ý kiến, xác nhận phòng, duyệt, xuất Excel.
 import { api } from "../api.js";
+import { scopeEntry } from "../ui/scope-toggle.js";
 import { h, icon, mount } from "../dom.js";
 import { datetime, money } from "../fmt.js";
 import { state } from "../state.js";
@@ -15,6 +16,7 @@ import { dataTable } from "../ui/table.js";
 
 export async function render() {
   const root = h("section", { class: "stack" }, pageHead(t("b1.title"), t("b1.titleEm"), t("b1.lead")));
+  if (await scopeEntry("b1", root)) return root;   // chế độ "Tất cả dự án" (spec 021)
   if (state.projectId == null) {
     root.append(emptyState({ title: t("b1.pickProject"), iconName: "folder" }));
     return root;

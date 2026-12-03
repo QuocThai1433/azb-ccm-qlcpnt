@@ -1,5 +1,6 @@
 // B5: phiếu đổi ngân sách (spec 010): lập phiếu VO hoặc code vượt, xem tác động lên Rev và lãi, duyệt 2 cấp, sinh Rev mới, so sánh Rev.
 import { api } from "../api.js";
+import { scopeEntry } from "../ui/scope-toggle.js";
 import { h, icon, mount } from "../dom.js";
 import { datetime, money } from "../fmt.js";
 import { link } from "../router.js";
@@ -18,6 +19,7 @@ const STATUS_KIND = { NHAP: "info", CHO_PM: "warn", CHO_TGD: "warn", DA_DUYET: "
 
 export async function render() {
   const root = h("section", { class: "stack" }, pageHead(t("b5.title"), t("b5.titleEm"), t("b5.lead")));
+  if (await scopeEntry("b5", root)) return root;   // chế độ "Tất cả dự án" (spec 021)
   if (state.projectId == null) {
     root.append(emptyState({ title: t("b5.pickProject"), iconName: "folder" }));
     return root;

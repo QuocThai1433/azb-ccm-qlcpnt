@@ -74,6 +74,11 @@ B3 = {
     ("POST", f"{P}/costs/import"): "import.cost",
 }
 
+CROSS = {
+    ("POST", "/api/cross/costs"): "cost.create",
+    ("POST", "/api/cross/costs/import"): "import.cost",
+}
+
 B4 = {
     ("PUT", f"{P}/vo-flags/{{node_id}}"): "vo.flag",
     ("POST", f"{P}/ncrs/{{ncr_id}}/explain"): "ncr.explain",
@@ -205,4 +210,4 @@ COVER = {
     ("POST", f"{P}/cover/remove"): "project.cover_remove",
 }
 
-EXTERNAL: dict = {**COVER, **B0, **B1, **B2, **B3, **B4, **B5, **B7, **LIBRARY, **QLTC, **KHKK, **SUBCONTRACT, **PAYMENT, **CSETTLE, **BCTC}
+EXTERNAL: dict = {**COVER, **B0, **B1, **B2, **B3, **CROSS, **B4, **B5, **B7, **LIBRARY, **QLTC, **KHKK, **SUBCONTRACT, **PAYMENT, **CSETTLE, **BCTC}

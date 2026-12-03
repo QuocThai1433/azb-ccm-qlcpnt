@@ -726,3 +726,79 @@ a.hm-row:focus-visible { outline: 2px solid var(--brand-400); outline-offset: 2p
 .hm-nodata { padding: var(--s5) 0 var(--s3); }
 .hm-nodata-title { margin: 0 0 var(--s1); font-size: var(--fs-lg); font-weight: 600; color: var(--text); }
 .hm-nodata .muted { margin: 0; }
+
+/* ---- Xem gộp nhiều dự án (spec 021 việc A): danh sách nhóm theo dự án, kiểu Bravo ---- */
+.xv-scope { margin-bottom: var(--s3); }
+.xv-bar { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s3); }
+.xv-filters { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--s3); }
+.xv-search { min-width: 240px; flex: 1 1 240px; min-height: var(--control-h); border: 1px solid var(--control-border); border-radius: 6px; padding: 0 var(--s3); background: var(--panel); color: var(--text); font: inherit; }
+.xv-search:focus-visible { outline: 2px solid var(--brand-400); outline-offset: 1px; }
+.xv-status { min-width: 180px; }
+.xv-actions { flex-wrap: wrap; gap: var(--s2); }
+.xv-summary { margin: 0; min-height: 1.4em; }
+.xv-skipped { margin: 0 0 var(--s3); padding: var(--s2) var(--s3); border-radius: 6px; background: var(--warn-bg); color: var(--warn-text); }
+.xv-pick { position: relative; }
+.xv-pick > summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; min-height: var(--control-h); }
+.xv-pick > summary::-webkit-details-marker { display: none; }
+.xv-pick-menu { position: absolute; z-index: 20; top: calc(100% + 4px); left: 0; width: min(360px, 86vw); max-height: 320px; overflow: auto; display: grid; gap: var(--s1); padding: var(--s3); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; box-shadow: var(--shadow-md); }
+.xv, .xv-bar, .xv-list, .xv-group, .xv-body { min-width: 0; }
+.xv-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s2); }
+.xv-group { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
+.xv-group.is-open { border-color: var(--brand-200); }
+.xv-head { all: unset; box-sizing: border-box; width: 100%; display: flex; align-items: center; gap: var(--s3); min-height: var(--tap-h); padding: var(--s2) var(--s3); cursor: pointer; flex-wrap: wrap; }
+.xv-head:hover { background: var(--brand-soft); }
+.xv-head:focus-visible { outline: 2px solid var(--brand-400); outline-offset: -2px; border-radius: 8px; }
+.xv-caret { display: inline-block; width: 1.2em; text-align: center; color: var(--muted); transition: transform 0.15s var(--ease-out, ease-out); }
+.xv-head[aria-expanded="true"] .xv-caret { transform: rotate(90deg); }
+.xv-id { display: flex; align-items: baseline; gap: var(--s2); flex: 1 1 220px; min-width: 0; }
+.xv-code { font-family: ui-monospace, Consolas, monospace; font-weight: 700; color: var(--azb-primary); white-space: nowrap; }
+.xv-name { color: var(--text); font-weight: 500; overflow-wrap: anywhere; }
+.xv-meta { display: flex; align-items: baseline; gap: var(--s4); margin-left: auto; flex-wrap: wrap; }
+.xv-count { color: var(--muted); font-size: var(--fs-sm); white-space: nowrap; min-width: 4.5em; text-align: right; }
+.xv-total { display: inline-flex; align-items: baseline; gap: var(--s2); white-space: nowrap; }
+.xv-total-l { color: var(--muted); font-size: var(--fs-sm); }
+.xv-total strong { font-size: var(--fs-lg); color: var(--text); }
+.xv-body { padding: 0 var(--s3) var(--s3); border-top: 1px solid var(--line); }
+.xv-body .cb-table td:first-child { white-space: nowrap; }
+.xv-foot { margin-top: var(--s2); justify-content: space-between; flex-wrap: wrap; gap: var(--s2); }
+.xv-more { justify-content: center; margin-top: var(--s2); }
+@media (max-width: 768px) {
+  .xv-search, .xv-status { min-width: 0; flex: 1 1 100%; }
+  .xv-filters .cb-field { flex: 1 1 calc(50% - var(--s3)); min-width: 0; }
+  .xv-meta { margin-left: calc(1.2em + var(--s3)); width: 100%; justify-content: space-between; }
+  .xv-pick-menu { position: fixed; left: var(--s3); right: var(--s3); width: auto; }
+  .xv-body { padding: 0 var(--s2) var(--s2); }
+}
+
+/* ---- Ghi chi phí nhiều dự án (spec 021 việc C): lưới nhập, mỗi dòng chọn một dự án ---- */
+dialog.cb-dlg.wide:has(.xe) { width: min(1180px, 96vw); max-width: 96vw; }
+.xe, .xe-scroll { min-width: 0; }
+.xe-scroll { overflow-x: auto; max-height: 56vh; overflow-y: auto; border: 1px solid var(--line); border-radius: 8px; }
+.xe-grid { display: grid; min-width: 1040px; }
+.xe-row { display: grid; grid-template-columns: minmax(170px, 1.5fr) 116px minmax(150px, 1.4fr) 128px minmax(96px, 0.8fr) minmax(110px, 1fr) 128px 76px 44px; gap: var(--s2); align-items: start; padding: var(--s2) var(--s3); border-bottom: 1px solid var(--line); }
+.xe-row:last-child { border-bottom: 0; }
+.xe-head { position: sticky; top: 0; z-index: 2; background: var(--panel); font-size: var(--fs-sm); font-weight: 600; color: var(--muted); }
+.xe-cell { min-width: 0; }
+.xe-cell > input, .xe-cell .dd, .xe-cell .cb-date { width: 100%; }
+.xe-cell .cb-date input { width: 100%; min-width: 0; box-sizing: border-box; padding-right: 30px; }
+.xe-cell .cb-date .cal-btn { width: 30px; }
+.xe-cell > input { min-height: var(--control-h); box-sizing: border-box; }
+.xe-cap { display: none; }
+.xe-del { display: flex; justify-content: center; }
+.xe-msg { grid-column: 1 / -1; margin: 0; padding: var(--s1) var(--s2); border-radius: 6px; font-size: var(--fs-sm); background: var(--bad-bg); color: var(--bad-text); }
+.xe-row.has-warn .xe-msg { background: var(--warn-bg); color: var(--warn-text); }
+.xe-row.has-error { box-shadow: inset 3px 0 0 var(--bad); }
+.xe-row.has-warn { box-shadow: inset 3px 0 0 var(--warn); }
+.xe-summary { margin: 0; }
+@media (max-width: 768px) {
+  .xe-grid { min-width: 0; }
+  .xe-head { display: none; }
+  .xe-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding: var(--s3); }
+  .xe-row .xe-cell:nth-child(1), .xe-row .xe-cell:nth-child(3), .xe-row .xe-cell:nth-child(6) { grid-column: 1 / -1; }
+  .xe-cap { display: block; font-size: var(--fs-sm); color: var(--muted); margin-bottom: 2px; }
+  .xe-del { grid-column: 1 / -1; justify-content: flex-end; }
+}
+.import-groups { margin-bottom: var(--s3); }
+.import-groups tr.is-skipped td { color: var(--muted); text-decoration: line-through; }
+.import-groups tr.has-error td:last-child { color: var(--bad-text); font-weight: 600; }
+.import-skip { gap: var(--s2); flex-wrap: wrap; margin-top: var(--s2); }

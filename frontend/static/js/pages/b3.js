@@ -1,5 +1,6 @@
 // B3: ghi nhận thực tế (spec 006): chi phí, kho, sản lượng, đối chiếu nguồn, kiểm tra, điều chỉnh, chốt kỳ.
 import { api } from "../api.js";
+import { scopeEntry } from "../ui/scope-toggle.js";
 import { h, icon, mount } from "../dom.js";
 import { date, money, number } from "../fmt.js";
 import { state } from "../state.js";
@@ -7,6 +8,7 @@ import { t } from "../texts.js";
 import { badge } from "../ui/badge.js";
 import { ask, askChoice, confirmBox, modal, toast } from "../ui/dialogs.js";
 import { dateField, field, moneyInput, moneyValue } from "../ui/forms.js";
+import { openCrossEntry } from "../ui/cross-entry.js";
 import { openImport } from "../ui/import-dialog.js";
 import { pageHead, panel, reportError } from "../ui/page.js";
 import { emptyState, errorState, loadingState } from "../ui/states.js";
@@ -18,6 +20,7 @@ const milli = (v) => number(v / 1000, 3);
 
 export async function render() {
   const root = h("section", { class: "stack" }, pageHead(t("b3.title"), t("b3.titleEm"), t("b3.lead")));
+  if (await scopeEntry("b3", root)) return root;   // chế độ "Tất cả dự án" (spec 021)
   if (state.projectId == null) {
     root.append(emptyState({ title: t("b3.pickProject"), iconName: "folder" }));
     return root;
@@ -107,6 +110,15 @@ export async function render() {
     if (r?.imported != null) { toast(t("imp.imported", { count: r.imported }), { type: "ok" }); await load(); }
   }
 
+  async function importCrossCosts() {
+    const source = await askChoice({ title: t("b3.importSource"), okText: t("common.select"), value: "BRAVO",
+      options: [{ value: "BRAVO", label: "Bravo" }, { value: "CONG_TRUONG", label: t("b3.src_CONG_TRUONG") }] });
+    if (!source) return;
+    const r = await openImport({ title: t("cross.entry.importTitle"), url: "/cross/costs/import", columns: t("cross.entry.importColumns"), groups: true,
+      templateUrl: "/api/cross/costs/import-template", extra: { source } });
+    if (r?.imported != null) { toast(t("imp.importedGroups", { rows: r.imported, n: r.projects }), { type: "ok" }); await load(); }
+  }
+
   async function costs() {
     const q = new URLSearchParams(Object.entries(filter).filter(([, v]) => v)).toString();
     const d = await api.get(`${base}/costs${q ? `?${q}` : ""}`);
@@ -130,7 +142,9 @@ export async function render() {
       h("div", { class: "row between" }, h("div", { class: "row" }, periodSel, checkSel),
         h("div", { class: "row" },
           d.can_enter ? h("button", { type: "button", class: "cb-btn primary sm", onclick: lineDialog }, t("b3.addLine")) : null,
+          d.can_enter ? h("button", { type: "button", class: "cb-btn sm", onclick: () => openCrossEntry({ defaultProjectId: state.projectId, onDone: load }) }, t("cross.entry.open")) : null,
           d.can_import ? h("button", { type: "button", class: "cb-btn sm", onclick: importCosts }, t("b3.import")) : null,
+          d.can_import ? h("button", { type: "button", class: "cb-btn sm", onclick: importCrossCosts }, t("cross.entry.importOpen")) : null,
           d.can_verify ? h("button", { type: "button", class: "cb-btn sm", onclick: () => verify("DA_KIEM") }, t("b3.verifyOk")) : null,
           d.can_verify ? h("button", { type: "button", class: "cb-btn sm", onclick: () => verify("CAN_XEM_LAI") }, t("b3.review")) : null,
           h("a", { class: "cb-btn sm", href: `/api${base}/costs-export` }, t("b3.export")))),

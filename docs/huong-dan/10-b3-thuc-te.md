@@ -9,3 +9,5 @@ Vào **Các bước quản lý chi phí → B3 Thực tế** (`/du-an/b3`), ch�
 **Kiểm tra.** Trưởng phòng/nhân viên phòng bấm "Đã kiểm tra" hoặc "Cần xem lại" (ghi lý do) cho dòng thuộc mã của phòng; không kiểm dòng do chính mình nhập. Dòng chưa kiểm vẫn được tính nhưng báo riêng.
 **Điều chỉnh.** Dòng của kỳ đã chốt không sửa được. Dùng "Tạo bút toán điều chỉnh": dòng mới nằm ở kỳ đang mở, có lý do, liên kết dòng gốc; "chuyển sang mã khác" sinh cặp âm và dương.
 **Chốt kỳ** (chỉ QS): kỳ phải kết thúc và kỳ trước đã chốt. Bảng kiểm hiện dòng chưa kiểm tra, cần xem lại và mã thiếu dữ liệu nguồn chính; có cảnh báo thì tick "Tôi đã xem các cảnh báo". Chốt xong không mở lại. Báo cáo kỳ được sinh cùng giao dịch; lỗi thì kỳ vẫn mở.
+
+**Nhiều dự án một lần (03/12/2026).** Nút "Ghi nhiều dự án" và "Nhập Excel nhiều dự án" ở tab Chi phí, và chế độ "Tất cả dự án" ở đầu trang: xem [hướng dẫn 22](22-nhieu-du-an.md).

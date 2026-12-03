@@ -1,6 +1,7 @@
 // B0: hợp đồng, tệp đính kèm (nhiều tệp), lưu ý quan trọng và phiếu bàn giao (spec 003).
 // BOQ và dự toán dự thầu đã bỏ khỏi giao diện 27/11/2026: khách gửi file đính kèm, không nhập tay (docs/quyet-dinh.md).
 import { api } from "../api.js";
+import { scopeEntry } from "../ui/scope-toggle.js";
 import { h, icon, mount } from "../dom.js";
 import { state } from "../state.js";
 import { t } from "../texts.js";
@@ -17,6 +18,7 @@ const isoToView = (iso) => (iso ? iso.split("-").reverse().join("/") : "");
 
 export async function render() {
   const root = h("section", { class: "stack" }, pageHead(t("b0.title"), t("b0.titleEm"), t("b0.lead")));
+  if (await scopeEntry("b0", root)) return root;   // chế độ "Tất cả dự án" (spec 021)
   if (state.projectId == null) {
     root.append(emptyState({ title: t("b0.pickProject"), hint: t("b0.pickProjectHint"), iconName: "folder" }));
     return root;

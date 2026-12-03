@@ -212,7 +212,7 @@ def _fields(db: Session, project: Project, access: Access, tree: Tree, leaves: d
             "amount": amount, "description": ((data.get("description") or "").strip()[:1000] or None), "work_days_milli": work, "source": source}
 
 
-def create_line(db: Session, actor: User, access: Access, project: Project, data: dict, ip: str | None = None) -> CostLine:
+def create_line(db: Session, actor: User, access: Access, project: Project, data: dict, ip: str | None = None, commit: bool = True) -> CostLine:
     _running(project)
     _need(access, "b3.enter", project, "Chỉ kế toán, mua hàng, chỉ huy trưởng, QS và công trường được giao nhập chi phí.")
     tree, leaves = _ctx(db, project)
@@ -222,7 +222,8 @@ def create_line(db: Session, actor: User, access: Access, project: Project, data
     db.add(l)
     db.flush()
     _audit(db, actor, "cost.create", l, project, "cost_line", None, _snap(l), f"Thêm chi phí {l.amount} đ vào mã {tree.code(l.project_code_id)}", ip)
-    db.commit()
+    if commit:                                                         # spec 021: ghi nhiều dự án thì người gọi tự chốt một lần
+        db.commit()
     return l
 
 

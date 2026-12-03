@@ -13,7 +13,7 @@ from starlette.staticfiles import StaticFiles
 from .config import ROOT, Settings, load_settings
 from .db import make_engine, make_session_factory
 from .errors import install_error_handlers
-from .routes import (profit_plan, qltc_print, contract_settlement, approval, audit, khkk, payment, subcontract, auth, b0, b1, b2, b3, b4, b5, b7, catalog, code_imports, code_mappings, health, inbox, library, project_codes, projects, qltc,
+from .routes import (profit_plan, qltc_print, contract_settlement, approval, audit, khkk, payment, subcontract, auth, b0, b1, b2, b3, b4, b5, b7, cross, catalog, code_imports, code_mappings, health, inbox, library, project_codes, projects, qltc,
                      registration, trash, users)
 
 FRONTEND_DIR = ROOT / "frontend"
@@ -98,6 +98,7 @@ def create_app(settings: Settings | None = None, frontend_dir: Path | None = FRO
     app.include_router(b2.router, prefix="/api")
     app.include_router(b3.router, prefix="/api")
     app.include_router(b4.router, prefix="/api")
+    app.include_router(cross.router, prefix="/api")
     app.include_router(b5.router, prefix="/api")
     app.include_router(b7.router, prefix="/api")
     app.include_router(code_mappings.router, prefix="/api")

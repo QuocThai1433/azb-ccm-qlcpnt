@@ -1,5 +1,6 @@
 // B4: so sánh kế hoạch với thực tế (spec 007): bảng điều khiển, báo cáo kỳ, dòng cấu thành, cờ VO.
 import { api } from "../api.js";
+import { scopeEntry } from "../ui/scope-toggle.js";
 import { h, icon, mount } from "../dom.js";
 import { date, datetime, money } from "../fmt.js";
 import { link } from "../router.js";
@@ -19,6 +20,7 @@ const KIND = { ON: "ok", CHU_Y: "warn", VUOT: "bad" };
 
 export async function render() {
   const root = h("section", { class: "stack" }, pageHead(t("b4.title"), t("b4.titleEm"), t("b4.lead")));
+  if (await scopeEntry("b4", root)) return root;   // chế độ "Tất cả dự án" (spec 021)
   if (state.projectId == null) {
     root.append(emptyState({ title: t("b4.pickProject"), iconName: "folder" }));
     return root;
