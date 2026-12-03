@@ -6,6 +6,8 @@
 import { h, icon } from "../dom.js";
 import { date, moneyWords } from "../fmt.js";
 import { t } from "../texts.js";
+import { badge } from "./badge.js";
+import { slideshow } from "./hero-slides.js";
 import { canUse3d, enable3d, prefersOn, savePref } from "./home-3d.js";
 import { countUp } from "./motion.js";
 import { hasRulerData, rulerBlock } from "./progress-ruler.js";
@@ -14,6 +16,7 @@ import { emptyState } from "./states.js";
 export { rulerTop } from "./progress-ruler.js";
 
 export const LEVELS = [["ON", "ok"], ["CHU_Y", "warn"], ["VUOT", "bad"]];
+const LEVEL_KIND = { ON: "ok", CHU_Y: "warn", VUOT: "bad" };
 
 // ------------------------------------------------------------------ hàm thuần (có test ở tests/js/home-hero.test.mjs)
 
@@ -56,30 +59,27 @@ export function contextText(projects) {
 // ------------------------------------------------------------------ hero
 
 /** Hộp hero. `row` là dòng gộp từ `totalRow()`; `rightsHidden`: người xem không được xem chi phí của dự án nào. */
-export function heroPanel(row, { today, rightsHidden = false } = {}) {
+export function heroPanel(row, { today, rightsHidden = false, projects = [], levelNames = {}, onOpen = null } = {}) {
   const title = h("h2", { class: "hm-q", id: "hm-title" }, t("home.hm.title"));
   if (!hasRulerData(row)) {
     return h("section", { class: "hm-hero", "aria-labelledby": "hm-title" }, h("div", { class: "hm-qrow" }, title),
       emptyState({ title: t("home.pf.noProgress"), hint: t("home.pf.noProgressHint"), iconName: "info" }));
   }
-  const foot = [t("home.pf.asOf", { date: date(today) })];
-  if (row.cost && row.total) foot.push(t("home.pf.totalCost", { k: row.cost.reports, n: row.count }));
-  const block = rulerBlock(row, { fallback: rightsHidden ? t("home.hm.noRight") : t("home.hm.noCost") });
+  const slides = buildSlides(row, projects, { levelNames, onOpen, rightsHidden });
   const toggle = canUse3d() ? h("button", { type: "button", class: "cb-btn sm hm-3d" }) : null;
   const section = h("section", { class: "hm-hero", "aria-labelledby": "hm-title" },
     h("div", { class: "hm-qrow" }, title, toggle),
-    block,
-    h("p", { class: "hm-foot muted small" }, foot.join(" ")));
+    slideshow(slides, { ms: 7000, label: t("home.hm.carousel") }),
+    h("p", { class: "hm-foot muted small" }, t("home.pf.asOf", { date: date(today) })));
 
-  // Cảnh 3D (ui/home-3d.js) nâng thước phẳng lên 3D khi máy dùng được và người dùng chưa tắt; nút bên phải bật/tắt và nhớ lựa chọn.
+  // Nền 3D (ui/home-3d.js) chỉ là trang trí phía sau, không mang số liệu; nút bên phải bật/tắt và nhớ lựa chọn. Thước ở trên luôn là DOM phẳng.
   if (toggle) {
-    const rl = block.querySelector(".rl");
     let handle = null, starting = false;
     const label = () => { toggle.textContent = handle || starting ? t("home.hm.off3d") : t("home.hm.on3d"); };
     const start = async () => {
       if (handle || starting) return;
       starting = true; label();
-      handle = await enable3d(rl, block.rulerModel, section);
+      handle = await enable3d(section);
       starting = false; label();
     };
     const stop = () => { if (handle) { handle.destroy(); handle = null; } label(); };
@@ -88,6 +88,24 @@ export function heroPanel(row, { today, rightsHidden = false } = {}) {
     if (prefersOn()) start();
   }
   return section;
+}
+
+/** Slide đầu là tổng mọi dự án (nếu có từ hai dự án trở lên), rồi từng dự án có số liệu để vẽ. Chỉ một dự án thì chỉ có slide của dự án đó. */
+function buildSlides(total, projects, { levelNames, onOpen, rightsHidden }) {
+  const withData = projects.filter((p) => hasRulerData(p));
+  const rows = withData.length === 1 && projects.length === 1 ? withData : [{ ...total, isTotal: true }, ...withData];
+  return rows.map((r) => {
+    const isTotal = r.isTotal === true;
+    const block = rulerBlock(r, { fallback: isTotal ? (rightsHidden ? t("home.hm.noRight") : t("home.hm.noCost")) : (r.cost_note === "NO_RIGHT" ? t("home.hm.noRightOne") : t("home.hm.noCostOne")) });
+    const lead = isTotal
+      ? [h("strong", { class: "hm-slide-code" }, t("home.hm.allProjects")), h("span", { class: "hm-slide-name" }, t("home.hm.count", { n: projects.length }))]
+      : [h("strong", { class: "hm-slide-code" }, r.code), h("span", { class: "hm-slide-name" }, r.name)];
+    const level = !isTotal && r.cost && levelNames[r.cost.level] ? badge(LEVEL_KIND[r.cost.level], levelNames[r.cost.level]) : null;
+    const open = !isTotal && onOpen ? h("button", { type: "button", class: "cb-btn sm hm-slide-open", "aria-label": t("home.pf.open", { code: r.code, name: r.name }), onclick: () => onOpen(r) }, t("home.hm.openProject")) : null;
+    const note = isTotal && r.cost ? h("p", { class: "hm-foot muted small" }, t("home.pf.totalCost", { k: r.cost.reports, n: r.count })) : null;
+    const node = h("div", { class: "hm-slide-body" }, h("div", { class: "hm-slide-head" }, h("div", { class: "hm-slide-id" }, ...lead), level, open), block, note);
+    return { label: isTotal ? t("home.hm.allProjects") : `${r.code} ${r.name}`, node, replay: () => block.replay?.() };
+  });
 }
 
 // ------------------------------------------------------------------ cần chú ý

@@ -125,7 +125,7 @@ export function rulerBlock(row, { marks = ["time", "plan", "cost"], captions = f
       h("p", { class: `hm-pace ${tone}` }, icon(iconName, 20), h("span", {}, sentence))),
     ruler(active, values),
     readouts(active, values, row, { captions, today }));
-  // Dữ liệu để nơi gọi nâng thước lên 3D (ui/home-3d.js) mà không phải tính lại; thước phẳng vẫn là bản mặc định và bản dự phòng.
-  block.rulerModel = { top: rulerTop(values), items: active.map((m, i) => ({ key: m.key, shape: m.shape, value: values[i] })) };
+  // Chạy lại số đếm khi khối được hiện lại (băng chuyền ở hero Trang chủ); giá trị cuối luôn đúng.
+  block.replay = () => countDecimal(num, big, (v) => number(v, 1));
   return block;
 }

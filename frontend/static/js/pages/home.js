@@ -21,8 +21,10 @@ async function loadOverview() {
   }
 }
 
+/** Chọn dự án rồi mở Thông tin dự án (bảng và slide ở hero dùng chung). */
+const openProject = (row) => { setProject(row.project_id); navigate(link("/du-an/thong-tin")); };
+
 function tableSection(data, overview) {
-  const openProject = (row) => { setProject(row.project_id); navigate(link("/du-an/thong-tin")); };
   return h("section", { class: "stack pf-section", "aria-labelledby": "pf-title" },
     h("div", { class: "section-title" }, h("h2", { id: "pf-title" }, t("home.pf.title")), h("p", { class: "muted small" }, t("home.pf.lead"))),
     portfolioTable(data, { onOpen: openProject, currentId: state.projectId, overview }));
@@ -41,7 +43,7 @@ function body(overview, context) {
       context.hidden = !context.textContent;
       mount(box,
         total ? h("div", { class: "hm" },
-          heroPanel(total, { today: data.today, rightsHidden }),
+          heroPanel(total, { today: data.today, rightsHidden, projects: data.projects, levelNames: data.level_names, onOpen: openProject }),
           attentionPanel({
             inbox: state.inboxCount, inboxHref: link("/viec-cho"),
             ncr: overview.size ? ncrTotals([...overview.values()]) : null,

@@ -660,13 +660,56 @@ a.hm-row:focus-visible { outline: 2px solid var(--brand-400); outline-offset: 2p
 }
 
 
-/* ===== Hero Trang chủ có cảnh 3D thật (03/12/2026, ui/home-3d.js): canvas Three.js thay phần thanh thước phẳng, nhãn 0–100 % giữ nguyên bên dưới ===== */
+/* ===== Hero Trang chủ: băng chuyền từng dự án và nền 3D phía sau (03/12/2026; ui/hero-slides.js, ui/home-3d.js) ===== */
 .hm-qrow { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s3); margin-bottom: var(--s4); }
 .hm-qrow .hm-q { margin: 0; }
 .hm-3d { flex: none; }
-.rl.rl-3d .rl-track { height: 170px; visibility: hidden; }      /* giữ chỗ cho canvas, thước phẳng ẩn đi */
-.rl.rl-3d .rl-ticks { margin-top: 0; }
-.rl-canvas { position: absolute; left: 0; top: 12px; width: 100%; height: 170px; display: block; opacity: 0; pointer-events: none; }
-.rl-canvas.is-ready { opacity: 1; }
-@media (prefers-reduced-motion: no-preference) { .rl-canvas { transition: opacity 0.5s var(--ease-out); } }
-@media (max-width: 768px) { .hm-qrow { flex-direction: column; } }
+.hm-hero.hm-has-bg { position: relative; overflow: hidden; }
+.hm-hero.hm-has-bg > :not(.hm-bg) { position: relative; z-index: 1; }
+.hm-bg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; display: block; opacity: 0; pointer-events: none; }
+.hm-bg.is-ready { opacity: 1; }
+/* băng chuyền: mọi slide chồng trong một ô lưới (chiều cao theo slide cao nhất), chỉ slide đang chọn hiện */
+.hm-stage { display: grid; }
+.hm-slide { grid-area: 1 / 1; min-width: 0; opacity: 0; visibility: hidden; transform: translateY(8px); }
+.hm-slide.is-active { opacity: 1; visibility: visible; transform: none; }
+.hm-slide-head { display: flex; align-items: center; gap: var(--s3); min-width: 0; margin-bottom: var(--s4); }
+.hm-slide-id { display: flex; align-items: baseline; gap: var(--s2); flex: 1; min-width: 0; }
+.hm-slide-code { flex: none; font-family: ui-monospace, Consolas, monospace; font-size: var(--fs-base); color: var(--text); }
+.hm-slide-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-2); }
+.hm-slide-open { flex: none; }
+.hm-ctl { display: flex; align-items: center; gap: var(--s2); margin-top: var(--s4); }
+.hm-nav { width: 36px; padding-inline: 0; }
+.hm-prev svg { transform: rotate(90deg); } .hm-next svg { transform: rotate(-90deg); }
+.hm-dots { display: flex; flex-wrap: wrap; align-items: center; min-width: 0; }
+.hm-dot { position: relative; width: 28px; height: 28px; padding: 0; border: 0; background: none; cursor: pointer; }
+.hm-dot:focus-visible { outline: 2px solid var(--brand-400); outline-offset: 0; border-radius: 6px; }
+.hm-dot-bar { position: absolute; left: 50%; top: 50%; width: 10px; height: 6px; margin: -3px 0 0 -5px; border-radius: 3px; background: var(--line-2); overflow: hidden; }
+.hm-dot.is-on .hm-dot-bar { width: 36px; margin-left: -18px; }
+.hm-dot-bar::after { content: ""; position: absolute; inset: 0; background: var(--brand-400); transform: scaleX(0); transform-origin: left; }
+.hm-dot.is-on .hm-dot-bar:not(.run)::after { transform: scaleX(1); }
+.hm-pp { margin-left: auto; white-space: nowrap; }
+.hm-dots { flex: 1; }
+@media (hover: hover) { .hm-dot:hover .hm-dot-bar { background: var(--control-border); } }
+@media (max-width: 768px) {
+  .hm-qrow { flex-direction: column; }
+  .hm-slide-head { flex-wrap: wrap; }
+  .hm-ctl { flex-wrap: wrap; }
+  .hm-nav, .hm-pp { min-height: var(--tap-h); }
+  .hm-dots { justify-content: center; }
+  .hm-dot { width: 24px; height: var(--tap-h); }
+  .hm-pp { order: 5; flex: 1 0 100%; margin-left: 0; }
+}
+/* chuyển động: chỉ khi người dùng không bật "giảm chuyển động" */
+@keyframes hm-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.hm-show .rl-lane, .hm-show .rl-gap { animation: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .hm-slide { transition: opacity 0.5s var(--ease-out), transform 0.5s var(--ease-out), visibility 0s linear 0.5s; }
+  .hm-slide.is-active { transition-delay: 0s; }
+  .hm-dot-bar { transition: width 0.3s var(--ease-out), margin 0.3s var(--ease-out), background-color 0.2s; }
+  .hm-dot-bar.run::after { animation: hm-fill var(--ms, 7000ms) linear forwards; }
+  .hm-show.is-paused .hm-dot-bar::after { animation-play-state: paused; }
+  .hm-slide.is-active .rl-lane { animation: rl-run 0.7s var(--ease-out) backwards; }
+  .hm-slide.is-active .rl-lane.s2 { animation-delay: 0.06s; } .hm-slide.is-active .rl-lane.s3 { animation-delay: 0.12s; }
+  .hm-slide.is-active .rl-gap { animation: rl-fade 0.4s ease-out 0.7s backwards; }
+  .hm-bg { transition: opacity 0.6s var(--ease-out); }
+}
