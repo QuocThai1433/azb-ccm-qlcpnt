@@ -126,7 +126,7 @@ export const TEXTS = {
     pf: {
       title: "Báo cáo tổng các dự án", lead: "Bấm một dòng để mở dự án và làm việc.",
       colHealth: "Tình hình", ncrCell: "NCR mở: {n}", ncrLate: ", {n} quá hạn",
-      colValue: "Tổng giá trị", colStart: "Bắt đầu", colEnd: "Kết thúc", colUpdated: "Dời hạn lần cuối", movedTip: "Dời từ {from} sang {to}. Lý do: {reason}", moved: "Dời {date}", colProgress: "Đánh giá tiến độ",
+      colValue: "Tổng giá trị", colStart: "Bắt đầu", colEnd: "Kết thúc", colUpdated: "So với hợp đồng", scheduleTip: "Hợp đồng chốt hoàn thành {base}, hiện dự kiến {to}.", scheduleReason: " Lý do dời: {reason}", ahead: "Vượt tiến độ {n} ngày", late: "Trễ tiến độ {n} ngày", colProgress: "Đánh giá tiến độ",
       time: "Thời gian", cost: "Chi phí", today: "Hôm nay", notStarted: "Chưa bắt đầu", pastEnd: "Quá hạn", noDates: "Chưa đủ ngày", noDatesLong: "Chưa đủ ngày bắt đầu và kết thúc để vẽ thanh", colProject: "Dự án", colAssess: "Đánh giá", noReport: "Chưa có báo cáo kỳ",
       seeB4: "Xem ở bước B4", zeroBudget: "Ngân sách bằng 0", period: "Kỳ {k}", planMark: "Kế hoạch luỹ kế: {pct}",
       planZero: "Kế hoạch luỹ kế đến hết kỳ {k} bằng 0: KH chi tiết (B2) chưa có tiền ở các tuần của kỳ này, hoặc không gắn vào mã lá của Rev hiện hành.",
