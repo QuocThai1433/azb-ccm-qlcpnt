@@ -200,4 +200,9 @@ CSETTLE = {
     ("POST", f"{P}/settlements/{{qt_id}}/docs/{{att_id}}/remove"): "settlement.doc_remove",
 }
 
-EXTERNAL: dict = {**B0, **B1, **B2, **B3, **B4, **B5, **B7, **LIBRARY, **QLTC, **KHKK, **SUBCONTRACT, **PAYMENT, **CSETTLE, **BCTC}
+COVER = {
+    ("POST", f"{P}/cover"): "project.cover_set",
+    ("POST", f"{P}/cover/remove"): "project.cover_remove",
+}
+
+EXTERNAL: dict = {**COVER, **B0, **B1, **B2, **B3, **B4, **B5, **B7, **LIBRARY, **QLTC, **KHKK, **SUBCONTRACT, **PAYMENT, **CSETTLE, **BCTC}

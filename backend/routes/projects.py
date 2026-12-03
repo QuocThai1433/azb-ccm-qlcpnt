@@ -1,17 +1,19 @@
 """Dự án: danh sách, xem, tạo, sửa, đặt PM/SM (spec 001 mục 3, spec 002 mục 2)."""
 from datetime import date
 
-from fastapi import APIRouter, Depends, Query, Request
+from fastapi import APIRouter, Depends, File, Query, Request, UploadFile
 from pydantic import BaseModel, Field
 from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
 from ..auth_deps import AuthContext, require_user
-from ..deps import get_db
+from ..config import Settings
+from ..deps import get_db, get_settings
+from ..errors import AppError
 from ..models import Project
 from ..pagination import PageParams, like_pattern, page_params, paginate
 from ..permissions import PermittedContext, load_access, require_permission, require_project_visible, visible_project_ids
-from ..services import projects as svc
+from ..services import files, projects as svc
 
 router = APIRouter()
 
@@ -100,6 +102,34 @@ def update_project(project_id: int, body: ProjectUpdateIn, request: Request, db:
     changes = {name: getattr(body, name) for name in sent}
     project = svc.update_project(db, ctx.auth.user, project_id, version=body.version, ip=_ip(request), **changes)
     return {"project": svc.project_out(project, db, ctx.access)}
+
+
+@router.post("/projects/{project_id}/cover")
+def upload_cover(project_id: int, request: Request, file: UploadFile = File(...), db: Session = Depends(get_db),
+                 ctx: PermittedContext = Depends(require_permission("projects.edit", "project_id")),
+                 settings: Settings = Depends(get_settings)) -> dict:
+    """Đặt hoặc thay ảnh đại diện (PNG hoặc JPG, tối đa 5 MB). Loại ảnh kiểm theo nội dung."""
+    data = files.read_upload(file, files.COVER_MAX_BYTES)
+    project = svc.set_cover(db, ctx.auth.user, project_id, file.filename, data, settings.files_dir, ip=_ip(request))
+    return {"project": svc.project_out(project, db, ctx.access)}
+
+
+@router.post("/projects/{project_id}/cover/remove")
+def remove_cover(project_id: int, request: Request, db: Session = Depends(get_db),
+                 ctx: PermittedContext = Depends(require_permission("projects.edit", "project_id"))) -> dict:
+    project = svc.remove_cover(db, ctx.auth.user, project_id, ip=_ip(request))
+    return {"project": svc.project_out(project, db, ctx.access)}
+
+
+@router.get("/projects/{project_id}/cover")
+def get_cover(project_id: int, db: Session = Depends(get_db), ctx: AuthContext = Depends(require_user),
+              settings: Settings = Depends(get_settings)):
+    """Ảnh đại diện: ai thấy được dự án thì xem được; dự án không thấy hoặc chưa có ảnh đều trả 404."""
+    access = load_access(db, ctx.user)
+    project = require_project_visible(db, access, project_id)
+    if not project.cover_stored:
+        raise AppError.from_key("not_found", status=404)
+    return files.serve_image(files.open_path(settings.files_dir, project.cover_stored), project.cover_ext)
 
 
 @router.post("/projects/{project_id}/pm")

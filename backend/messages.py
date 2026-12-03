@@ -212,6 +212,18 @@ MESSAGES: dict[str, tuple[str, str]] = {
         "Nội dung tệp không đúng loại .{ext}.",
         "Mở tệp bằng phần mềm tương ứng rồi lưu lại đúng định dạng, không chỉ đổi đuôi tệp.",
     ),
+    "image_type_bad": (
+        "Ảnh đại diện phải là tệp PNG hoặc JPG.",
+        "Chọn tệp có đuôi .png, .jpg hoặc .jpeg rồi tải lại.",
+    ),
+    "image_too_big": (
+        "Ảnh lớn quá {max_mb} MB.",
+        "Chọn ảnh nhỏ hơn hoặc lưu lại với chất lượng thấp hơn rồi tải lại.",
+    ),
+    "image_dims_bad": (
+        "Ảnh có kích thước quá lớn hoặc không đọc được.",
+        "Dùng ảnh tối đa {max_px} điểm ảnh mỗi cạnh (ảnh ngang tỷ lệ 2:1 hoặc 16:9 như 1600 × 800 là đẹp nhất).",
+    ),
     "level1_fixed": (
         "Dự án không thêm được nút cấp 1.",
         "Cấp 1 lấy từ danh mục mã chuẩn của công ty. Hãy thêm nút vào một nhánh có sẵn.",

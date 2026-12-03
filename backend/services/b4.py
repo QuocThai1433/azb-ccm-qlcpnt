@@ -11,6 +11,7 @@ from ..models import Ncr, NcrEvent, PeriodReport, PlanCell, PlanVersion, Project
 from ..permissions import Access, can, get_scope, load_access, visible_project_ids
 from . import audit, b0 as b0svc, b1 as b1svc, b2 as b2svc, b3 as b3svc, code_tree as ct, inbox, periods, weeks
 from .budget_common import Tree, load_tree
+from .projects import cover_url
 from .common import not_found, require_reason, rule
 
 LEVEL_NAMES = {"ON": "Ổn", "CHU_Y": "Chú ý", "VUOT": "Vượt"}
@@ -429,6 +430,7 @@ def portfolio(db: Session, access: Access) -> dict:
                     "level": level_of(bac, pv, ac, rep.threshold5_bp, rep.threshold6_bp)}
         out.append({
             "project_id": p.id, "code": p.code, "name": p.name, "status": p.status,
+            "cover_url": cover_url(p),                                              # ảnh đại diện (slide ở Trang chủ); None nếu chưa có
             "value": value, "has_contract": contract is not None,
             "start_date": p.start_date.isoformat() if p.start_date else None, "end_date": p.end_date.isoformat() if p.end_date else None,
             "updated_at": updated.isoformat() if updated else None, "moved_from": p.end_moved_from.isoformat() if p.end_moved_from else None,

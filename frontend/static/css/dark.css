@@ -89,3 +89,6 @@
 
 /* Trang chủ thiết kế lại 03/12/2026: ba màu dãy bậc tối như biểu đồ tiến độ */
 [data-theme="dark"] .hm { --viz-1: #3987e5; --viz-2: #d95926; --viz-3: #199e70; }
+
+/* Ảnh đại diện làm nền slide ở Trang chủ: hạ độ sáng để chữ và nhãn thước đọc rõ trên nền tối */
+[data-theme="dark"] .hm-cover { filter: brightness(0.72); }

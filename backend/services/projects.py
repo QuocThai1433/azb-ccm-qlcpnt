@@ -21,7 +21,7 @@ from ..errors import AppError
 from ..models import (CostCodeTemplate, Project, ProjectCodeDepartment, ProjectCostCode, RoleAssignment,
                       TemplateCodeDepartment, User)
 from ..permissions import Access, can
-from . import audit, code_tree, inbox
+from . import audit, code_tree, files, inbox
 
 _UNSET: Any = object()
 
@@ -139,9 +139,18 @@ def step_access_of(access: Access, project_id: int) -> dict[str, str]:
             for code, actions in STEP_ACTIONS.items()}
 
 
+def cover_url(project: Project) -> str | None:
+    """Đường dẫn ảnh đại diện (có `?v=` theo thời điểm đổi để trình duyệt lấy bản mới); None nếu chưa có ảnh."""
+    if not project.cover_stored:
+        return None
+    stamp = int(project.cover_at.timestamp()) if project.cover_at else 0
+    return f"/api/projects/{project.id}/cover?v={stamp}"
+
+
 def project_out(project: Project, db: Session | None = None, access: Access | None = None,
                 pm_names: dict[int, str] | None = None) -> dict:
     out = {
+        "cover_url": cover_url(project),
         "id": project.id, "code": project.code, "name": project.name, "status": project.status,
         "status_name": STATUS_NAMES.get(project.status, project.status),
         "location": project.location, "investor": project.investor,
@@ -181,6 +190,39 @@ def get_project(db: Session, project_id: int) -> Project:
     project = db.get(Project, project_id)
     if project is None or project.deleted_at is not None:
         raise AppError.from_key("not_found", status=404)
+    return project
+
+
+# ---------- ảnh đại diện (03/12/2026) ----------
+
+def set_cover(db: Session, actor: User, project_id: int, filename: str | None, data: bytes, files_dir: str,
+              ip: str | None = None) -> Project:
+    """Đặt hoặc thay ảnh đại diện (QT và PM/SM của dự án). Ảnh cũ **không bị xoá khỏi đĩa** (không xoá cứng dữ liệu người dùng)."""
+    project = get_project(db, project_id)
+    ext, _ = files.validate_image(filename, data)
+    stored, sha = files.store_bytes(files_dir, data)
+    before = {"cover": project.cover_stored}
+    project.cover_stored, project.cover_ext, project.cover_at = stored, ext, clock.now()
+    project.updated_by = actor.id
+    audit.record(db, action="project.cover_set", user_id=actor.id, email=actor.email, object_type="project", object_id=project.id,
+                 project_id=project.id, before=before, after={"cover": stored, "sha256": sha, "bytes": len(data)},
+                 summary=f"Đặt ảnh đại diện dự án {project.code}", ip=ip)
+    db.commit()
+    return project
+
+
+def remove_cover(db: Session, actor: User, project_id: int, ip: str | None = None) -> Project:
+    """Bỏ ảnh đại diện (chỉ gỡ liên kết; tệp vẫn nằm ở thư mục lưu)."""
+    project = get_project(db, project_id)
+    if not project.cover_stored:
+        raise AppError.from_key("not_found", status=404)
+    before = {"cover": project.cover_stored}
+    project.cover_stored = project.cover_ext = project.cover_at = None
+    project.updated_by = actor.id
+    audit.record(db, action="project.cover_remove", user_id=actor.id, email=actor.email, object_type="project", object_id=project.id,
+                 project_id=project.id, before=before, after={"cover": None},
+                 summary=f"Bỏ ảnh đại diện dự án {project.code}", ip=ip)
+    db.commit()
     return project
 
 

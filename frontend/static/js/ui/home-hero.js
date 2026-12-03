@@ -65,9 +65,15 @@ export function heroPanel(row, { today, rightsHidden = false, projects = [], lev
       emptyState({ title: t("home.pf.noProgress"), hint: t("home.pf.noProgressHint"), iconName: "info" }));
   }
   const slides = buildSlides(row, projects, { levelNames, onOpen, rightsHidden });
-  return h("section", { class: "hm-hero", "aria-labelledby": "hm-title" },
+  // Ảnh đại diện của từng dự án làm nền phía sau slide của nó (03/12/2026); slide không có ảnh (tổng, dự án chưa tải ảnh) thì nền trơn như cũ.
+  const covers = slides.map((s) => (s.cover ? h("img", { class: "hm-cover", src: s.cover, alt: "", loading: "lazy", decoding: "async" }) : null));
+  const layer = h("div", { class: "hm-covers", "aria-hidden": "true" }, covers.filter(Boolean));
+  const showCover = (i) => covers.forEach((img, k) => img && img.classList.toggle("is-active", k === i));
+  showCover(0);
+  return h("section", { class: `hm-hero${covers.some(Boolean) ? " has-cover" : ""}`, "aria-labelledby": "hm-title" },
+    layer,
     title,
-    slideshow(slides, { ms: 7000, label: t("home.hm.carousel") }),
+    slideshow(slides, { ms: 7000, label: t("home.hm.carousel"), onShow: showCover }),
     h("p", { class: "hm-foot muted small" }, t("home.pf.asOf", { date: date(today) })));
 }
 
@@ -85,7 +91,7 @@ function buildSlides(total, projects, { levelNames, onOpen, rightsHidden }) {
     const open = !isTotal && onOpen ? h("button", { type: "button", class: "cb-btn sm hm-slide-open", "aria-label": t("home.pf.open", { code: r.code, name: r.name }), onclick: () => onOpen(r) }, t("home.hm.openProject")) : null;
     const note = isTotal && r.cost ? h("p", { class: "hm-foot muted small" }, t("home.pf.totalCost", { k: r.cost.reports, n: r.count })) : null;
     const node = h("div", { class: "hm-slide-body" }, h("div", { class: "hm-slide-head" }, h("div", { class: "hm-slide-id" }, ...lead), level, open), block, note);
-    return { label: isTotal ? t("home.hm.allProjects") : `${r.code} ${r.name}`, node, replay: () => block.replay?.() };
+    return { label: isTotal ? t("home.hm.allProjects") : `${r.code} ${r.name}`, node, cover: isTotal ? null : r.cover_url || null, replay: () => block.replay?.() };
   });
 }
 

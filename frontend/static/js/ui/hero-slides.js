@@ -1,18 +1,18 @@
 // Băng chuyền (slide) cho hero Trang chủ (03/12/2026, lão đại: "cho chạy slide từng dự án"). Mỗi slide là một khối đã dựng sẵn (tổng, rồi từng dự án).
 // Tự chạy sang slide kế sau mỗi `ms` mili giây; thanh tiến trình chạy trong chấm đang chọn và CHÍNH nó báo hết giờ (sự kiện animationend),
-// nên tạm dừng chỉ cần dừng animation, không cần hẹn giờ riêng. Tự dừng khi: người dùng bấm Tạm dừng, rê chuột hoặc có tiêu điểm bàn phím trong khối,
-// khối ra khỏi màn hình, hoặc tab ẩn. Máy bật "giảm chuyển động" thì không tự chạy (vẫn bấm mũi tên và chấm để chuyển).
-// Trợ năng: vùng carousel có tên, mỗi slide là nhóm "i / n", slide không hiện bị `aria-hidden` và `inert`, có nút Tạm dừng thật (WCAG 2.2.2).
-import { h, icon } from "../dom.js";
-import { t } from "../texts.js";
+// nên tạm dừng chỉ cần dừng animation, không cần hẹn giờ riêng. Tự dừng khi: rê chuột vào khối (thả ra thì chạy tiếp), có tiêu điểm bàn phím trong khối,
+// khối ra khỏi màn hình, hoặc tab ẩn. Không có nút Tạm dừng và mũi tên (lão đại bỏ 03/12/2026); chuyển tay bằng chấm hoặc phím trái/phải.
+// Máy bật "giảm chuyển động" thì không tự chạy (vẫn bấm chấm để chuyển).
+// Trợ năng: vùng carousel có tên, mỗi slide là nhóm "i / n", slide không hiện bị `aria-hidden` và `inert`; người dùng dừng được bằng cách rê chuột hoặc đưa tiêu điểm bàn phím vào khối.
+import { h } from "../dom.js";
 
 const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /** slides: [{ label (tên cho chấm và trình đọc màn hình), node (khối đã dựng), replay? (chạy lại số đếm khi slide hiện) }]. Trả phần tử gốc `.hm-show`. */
-export function slideshow(slides, { ms = 7000, label = "" } = {}) {
+export function slideshow(slides, { ms = 7000, label = "", onShow = null } = {}) {
   const n = slides.length;
   const auto = n > 1 && !reduced();
-  let cur = 0, userPaused = false, hover = false, focus = false, visible = true;
+  let cur = 0, hover = false, focus = false, visible = true;
 
   const root = h("div", { class: "hm-show", role: "region", "aria-roledescription": "carousel", "aria-label": label });
   root.style.setProperty("--ms", `${ms}ms`);
@@ -23,15 +23,11 @@ export function slideshow(slides, { ms = 7000, label = "" } = {}) {
   if (n <= 1) { els[0]?.classList.add("is-active"); return root; }
 
   const dots = slides.map((s, i) => h("button", { type: "button", class: "hm-dot", "aria-label": `${i + 1} / ${n}: ${s.label}`, title: s.label, onclick: () => go(i) }, h("span", { class: "hm-dot-bar" })));
-  const prev = h("button", { type: "button", class: "cb-btn sm hm-nav hm-prev", "aria-label": t("home.hm.prev"), onclick: () => go(cur - 1) }, icon("chevron", 16));
-  const next = h("button", { type: "button", class: "cb-btn sm hm-nav hm-next", "aria-label": t("home.hm.next"), onclick: () => go(cur + 1) }, icon("chevron", 16));
-  const pp = auto ? h("button", { type: "button", class: "cb-btn sm hm-pp", onclick: () => { userPaused = !userPaused; sync(); } }) : null;
-  root.append(h("div", { class: "hm-ctl" }, prev, h("div", { class: "hm-dots" }, dots), next, pp));
+  root.append(h("div", { class: "hm-ctl" }, h("div", { class: "hm-dots" }, dots)));
 
   function sync() {
-    const paused = userPaused || hover || focus || !visible || document.hidden;
+    const paused = hover || focus || !visible || document.hidden;
     root.classList.toggle("is-paused", paused);
-    if (pp) pp.textContent = userPaused ? t("home.hm.play") : t("home.hm.pause");
   }
 
   function mark(first = false) {
@@ -48,6 +44,7 @@ export function slideshow(slides, { ms = 7000, label = "" } = {}) {
       bar.classList.remove("run");
       if (i === cur && auto) { void bar.offsetWidth; bar.classList.add("run"); }   // chạy lại thanh tiến trình từ đầu
     });
+    onShow?.(cur);
     if (!first) slides[cur].replay?.();
   }
 

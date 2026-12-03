@@ -117,7 +117,6 @@ export const TEXTS = {
       noRight: "Bạn chưa được xem số liệu chi phí. Mở từng dự án để xem phần bạn phụ trách.",
       count: "{n} dự án", value: "Tổng giá trị {v}", valueHidden: "(chưa gồm {k} dự án bạn không được xem giá trị)",
       carousel: "Tiến độ chi phí của từng dự án", allProjects: "Tất cả dự án của bạn", openProject: "Mở dự án",
-      prev: "Dự án trước", next: "Dự án kế tiếp", pause: "Tạm dừng", play: "Chạy tiếp",
       noCostOne: "Dự án này chưa chốt kỳ báo cáo nên chưa có số liệu chi phí.", noRightOne: "Bạn chưa được xem số liệu chi phí của dự án này.",
       attnTitle: "Cần chú ý", inboxOpen: "Mở danh sách việc", inboxNone: "Không có việc chờ",
       ncrLate: "NCR quá hạn", ncrOpen: "{n} NCR đang mở", ncrNone: "Không có NCR đang mở",
@@ -505,6 +504,13 @@ export const TEXTS = {
     restoreTitle: "Khôi phục “{label}”?", restoreMsg: "Mục sẽ quay lại đúng chỗ cũ với nội dung như trước khi xoá.", restoreOk: "Khôi phục", restored: "Đã khôi phục.",
     searchPlaceholder: "Tìm trong thùng rác",
   },
+  cover: {
+    label: "Ảnh đại diện dự án", none: "Chưa có ảnh", alt: "Ảnh đại diện dự án", choose: "Chọn ảnh", change: "Đổi ảnh", remove: "Bỏ ảnh",
+    hint: "Không bắt buộc. PNG hoặc JPG, tối đa 5 MB. Ảnh ngang tỷ lệ 2:1 (ví dụ 1600 × 800) hiện đẹp nhất làm nền slide của dự án ở Trang chủ.",
+    badType: "Ảnh phải là tệp PNG hoặc JPG (đuôi .png, .jpg, .jpeg).", tooBig: "Ảnh lớn quá {mb} MB. Chọn ảnh nhỏ hơn rồi thử lại.",
+    unreadable: "Không đọc được tệp ảnh này. Chọn ảnh khác.", saved: "Đã lưu ảnh đại diện.", removed: "Đã bỏ ảnh đại diện.",
+    afterCreateFail: "Đã tạo dự án nhưng chưa tải được ảnh đại diện. {why} Tải lại ở trang Thông tin dự án.",
+  },
   projects: {
     title: "Dự án", titleEm: "của bạn", lead: "Danh sách dự án bạn được thấy. Chọn một dự án để xem thông tin, mã chi phí và ánh xạ mã.",
     searchPlaceholder: "Tìm theo mã hoặc tên dự án", colCode: "Mã dự án", colName: "Tên dự án", colPm: "PM/SM", colStatus: "Bước hiện tại",
@@ -529,7 +535,7 @@ export const TEXTS = {
   info: {
     title: "Thông tin", titleEm: "dự án", lead: "Thông tin chung, ngưỡng cảnh báo và kỳ của dự án đang chọn.",
     pickProject: "Chọn một dự án để xem thông tin", pickProjectHint: "Chọn dự án ở thanh phía trên, hoặc vào mục Dự án.",
-    sectionGeneral: "Thông tin chung", sectionPeriods: "Kỳ và ngưỡng",
+    sectionGeneral: "Thông tin chung", sectionCover: "Ảnh đại diện", sectionPeriods: "Kỳ và ngưỡng",
     delayTitle: "Dời ngày hoàn thành dự kiến?", delayMsg: "Từ {from} sang {to}. Dự án sẽ được ghi nhận là đã dời hạn.", delayLabel: "Lý do dời (ít nhất 10 ký tự)", delayOk: "Dời hạn", delayShort: "Nhập lý do rõ hơn, ít nhất 10 ký tự.",
     status: "Bước hiện tại", pmWarn: "Dự án chưa có PM/SM", pmWarnHint: "Cần đặt PM/SM trước khi chuyển sang bước nhận bàn giao.",
     setPm: "Đặt PM/SM", changePm: "Đổi PM/SM", pmTitle: "Đặt PM/SM cho dự án {code}", pmOk: "Đặt PM/SM", pmSaved: "Đã đặt PM/SM.",

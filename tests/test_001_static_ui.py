@@ -103,11 +103,11 @@ def test_no_inline_script_or_style_for_csp():
 
 
 def test_no_native_form_controls_exposed():
-    """Ô ngày và chọn tệp phải là control tuỳ biến. Ô file gốc chỉ được tạo (và ẩn) trong filepicker.js."""
+    """Ô ngày và chọn tệp phải là control tuỳ biến. Ô file gốc chỉ được tạo (và ẩn) trong filepicker.js và cover-field.js (ô ảnh đại diện có xem trước, 03/12/2026)."""
     for path in (p for p in CODE_FILES if p.suffix != ".css"):   # CSS có selector :not([type="file"]) là hợp lệ
         text = path.read_text(encoding="utf-8")
         assert not re.search(r"""type\s*[=:]\s*["']date["']""", text), f"{rel(path)} dùng ô ngày gốc"
-        if path.name != "filepicker.js":
+        if path.name not in ("filepicker.js", "cover-field.js"):
             assert not re.search(r"""type\s*[=:]\s*["']file["']""", text), f"{rel(path)} dùng ô chọn tệp gốc"
     assert not any("<select" in p.read_text(encoding="utf-8") for p in HTML_FILES), "HTML tĩnh không viết <select> trần"
 

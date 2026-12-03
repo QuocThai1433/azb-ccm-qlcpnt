@@ -34,6 +34,7 @@ Bấm **Tạo dự án**. Hộp thoại có ba mục (cuộn xuống để xem h
 | Mã dự án | 2 đến 20 ký tự: chữ không dấu, số, gạch ngang, gạch dưới hoặc dấu chấm. Tự đổi sang chữ hoa. Không phân biệt hoa thường (HN-01 và hn-01 là một). **Không đổi được sau khi tạo** |
 | Tên dự án | Bắt buộc |
 | Địa điểm, chủ đầu tư | Tuỳ chọn |
+| Ảnh đại diện (từ 03/12/2026) | Tuỳ chọn. Bấm **Chọn ảnh**, chọn tệp PNG hoặc JPG (tối đa 5 MB; ảnh ngang tỷ lệ 2:1 như 1600 × 800 đẹp nhất), xem trước ngay trong hộp thoại; bấm **Bỏ ảnh** để chọn lại. Ảnh được tải lên ngay sau khi dự án tạo xong; nếu ảnh lỗi thì dự án vẫn được tạo và hệ thống báo để lão đại tải lại ở trang Thông tin dự án. Đổi hoặc bỏ ảnh sau này ở mục **Ảnh đại diện** của trang Thông tin dự án (QT và PM/SM của dự án; có hiệu lực ngay, không cần bấm Lưu). Ảnh làm nền slide của dự án ở Trang chủ. Ảnh mẫu để thử nằm ở `docs/mau/anh-du-an/` |
 | Ngày khởi công, ngày hoàn thành dự kiến | Ngày hoàn thành không được trước ngày khởi công |
 | PM/SM phụ trách | Gõ tên hoặc email để tìm, rồi chọn. Có thể bỏ trống lúc tạo nhưng phải đặt trước khi bàn giao |
 | Ngày bắt đầu kỳ 1 | Phải là **thứ Hai** (kỳ gồm hai tuần). Chọn sai thì hộp thoại cảnh báo ngay |

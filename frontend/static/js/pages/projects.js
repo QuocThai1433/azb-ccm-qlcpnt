@@ -5,6 +5,7 @@ import { navigate } from "../router.js";
 import { setProject, state } from "../state.js";
 import { t } from "../texts.js";
 import { badge } from "../ui/badge.js";
+import { coverField } from "../ui/cover-field.js";
 import { modal, showFieldErrors, toast } from "../ui/dialogs.js";
 import { dateField, field, isMonday, percentInput, percentValue, pmPicker } from "../ui/forms.js";
 import { debounce, pageHead } from "../ui/page.js";
@@ -31,13 +32,15 @@ async function createProject() {
   const th5 = percentInput("threshold5", 5);
   const th6 = percentInput("threshold6", 5);
   const ncr = h("input", { type: "text", name: "ncr_explain_days", inputmode: "numeric", autocomplete: "off", value: "7" });
+  const cover = coverField({ deferred: true });
   const boxes = roots.map((n) => h("label", { class: "cb-check" }, h("input", { type: "checkbox", value: String(n.id), checked: true }), `${n.code} – ${n.name}`));
 
   const body = h("div", { class: "stack" },
     h("section", { class: "stack" }, h("h3", {}, t("projects.sectionInfo")),
       field(t("fields.code"), code, t("fields.codeHint")), field(t("fields.name"), name),
       h("div", { class: "cb-cols" }, field(t("fields.location"), location), field(t("fields.investor"), investor)),
-      h("div", { class: "cb-cols" }, start.element, end.element)),
+      h("div", { class: "cb-cols" }, start.element, end.element),
+      cover.element),
     h("section", { class: "stack" }, h("h3", {}, t("projects.sectionPm")),
       pm.element, period1.element, period1Warn,
       h("div", { class: "cb-cols" },
@@ -57,12 +60,23 @@ async function createProject() {
         return false;
       }
       const chosen = boxes.map((l) => l.querySelector("input")).filter((i) => i.checked).map((i) => Number(i.value));
-      return (await api.post("/projects", {
+      const created = (await api.post("/projects", {
         code: code.value, name: name.value, location: location.value, investor: investor.value,
         start_date: dates.start_date.iso, end_date: dates.end_date.iso, period1_start: dates.period1_start.iso,
         pm_user_id: pm.value(), threshold5: percentValue(th5), threshold6: percentValue(th6),
         ncr_explain_days: Number(ncr.value) || ncr.value, template_root_ids: roots.length ? chosen : [],
       })).project;
+      // Ảnh đại diện tải lên sau khi dự án đã tạo; ảnh lỗi thì dự án vẫn được giữ, báo để tải lại ở Thông tin dự án.
+      if (cover.file) {
+        try {
+          const form = new FormData();
+          form.append("file", cover.file);
+          await api.upload(`/projects/${created.id}/cover`, form);
+        } catch (error) {
+          toast(t("cover.afterCreateFail", { why: error?.display || "" }), { type: "warn", ms: 8000 });
+        }
+      }
+      return created;
     },
   });
 }

@@ -19,8 +19,9 @@ Quy tắc "mặc định không 3D" **vẫn nguyên**. Cùng ngày 03/12/2026 l�
 Ngoại lệ còn lại về chuyển động tự chạy là **băng chuyền hero Trang chủ** (`ui/hero-slides.js`), lão đại yêu cầu ("cho chạy slide từng dự án"):
 - Slide đầu là tổng mọi dự án (từ hai dự án trở lên), rồi từng dự án có số liệu; mỗi slide giữ nguyên thước phẳng, số lớn, kết luận và giá trị.
 - Tự chạy sau 7 giây; **thanh tiến trình trong chấm đang chọn là animation CSS hữu hạn và chính nó báo hết giờ** (`animationend`), nên tạm dừng chỉ cần dừng animation.
-- **Tự dừng** khi bấm Tạm dừng (nút thật, WCAG 2.2.2), rê chuột hoặc có tiêu điểm bàn phím trong khối, khối ra khỏi màn hình, tab ẩn. **Máy bật "giảm chuyển động" thì không tự chạy** (vẫn bấm mũi tên và chấm).
-- Trợ năng: vùng `role=region` + `aria-roledescription=carousel`, mỗi slide là nhóm "i / n", slide không hiện có `aria-hidden` và `inert`, phím trái/phải.
+- **Không có nút Tạm dừng và mũi tên** (lão đại bỏ 03/12/2026). Tự dừng khi **rê chuột vào khối (thả ra thì chạy tiếp)**, có tiêu điểm bàn phím trong khối, khối ra khỏi màn hình hoặc tab ẩn; chuyển tay bằng chấm hoặc phím trái/phải. **Máy bật "giảm chuyển động" thì không tự chạy.**
+- Trợ năng: vùng `role=region` + `aria-roledescription=carousel`, mỗi slide là nhóm "i / n", slide không hiện có `aria-hidden` và `inert`, phím trái/phải. (Không còn nút Tạm dừng riêng nên WCAG 2.2.2 dựa vào dừng khi rê chuột/tiêu điểm; lão đại chọn như vậy.)
+- **Ảnh đại diện làm nền slide (03/12/2026):** `<img class="hm-cover" alt="">` trong lớp `.hm-covers` (`aria-hidden`, `pointer-events: none`) dưới nội dung hero; lớp phủ `::after` dùng màu `--panel` (đặc ở trái, mờ dần sang phải và về phía dưới; khổ ≤ 768px phủ đều đậm hơn; tối hạ sáng ảnh bằng `filter`). Slide tổng và dự án chưa có ảnh thì không có nền ảnh. Ảnh phóng nhẹ 9 giây (`hm-kb`) chỉ trong `no-preference`.
 - Không có CSS `infinite` mới (`test_021_motion_static.py` vẫn đúng); test giữ ràng buộc: `tests/test_home_hero_static.py`.
 - Trang khác (Thông tin dự án, B4, B7) **chưa** dùng băng chuyền; muốn thêm phải hỏi lại.
 

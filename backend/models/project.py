@@ -22,6 +22,10 @@ class Project(BaseEntity, Base):
     end_moved_at: Mapped[datetime | None] = mapped_column(UTCDateTime, default=None)
     end_moved_from: Mapped[date | None] = mapped_column(Date, default=None)
     end_moved_reason: Mapped[str | None] = mapped_column(String(500), default=None)
+    # Ảnh đại diện (03/12/2026): tên tệp đã lưu (ngẫu nhiên, ngoài thư mục web), đuôi png/jpg và thời điểm đổi (làm mã `?v=` chống giữ bản cũ).
+    cover_stored: Mapped[str | None] = mapped_column(String(64), default=None)
+    cover_ext: Mapped[str | None] = mapped_column(String(8), default=None)
+    cover_at: Mapped[datetime | None] = mapped_column(UTCDateTime, default=None)
     # PM/SM phụ trách chính; người này cũng có dòng vai trò PM ở dự án (quyết định D1).
     pm_user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), default=None)
     period1_start: Mapped[date | None] = mapped_column(Date, default=None)   # phải là thứ Hai (R6)

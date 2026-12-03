@@ -84,15 +84,20 @@ def test_the_do_cu_da_go_bo_khoi_css_va_mot_cho_dung_thuoc():
 
 # ---------------------------------------------------------------- băng chuyền hero và nền 3D (03/12/2026, thay thước 3D)
 
-def test_bang_chuyen_ton_trong_giam_chuyen_dong_va_co_nut_tam_dung():
+def test_bang_chuyen_ton_trong_giam_chuyen_dong_va_khong_con_nut_mui_ten_tam_dung():
     js = (STATIC / "js" / "ui" / "hero-slides.js").read_text(encoding="utf-8")
     assert "prefers-reduced-motion: reduce" in js, "máy bật giảm chuyển động thì không tự chạy"
     for dau_hieu in ("animationend", "aria-roledescription", "inert", "IntersectionObserver", "visibilitychange", "pointerenter", "focusin"):
         assert dau_hieu in js, f"thiếu {dau_hieu}"
     assert ".innerHTML" not in js and "style=" not in js.replace('style.setProperty', "")
     texts = (STATIC / "js" / "texts.js").read_text(encoding="utf-8")
-    for khoa in ('pause: "Tạm dừng"', 'play: "Chạy tiếp"', "carousel:", "allProjects:"):
+    for khoa in ("carousel:", "allProjects:"):
         assert khoa in texts
+    # lão đại bỏ nút Tạm dừng và mũi tên (03/12/2026): hover là dừng, thả ra chạy tiếp
+    assert "hm-pp" not in js and "hm-prev" not in js and "hm-next" not in js
+    assert 'pause: "Tạm dừng"' not in texts and 'prev: "Dự án trước"' not in texts
+    css = (STATIC / "css" / "components.css").read_text(encoding="utf-8")
+    assert ".hm-pp" not in css and ".hm-nav" not in css
 
 
 def test_bang_chuyen_animation_chi_trong_no_preference():
@@ -114,3 +119,16 @@ def test_khong_con_nen_3d_lao_dai_da_bo():
         assert "vendor/three" not in text and "home-3d" not in text, duong_dan.name
     css = (STATIC / "css" / "components.css").read_text(encoding="utf-8")
     assert ".hm-bg" not in css and ".hm-has-bg" not in css and ".rl-canvas" not in css
+
+
+def test_anh_dai_dien_nen_slide_va_o_chon_anh():
+    css = (STATIC / "css" / "components.css").read_text(encoding="utf-8")
+    khoi = css[css.index("Ảnh đại diện làm nền slide"):]
+    assert "infinite" not in khoi and "pointer-events: none" in khoi
+    assert "animation: hm-kb" in khoi.split("@media (prefers-reduced-motion: no-preference)", 1)[1], "hiệu ứng phóng ảnh chỉ khi không giảm chuyển động"
+    hero = (STATIC / "js" / "ui" / "home-hero.js").read_text(encoding="utf-8")
+    assert "cover_url" in hero and 'alt: ""' in hero and "onShow" in hero          # ảnh trang trí: alt rỗng, đổi theo slide
+    cf = (STATIC / "js" / "ui" / "cover-field.js").read_text(encoding="utf-8")
+    assert ".innerHTML" not in cf and 'type: "file"' in cf and "hidden: true" in cf   # ô chọn tệp gốc bị ẩn, dùng nút tuỳ biến
+    for khoa in ("label:", "hint:", "badType:", "tooBig:", "afterCreateFail:"):
+        assert khoa in (STATIC / "js" / "texts.js").read_text(encoding="utf-8")

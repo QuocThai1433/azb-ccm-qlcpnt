@@ -5,6 +5,7 @@ import { h, icon, mount } from "../dom.js";
 import { state } from "../state.js";
 import { t } from "../texts.js";
 import { badge } from "../ui/badge.js";
+import { coverField } from "../ui/cover-field.js";
 import { ask, modal, showFieldErrors, toast } from "../ui/dialogs.js";
 import { dateField, field, isMonday, percentInput, percentValue, pmPicker } from "../ui/forms.js";
 import { pageHead, panel, reportError } from "../ui/page.js";
@@ -95,6 +96,25 @@ export async function render() {
       if (done) { toast(t("info.pmSaved"), { type: "ok" }); window.dispatchEvent(new CustomEvent("ccm:projects-changed")); load(); }
     };
 
+    // Ảnh đại diện (03/12/2026): tải lên hoặc bỏ ngay, không cần bấm Lưu; máy chủ trả dự án mới nên cập nhật `version` để lần Lưu sau không bị báo xung đột.
+    const coverBox = coverField({
+      url: project.cover_url, readOnly,
+      onUpload: async (file) => {
+        const form = new FormData();
+        form.append("file", file);
+        const { project: next } = await api.upload(`/projects/${project.id}/cover`, form);
+        project.version = next.version;
+        toast(t("cover.saved"), { type: "ok" });
+        return next.cover_url;
+      },
+      onRemove: async () => {
+        const { project: next } = await api.post(`/projects/${project.id}/cover/remove`);
+        project.version = next.version;
+        toast(t("cover.removed"), { type: "ok" });
+        return null;
+      },
+    });
+
     return h("div", { class: "stack" },
       progressBox,
       notice ? h("p", { class: "cb-form-error", role: "alert" }, notice) : null,
@@ -110,6 +130,7 @@ export async function render() {
         h("div", { class: "cb-cols" }, start.element, end.element),
         h("div", { class: "cb-field" }, h("span", { class: "label" }, t("fields.pm")),
           h("div", { class: "row" }, pmLine, can.set_pm ? h("button", { type: "button", class: "cb-btn sm", onclick: setPm }, project.pm_user_id ? t("info.changePm") : t("info.setPm")) : null)))),
+      panel(h("div", { class: "stack" }, h("h2", { class: "h3" }, t("info.sectionCover")), coverBox.element)),
       panel(h("div", { class: "stack" },
         h("h2", { class: "h3" }, t("info.sectionPeriods")),
         period1.element, period1Warn,

@@ -20,6 +20,7 @@
 | Ngưỡng ⑥ | Phần trăm 0,00 đến 100,00 (hai chữ số thập phân), mặc định 5,00, chỉnh được (Q9) |
 | Hạn giải trình NCR | Số ngày, mặc định 7 |
 | Trạng thái | Do hệ thống chuyển theo 000 mục 8; không sửa tay |
+| Ảnh đại diện (03/12/2026) | Tuỳ chọn. PNG hoặc JPG thật (kiểm theo nội dung), tối đa 5 MB và 8000 điểm ảnh mỗi cạnh; đặt khi tạo dự án hoặc ở Thông tin dự án; QT và PM/SM đặt, thay, bỏ; mọi người thấy được dự án thì xem được. Làm nền slide của dự án ở Trang chủ |
 
 - QT tạo dự án (000 mục 7). Tạo xong dự án ở trạng thái `BAN_GIAO`.
 - QT và PM/SM sửa được thông tin. Đổi ngưỡng ⑤/⑥ chỉ có hiệu lực từ kỳ chưa chốt trở đi; báo cáo kỳ đã chốt giữ nguyên ngưỡng lúc chốt (007).
@@ -72,6 +73,8 @@ Cột chi tiết **chờ file mẫu (Q4)**. Cột **tạm** để chạy đượ
 - **TC16** Chuyển nút sang cha khác: chặn vòng lặp, chặn vượt 4 cấp, chặn chuyển vào nhánh của chính nó.
 - **TC17** Nút xoá vào thùng rác khôi phục đúng chỗ, đúng quyền; mã của nút trong thùng rác vẫn được giữ chỗ.
 - **TC18** Danh mục chuẩn chỉ QT và TP/NV của P.CCM sửa được; QS, PM/SM, người phòng khác nhận 403.
+
+- **TC-C1..C5 (ảnh đại diện, 03/12/2026, lão đại yêu cầu)** — C1: QT và PM/SM đặt được ảnh PNG, JPG; `GET /projects/{id}` và bảng tổng `/dashboard/portfolio` có `cover_url`; tải về đúng byte, kiểu ảnh, `nosniff`. C2: vai chỉ xem không đặt hoặc bỏ được (403) nhưng xem được ảnh; người không thấy dự án nhận 404; chưa đăng nhập bị chặn. C3: chỉ nhận PNG, JPG thật: tệp đổi đuôi, tệp khác loại (PDF, SVG), quá 5 MB, quá 8000 điểm ảnh, tiêu đề hỏng đều bị từ chối bằng lỗi tiếng Việt nêu cách sửa. C4: thay ảnh đổi đường dẫn (`?v=`), ảnh cũ không bị xoá khỏi đĩa. C5: bỏ ảnh thì hết `cover_url` và xem trả 404; nhật ký ghi `project.cover_set`, `project.cover_remove` (chỉ ghi mã băm và dung lượng, không ghi nội dung ảnh). Test: `tests/test_023_project_cover.py`; migration `0023`.
 
 ## 8. Hướng dẫn cần viết
 Quản trị: tạo dự án, quản lý danh mục mã chuẩn, gắn phòng. QS/CCM: ánh xạ mã, nhập cây mã từ Excel, bảng cột mẫu. Kỹ thuật: cách thêm cấp mã.

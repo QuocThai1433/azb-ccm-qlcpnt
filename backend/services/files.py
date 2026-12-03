@@ -80,12 +80,66 @@ def detect_type(ext: str, head: bytes, data: bytes) -> bool:
     return False
 
 
-def read_upload(file) -> bytes:
-    """Đọc tệp tải lên, dừng sau MAX_BYTES + 1 byte (đủ để `validate_upload` báo quá lớn, không đọc cả tệp khổng lồ)."""
+def read_upload(file, limit: int = MAX_BYTES) -> bytes:
+    """Đọc tệp tải lên, dừng sau `limit` + 1 byte (đủ để báo quá lớn, không đọc cả tệp khổng lồ)."""
     try:
-        return file.file.read(MAX_BYTES + 1)
+        return file.file.read(limit + 1)
     finally:
         file.file.close()
+
+
+# ---------- ảnh đại diện dự án (03/12/2026): chỉ PNG, JPG; tối đa 5 MB và 8000 điểm ảnh mỗi cạnh ----------
+
+COVER_MAX_BYTES = 5 * 1024 * 1024
+COVER_MAX_PX = 8000
+COVER_EXT = ("png", "jpg", "jpeg")
+
+
+def image_size(ext: str, data: bytes) -> tuple[int, int] | None:
+    """Đọc chiều rộng, cao từ tiêu đề PNG hoặc JPG (không giải mã ảnh); None nếu không đọc được."""
+    if ext == "png":
+        if len(data) < 24 or data[12:16] != b"IHDR":
+            return None
+        return int.from_bytes(data[16:20], "big"), int.from_bytes(data[20:24], "big")
+    i, n = 2, len(data)
+    while i + 9 < n:
+        if data[i] != 0xFF:
+            i += 1
+            continue
+        marker = data[i + 1]
+        if marker in (0xD8, 0x01) or 0xD0 <= marker <= 0xD7 or marker == 0xFF:
+            i += 2 if marker != 0xFF else 1
+            continue
+        seg = int.from_bytes(data[i + 2:i + 4], "big")
+        if marker in (0xC0, 0xC1, 0xC2, 0xC3, 0xC5, 0xC6, 0xC7, 0xC9, 0xCA, 0xCB, 0xCD, 0xCE, 0xCF):   # SOFn: có kích thước
+            return int.from_bytes(data[i + 7:i + 9], "big"), int.from_bytes(data[i + 5:i + 7], "big")
+        if seg < 2:
+            return None
+        i += 2 + seg
+    return None
+
+
+def validate_image(filename: str | None, data: bytes) -> tuple[str, str]:
+    """Kiểm ảnh đại diện **theo nội dung**; trả về (đuôi chuẩn `png` hoặc `jpg`, kiểu nội dung). Sai thì ném lỗi tiếng Việt nêu cách sửa."""
+    if len(data) > COVER_MAX_BYTES:
+        raise _fail("image_too_big", 413, max_mb=COVER_MAX_BYTES // (1024 * 1024))
+    name = safe_name(filename)
+    ext = name.rsplit(".", 1)[-1].lower() if "." in name else ""
+    if ext not in COVER_EXT:
+        raise _fail("image_type_bad")
+    if not data or not detect_type(ext, data[:16], data):
+        raise _fail("file_content_bad", ext=ext)
+    size = image_size(ext, data)
+    if size is None or not (0 < size[0] <= COVER_MAX_PX and 0 < size[1] <= COVER_MAX_PX):
+        raise _fail("image_dims_bad", max_px=COVER_MAX_PX)
+    return ("png", CONTENT_TYPES["png"]) if ext == "png" else ("jpg", CONTENT_TYPES["jpg"])
+
+
+def serve_image(path: Path, ext: str):
+    """Trả ảnh đại diện để hiện trong trang (inline). Kiểu nội dung cố định theo đuôi đã kiểm; URL có `?v=` nên cho giữ đệm riêng tư một ngày."""
+    from fastapi.responses import FileResponse
+    return FileResponse(path, media_type=CONTENT_TYPES[ext], filename=f"anh-dai-dien.{ext}", content_disposition_type="inline",
+                        headers={"X-Content-Type-Options": "nosniff", "Cache-Control": "private, max-age=86400"})
 
 
 def validate_upload(filename: str | None, data: bytes, extra_ext: tuple[str, ...] = ()) -> tuple[str, str]:
