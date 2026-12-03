@@ -1,4 +1,4 @@
-// Danh sách dự án người dùng được thấy; quản trị viên tạo dự án mới (kèm chọn nhánh mã chuẩn để sao chép).
+// Danh sách dự án người dùng được thấy; quản trị viên tạo dự án mới (tự sao mọi nhánh đang dùng của danh mục mã chuẩn).
 import { api } from "../api.js";
 import { h, icon, mount } from "../dom.js";
 import { navigate } from "../router.js";
@@ -7,7 +7,7 @@ import { t } from "../texts.js";
 import { badge } from "../ui/badge.js";
 import { coverField } from "../ui/cover-field.js";
 import { modal, showFieldErrors, toast } from "../ui/dialogs.js";
-import { dateField, field, isMonday, percentInput, percentValue, pmPicker } from "../ui/forms.js";
+import { dateField, field, isMonday, pmPicker } from "../ui/forms.js";
 import { debounce, pageHead } from "../ui/page.js";
 import { errorState, loadingState } from "../ui/states.js";
 import { dataTable } from "../ui/table.js";
@@ -16,9 +16,6 @@ const STATUS_KIND = { BAN_GIAO: "info", LAP_NGAN_SACH: "info", LAP_KE_HOACH: "in
 
 /** Hộp thoại tạo dự án (chỉ quản trị viên). Trả về dự án vừa tạo hoặc null. */
 async function createProject() {
-  let roots = [];
-  try { roots = (await api.get("/cost-code-catalog", { include_inactive: "false" })).items.filter((n) => n.level === 1); } catch { roots = []; }
-
   const code = h("input", { type: "text", name: "code", autocomplete: "off", maxlength: "20" });
   const name = h("input", { type: "text", name: "name", autocomplete: "off" });
   const location = h("input", { type: "text", name: "location", autocomplete: "off" });
@@ -29,11 +26,8 @@ async function createProject() {
   const period1 = dateField(t("fields.period1"), "period1_start", "", t("fields.period1Hint"));
   const period1Warn = h("div", { class: "hint warn-text", hidden: true, role: "status" }, t("fields.period1NotMonday"));
   period1.input.addEventListener("input", () => { const d = period1.read(); period1Warn.hidden = !(d.iso && !isMonday(d.iso)); });
-  const th5 = percentInput("threshold5", 5);
-  const th6 = percentInput("threshold6", 5);
   const ncr = h("input", { type: "text", name: "ncr_explain_days", inputmode: "numeric", autocomplete: "off", value: "7" });
   const cover = coverField({ deferred: true });
-  const boxes = roots.map((n) => h("label", { class: "cb-check" }, h("input", { type: "checkbox", value: String(n.id), checked: true }), `${n.code} – ${n.name}`));
 
   const body = h("div", { class: "stack" },
     h("section", { class: "stack" }, h("h3", {}, t("projects.sectionInfo")),
@@ -43,12 +37,7 @@ async function createProject() {
       cover.element),
     h("section", { class: "stack" }, h("h3", {}, t("projects.sectionPm")),
       pm.element, period1.element, period1Warn,
-      h("div", { class: "cb-cols" },
-        field(t("fields.threshold5"), th5, t("fields.thresholdHint")), field(t("fields.threshold6"), th6, t("fields.thresholdHint"))),
-      field(t("fields.ncrDays"), ncr, t("fields.ncrHint"))),
-    h("section", { class: "stack" }, h("h3", {}, t("projects.sectionCodes")),
-      h("p", { class: "hint cell-sub" }, t("projects.codesHint")),
-      boxes.length ? h("div", { class: "cb-check-list" }, ...boxes) : h("p", { class: "muted" }, t("projects.noBranches"))));
+      field(t("fields.ncrDays"), ncr, t("fields.ncrHint"))));
 
   return modal({
     title: t("projects.createTitle"), okText: t("projects.createOk"), wide: true, body,
@@ -59,12 +48,11 @@ async function createProject() {
         showFieldErrors(dialog, Object.fromEntries(bad.map(([k]) => [k, t("fields.invalidDate")])));
         return false;
       }
-      const chosen = boxes.map((l) => l.querySelector("input")).filter((i) => i.checked).map((i) => Number(i.value));
       const created = (await api.post("/projects", {
         code: code.value, name: name.value, location: location.value, investor: investor.value,
         start_date: dates.start_date.iso, end_date: dates.end_date.iso, period1_start: dates.period1_start.iso,
-        pm_user_id: pm.value(), threshold5: percentValue(th5), threshold6: percentValue(th6),
-        ncr_explain_days: Number(ncr.value) || ncr.value, template_root_ids: roots.length ? chosen : [],
+        pm_user_id: pm.value(),
+        ncr_explain_days: Number(ncr.value) || ncr.value,
       })).project;
       // Ảnh đại diện tải lên sau khi dự án đã tạo; ảnh lỗi thì dự án vẫn được giữ, báo để tải lại ở Thông tin dự án.
       if (cover.file) {
