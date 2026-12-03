@@ -6,6 +6,7 @@
 import { h, icon } from "../dom.js";
 import { date, moneyWords } from "../fmt.js";
 import { t } from "../texts.js";
+import { canUse3d, enable3d, prefersOn, savePref } from "./home-3d.js";
 import { countUp } from "./motion.js";
 import { hasRulerData, rulerBlock } from "./progress-ruler.js";
 import { emptyState } from "./states.js";
@@ -58,15 +59,35 @@ export function contextText(projects) {
 export function heroPanel(row, { today, rightsHidden = false } = {}) {
   const title = h("h2", { class: "hm-q", id: "hm-title" }, t("home.hm.title"));
   if (!hasRulerData(row)) {
-    return h("section", { class: "hm-hero", "aria-labelledby": "hm-title" }, title,
+    return h("section", { class: "hm-hero", "aria-labelledby": "hm-title" }, h("div", { class: "hm-qrow" }, title),
       emptyState({ title: t("home.pf.noProgress"), hint: t("home.pf.noProgressHint"), iconName: "info" }));
   }
   const foot = [t("home.pf.asOf", { date: date(today) })];
   if (row.cost && row.total) foot.push(t("home.pf.totalCost", { k: row.cost.reports, n: row.count }));
-  return h("section", { class: "hm-hero", "aria-labelledby": "hm-title" },
-    title,
-    rulerBlock(row, { fallback: rightsHidden ? t("home.hm.noRight") : t("home.hm.noCost") }),
+  const block = rulerBlock(row, { fallback: rightsHidden ? t("home.hm.noRight") : t("home.hm.noCost") });
+  const toggle = canUse3d() ? h("button", { type: "button", class: "cb-btn sm hm-3d" }) : null;
+  const section = h("section", { class: "hm-hero", "aria-labelledby": "hm-title" },
+    h("div", { class: "hm-qrow" }, title, toggle),
+    block,
     h("p", { class: "hm-foot muted small" }, foot.join(" ")));
+
+  // Cảnh 3D (ui/home-3d.js) nâng thước phẳng lên 3D khi máy dùng được và người dùng chưa tắt; nút bên phải bật/tắt và nhớ lựa chọn.
+  if (toggle) {
+    const rl = block.querySelector(".rl");
+    let handle = null, starting = false;
+    const label = () => { toggle.textContent = handle || starting ? t("home.hm.off3d") : t("home.hm.on3d"); };
+    const start = async () => {
+      if (handle || starting) return;
+      starting = true; label();
+      handle = await enable3d(rl, block.rulerModel, section);
+      starting = false; label();
+    };
+    const stop = () => { if (handle) { handle.destroy(); handle = null; } label(); };
+    toggle.addEventListener("click", () => { const on = !(handle || starting); savePref(on); if (on) start(); else stop(); });
+    label();
+    if (prefersOn()) start();
+  }
+  return section;
 }
 
 // ------------------------------------------------------------------ cần chú ý

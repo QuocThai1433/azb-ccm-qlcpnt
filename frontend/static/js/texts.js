@@ -116,6 +116,7 @@ export const TEXTS = {
       noCost: "Chưa dự án nào chốt kỳ báo cáo nên chưa có số liệu chi phí.",
       noRight: "Bạn chưa được xem số liệu chi phí. Mở từng dự án để xem phần bạn phụ trách.",
       count: "{n} dự án", value: "Tổng giá trị {v}", valueHidden: "(chưa gồm {k} dự án bạn không được xem giá trị)",
+      off3d: "Tắt 3D", on3d: "Bật 3D",
       attnTitle: "Cần chú ý", inboxOpen: "Mở danh sách việc", inboxNone: "Không có việc chờ",
       ncrLate: "NCR quá hạn", ncrOpen: "{n} NCR đang mở", ncrNone: "Không có NCR đang mở",
       healthTitle: "Sức khoẻ ngân sách", noPeriod: "Chưa chốt kỳ", healthNote: "Số dự án theo mức Ổn, Chú ý, Vượt của báo cáo kỳ đã chốt mới nhất.",

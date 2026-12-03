@@ -119,10 +119,13 @@ export function rulerBlock(row, { marks = ["time", "plan", "cost"], captions = f
   const iconName = { even: "info", below: "check", above: "alert" }[tone];
   const sentence = paceText(row) || fallback || t("home.hm.noCost");
 
-  return h("div", { class: "rl-block" },
+  const block = h("div", { class: "rl-block" },
     h("div", { class: "hm-top" },
       h("div", {}, h("p", { class: "hm-figure" }, num, h("small", {}, "%")), h("p", { class: "hm-numlabel" }, useCost ? t("home.hm.costLabel") : t("home.hm.timeLabel"))),
       h("p", { class: `hm-pace ${tone}` }, icon(iconName, 20), h("span", {}, sentence))),
     ruler(active, values),
     readouts(active, values, row, { captions, today }));
+  // Dữ liệu để nơi gọi nâng thước lên 3D (ui/home-3d.js) mà không phải tính lại; thước phẳng vẫn là bản mặc định và bản dự phòng.
+  block.rulerModel = { top: rulerTop(values), items: active.map((m, i) => ({ key: m.key, shape: m.shape, value: values[i] })) };
+  return block;
 }

@@ -15,7 +15,9 @@ from backend.app import create_app
 from backend.config import ROOT
 
 FRONTEND = ROOT / "frontend"
-CODE_FILES = sorted(p for p in FRONTEND.rglob("*") if p.suffix in {".js", ".html", ".css"})
+# Thư viện bên thứ ba (static/vendor/, hiện chỉ có Three.js, 03/12/2026) không phải mã của dự án: có ghi chú alert/URL trong chú thích của họ.
+# Không quét ở đây; tính nguyên vẹn của thư viện do tests/test_home_hero_static.py giữ (kích thước, giấy phép, SHA-1 ghi ở NGUON.txt).
+CODE_FILES = sorted(p for p in FRONTEND.rglob("*") if p.suffix in {".js", ".html", ".css"} and "vendor" not in p.relative_to(FRONTEND).parts)
 JS_FILES = [p for p in CODE_FILES if p.suffix == ".js"]
 HTML_FILES = [p for p in CODE_FILES if p.suffix == ".html"]
 

@@ -80,3 +80,32 @@ def test_the_do_cu_da_go_bo_khoi_css_va_mot_cho_dung_thuoc():
     assert ".pm-card" not in css and ".pm-grid" not in css, "ba thẻ đo cũ đã được thước thay thế"
     portfolio = (STATIC / "js" / "ui" / "portfolio-progress.js").read_text(encoding="utf-8")
     assert "meterView" not in portfolio and "rulerBlock" in portfolio
+
+
+# ---------------------------------------------------------------- cảnh 3D Three.js ở hero Trang chủ (03/12/2026)
+
+def test_three_vendor_nguyen_ven_va_co_giay_phep():
+    vendor = STATIC / "vendor" / "three"
+    # kích thước đúng bản three@0.187.0 đã tải và kiểm SHA-1 (xem NGUON.txt): đổi là do ai đó sửa hoặc thay thư viện
+    assert (vendor / "three.module.js").stat().st_size == 658900
+    assert (vendor / "three.core.js").stat().st_size == 1474799
+    assert "MIT License" in (vendor / "LICENSE").read_text(encoding="utf-8")
+    nguon = (vendor / "NGUON.txt").read_text(encoding="utf-8")
+    assert "face29ee2de9bcc31a1b573a76f224e35e0b2894" in nguon and "0.187.0" in nguon
+
+
+def test_home_3d_chay_cuc_bo_ton_trong_giam_chuyen_dong_va_don_sach():
+    js = (STATIC / "js" / "ui" / "home-3d.js").read_text(encoding="utf-8")
+    assert "/static/vendor/three/three.module.js" in js
+    assert "http://" not in js.replace("http://localhost", "") and "https://" not in js, "không gọi thư viện từ internet"
+    assert ".innerHTML" not in js and "style=" not in js
+    assert "prefers-reduced-motion: reduce" in js and "max-width: 768px" in js, "tắt 3D khi giảm chuyển động và khi màn hẹp"
+    for dau_hieu in ("IntersectionObserver", "visibilitychange", "isConnected", "forceContextLoss", "disposeTree"):
+        assert dau_hieu in js, f"thiếu {dau_hieu}: phải dừng khi ẩn và huỷ sạch khi rời trang"
+
+
+def test_home_3d_co_nut_tat_va_ban_dich_chu():
+    texts = (STATIC / "js" / "texts.js").read_text(encoding="utf-8")
+    assert 'off3d: "Tắt 3D"' in texts and 'on3d: "Bật 3D"' in texts
+    hero = (STATIC / "js" / "ui" / "home-hero.js").read_text(encoding="utf-8")
+    assert "savePref" in hero and "prefersOn" in hero

@@ -13,6 +13,15 @@ Mỗi khi làm màn mới, đổi diện mạo hoặc sửa giao diện đáng k
 4. **`3d-web-experience`**: chỉ dùng khi một màn thật sự cần 3D. CCM là phần mềm dữ liệu nên **mặc định không dùng 3D**; Three.js/Spline là thư viện ngoài, cần hỏi lão đại trước khi tải (xem CLAUDE.md).
 5. Skill sẵn có của dự án: `ui-controls` (nạp trước khi đụng form), `design:ux-copy` (chữ nút, lỗi, trạng thái rỗng), `mobile-check` (375px), `ui-ux-behaves:*` / `ui-design-review:*` (rà soát).
 
+## Ngoại lệ 3D và chuyển động liên tục: hero Trang chủ (03/12/2026, lão đại chọn "Hướng B, Thước 3D, mức vừa phải")
+Quy tắc "mặc định không 3D" và "không chuyển động chạy lặp" **được nới đúng một chỗ**: thước tiến độ ở hero Trang chủ dựng bằng **Three.js thật** (`ui/home-3d.js`). Lý do: lão đại muốn Trang chủ có chiều sâu, chuyển động liên tục, bắt mắt hơn. Ràng buộc đi kèm (giữ để đây không thành tiền lệ chung):
+- Thư viện cục bộ ở `frontend/static/vendor/three/` (three@0.187.0, MIT, nguồn và SHA-1 ở `NGUON.txt`; tải sau khi lão đại đồng ý), chỉ nạp bằng `import()` khi hero hiện ra; **không gọi internet khi chạy** (CSP vẫn `script-src 'self'`).
+- **Thước phẳng luôn là bản mặc định và bản dự phòng**: máy bật "giảm chuyển động", màn ≤ 768px, không có WebGL, nạp thư viện lỗi hoặc người dùng bấm **Tắt 3D** (nhớ ở `localStorage` `ccm.home3d`) thì không có canvas.
+- Số, chữ, nhãn 0–100 % và danh sách giá trị **đứng yên và vẫn là DOM**; chỉ canvas chuyển động. Mốc trong cảnh khớp trục bằng cách chiếu một đơn vị cảnh = một px CSS ở mặt phẳng thước.
+- Chuyển động liên tục là vòng lặp `requestAnimationFrame` của Three.js (không phải CSS `infinite`, nên `test_021_motion_static.py` vẫn đúng): vật thể lơ lửng và xoay chậm, vòng sóng quanh chi phí thực tế 2,4 giây một nhịp, lưới sàn trôi, hạt sáng; con trỏ nghiêng cảnh nhẹ. **Tự dừng** khi hero ra khỏi màn hình hoặc tab ẩn; **huỷ sạch** (geometry, material, renderer, ngữ cảnh WebGL) khi hero rời khỏi DOM.
+- Màu lấy từ biến CSS (`--viz-1..3`, `--bad`, `--line`, `--panel`), dựng lại khi đổi sáng/tối. Test giữ ràng buộc: `tests/test_home_hero_static.py` (thư viện nguyên vẹn, không gọi internet, có giảm chuyển động, dọn sạch).
+- Trang khác (Thông tin dự án, B4, B7) **chưa** dùng 3D; muốn thêm phải hỏi lại.
+
 ## Ràng buộc kỹ thuật không đổi
 HTML/JS/CSS thuần, không build, không CDN, font Roboto cục bộ (đổi font phải hỏi trước vì là tải tệp); CSP cấm `style=` và `<script>` nội tuyến; cấm `alert/confirm/prompt`; tăng `?v=` khi sửa CSS/JS.
 
