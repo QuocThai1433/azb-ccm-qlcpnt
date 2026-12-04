@@ -101,6 +101,7 @@ export async function cashflowSection(projectId) {
     const keepY = window.scrollY;
     const hadFocus = reload && box.contains(document.activeElement);
     if (!reload) mount(box, loadingState());
+    else root.classList.add("cf-still");   // vẽ lại số mới thì không chạy lại hiệu ứng hiện dần, khỏi giống tải lại trang
     try {
       let data;
       try {
