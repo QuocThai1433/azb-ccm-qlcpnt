@@ -36,3 +36,6 @@ Các điểm dưới đây team tự điền; bản đầy đủ và quy tắc p
 - **Kỳ:** định kỳ 2 tuần một lần; kế hoạch chi tiền theo tuần/tháng.
 - **Thực tế (B3):** file Excel và hệ thống Bravo (dữ liệu kế toán để đối chiếu); sản lượng của đội, thầu phụ, nhà cung cấp; báo cáo kho hàng ngày; phiếu nhập xuất kho.
 - **So sánh (B4):** báo cáo ngân sách thực hiện, cảnh báo dự trù ngân sách tương lai, mở và đóng NCR cho chi phí vượt.
+
+## Dòng tiền theo tiến độ (bổ sung 04/12/2026)
+Ngoài vòng B0–B7: QS/PM nhập một file BOQ + tiến độ tổng để xem thu, chi, thuần và luỹ kế theo tuần, và vốn phải ứng trước tối đa. Chưa gồm điều kiện thanh toán; không thay kế hoạch B1/B2 và không ghi vào chúng. Chi tiết: `docs/huong-dan/23`, `specs/023-dong-tien-boq-tien-do/`.

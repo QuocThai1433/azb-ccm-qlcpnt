@@ -1,0 +1,195 @@
+// Dòng tiền của dự án đang chọn (spec 023): vốn phải ứng trước cao nhất (hero), dải tổng, biểu đồ thu/chi/luỹ kế theo tuần,
+// kỳ hoặc tháng, bảng số, đối chiếu với hợp đồng và Rev, hạng mục và các bản đã nhập. Số liệu do máy chủ tính (không lưu).
+import { api } from "../api.js";
+import { h, icon, mount } from "../dom.js";
+import { date, datetime, money, moneyWords } from "../fmt.js";
+import { state } from "../state.js";
+import { t } from "../texts.js";
+import { chartPoints, rowLabel, netTone } from "../ui/cashflow-model.js";
+import { flowChart } from "../ui/charts.js";
+import { confirmBox, toast } from "../ui/dialogs.js";
+import { openImport } from "../ui/import-dialog.js";
+import { moneyStrip } from "../ui/money-strip.js";
+import { pageHead, reportError } from "../ui/page.js";
+import { emptyState, errorState, loadingState } from "../ui/states.js";
+import { dataTable } from "../ui/table.js";
+
+const MODE_KEY = "ccm.cfmode";
+const MODES = ["week", "period", "month"];
+
+function savedMode() {
+  try { const m = localStorage.getItem(MODE_KEY); return MODES.includes(m) ? m : "week"; } catch { return "week"; }
+}
+function saveMode(m) { try { localStorage.setItem(MODE_KEY, m); } catch { /* trình duyệt chặn lưu thì thôi */ } }
+
+/** Số có dấu: âm hiện dấu − kèm lớp để tô, không chỉ dựa vào màu. */
+const signed = (n) => h("span", { class: `cf-n ${netTone(n)}` }, money(n));
+
+function reconcileBlock(rec) {
+  const diffText = (n) => `${n > 0 ? "+" : "−"}${moneyWords(Math.abs(n))}`;
+  const rows = [];
+  const rev = rec.revenue_vs_contract;
+  if (!rev) rows.push({ ok: null, text: t("cashflow.reconNoContract") });
+  else if (rev.diff === 0) rows.push({ ok: true, text: t("cashflow.reconRevMatch") });
+  else rows.push({ ok: false, text: t(rev.diff > 0 ? "cashflow.reconRevOver" : "cashflow.reconRevUnder", { other: moneyWords(rev.other), base: moneyWords(rev.base), diff: diffText(rev.diff) }) });
+  const cost = rec.cost_vs_rev;
+  if (!cost) rows.push({ ok: null, text: t("cashflow.reconNoRev") });
+  else if (cost.diff === 0) rows.push({ ok: true, text: t("cashflow.reconCostMatch", { n: cost.rev_number }) });
+  else rows.push({ ok: false, text: t(cost.diff > 0 ? "cashflow.reconCostOver" : "cashflow.reconCostUnder", { n: cost.rev_number, other: moneyWords(cost.other), base: moneyWords(cost.base), diff: diffText(cost.diff) }) });
+  return h("div", { class: "cf-recon stack-sm" }, h("h3", { class: "sub-title" }, t("cashflow.reconTitle")),
+    ...rows.map((r) => (r.ok === false
+      ? h("p", { class: "warn-box", role: "status" }, icon("alert", 16), r.text)
+      : h("p", { class: "hint" }, r.ok ? icon("check", 14) : null, r.ok ? " " : "", r.text))));
+}
+
+function hero(data, mode) {
+  const s = data.series;
+  const f = s.peaks.funding;
+  const at = f ? rowLabel(mode, s.rows.find((r) => r.key === f.at) || { key: f.at }) : "";
+  return h("div", { class: "hm hm-solo cf-hero" },
+    h("section", { class: "hm-hero", "aria-labelledby": "cf-hero-title" },
+      h("h2", { class: "hm-q", id: "cf-hero-title" }, t("cashflow.heroTitle")),
+      h("div", { class: "hm-top" },
+        h("div", {}, h("p", { class: "hm-figure", title: f ? `${money(f.amount)} đ` : null }, f ? moneyWords(f.amount) : t("cashflow.heroNoneFigure")),
+          h("p", { class: "hm-numlabel" }, t("cashflow.heroLabel"))),
+        h("p", { class: `hm-pace ${f ? "above" : "below"}` }, icon(f ? "down" : "check", 14), h("span", {}, f ? t("cashflow.heroAt", { at }) : t("cashflow.heroNone"))))));
+}
+
+function strip(data, mode) {
+  const { totals, peaks } = data.series;
+  const unit = t(`cashflow.unit.${mode}`);
+  const cp = peaks.cost_peak;
+  const cpRow = cp ? data.series.rows.find((r) => r.key === cp.at) : null;
+  return moneyStrip([
+    { label: t("cashflow.stripRevenue"), value: totals.revenue },
+    { label: t("cashflow.stripCost"), value: totals.cost },
+    { label: t("cashflow.stripNet"), value: totals.net, tone: totals.net < 0 ? "bad" : null },
+    { label: t("cashflow.stripPeak", { unit }), value: cp ? cp.amount : null, text: cp ? null : t("cashflow.stripPeakNone"), sub: cpRow ? rowLabel(mode, cpRow) : null },
+  ], { label: t("cashflow.title") });
+}
+
+export async function render() {
+  const projectId = state.projectId;
+  const head = pageHead(t("cashflow.title"), t("cashflow.titleEm"), t("cashflow.lead"));
+  if (projectId == null) {
+    return h("section", { class: "stack" }, head, emptyState({ title: t("cashflow.pickProject"), iconName: "folder" }));
+  }
+  const base = `/projects/${projectId}/cashflow`;
+  let mode = savedMode();
+  let number = null;                  // null = bản mới nhất
+  const toolbar = h("div", { class: "toolbar" });
+  const box = h("div", { class: "stack" });
+  const root = h("section", { class: "stack" }, head, toolbar, box);
+
+  async function load() {
+    mount(box, loadingState());
+    try {
+      let data;
+      try {
+        data = await api.get(base, { mode, ...(number ? { number } : {}) });
+      } catch (e) {
+        if (e.status === 422 && mode === "period") { mode = "week"; saveMode(mode); data = await api.get(base, { mode, ...(number ? { number } : {}) }); }
+        else throw e;
+      }
+      paint(data);
+    } catch (error) {
+      mount(toolbar, "");
+      mount(box, error.status === 403 ? emptyState({ title: t("cashflow.noAccess"), hint: t("cashflow.noAccessHint"), iconName: "lock" }) : errorState(error, load));
+    }
+  }
+
+  function tools(data) {
+    const items = [];
+    if (data.can_edit) items.push(h("button", { type: "button", class: "cb-btn primary", onclick: importFile }, icon("plus", 14), t("cashflow.importBtn")));
+    items.push(h("a", { class: "cb-btn", href: `/api/projects/${projectId}/cashflow/import-template`, download: "" }, icon("download", 14), t("cashflow.template")));
+    if (data.plan) items.push(h("a", { class: "cb-btn", href: `/api/projects/${projectId}/cashflow/export${number ? `?number=${number}` : ""}`, download: "" }, icon("download", 14), t("cashflow.exportBtn")));
+    mount(toolbar, ...items);
+  }
+
+  function paint(data) {
+    tools(data);
+    if (!data.plan) {
+      mount(box, emptyState({ title: t("cashflow.emptyTitle"), hint: data.can_edit ? t("cashflow.emptyHint") : t("cashflow.emptyHintView"), iconName: "folder" }));
+      return;
+    }
+    const unit = t(`cashflow.unit.${mode}`);
+    const pts = chartPoints(data.series.rows, mode);
+    const segment = (key, label) => h("button", { type: "button", class: `cb-btn sm${key === mode ? " primary" : ""}`, "aria-pressed": String(key === mode),
+      disabled: key === "period" && !data.can_period, title: key === "period" && !data.can_period ? t("cashflow.periodOff") : null,
+      onclick: () => { mode = key; saveMode(key); load(); } }, label);
+    const chartCard = h("div", { class: "panel cf-card stack" },
+      h("div", { class: "cf-card-head" }, h("h3", { class: "sub-title" }, t("cashflow.chartTitle")),
+        h("div", { class: "pc-toggle", role: "group", "aria-label": t("cashflow.modeLabel") },
+          segment("week", t("cashflow.modeWeek")), segment("period", t("cashflow.modePeriod")), segment("month", t("cashflow.modeMonth")))),
+      h("ul", { class: "cf-key" }, h("li", {}, h("i", { class: "cf-sw rev" }), t("cashflow.keyRev")), h("li", {}, h("i", { class: "cf-sw cost" }), t("cashflow.keyCost")),
+        h("li", {}, h("i", { class: "cf-sw cum" }), t("cashflow.keyCum")), data.series.peaks.funding ? h("li", {}, h("i", { class: "cf-sw low" }), t("cashflow.keyLow")) : null),
+      flowChart(pts, t("cashflow.chartLabel", { unit })),
+      h("p", { class: "hint" }, t("cashflow.note")));
+    const table = dataTable({
+      caption: t("cashflow.tableCaption", { unit }), stickyFirst: true,
+      columns: [
+        { key: "label", label: t("cashflow.colPeriod"), render: (r) => rowLabel(mode, r) },
+        { key: "revenue", label: t("cashflow.colRev"), align: "right", render: (r) => money(r.revenue) },
+        { key: "cost", label: t("cashflow.colCost"), align: "right", render: (r) => money(r.cost) },
+        { key: "net", label: t("cashflow.colNet"), align: "right", render: (r) => signed(r.net) },
+        { key: "cumulative", label: t("cashflow.colCum"), align: "right", render: (r) => signed(r.cumulative) },
+      ],
+      rows: data.series.rows, empty: { title: t("cashflow.emptyTitle"), iconName: "folder" },
+    });
+    const items = dataTable({
+      caption: t("cashflow.itemsTitle"), stickyFirst: true,
+      columns: [
+        { key: "code", label: t("cashflow.colCode"), render: (i) => h("strong", {}, i.code) },
+        { key: "name", label: t("cashflow.colName") },
+        { key: "start", label: t("cashflow.colStart"), render: (i) => date(i.start) },
+        { key: "end", label: t("cashflow.colEnd"), render: (i) => date(i.end) },
+        { key: "revenue", label: t("cashflow.colRev"), align: "right", render: (i) => money(i.revenue) },
+        { key: "cost", label: t("cashflow.colCost"), align: "right", render: (i) => money(i.cost) },
+        { key: "lines", label: t("cashflow.colLines"), align: "right" },
+      ],
+      rows: data.items, empty: { title: t("cashflow.emptyTitle"), iconName: "folder" },
+    });
+    const viewing = data.plan.number;
+    const latest = data.versions[0]?.number;
+    const versions = dataTable({
+      caption: t("cashflow.versionsTitle"),
+      columns: [
+        { key: "number", label: t("cashflow.colVer"), render: (v) => h("strong", {}, v.number === viewing ? `${v.number} · ${t("cashflow.current")}` : String(v.number)) },
+        { key: "created_at", label: t("cashflow.colAt"), render: (v) => datetime(v.created_at) },
+        { key: "created_by", label: t("cashflow.colBy") },
+        { key: "filename", label: t("cashflow.colFile") },
+        { key: "revenue", label: t("cashflow.colRev"), align: "right", render: (v) => money(v.revenue) },
+        { key: "cost", label: t("cashflow.colCost"), align: "right", render: (v) => money(v.cost) },
+        { key: "act", label: "", className: "sticky-last", render: (v) => h("div", { class: "row" },
+          v.number === viewing ? null : h("button", { type: "button", class: "cb-btn sm", onclick: () => { number = v.number === latest ? null : v.number; load(); } }, t("cashflow.viewVer")),
+          data.can_edit ? h("button", { type: "button", class: "cb-btn sm", onclick: () => removeVersion(v.number) }, icon("trash", 14), t("cashflow.removeVer")) : null) },
+      ],
+      rows: data.versions, empty: { title: t("cashflow.emptyTitle"), iconName: "folder" },
+    });
+    mount(box,
+      viewing !== latest ? h("p", { class: "warn-box", role: "status" }, icon("alert", 16), t("cashflow.viewingOld", { n: viewing }), " ",
+        h("button", { type: "button", class: "cb-btn sm", onclick: () => { number = null; load(); } }, t("cashflow.backLatest"))) : null,
+      hero(data, mode), strip(data, mode), reconcileBlock(data.reconcile), chartCard,
+      h("div", { class: "panel stack" }, h("h3", { class: "sub-title" }, t("cashflow.tableCaption", { unit })), table),
+      h("div", { class: "panel stack" }, h("h3", { class: "sub-title" }, t("cashflow.itemsTitle")), items),
+      h("div", { class: "panel stack" }, h("h3", { class: "sub-title" }, t("cashflow.versionsTitle")), versions));
+  }
+
+  async function importFile() {
+    const done = await openImport({ title: t("cashflow.importTitle"), url: `${base}/import`, columns: t("cashflow.importColumns"), templateUrl: `/api/projects/${projectId}/cashflow/import-template` });
+    if (done?.imported) { number = null; toast(t("cashflow.imported", { n: done.imported }), { type: "ok" }); load(); }
+  }
+
+  async function removeVersion(n) {
+    if (!(await confirmBox(t("cashflow.removeTitle", { n }), t("cashflow.removeMsg"), { okText: t("cashflow.removeOk"), danger: true }))) return;
+    try {
+      await api.post(`${base}/${n}/remove`, {});
+      toast(t("cashflow.removed", { n }), { type: "ok" });
+      if (number === n) number = null;
+      load();
+    } catch (error) { reportError(error); }
+  }
+
+  await load();
+  return root;
+}

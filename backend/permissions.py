@@ -65,6 +65,8 @@ PERMISSIONS: dict[str, Permission] = {
     "ncr.close": _p(R.PM),
     "contract_value.view": _p(R.DT, R.QS, R.PM, R.TGD, ccm_only=(R.TP, R.NV)),   # giá trị hợp đồng
     "profit.view": _p(R.QS, R.PM, R.TGD, ccm_only=(R.TP, R.NV)),                  # lãi dự kiến
+    "cashflow.view": _p(R.QS, R.PM, R.TGD, ccm_only=(R.TP, R.NV)),   # kế hoạch dòng tiền toàn dự án (spec 023)
+    "cashflow.edit": _p(R.QS, R.PM),                                  # nhập tệp BOQ + tiến độ, xoá bản (spec 023)
     "audit.view": _p(R.QT, R.PM),                        # QT thấy toàn hệ thống, PM/SM trong dự án mình
     # Thư viện mẫu dùng chung cả hệ thống (spec 012, lão đại chốt 27/11/2026)
     "library.view": _p(R.QT, scope="system", ccm_members=True, any_role=True),

@@ -215,4 +215,9 @@ COVER = {
     ("POST", f"{P}/cover/remove"): "project.cover_remove",
 }
 
-EXTERNAL: dict = {**COVER, **B0, **B1, **B2, **B3, **CROSS, **B4, **B5, **B7, **LIBRARY, **QLTC, **KHKK, **SUBCONTRACT, **PAYMENT, **CSETTLE, **BCTC}
+CASHFLOW = {
+    ("POST", f"{P}/cashflow/import"): "import.cashflow",
+    ("POST", f"{P}/cashflow/{{number}}/remove"): "trash.delete",
+}
+
+EXTERNAL: dict = {**COVER, **B0, **B1, **B2, **B3, **CROSS, **B4, **B5, **B7, **LIBRARY, **QLTC, **KHKK, **SUBCONTRACT, **PAYMENT, **CSETTLE, **BCTC, **CASHFLOW}

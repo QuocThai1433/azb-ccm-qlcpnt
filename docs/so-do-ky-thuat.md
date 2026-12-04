@@ -100,3 +100,8 @@ stateDiagram-v2
 - Ngưỡng ⑤/⑥ lưu theo dự án, không viết cứng.
 - `PERIOD_CLOSE` khoá kỳ: API từ chối ghi `ACTUAL_COST` vào kỳ đã khoá.
 - Mọi service ghi `audit_log`; xoá là xoá mềm (thùng rác).
+
+## Dòng tiền theo tiến độ (spec 023, 04/12/2026)
+- `cashflow_plans` (mỗi lần nhập một bản `number`), `cashflow_items` (hạng mục + ngày), `cashflow_boq_lines` (dòng BOQ: thu và chi). Không lưu tuần, kỳ, tháng: `services/cashflow.py` tính khi đọc.
+- Đường cong S bằng số nguyên: `cum(T,a,D) = T·(3a²D − 2a³) // D³`; tuần = hiệu luỹ kế hai đầu, tuần cuối nhận phần dư. Thu và chi của một hạng mục dùng cùng khoảng ngày.
+- Chỉ đọc B0/B1 để đối chiếu (hợp đồng, Rev hiệu lực kể cả Rev từ B5), không ghi ngược. Quyền `cashflow.view/edit`; xoá bản vào Thùng rác (`cashflow_plan`).

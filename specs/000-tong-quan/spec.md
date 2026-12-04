@@ -113,6 +113,8 @@ Người dùng có thể có nhiều vai trò ở các dự án khác nhau. Quy�
 | NCR: giải trình | TP/NV* |
 | NCR: duyệt đóng hoặc trả lại | PM/SM |
 | Xem giá trị hợp đồng và lãi dự kiến | DT (chỉ hợp đồng), QS, PM/SM, TP/NV của P.CCM, TGD |
+| Dòng tiền: xem kế hoạch dòng tiền (spec 023) | QS, PM/SM, TP/NV của P.CCM, TGD (người chỉ thấy mã phòng mình không xem) |
+| Dòng tiền: nhập file BOQ và tiến độ, xoá bản (spec 023) | QS, PM/SM |
 | Thư viện mẫu: xem cây thư mục, tải file mẫu (spec 012) | QT, mọi người có ít nhất một vai trò, mọi người thuộc P.CCM |
 | Thư viện mẫu: tạo, đổi tên, xoá thư mục; tải lên, xoá file (spec 012) | QT, DT (ở ít nhất một dự án), mọi người thuộc P.CCM (phòng ban, không cần vai trò) |
 | QLTC: xem đối tác, danh mục dùng chung, quy trình duyệt (spec 013) | QT, mọi người có ít nhất một vai trò, mọi người thuộc P.CCM |

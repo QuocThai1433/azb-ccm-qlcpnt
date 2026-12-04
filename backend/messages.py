@@ -184,6 +184,10 @@ MESSAGES: dict[str, tuple[str, str]] = {
         "Hàng tiêu đề thiếu cột: {missing}.",
         "Hàng đầu tiên của trang tính đầu phải có đủ các cột này. Bấm Tải tệp mẫu để lấy mẫu đúng.",
     ),
+    "import_sheet_missing": (
+        "Tệp thiếu trang tính \"{name}\".",
+        "Tệp phải có đủ hai trang BOQ và Tiến độ tổng. Bấm Tải tệp mẫu để lấy mẫu đúng.",
+    ),
     "import_hash_mismatch": (
         "Tệp đã khác với bản bạn vừa xem trước.",
         "Chọn tệp và xem trước lại, rồi mới nhập.",

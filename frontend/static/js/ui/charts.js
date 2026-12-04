@@ -2,6 +2,7 @@
 // Quy tắc (skill dataviz, ui-ux-chart): một trục, trục số bắt đầu từ 0, lưới mờ, nhãn trục gọn ("tỷ", "tr"),
 // nhãn trực tiếp ở điểm cuối/đầu cột, mọi số đều có trong bảng báo cáo bên dưới.
 import { money, moneyAxis } from "../fmt.js";
+import { flowRange, tickStep, troughRow } from "./cashflow-model.js";
 
 const NS = "http://www.w3.org/2000/svg";
 const W = 440, H = 248;
@@ -79,4 +80,51 @@ export function barChart(bars, label) {
     return `${rect}${val}<text class="chart-tick" x="${f(cx)}" y="${H - 8}" text-anchor="middle">${esc(b.code)}</text>`;
   }).join("");
   return svgRoot(label, `${grid}${rects}`);
+}
+
+/**
+ * Dòng tiền theo tuần/kỳ/tháng (spec 023): hai cột cạnh nhau (thu, chi) kèm đường luỹ kế thuần, trục tiền có thể âm.
+ * points: [{label, tick, revenue, cost, cumulative}]. Bề rộng theo số nhóm; quá rộng thì khung cuộn ngang (chính khung, không cả trang).
+ * Màu đặt bằng lớp CSS (.fc-rev, .fc-cost, .fc-cum). Nhãn trực tiếp: giá trị luỹ kế cuối và điểm đáy (nếu âm); mọi số còn lại ở bảng bên dưới.
+ */
+export function flowChart(points, label) {
+  const wrap = document.createElement("div");
+  wrap.className = "fc-scroll";
+  wrap.tabIndex = 0;
+  wrap.setAttribute("role", "region");
+  wrap.setAttribute("aria-label", label);
+  if (!points.length) return wrap;
+  const L = 70, R = 24, T = 28, B = 36, FH = 300, GW = 36, BW = 13;
+  const FW = Math.max(520, L + R + points.length * GW);
+  const { top, bottom, step: gridStep } = flowRange(points);
+  const span = top - bottom, ph = FH - T - B;
+  const y = (v) => T + ph * (1 - (v - bottom) / span);
+  const f = (n) => n.toFixed(1);
+  const cell = (FW - L - R) / points.length;
+  const cx = (i) => L + cell * i + cell / 2;
+  const levels = Array.from({ length: Math.round(span / gridStep) + 1 }, (_, k) => bottom + k * gridStep);
+  const grid = levels.map((v) => {
+    return `<line class="chart-grid" x1="${L}" y1="${f(y(v))}" x2="${FW - R}" y2="${f(y(v))}"/>`
+      + `<text class="chart-tick" x="${L - 8}" y="${f(y(v) + 4)}" text-anchor="end">${esc(moneyAxis(v))}</text>`;
+  }).join("");
+  const zero = `<line class="chart-axis" x1="${L}" y1="${f(y(0))}" x2="${FW - R}" y2="${f(y(0))}"/>`;
+  const bars = points.map((p, i) => {
+    const bar = (v, cls, dx) => (v > 0 ? `<rect class="${cls}" x="${f(cx(i) + dx)}" y="${f(y(v))}" width="${BW}" height="${f(Math.max(y(0) - y(v), 1))}" rx="2"/>` : "");
+    return `<g>${bar(p.revenue, "fc-rev", -BW - 1)}${bar(p.cost, "fc-cost", 1)}`
+      + `<title>${esc(p.label)}: thu ${esc(money(p.revenue))} đ, chi ${esc(money(p.cost))} đ, luỹ kế thuần ${esc(money(p.cumulative))} đ</title>`
+      + `<rect class="fc-hit" x="${f(cx(i) - cell / 2)}" y="${T}" width="${f(cell)}" height="${ph}"/></g>`;
+  }).join("");
+  const path = points.map((p, i) => `${i ? "L" : "M"}${f(cx(i))} ${f(y(p.cumulative))}`).join(" ");
+  const line = `<path class="fc-cum" d="${path}" fill="none"/>` + (points.length <= 60 ? points.map((p, i) => `<circle class="fc-cum-dot" cx="${f(cx(i))}" cy="${f(y(p.cumulative))}" r="3"/>`).join("") : "");
+  const step = tickStep(points.length, Math.max(4, Math.floor((FW - L - R) / 56)));
+  const ticks = points.map((p, i) => (i % step === 0 ? `<text class="chart-tick" x="${f(cx(i))}" y="${FH - 12}" text-anchor="middle">${esc(p.tick)}</text>` : "")).join("");
+  const last = points[points.length - 1];
+  const endLabel = `<text class="chart-value" x="${f(FW - R)}" y="${f(y(last.cumulative) - 10)}" text-anchor="end">${esc(moneyAxis(last.cumulative))}</text>`;
+  const low = troughRow(points.map((p, i) => ({ ...p, i })));
+  const lowMark = low
+    ? `<circle class="fc-low" cx="${f(cx(low.i))}" cy="${f(y(low.cumulative))}" r="6"/>`
+      + `<text class="chart-value" x="${f(Math.min(Math.max(cx(low.i), L + 40), FW - R - 40))}" y="${f(y(low.cumulative) + 22)}" text-anchor="middle">${esc(moneyAxis(low.cumulative))}</text>` : "";
+  wrap.innerHTML = `<svg width="${FW}" height="${FH}" viewBox="0 0 ${FW} ${FH}" role="img" aria-label="${esc(label)}" xmlns="${NS}">`
+    + `${grid}${zero}${bars}${line}${lowMark}${endLabel}${ticks}</svg>`;
+  return wrap;
 }

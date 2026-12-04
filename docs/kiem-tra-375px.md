@@ -126,3 +126,6 @@ Dựng trên CSDL tạm 27 dự án, tài khoản QT, cổng 8765. **Xem gộp t
 
 ## Thao tác ngay trên danh sách nhiều dự án (04/12/2026, spec 022)
 CSDL thử riêng (cổng 8122), tài khoản QS. **Chốt kỳ nhiều dự án** (hộp bảng kiểm): ở 375px hộp rộng 335px, không tràn ngang, mỗi dự án là một thẻ (mã, tên xuống dòng, kỳ), ô tick cảnh báo cao 44px, số kỳ sẽ chốt cập nhật khi tick; sáng và tối đều đọc được (viền cam ở thẻ có cảnh báo). **Thanh chọn dòng** `.xv-sel` thành lưới hai cột ở khổ nhỏ, nút cao 44px. Hộp xác nhận duyệt hàng loạt và bảng kết quả dùng chung hộp có sẵn. Chưa kiểm ở 375px: hộp sửa B5/B7 và hộp nhập Excel nhiều dự án B1/B2 (kiểm ở khổ rộng).
+
+## Dòng tiền theo tiến độ (04/12/2026, spec 023)
+CSDL thử riêng (cổng 8123), tài khoản QT, sáng và tối. Ở 375px: không tràn ngang (scrollWidth 375), hero, dải số tiền, biểu đồ (trục có vạch 0, chấm đáy) hiển thị đủ; ba bảng cuộn ngang trong khung của chính nó; nút Nhập/Tải/Xuất xuống hàng; trạng thái rỗng (dự án chưa nhập) hiện đúng. Chưa kiểm hộp nhập file ở 375px bằng file lỗi thật.

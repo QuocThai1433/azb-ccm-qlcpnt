@@ -9,6 +9,7 @@ from .b2 import PlanApproval, PlanCell, PlanVersion, SupplyLine  # noqa: F401
 from .b3 import CostLine, CostSourceRule, OutputLine, Period, StockMove  # noqa: F401
 from .payment import Payment, PaymentLine  # noqa: F401
 from .profit_plan import ProfitPlan, ProfitPlanLine  # noqa: F401
+from .cashflow import CashflowBoqLine, CashflowItem, CashflowPlan  # noqa: F401
 from .settlement import ContractSettlement, ContractSettlementLine  # noqa: F401
 from .subcontract import PaymentTerm, Subcontract, SubcontractLine  # noqa: F401
 from .khkk import ContractPlan, ContractPlanLine  # noqa: F401

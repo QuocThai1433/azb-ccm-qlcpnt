@@ -72,6 +72,7 @@ def me(db: Session = Depends(get_db), ctx: AuthContext = Depends(require_user_al
         "can_view_qltc": can(access, "qltc.view"),         # nhóm menu "Hợp đồng và thanh toán" (spec 013)
         "can_edit_qltc": can(access, "qltc.edit"),         # thêm, sửa đối tác và danh mục
         "can_config_approval": can(access, "approval.config"),   # sửa quy trình duyệt
+        "can_view_cashflow": access.is_admin or any(can(access, "cashflow.view", pid) for pid in access.project_roles),   # dòng tiền (spec 023)
         "can_view_report": access.is_admin or any(can(access, "profit.view", pid) for pid in access.project_roles),   # báo cáo hợp đồng (spec 019)
     }
 

@@ -42,6 +42,8 @@ EXPECTED = {
     "ncr.close": ("project", {"PM"}, False, set()),
     "contract_value.view": ("project", {"DT", "QS", "PM", "TGD"}, False, {"TP", "NV"}),
     "profit.view": ("project", {"QS", "PM", "TGD"}, False, {"TP", "NV"}),
+    "cashflow.view": ("project", {"QS", "PM", "TGD"}, False, {"TP", "NV"}),   # spec 023
+    "cashflow.edit": ("project", {"QS", "PM"}, False, set()),
     "audit.view": ("project", {"QT", "PM"}, False, set()),
     "library.view": ("system", {"QT"}, False, set()),     # + CCM và mọi người có vai trò (cờ riêng, test_012)
     "library.edit": ("system", {"QT"}, False, set()),     # + CCM và DT ở bất kỳ dự án (cờ riêng, test_012)

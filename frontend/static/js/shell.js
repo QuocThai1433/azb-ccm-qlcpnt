@@ -30,6 +30,11 @@ const qltcAccess = (loader) => async () => {
   return loader();
 };
 
+const cashflowAccess = (loader) => async () => {
+  if (!state.canViewCashflow) throw new ApiError(403, {});
+  return loader();
+};
+
 const ROUTES = [
   { path: "/trang-chu", load: () => import("./pages/home.js") },
   { path: "/viec-cho", load: () => import("./pages/inbox.js") },
@@ -59,6 +64,7 @@ const ROUTES = [
   { path: "/du-an/thong-tin", load: () => import("./pages/project-info.js") },
   { path: "/du-an/ma-chi-phi", load: () => import("./pages/cost-codes.js") },
   { path: "/du-an/anh-xa-ma", load: () => import("./pages/code-mappings.js") },
+  { path: "/du-an/dong-tien", load: cashflowAccess(() => import("./pages/cashflow.js")) },
   { path: "/du-an/b0", load: () => import("./pages/b0.js") },
   { path: "/du-an/b1", load: () => import("./pages/b1.js") },
   { path: "/du-an/b2", load: () => import("./pages/b2.js") },
@@ -228,7 +234,8 @@ function renderNavbar() {
     h("div", { class: "side-sec" }, ...items.map((i) => sideLink(i, countBadge))),
     sideSection(t("nav.currentProject"),
       h("a", { id: "side-project", class: "side-project", href: link("/du-an/thong-tin"), dataset: { path: "/du-an/thong-tin" }, title: t("nav.projectInfo") }),
-      h("ol", { class: "flow", id: "flow" }, ...flowSteps(flow, subs))),
+      h("ol", { class: "flow", id: "flow" }, ...flowSteps(flow, subs)),
+      state.canViewCashflow ? sideLink({ path: "/du-an/dong-tien", label: t("nav.cashflow"), ic: "grid" }) : null),   // ngoài đường ray: không phải bước của vòng lặp (spec 023)
     h("div", { class: "side-groups" },
       sideGroup("setup", t("nav.setup"), ...setup.map((i) => sideLink(i))),
       sideGroup("contracts", t("nav.contracts"),
@@ -319,6 +326,7 @@ export async function boot() {
   state.canEditLibrary = !!me.can_edit_library;
   state.canViewQltc = !!me.can_view_qltc;
   state.canViewReport = !!me.can_view_report;
+  state.canViewCashflow = !!me.can_view_cashflow;
   state.canEditQltc = !!me.can_edit_qltc;
   state.canConfigApproval = !!me.can_config_approval;
   try { state.projects = (await api.get("/projects", { page_size: 200 })).items; } catch { state.projects = []; }
