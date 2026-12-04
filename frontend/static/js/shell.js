@@ -158,7 +158,6 @@ function navLinks() {
     state.canViewQltc ? { path: "/hop-dong/quy-trinh-duyet", label: t("nav.approvalProcesses") } : null,
   ].filter(Boolean);
   const subs = { B4: { path: "/du-an/ncr", label: t("nav.ncr") } };
-  if (state.canViewCashflow) subs.B1 = { path: "/du-an/dong-tien", label: t("nav.cashflow") };   // Dòng tiền thuộc B1 (kế hoạch thu chi), mục con như NCR dưới B4 (spec 023)
   const admin = [
     state.isAdmin ? { path: "/quan-tri/nguoi-dung", label: t("nav.users"), ic: "users" } : null,
     state.isAdmin ? { path: "/quan-tri/yeu-cau-dang-ky", label: t("nav.registrations"), ic: "inbox" } : null,

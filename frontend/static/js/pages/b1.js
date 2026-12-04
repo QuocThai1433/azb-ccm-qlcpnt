@@ -142,5 +142,11 @@ export async function render() {
   }
 
   await load();
+  if (state.canViewCashflow && state.projectId != null) {   // Dòng tiền nằm cuối trang B1 (spec 023, lão đại chỉ đạo 04/12/2026)
+    const { cashflowSection } = await import("./cashflow.js");
+    root.append(h("section", { class: "stack b1-cashflow", id: "dong-tien", "aria-labelledby": "b1-cf-title" },
+      h("h2", { class: "sub-title", id: "b1-cf-title" }, t("cashflow.title"), " ", h("span", { class: "muted" }, t("cashflow.titleEm"))),
+      h("p", { class: "hint" }, t("cashflow.lead")), await cashflowSection(state.projectId)));
+  }
   return root;
 }
