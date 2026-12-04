@@ -87,3 +87,69 @@ export function mapIndexes(sentFrom, items) {
   return out;
 }
 
+
+// ---- Duyệt/trả lại hàng loạt (spec 022 việc B). Máy chủ gửi `actions` cho từng dòng: [{key, ok, why}].
+/** Các bước có hành động hàng loạt trên danh sách gộp. */
+export const BULK_STEPS = new Set(["b0", "b1", "b2", "b5", "b7"]);
+const NEGATIVE = new Set(["reject", "return"]);
+export const MAX_BULK = 100;
+
+/** Dòng có hành động chờ xử lý nhưng người xem không làm được (hiện mờ, kèm lý do). */
+export function isDimmed(row) {
+  return Boolean(row.actions?.length) && !row.actions.some((a) => a.ok);
+}
+
+/** Lý do dòng không chọn được (để hiện ở `title`), hoặc "" nếu chọn được hoặc dòng không có hành động. */
+export function whyNot(row) {
+  return isDimmed(row) ? (row.actions.find((a) => a.why)?.why || "") : "";
+}
+
+export function approveKey(row) {
+  return row.actions?.find((a) => a.ok && !NEGATIVE.has(a.key))?.key ?? null;
+}
+
+export function negativeKey(row) {
+  return row.actions?.find((a) => a.ok && NEGATIVE.has(a.key))?.key ?? null;
+}
+
+/** Dòng được tích: chỉ khi có ít nhất một hành động làm được. */
+export function selectable(row) {
+  return Boolean(row.actions?.some((a) => a.ok));
+}
+
+/** Khoá chọn duy nhất của một dòng trong trang gộp. */
+export function selKey(projectId, row) {
+  return `${projectId}:${row.key}`;
+}
+
+/** Tổng hợp các dòng đang chọn: số dòng, số dự án, hành động duyệt chung và hành động trả lại chung.
+ *  `approve`/`negative` là khoá hành động nếu mọi dòng cùng khoá, "mixed" nếu khác nhau, null nếu không dòng nào có. */
+export function summarize(entries) {
+  const pick = (fn) => {
+    const keys = new Set(entries.map((e) => fn(e.row)));
+    if (keys.size === 0 || (keys.size === 1 && keys.has(null))) return null;
+    return keys.size === 1 ? [...keys][0] : "mixed";
+  };
+  return { n: entries.length, projects: new Set(entries.map((e) => e.projectId)).size, approve: pick(approveKey), negative: pick(negativeKey) };
+}
+
+/** Bước không đảo ngược phải gõ lại số dòng: duyệt cuối quyết toán (đóng dự án). */
+export function needsTypedCount(step, key) {
+  return step === "b7" && key === "approve_final";
+}
+
+/** Phần thân gửi máy chủ từ các dòng đã chọn. */
+export function bulkItems(entries) {
+  return entries.map((e) => ({ project_id: e.projectId, object_id: e.row.obj ?? null }));
+}
+
+/** Chọn mọi dòng đủ điều kiện (có hành động duyệt làm được) trong các nhóm đã nạp; tối đa MAX_BULK. */
+export function eligibleEntries(groups) {
+  const out = [];
+  for (const g of groups) {
+    for (const row of g.rows) {
+      if (approveKey(row) && out.length < MAX_BULK) out.push({ projectId: g.project_id, code: g.code, name: g.name, row });
+    }
+  }
+  return out;
+}

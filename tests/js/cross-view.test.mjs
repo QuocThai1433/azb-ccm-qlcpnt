@@ -67,3 +67,54 @@ test("mapIndexes: đưa chỉ số dòng đã gửi về chỉ số dòng trên 
   assert.equal(m.get(5).message, "b");
   assert.equal(m.has(0), false);
 });
+
+// ---- Spec 022 việc B: chọn dòng và duyệt hàng loạt
+import { approveKey, bulkItems, eligibleEntries, isDimmed, needsTypedCount, negativeKey, selKey, selectable, summarize, whyNot } from "../../frontend/static/js/ui/cross-model.js";
+
+const act = (key, ok = true, why = null) => ({ key, ok, why });
+const pmRow = (id) => ({ key: `rev-${id}`, obj: id, actions: [act("approve_pm"), act("reject")] });
+const dim = { key: "rev-9", obj: 9, actions: [act("approve_pm", false, "Đang chờ PM/SM duyệt."), act("reject", false, "Đang chờ PM/SM duyệt.")] };
+const none = { key: "rev-1", obj: 1, actions: [] };
+
+test("TC2 dòng mờ khi có hành động nhưng không làm được; dòng không chờ duyệt không mờ", () => {
+  assert.equal(isDimmed(dim), true);
+  assert.equal(isDimmed(none), false);
+  assert.equal(isDimmed(pmRow(1)), false);
+  assert.equal(whyNot(dim), "Đang chờ PM/SM duyệt.");
+  assert.equal(whyNot(pmRow(1)), "");
+  assert.equal(selectable(pmRow(1)), true);
+  assert.equal(selectable(dim), false);
+  assert.equal(selectable(none), false);
+});
+
+test("approveKey và negativeKey tách hành động duyệt khỏi trả lại", () => {
+  assert.equal(approveKey(pmRow(1)), "approve_pm");
+  assert.equal(negativeKey(pmRow(1)), "reject");
+  assert.equal(approveKey({ actions: [act("confirm")] }), "confirm");
+  assert.equal(negativeKey({ actions: [act("confirm")] }), null);
+});
+
+test("summarize: cùng hành động thì trả khoá, khác nhau thì mixed, không có thì null", () => {
+  const e = (pid, row) => ({ projectId: pid, row });
+  assert.deepEqual(summarize([e(1, pmRow(1)), e(2, pmRow(2)), e(2, pmRow(3))]), { n: 3, projects: 2, approve: "approve_pm", negative: "reject" });
+  const final = { key: "rev-4", obj: 4, actions: [act("approve_final"), act("reject")] };
+  assert.equal(summarize([e(1, pmRow(1)), e(2, final)]).approve, "mixed");
+  assert.equal(summarize([e(1, pmRow(1)), e(2, final)]).negative, "reject");
+  assert.equal(summarize([e(1, { actions: [act("confirm")] })]).negative, null);
+  assert.equal(summarize([]).approve, null);
+});
+
+test("TC6 chỉ duyệt cuối quyết toán phải gõ lại số", () => {
+  assert.equal(needsTypedCount("b7", "approve_final"), true);
+  assert.equal(needsTypedCount("b7", "approve_pm"), false);
+  assert.equal(needsTypedCount("b1", "approve_final"), false);
+});
+
+test("bulkItems và selKey; eligibleEntries bỏ dòng mờ, tối đa 100", () => {
+  assert.deepEqual(bulkItems([{ projectId: 5, row: pmRow(7) }]), [{ project_id: 5, object_id: 7 }]);
+  assert.equal(selKey(5, pmRow(7)), "5:rev-7");
+  const groups = [{ project_id: 1, code: "A", name: "a", rows: [pmRow(1), dim, none] }, { project_id: 2, code: "B", name: "b", rows: [pmRow(2)] }];
+  assert.deepEqual(eligibleEntries(groups).map((x) => x.projectId), [1, 2]);
+  const big = [{ project_id: 1, code: "A", name: "a", rows: Array.from({ length: 150 }, (_, i) => pmRow(i)) }];
+  assert.equal(eligibleEntries(big).length, 100);
+});

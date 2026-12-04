@@ -10,7 +10,9 @@ import { badge } from "./badge.js";
 import { readDate } from "./datepicker.js";
 import { openCrossEntry, enterableProjects } from "./cross-entry.js";
 import { dateField } from "./forms.js";
-import { STATUS_OPTIONS, LINE_STATUS_OPTIONS, STEP_PATH, badgeKind, buildQuery, hasFilter, mergeGroups, toggleAll } from "./cross-model.js";
+import { BULK_STEPS, LINE_STATUS_OPTIONS, MAX_BULK, STATUS_OPTIONS, STEP_PATH, badgeKind, buildQuery, eligibleEntries, hasFilter, isDimmed, mergeGroups, negativeKey, selKey,
+  selectable, summarize, toggleAll, whyNot } from "./cross-model.js";
+import { runBulk } from "./bulk-dialog.js";
 import { debounce, reportError } from "./page.js";
 import { setScopeMode } from "./scope-toggle.js";
 import { emptyState, errorState, loadingState } from "./states.js";
@@ -55,6 +57,8 @@ export function crossPage(step) {
   let open = new Set();
   let token = 0;
   let busyMore = false;
+  const bulk = BULK_STEPS.has(step);
+  const selected = new Map();                // khoá chọn → { projectId, code, name, row }: các dòng đang tích (spec 022)
 
   const listBox = h("div", { class: "xv-list" });
   const summary = h("p", { class: "xv-summary muted small", "aria-live": "polite" });
@@ -72,6 +76,8 @@ export function crossPage(step) {
     if (!append) {
       groups = [];
       nextAfter = null;
+      selected.clear();
+      paintBar();
       open = new Set();
       listBox.replaceChildren(loadingState());
     }
@@ -112,13 +118,66 @@ export function crossPage(step) {
         key: c.key, label: t(`cross.col.${c.key}`), align: c.kind === "money" || c.kind === "percent" ? "right" : undefined,
         render: (row) => cellOf(c.kind, row, c.key, step),
       }));
+      if (bulk) cols.unshift({ key: "_sel", label: t("cross.bulk.colSelect"), className: "xv-selcol", render: (row) => selectBox(g, row) });
       body.append(
-        dataTable({ caption: `${g.code} ${g.name}`, columns: cols, rows: g.rows, empty: { title: t("cross.emptyTitle") }, onRowClick: () => openProject(g.project_id) }),
+        dataTable({ caption: `${g.code} ${g.name}`, columns: cols, rows: g.rows, empty: { title: t("cross.emptyTitle") }, onRowClick: () => openProject(g.project_id),
+          rowClass: (row) => (isDimmed(row) ? "xv-dim" : "") }),
         h("div", { class: "xv-foot row" },
           g.more > 0 ? h("span", { class: "muted small" }, t("cross.more", { n: g.more })) : null,
           h("button", { type: "button", class: "cb-btn sm", onclick: () => openProject(g.project_id) }, t("cross.openProject", { code: g.code }))));
     }
     return h("section", { class: `xv-group${isOpen ? " is-open" : ""}`, "data-project": String(g.project_id) }, head, body);
+  }
+
+  // ---- chọn dòng và hành động hàng loạt (spec 022 việc B)
+  function selectBox(g, row) {
+    if (!row.actions?.length) return "";                                // dòng không chờ duyệt: không có ô tích
+    const key = selKey(g.project_id, row);
+    const can = selectable(row);
+    const box = h("input", { type: "checkbox", class: "xv-check", disabled: !can, checked: selected.has(key), "aria-label": t("cross.bulk.selectRow", { code: g.code }),
+      title: can ? null : whyNot(row),
+      onchange: (e) => {
+        if (e.target.checked && selected.size >= MAX_BULK) { e.target.checked = false; toast(t("cross.bulk.pickCap", { n: MAX_BULK }), { type: "error" }); return; }
+        if (e.target.checked) selected.set(key, { projectId: g.project_id, code: g.code, name: g.name, row }); else selected.delete(key);
+        paintBar();
+      } });
+    return h("span", { class: "xv-sel-cell", title: can ? null : whyNot(row) }, box);
+  }
+
+  const bar2 = h("div", { class: "xv-sel", role: "region", "aria-label": t("cross.bulk.selected", { n: 0, p: 0 }), hidden: true });
+  function paintBar() {
+    const entries = [...selected.values()];
+    bar2.hidden = !entries.length;
+    if (!entries.length) { bar2.replaceChildren(); return; }
+    const sum = summarize(entries);
+    const mixed = sum.approve === "mixed" || sum.negative === "mixed";
+    bar2.setAttribute("aria-label", t("cross.bulk.selected", { n: sum.n, p: sum.projects }));
+    const act = (key, primary) => h("button", { type: "button", class: `cb-btn${primary ? " primary" : ""}`, disabled: mixed,
+      onclick: () => doBulk(key, entries) }, `${t(`cross.bulk.verb.${key}`)} ${["reject", "return"].includes(key) ? entries.filter((e) => negativeKey(e.row) === key).length : sum.n}`);
+    bar2.replaceChildren(...[
+      h("span", { class: "xv-sel-n", "aria-live": "polite" }, t("cross.bulk.selected", { n: sum.n, p: sum.projects })),
+      mixed ? h("span", { class: "xv-sel-warn small" }, t("cross.bulk.mixed")) : null,
+      sum.approve && sum.approve !== "mixed" ? act(sum.approve, true) : null,
+      sum.negative && sum.negative !== "mixed" ? act(sum.negative, false) : null,
+      h("button", { type: "button", class: "cb-btn", onclick: () => { selected.clear(); paint(); paintBar(); } }, t("cross.bulk.clear"))].filter(Boolean));
+  }
+
+  async function doBulk(key, entries) {
+    // Với trả lại chỉ gửi các dòng thật sự có hành động trả lại làm được.
+    const chosen = ["reject", "return"].includes(key) ? entries.filter((e) => negativeKey(e.row) === key) : entries;
+    try {
+      const result = await runBulk({ step, key, entries: chosen });
+      if (result) { selected.clear(); await load(); }
+    } catch (error) { reportError(error); }
+  }
+
+  function pickEligible() {
+    const picks = eligibleEntries(groups);
+    if (!picks.length) { toast(t("cross.bulk.pickNone"), { type: "info" }); return; }
+    selected.clear();
+    for (const e of picks) selected.set(selKey(e.projectId, e.row), e);
+    paint();
+    paintBar();
   }
 
   function paint() {
@@ -197,6 +256,7 @@ export function crossPage(step) {
       templateUrl: `/api/cross/${kind}/import-template` });
     if (r?.imported != null) { toast(t("imp.importedGroups", { rows: r.imported, n: r.projects }), { type: "ok" }); await load(); }
   }
+  const pickBtn = bulk ? h("button", { type: "button", class: "cb-btn sm", onclick: pickEligible }, t("cross.bulk.pickEligible")) : null;
   const bar = h("div", { class: "xv-bar" },
     h("div", { class: "xv-filters" }, searchInput, picker, h("div", { class: "xv-status" }, statusSel), from.element, to.element,
       h("label", { class: "cb-check" }, closedBox, h("span", {}, t("cross.includeClosed")))),
@@ -204,11 +264,11 @@ export function crossPage(step) {
       viewBtns.length ? h("div", { class: "row", role: "group", "aria-label": t("cross.view") }, ...viewBtns) : null,
       step === "b3" && enterableProjects(state.projects).length ? h("button", { type: "button", class: "cb-btn sm primary", onclick: () => openCrossEntry({ onDone: () => load() }) }, t("cross.entry.open")) : null,
       DRAFT_IMPORT[step] ? h("button", { type: "button", class: "cb-btn sm primary", onclick: importDrafts }, t("cross.imp.open")) : null,
-      toggleBtn, clearBtn));
+      pickBtn, toggleBtn, clearBtn));
 
   paintPick();
   paintStatus();
-  root.append(h("p", { class: "muted" }, t("cross.lead")), bar, summary, listBox);
+  root.append(h("p", { class: "muted" }, t("cross.lead")), bar, summary, listBox, bar2);
   load();
   return root;
 }

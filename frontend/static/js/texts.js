@@ -799,6 +799,22 @@ export const TEXTS = {
       importOpen: "Nhập Excel nhiều dự án", importTitle: "Nhập Excel chi phí nhiều dự án",
       importColumns: "Công trình, Ngày, Mã chi phí, Loại chứng từ, Số chứng từ, Đối tượng, Số tiền, Diễn giải",
     },
+    bulk: {
+      verb: { accept: "Nhận bàn giao", return: "Trả lại", confirm: "Xác nhận", approve_pm: "Duyệt", approve_final: "Duyệt cuối", approve: "Duyệt", reject: "Trả lại" },
+      msg: {
+        accept: "Các dự án sẽ chuyển sang bước Lập ngân sách.", return: "Phiếu bàn giao quay về Nháp để phòng dự thầu sửa.",
+        confirm: "Phần của phòng bạn ở các Rev này được ghi nhận là đồng ý.", approve_pm: "Các dòng được chuyển sang bước duyệt kế tiếp.",
+        approve_final: "Các dòng được duyệt cuối và có hiệu lực ngay.", approve: "Các dòng được duyệt và có hiệu lực ngay.",
+        reject: "Các dòng quay về Nháp để người lập sửa. Mọi dòng nhận cùng một lý do.",
+      },
+      askTitle: "{verb} {n} dòng của {p} dự án?", okBtn: "{verb} {n} dòng", projectsLabel: "Các dự án bị ảnh hưởng",
+      reason: "Lý do (chung cho các dòng)", reasonHint: "Ít nhất 10 ký tự, người lập sẽ đọc lý do này.", reasonShort: "Nhập lý do ít nhất 10 ký tự.",
+      typeCount: "Gõ lại số dòng ({n}) để xác nhận", typeWrong: "Gõ đúng số {n} để xác nhận.",
+      selected: "Đã chọn {n} dòng của {p} dự án", clear: "Bỏ chọn", pickEligible: "Chọn các dòng đủ điều kiện", pickNone: "Chưa có dòng nào đủ điều kiện để chọn.",
+      pickCap: "Đã chọn tối đa {n} dòng một lần.", mixed: "Các dòng đã chọn cần hành động khác nhau. Hãy chọn nhóm dòng cùng bước duyệt.",
+      colSelect: "Chọn", selectRow: "Chọn dòng {code}", colProject: "Dự án", colResult: "Kết quả", colReason: "Lý do",
+      done: "{verb}: xong", skippedBadge: "Bỏ qua", resultTitle: "Kết quả theo từng dự án", resultSummary: "Xong {ok}, bỏ qua {skipped}.",
+    },
     imp: {
       open: "Nhập Excel nhiều dự án",
       revTitle: "Nhập Rev nháp từ Excel (nhiều dự án)", revColumns: "Công trình, Mã chi phí, Số tiền, Ghi chú (tuỳ chọn)",
