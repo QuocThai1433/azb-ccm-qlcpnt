@@ -179,7 +179,7 @@ def _parse_cells(db: Session, project: Project, v: PlanVersion, raw_cells: list[
 
 
 def set_cells(db: Session, actor: User, access: Access, project: Project, v: PlanVersion, raw_cells: list[dict], dry_run: bool = False,
-              ip: str | None = None) -> dict:
+              ip: str | None = None, commit: bool = True) -> dict:
     _editable(project, access, v)
     tree = load_tree(db, project.id)
     ok, errors = _parse_cells(db, project, v, raw_cells, tree)
@@ -216,7 +216,8 @@ def set_cells(db: Session, actor: User, access: Access, project: Project, v: Pla
             e.amount, e.updated_by = c["amount"], actor.id
     db.flush()
     _audit(db, actor, "plan.cells", v, project, None, {"cells": len(ok)}, f"Cập nhật {len(ok)} ô KH chi tiết v{v.number}", ip)
-    db.commit()
+    if commit:                                                       # nhập nhiều dự án (spec 022) tự commit một lần cho cả lô
+        db.commit()
     return {"ok": True, "cells": len(ok)}
 
 

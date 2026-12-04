@@ -24,6 +24,12 @@ B3, tab **Chi phí**, nút **Nhập Excel nhiều dự án**:
 4. Còn lỗi ở bất kỳ dự án nào thì không nhập được. Sửa tệp rồi chọn lại, hoặc bấm **Bỏ N dự án có lỗi** (chỉ hiện khi mọi lỗi gắn được dự án và còn dự án sạch) rồi **Nhập vào N dự án**. **Khôi phục các dự án đã bỏ** để quay lại. Dòng không khớp dự án nào không bỏ qua được, phải sửa tệp.
 5. Nhập thật ghi **trong một giao dịch**: hoặc mọi dự án xong, hoặc không dự án nào. Mỗi dự án có một lô nhập riêng (xem ở nhật ký của dự án), cùng gắn vào một **lô chung**; tệp gốc lưu một lần. Nhập lại cùng tệp thì được cảnh báo "đã nhập vào dự án X ngày …".
 
+### 3b. Nhập Excel Rev (B1) và kế hoạch (B2) nhiều dự án (04/12/2026, spec 022 việc D)
+Ở danh sách gộp **B1** và **B2** có nút **Nhập Excel nhiều dự án**. Cách làm giống mục 3 (cột **Công trình**, xem trước theo dự án, bỏ dự án có lỗi, một giao dịch, lô chung) nhưng:
+- B1: cột Công trình, Mã chi phí, Số tiền, Ghi chú. B2: cột Công trình, Mã chi phí, Tuần (ngày thứ Hai, dd/mm/yyyy), Số tiền. Tệp mẫu tải ngay trong hộp.
+- **Chỉ ghi vào bản nháp có sẵn** của từng dự án (Rev nháp, kế hoạch nháp). Dự án chưa có bản nháp, bản đã gửi duyệt hoặc đã duyệt thì báo lỗi dự án đó; hệ thống **không tự tạo bản mới và không ghi đè bản đã duyệt**.
+- Người nhập phải có quyền sửa bản nháp ở **từng** dự án (QS lập Rev; QS, chỉ huy trưởng, PM lập kế hoạch); dự án không có quyền báo lỗi, dự án không thấy giống như không tồn tại.
+
 ## 4. Không nằm trong phạm vi
 Duyệt hàng loạt, chốt kỳ nhiều dự án, xuất Excel danh sách gộp. Các việc này vẫn làm từng dự án.
 

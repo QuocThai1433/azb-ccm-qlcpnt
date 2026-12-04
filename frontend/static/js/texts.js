@@ -799,6 +799,11 @@ export const TEXTS = {
       importOpen: "Nhập Excel nhiều dự án", importTitle: "Nhập Excel chi phí nhiều dự án",
       importColumns: "Công trình, Ngày, Mã chi phí, Loại chứng từ, Số chứng từ, Đối tượng, Số tiền, Diễn giải",
     },
+    imp: {
+      open: "Nhập Excel nhiều dự án",
+      revTitle: "Nhập Rev nháp từ Excel (nhiều dự án)", revColumns: "Công trình, Mã chi phí, Số tiền, Ghi chú (tuỳ chọn)",
+      planTitle: "Nhập kế hoạch nháp từ Excel (nhiều dự án)", planColumns: "Công trình, Mã chi phí, Tuần (ngày thứ Hai, dd/mm/yyyy), Số tiền",
+    },
     skipped: "{n} dự án chưa tải được. Các dự án còn lại vẫn hiện bình thường, hãy thử lại sau.",
     emptyTitle: "Chưa có dòng nào trong các dự án bạn xem được",
     emptyHint: "Dự án chỉ hiện khi bạn có quyền xem bước này và dự án đã có dữ liệu ở bước này.",

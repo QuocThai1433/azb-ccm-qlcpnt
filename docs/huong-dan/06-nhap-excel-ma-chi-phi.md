@@ -77,3 +77,5 @@ Lão đại hoặc người quản lý gửi file mẫu (đã ẩn số liệu t
 
 ## 6. Tệp có nhiều dự án (03/12/2026)
 Riêng tệp **chi phí thực tế** có bản nhập nhiều dự án một tệp: thêm cột **Công trình** (mã hoặc tên dự án) ở đầu mỗi dòng, cột này tạm như các cột khác cho tới khi có file Bravo thật (Q21-2). Cách dùng ở [hướng dẫn 22](22-nhieu-du-an.md).
+
+**04/12/2026:** Rev nháp (B1) và kế hoạch nháp (B2) cũng nhập được nhiều dự án một tệp, cột **Công trình** đứng đầu; chỉ vào bản nháp, xem [hướng dẫn 22](22-nhieu-du-an.md) mục 3b.

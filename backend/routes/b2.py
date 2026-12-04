@@ -263,7 +263,7 @@ def plan_spec(c: PCtx, db: Session, v) -> ImportSpec:
         return cells, errors, []
 
     def write(db_: Session, actor: User, items: list[dict], ip: str | None) -> int:
-        svc.set_cells(db_, actor, c.access, c.project, v, [{k: x[k] for k in ("project_code_id", "week_start", "amount")} for x in items], False, ip)
+        svc.set_cells(db_, actor, c.access, c.project, v, [{k: x[k] for k in ("project_code_id", "week_start", "amount")} for x in items], False, ip, commit=False)
         return len(items)
 
     return ImportSpec(kind="plan", columns=PLAN_COLUMNS, validate=validate, write=write, label="ô kế hoạch",

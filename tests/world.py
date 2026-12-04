@@ -87,3 +87,56 @@ def biz(app, make_user, make_project, make_tree, grant, put_in_department, login
     b = Biz(app, pid, ids, login_as, make_user)
     b.set_pm("pm")
     return b
+
+
+# ---------------------------------------------------------------- nhiều dự án (spec 022)
+@pytest.fixture()
+def bworld(biz, make_project, make_tree, grant, app):
+    """Nhiều dự án để thử thao tác hàng loạt; `qs` có vai ở tất cả, `pm2` chỉ ở dự án nháp thứ hai.
+
+    - `biz.pid` (B-01)  Lập ngân sách, Rev01 **nháp**          - `b.p["B-02"]` Lập ngân sách, Rev01 **nháp**
+    - `b.p["B-03"]`     Lập ngân sách, Rev01 **chờ PM**        - `b.p["B-04"]` Lập ngân sách, **chưa có Rev**
+    - `b.p["B-05"]`     Lập kế hoạch, Rev duyệt, kế hoạch v1 **nháp**
+    - `b.p["B-06"]`     Lập kế hoạch, Rev duyệt, kế hoạch v1 **chờ PM**
+    """
+    from datetime import date
+
+    from backend.models import Contract, PlanVersion, Rev, RevLine, User
+
+    b = biz
+    b.p = {"B-01": b.pid}
+    b.nodes = {"B-01": b.node}
+    leaves = {"30.01.01": 100_000_000, "30.01.02": 50_000_000, "40.01": 90_000_000, "50": 30_000_000}
+    with session_scope(app.state.session_factory) as db:
+        qs_id = db.scalar(select(User.id).where(User.email == "qs@azb.test"))
+        db.get(Project, b.pid).status = "LAP_NGAN_SACH"
+        db.add(Contract(project_id=b.pid, number="HD-B-01", name="HD", signed_date=date(2026, 11, 1), investor="A", value=1_000_000_000))
+        db.add(Rev(project_id=b.pid, number=1, status="NHAP", cycle=1, source="blank"))
+    spec = {"B-02": ("LAP_NGAN_SACH", "NHAP", None), "B-03": ("LAP_NGAN_SACH", "CHO_PM", None), "B-04": ("LAP_NGAN_SACH", None, None),
+            "B-05": ("LAP_KE_HOACH", "DA_DUYET", "NHAP"), "B-06": ("LAP_KE_HOACH", "DA_DUYET", "CHO_PM")}
+    for code, (status, rev_status, plan_status) in spec.items():
+        pid = make_project(code, f"Du an {code}")
+        node = make_tree(pid, TREE)
+        grant(qs_id, "QS", pid)
+        with session_scope(app.state.session_factory) as db:
+            p = db.get(Project, pid)
+            p.status = status
+            if status == "LAP_KE_HOACH":
+                p.start_date, p.end_date, p.period1_start = date(2026, 11, 30), date(2026, 12, 27), date(2026, 11, 30)
+            db.add(Contract(project_id=pid, number=f"HD-{code}", name="HD", signed_date=date(2026, 11, 1), investor="A", value=1_000_000_000))
+            if rev_status:
+                rev = Rev(project_id=pid, number=1, status=rev_status, cycle=1, source="blank")
+                db.add(rev)
+                db.flush()
+                if rev_status == "DA_DUYET":
+                    for c, amount in leaves.items():
+                        db.add(RevLine(rev_id=rev.id, project_code_id=node[c], amount=amount))
+                if plan_status:
+                    db.add(PlanVersion(project_id=pid, number=1, status=plan_status, based_rev_id=rev.id))
+        b.p[code] = pid
+        b.nodes[code] = node
+    # `qs` cũng cần vai ở B-01 (biz đã gán qs theo PEOPLE); pm2 chỉ ở B-02
+    with session_scope(app.state.session_factory) as db:
+        pm2 = db.scalar(select(User.id).where(User.email == "pm2@azb.test"))
+    grant(pm2, "PM", b.p["B-02"])
+    return b

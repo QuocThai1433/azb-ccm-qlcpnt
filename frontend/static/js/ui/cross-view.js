@@ -15,6 +15,8 @@ import { debounce, reportError } from "./page.js";
 import { setScopeMode } from "./scope-toggle.js";
 import { emptyState, errorState, loadingState } from "./states.js";
 import { dataTable } from "./table.js";
+import { openImport } from "./import-dialog.js";
+import { toast } from "./dialogs.js";
 
 /** Nhãn trạng thái: có nghĩa riêng theo bước cho NONE ("Chưa chốt kỳ"...) và MO ("Đang mở" của kỳ), còn lại dùng chung. */
 export function statusLabel(step, code) {
@@ -187,12 +189,21 @@ export function crossPage(step) {
 
   const toggleBtn = h("button", { type: "button", class: "cb-btn sm", onclick: () => { open = toggleAll(open, groups); paint(); } }, t("cross.expandAll"));
   const clearBtn = h("button", { type: "button", class: "cb-btn sm", onclick: clearFilters }, t("cross.clearFilter"));
+  // Nhập Excel nhiều dự án vào bản nháp của B1 (Rev) hoặc B2 (kế hoạch), spec 022 việc D.
+  const DRAFT_IMPORT = { b1: "rev", b2: "plan" };
+  async function importDrafts() {
+    const kind = DRAFT_IMPORT[step];
+    const r = await openImport({ title: t(`cross.imp.${kind}Title`), url: `/cross/${kind}/import`, columns: t(`cross.imp.${kind}Columns`), groups: true,
+      templateUrl: `/api/cross/${kind}/import-template` });
+    if (r?.imported != null) { toast(t("imp.importedGroups", { rows: r.imported, n: r.projects }), { type: "ok" }); await load(); }
+  }
   const bar = h("div", { class: "xv-bar" },
     h("div", { class: "xv-filters" }, searchInput, picker, h("div", { class: "xv-status" }, statusSel), from.element, to.element,
       h("label", { class: "cb-check" }, closedBox, h("span", {}, t("cross.includeClosed")))),
     h("div", { class: "xv-actions row" },
       viewBtns.length ? h("div", { class: "row", role: "group", "aria-label": t("cross.view") }, ...viewBtns) : null,
       step === "b3" && enterableProjects(state.projects).length ? h("button", { type: "button", class: "cb-btn sm primary", onclick: () => openCrossEntry({ onDone: () => load() }) }, t("cross.entry.open")) : null,
+      DRAFT_IMPORT[step] ? h("button", { type: "button", class: "cb-btn sm primary", onclick: importDrafts }, t("cross.imp.open")) : null,
       toggleBtn, clearBtn));
 
   paintPick();

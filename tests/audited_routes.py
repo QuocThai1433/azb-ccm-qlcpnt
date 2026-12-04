@@ -77,6 +77,7 @@ B3 = {
 CROSS = {
     ("POST", "/api/cross/costs"): "cost.create",
     ("POST", "/api/cross/costs/import"): "import.cost",
+    ("POST", "/api/cross/{kind}/import"): "import.rev",         # kind = rev | plan (spec 022); plan ghi import.plan
 }
 
 B4 = {
