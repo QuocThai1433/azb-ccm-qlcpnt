@@ -77,18 +77,23 @@ function strip(data, mode) {
   ], { label: t("cashflow.title") });
 }
 
+/** Trang riêng `/du-an/dong-tien` (đường dẫn cũ, còn dùng được); nội dung chính nằm ở trang B1 qua `cashflowSection`. */
 export async function render() {
-  const projectId = state.projectId;
   const head = pageHead(t("cashflow.title"), t("cashflow.titleEm"), t("cashflow.lead"));
-  if (projectId == null) {
+  if (state.projectId == null) {
     return h("section", { class: "stack" }, head, emptyState({ title: t("cashflow.pickProject"), iconName: "folder" }));
   }
+  return h("section", { class: "stack" }, head, await cashflowSection(state.projectId));
+}
+
+/** Khối Dòng tiền của một dự án (thanh công cụ, hero, biểu đồ, bảng, các bản đã nhập); trang B1 và trang riêng cùng dùng. */
+export async function cashflowSection(projectId) {
   const base = `/projects/${projectId}/cashflow`;
   let mode = savedMode();
   let number = null;                  // null = bản mới nhất
   const toolbar = h("div", { class: "toolbar" });
   const box = h("div", { class: "stack" });
-  const root = h("section", { class: "stack" }, head, toolbar, box);
+  const root = h("div", { class: "stack cf-section" }, toolbar, box);
 
   async function load() {
     mount(box, loadingState());

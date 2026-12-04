@@ -236,8 +236,7 @@ function renderNavbar() {
     h("div", { class: "side-sec" }, ...items.map((i) => sideLink(i, countBadge))),
     sideSection(t("nav.currentProject"),
       h("a", { id: "side-project", class: "side-project", href: link("/du-an/thong-tin"), dataset: { path: "/du-an/thong-tin" }, title: t("nav.projectInfo") }),
-      h("ol", { class: "flow", id: "flow" }, ...flowSteps(flow, subs)),
-      state.canViewCashflow ? sideLink({ path: "/du-an/dong-tien", label: t("nav.cashflow"), ic: "grid" }) : null),   // ngoài đường ray: không phải bước của vòng lặp (spec 023)
+      h("ol", { class: "flow", id: "flow" }, ...flowSteps(flow, subs))),
     h("div", { class: "side-groups" },
       sideGroup("setup", t("nav.setup"), ...setup.map((i) => sideLink(i))),
       sideGroup("contracts", t("nav.contracts"),
