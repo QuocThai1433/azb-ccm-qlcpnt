@@ -10,7 +10,7 @@
 - [x] **T0.2** Dựng dữ liệu thử trong `tests/world.py`: hàm `make_multi_world()` tạo ≥ 3 dự án (một `THUC_HIEN` có Rev từ B1 và Rev sinh từ B5 + kế hoạch v1/v2 + kỳ đã chốt và kỳ mở; một `LAP_NGAN_SACH` chưa có Rev hiệu lực; một `DONG`), và các người dùng: QT, QS (ở dự án 1 và 2), KT (chỉ dự án 1), TP phòng khác (theo phòng), người chỉ xem. Dùng chung cho mọi test 021.
 
 ## Mốc 1 – Migration và model (việc B)
-- [x] **T1.1** `migrations/versions/0025_lo_nhap_nhieu_du_an.py`: bảng `import_groups`, cột `import_batches.group_id` (nullable, khoá ngoại, chỉ mục). Không import mã ứng dụng.
+- [x] **T1.1** `migrations/versions/0027_lo_nhap_nhieu_du_an.py`: bảng `import_groups`, cột `import_batches.group_id` (nullable, khoá ngoại, chỉ mục). Không import mã ứng dụng.
 - [x] **T1.2** Model `ImportGroup` ở `backend/models/b0.py`, thêm `group_id` vào `ImportBatch`, export ở `models/__init__.py`.
 - [x] **T1.3** `tests/test_021_migration.py`: lên `head` trên CSDL đã có `import_batches`; nâng cấp giữ nguyên dữ liệu cũ (`group_id` rỗng). (hỗ trợ TC8)
 

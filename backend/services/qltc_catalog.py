@@ -16,6 +16,18 @@ from .common import check_version, not_found, rule
 
 PARTNER_KINDS = {"DTC": "Đội thi công", "NTP": "Nhà thầu phụ", "NCC": "Nhà cung cấp", "KHAC": "Khác"}
 
+# Nhóm đối tượng (Danh mục đối tượng, kiểu Bravo): (mã, tên, mã nhóm cha, loại đối tác mặc định)
+PARTNER_GROUPS = [
+    ("NCC", "Nhà cung cấp", None, "NCC"),
+    ("BET", "Bê tông", "NCC", "NCC"),
+    ("TXD", "Thép xây dựng", "NCC", "NCC"),
+    ("VXD", "Vật liệu xây dựng", "NCC", "NCC"),
+    ("VLK", "Vật tư & dịch vụ khác", "NCC", "NCC"),
+    ("DK", "Đội khoán", None, "DTC"),
+    ("TP", "Thầu phụ", None, "NTP"),
+]
+_GROUP_KIND = {g[0]: g[3] for g in PARTNER_GROUPS}
+
 CATALOG_KINDS = {
     "GOI_THAU": "Gói thầu", "LINH_VUC": "Lĩnh vực", "LOAI_HD": "Loại hợp đồng", "CONG_VIEC": "Công việc",
     "LOAI_TT": "Loại thanh toán", "CHUC_VU": "Chức vụ", "PTTT": "Phương thức thanh toán", "THUE": "Thuế",
@@ -54,12 +66,17 @@ def _snapshot(obj: Any, *cols: str) -> dict:
 
 # ---------- đối tác ----------
 
-PARTNER_COLS = ("code", "name", "kind", "address", "tax_code", "note", "active")
+PARTNER_COLS = ("code", "name", "kind", "address", "tax_code", "note", "active", "group_code", "object_type", "legal_form",
+                "province", "contact", "phone")
+_PARTNER_EXTRA = (("object_type", "Loại đối tượng", 30), ("legal_form", "Loại hình", 60), ("province", "Tỉnh/thành", 100),
+                  ("contact", "Người liên hệ", 200), ("phone", "Điện thoại", 60))
 
 
 def partner_out(p: Partner, accounts: list[PartnerAccount]) -> dict:
     return {"id": p.id, "code": p.code, "name": p.name, "kind": p.kind, "kind_name": PARTNER_KINDS.get(p.kind, p.kind),
             "address": p.address, "tax_code": p.tax_code, "note": p.note, "active": p.active, "version": p.version,
+            "group_code": p.group_code, "object_type": p.object_type, "legal_form": p.legal_form, "province": p.province,
+            "contact": p.contact, "phone": p.phone,
             "accounts": [account_out(a) for a in accounts]}
 
 
@@ -78,8 +95,12 @@ def _accounts_of(db: Session, ids: list[int]) -> dict[int, list[PartnerAccount]]
     return out
 
 
-def list_partners(db: Session, kind: str | None = None, q: str | None = None, include_inactive: bool = True) -> list[dict]:
+def list_partners(db: Session, kind: str | None = None, q: str | None = None, include_inactive: bool = True,
+                  group: str | None = None) -> list[dict]:
     stmt = select(Partner).where(Partner.deleted_at.is_(None)).order_by(Partner.name)
+    if group:
+        codes = [g[0] for g in PARTNER_GROUPS if g[0] == group or g[2] == group]
+        stmt = stmt.where(Partner.group_code.in_(codes))
     if kind:
         stmt = stmt.where(Partner.kind == kind)
     if not include_inactive:
@@ -107,12 +128,18 @@ def _check_partner_fields(data: dict, *, creating: bool) -> dict:
     if creating or "name" in data:
         out["name"] = _text(data.get("name"), "name", "Tên đối tác", 300)
     if creating or "kind" in data:
-        kind = (data.get("kind") or "NTP").strip().upper()
+        kind = (data.get("kind") or _GROUP_KIND.get((data.get("group_code") or "").strip().upper()) or "NTP").strip().upper()
         if kind not in PARTNER_KINDS:
             raise rule("kind_bad", "Loại đối tác không hợp lệ.", "Chọn Đội thi công, Nhà thầu phụ, Nhà cung cấp hoặc Khác.",
                        422, {"kind": "Chọn loại đối tác."})
         out["kind"] = kind
-    for field, label, maximum in (("address", "Địa chỉ", 500), ("tax_code", "Mã số thuế", 30), ("note", "Ghi chú", 1000)):
+    if "group_code" in data:
+        group = (data.get("group_code") or "").strip().upper() or None
+        if group and group not in _GROUP_KIND:
+            raise rule("group_bad", "Nhóm đối tượng không hợp lệ.", "Chọn một nhóm có trong danh sách.", 422,
+                       {"group_code": "Chọn nhóm đối tượng."})
+        out["group_code"] = group
+    for field, label, maximum in (("address", "Địa chỉ", 500), ("tax_code", "Mã số thuế", 30), ("note", "Ghi chú", 1000), *_PARTNER_EXTRA):
         if creating or field in data:
             out[field] = _text(data.get(field), field, label, maximum, required=False)
     if "active" in data:

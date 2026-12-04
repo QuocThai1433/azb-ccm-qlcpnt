@@ -22,6 +22,14 @@ class Partner(BaseEntity, Base):
     tax_code: Mapped[str | None] = mapped_column(String(30), default=None)
     note: Mapped[str | None] = mapped_column(String(1000), default=None)
     active: Mapped[bool] = mapped_column(Boolean, default=True)
+    # Danh mục đối tượng (theo Bravo, 03/12/2026): nhóm (BET, TXD, VXD, VLK, TP...), loại, liên hệ.
+    group_code: Mapped[str | None] = mapped_column(String(10), default=None, index=True)
+    object_type: Mapped[str | None] = mapped_column(String(30), default=None)     # Tổ chức, Cá nhân, Hộ kinh doanh
+    legal_form: Mapped[str | None] = mapped_column(String(60), default=None)       # Công ty TNHH, cổ phần...
+    province: Mapped[str | None] = mapped_column(String(100), default=None)
+    contact: Mapped[str | None] = mapped_column(String(200), default=None)
+    phone: Mapped[str | None] = mapped_column(String(60), default=None)
+    bravo_id: Mapped[int | None] = mapped_column(Integer, default=None)
 
 
 class PartnerAccount(BaseEntity, Base):
@@ -128,3 +136,34 @@ class ApprovalAction(Base):
     comment: Mapped[str | None] = mapped_column(Text, default=None)
     return_to_seq: Mapped[int | None] = mapped_column(Integer, default=None)
     at: Mapped[datetime] = mapped_column(UTCDateTime)
+
+
+class WorkGroup(Base):
+    """Nhóm của Danh mục công việc (cây nhiều cấp, theo cột `parent_code`)."""
+
+    __tablename__ = "work_groups"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    code: Mapped[str] = mapped_column(String(30), unique=True)
+    name: Mapped[str] = mapped_column(String(300))
+    level: Mapped[int] = mapped_column(Integer, default=1)
+    parent_code: Mapped[str | None] = mapped_column(String(30), default=None)
+    cost_type: Mapped[str | None] = mapped_column(String(10), default=None)
+    sort_order: Mapped[int] = mapped_column(Integer, default=0)
+
+
+class WorkItem(BaseEntity, Base):
+    """Công việc / vật tư trong Danh mục công việc. Không xoá: chỉ ngừng dùng (`active`)."""
+
+    __tablename__ = "work_items"
+    __table_args__ = (Index("uq_work_items_code", "code", unique=True),)
+
+    code: Mapped[str] = mapped_column(String(40))
+    name: Mapped[str] = mapped_column(String(400))
+    unit: Mapped[str | None] = mapped_column(String(30), default=None)
+    group_code: Mapped[str | None] = mapped_column(String(30), default=None, index=True)
+    cost_type: Mapped[str | None] = mapped_column(String(10), default=None)     # CPC, BPTC, VL, NC, MTC, BCH, TP
+    item_kind: Mapped[str | None] = mapped_column(String(10), default=None)     # NVL, TB, DV
+    path: Mapped[str | None] = mapped_column(String(500), default=None)
+    bravo_id: Mapped[int | None] = mapped_column(Integer, default=None)
+    active: Mapped[bool] = mapped_column(Boolean, default=True)

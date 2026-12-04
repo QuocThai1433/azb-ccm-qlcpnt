@@ -10,7 +10,7 @@
 4. Một mô-đun mới cho cả ba việc, không đụng route cũ: `backend/routes/cross.py` (tiền tố `/api/cross`), `backend/services/cross_view.py`, `backend/services/cross_cost.py`.
 
 ## 2. Mô hình dữ liệu và migration
-Việc A không cần bảng mới. Việc B cần "lô nhập chung" gom các lô con (spec mục 4.6), nên **migration `0025_lo_nhap_nhieu_du_an`** (không import mã ứng dụng, theo `co-so-du-lieu.md`):
+Việc A không cần bảng mới. Việc B cần "lô nhập chung" gom các lô con (spec mục 4.6), nên **migration `0027_lo_nhap_nhieu_du_an`** (không import mã ứng dụng, theo `co-so-du-lieu.md`):
 
 | Thay đổi | Nội dung |
 |---|---|
@@ -122,7 +122,7 @@ Test mới (`tests/test_021_*.py` nằm cạnh `test_021_motion_static.py` đã 
 | `test_021_cross_view.py` | TC1–TC3; ma trận vai trò × bước; Rev từ B1 và từ B5; v1/v2+; con trỏ không sót/lặp; lọc mức dòng; lỗi một dự án không sập trang |
 | `test_021_cross_import.py` | TC5–TC8; khớp mã/tên, trùng tên, không thấy, không quyền, dự án đóng; kiểm theo từng dự án; tất cả-hoặc-không; `skip_projects`; lô chung + lô con; nhập lại cùng tệp; kỳ chốt giữa xem trước và xác nhận |
 | `test_021_cross_manual.py` | TC9–TC10; đổi dự án giữa dòng; giả mạo `project_id`; dry-run không để lại dòng nào; 200 dòng; cảnh báo trùng |
-| `test_021_migration.py` | migration 0025 trên CSDL có dữ liệu |
+| `test_021_migration.py` | migration 0027 trên CSDL có dữ liệu |
 | `tests/js/cross-view.test.mjs` | hàm thuần: gom nhóm, tổng, đổi con trỏ, trạng thái mở/thu |
 | `tests/test_021_cross_static_ui.py` | không `alert/confirm/prompt`, không `style=`, có `?v=` mới, chữ `cross.*` đủ |
 | `tests/audited_routes.py` | khai ba route ghi mới (`import.cost`, `cost.create`) cho `test_every_write_records_audit` |
@@ -139,5 +139,5 @@ TC4 và TC11 kiểm tay bằng trình duyệt trong app (sáng, tối, 375px, r�
 | Hai người cùng nhập một tệp | Commit kiểm lại cảnh báo trùng + khoá tự nhiên theo từng dự án (006 mục 5.3), dòng trùng thành lỗi |
 
 ## 9. Thứ tự làm đề xuất (chi tiết ở `tasks.md`)
-1. Migration 0025 + model → 2. `cross_view` + API + test (A, chỉ đọc, rủi ro thấp) → 3. giao diện A và công tắc từng bước → 4. `create_line(commit=…)` + `cross_cost.create_many` + test → 5. giao diện C → 6. `cross_cost` nhập Excel + test → 7. giao diện B → 8. tài liệu, kiểm tay sáng/tối/375px, toàn bộ test, `commit-merge`.
+1. Migration 0027 + model → 2. `cross_view` + API + test (A, chỉ đọc, rủi ro thấp) → 3. giao diện A và công tắc từng bước → 4. `create_line(commit=…)` + `cross_cost.create_many` + test → 5. giao diện C → 6. `cross_cost` nhập Excel + test → 7. giao diện B → 8. tài liệu, kiểm tay sáng/tối/375px, toàn bộ test, `commit-merge`.
 Mỗi mốc 2, 4, 6 độc lập dữ liệu; làm tuần tự vì cùng chạm `texts.js`, `b3.js` và `components.css`.

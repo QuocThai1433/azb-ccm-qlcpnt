@@ -28,4 +28,4 @@ B3, tab **Chi phí**, nút **Nhập Excel nhiều dự án**:
 Duyệt hàng loạt, chốt kỳ nhiều dự án, xuất Excel danh sách gộp. Các việc này vẫn làm từng dự án.
 
 ## 5. Cho người cài đặt
-Migration `0025` thêm bảng `import_groups` và cột `import_batches.group_id`. Máy chủ SQLite tự nâng cấp khi khởi động; PostgreSQL chạy `scripts\migrate.bat` trước. Không có biến môi trường mới.
+Migration `0027` thêm bảng `import_groups` và cột `import_batches.group_id`. Máy chủ SQLite tự nâng cấp khi khởi động; PostgreSQL chạy `scripts\migrate.bat` trước. Không có biến môi trường mới.

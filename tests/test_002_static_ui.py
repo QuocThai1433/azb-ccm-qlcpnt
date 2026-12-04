@@ -10,8 +10,8 @@ from backend.app import create_app
 FRONTEND = Path(__file__).resolve().parents[1] / "frontend"
 JS = FRONTEND / "static" / "js"
 NEW_FILES = ["pages/projects.js", "pages/project-info.js", "pages/cost-codes.js", "pages/code-mappings.js",
-             "pages/catalog.js", "pages/code-tree-view.js", "ui/tree.js", "ui/tree-model.js", "ui/import-dialog.js", "ui/forms.js"]
-ROUTES = ["/du-an", "/du-an/thong-tin", "/du-an/ma-chi-phi", "/du-an/anh-xa-ma", "/quan-tri/danh-muc-ma"]
+             "pages/code-tree-view.js", "pages/work-catalog.js", "pages/qltc-partners.js", "ui/group-tree.js", "ui/tree.js", "ui/tree-model.js", "ui/import-dialog.js", "ui/forms.js"]
+ROUTES = ["/du-an", "/du-an/thong-tin", "/du-an/ma-chi-phi", "/du-an/anh-xa-ma", "/hop-dong/doi-tac", "/hop-dong/danh-muc-cong-viec"]
 
 
 def test_new_files_exist():
@@ -37,8 +37,8 @@ def test_spec_002_routes_are_registered_in_shell():
     shell = (JS / "shell.js").read_text(encoding="utf-8")
     for path in ROUTES:
         assert f'path: "{path}"' in shell, path
-    # Trang danh mục chuẩn phải có hàng rào theo quyền ở giao diện (máy chủ vẫn kiểm thật).
-    assert "catalogAccess" in shell and "canEditCatalog" in shell
+    # Danh mục chuẩn (cây mã) đã bỏ khỏi menu 03/12/2026, thay bằng Danh mục đối tượng và Danh mục công việc.
+    assert "danh-muc-ma" not in shell
 
 
 @pytest.fixture()
