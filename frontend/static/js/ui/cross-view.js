@@ -13,6 +13,7 @@ import { dateField } from "./forms.js";
 import { BULK_STEPS, LINE_STATUS_OPTIONS, MAX_BULK, STATUS_OPTIONS, STEP_PATH, badgeKind, buildQuery, eligibleEntries, hasFilter, isDimmed, mergeGroups, negativeKey, selKey,
   selectable, summarize, toggleAll, whyNot } from "./cross-model.js";
 import { runBulk } from "./bulk-dialog.js";
+import { changeProjects, createChange, editAmount, editLabel, editSettlement } from "./cross-edit.js";
 import { debounce, reportError } from "./page.js";
 import { setScopeMode } from "./scope-toggle.js";
 import { emptyState, errorState, loadingState } from "./states.js";
@@ -119,6 +120,7 @@ export function crossPage(step) {
         render: (row) => cellOf(c.kind, row, c.key, step),
       }));
       if (bulk) cols.unshift({ key: "_sel", label: t("cross.bulk.colSelect"), className: "xv-selcol", render: (row) => selectBox(g, row) });
+      if (g.rows.some((r) => r.edit)) cols.push({ key: "_edit", label: t("cross.edit.col"), className: "xv-editcol", render: (row) => editButton(g, row) });
       body.append(
         dataTable({ caption: `${g.code} ${g.name}`, columns: cols, rows: g.rows, empty: { title: t("cross.emptyTitle") }, onRowClick: () => openProject(g.project_id),
           rowClass: (row) => (isDimmed(row) ? "xv-dim" : "") }),
@@ -127,6 +129,17 @@ export function crossPage(step) {
           h("button", { type: "button", class: "cb-btn sm", onclick: () => openProject(g.project_id) }, t("cross.openProject", { code: g.code }))));
     }
     return h("section", { class: `xv-group${isOpen ? " is-open" : ""}`, "data-project": String(g.project_id) }, head, body);
+  }
+
+  // ---- sửa/ghi trực tiếp trên dòng (spec 022 việc A): hộp thoại của đúng dự án, xong thì làm tươi danh sách
+  function editButton(g, row) {
+    if (!row.edit) return "";
+    return h("button", { type: "button", class: "cb-btn sm", onclick: async () => {
+      try {
+        const ok = row.edit.kind === "settlement" ? await editSettlement({ group: g, edit: row.edit }) : await editAmount({ group: g, row, kind: row.edit.kind });
+        if (ok) await load();
+      } catch (error) { reportError(error); }
+    } }, editLabel(row.edit));
   }
 
   // ---- chọn dòng và hành động hàng loạt (spec 022 việc B)
@@ -257,6 +270,8 @@ export function crossPage(step) {
     if (r?.imported != null) { toast(t("imp.importedGroups", { rows: r.imported, n: r.projects }), { type: "ok" }); await load(); }
   }
   const pickBtn = bulk ? h("button", { type: "button", class: "cb-btn sm", onclick: pickEligible }, t("cross.bulk.pickEligible")) : null;
+  const newChange = step === "b5" && changeProjects(state.projects).length
+    ? h("button", { type: "button", class: "cb-btn sm primary", onclick: async () => { try { if (await createChange()) await load(); } catch (error) { reportError(error); } } }, t("cross.edit.createChange")) : null;
   const bar = h("div", { class: "xv-bar" },
     h("div", { class: "xv-filters" }, searchInput, picker, h("div", { class: "xv-status" }, statusSel), from.element, to.element,
       h("label", { class: "cb-check" }, closedBox, h("span", {}, t("cross.includeClosed")))),
@@ -264,7 +279,7 @@ export function crossPage(step) {
       viewBtns.length ? h("div", { class: "row", role: "group", "aria-label": t("cross.view") }, ...viewBtns) : null,
       step === "b3" && enterableProjects(state.projects).length ? h("button", { type: "button", class: "cb-btn sm primary", onclick: () => openCrossEntry({ onDone: () => load() }) }, t("cross.entry.open")) : null,
       DRAFT_IMPORT[step] ? h("button", { type: "button", class: "cb-btn sm primary", onclick: importDrafts }, t("cross.imp.open")) : null,
-      pickBtn, toggleBtn, clearBtn));
+      newChange, pickBtn, toggleBtn, clearBtn));
 
   paintPick();
   paintStatus();

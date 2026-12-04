@@ -85,6 +85,20 @@ def row_actions(db: Session, access: Access, step: str, p: Project, status: str,
     return [{"key": a, "ok": why is None, "why": why} for a in w.actions]
 
 
+def row_edit(access: Access, step: str, p: Project, status: str) -> dict | None:
+    """Việc sửa/ghi trực tiếp trên dòng (spec 022 việc A): {kind} nếu người xem sửa được ở dự án đó, ngược lại None.
+
+    Chỉ gợi ý nút; việc ghi vẫn đi qua API của màn một dự án (khoá bản đã duyệt, kỳ chốt, quyền... do dịch vụ giữ).
+    """
+    if step == "b1" and status == "NHAP" and p.status == "LAP_NGAN_SACH" and can(access, "b1.draft", p.id):
+        return {"kind": "rev_amount"}
+    if step == "b5" and status == "NHAP" and p.status == STATUS_RUNNING and can(access, "b5.draft", p.id):
+        return {"kind": "change_amount"}
+    if step == "b7" and status in ("NHAP", "NONE") and p.status == STATUS_RUNNING and can(access, "b7.draft", p.id):
+        return {"kind": "settlement", "create": status == "NONE"}
+    return None
+
+
 # ---------------------------------------------------------------- thực thi từng mục
 
 @dataclass

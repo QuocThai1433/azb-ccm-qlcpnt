@@ -799,6 +799,18 @@ export const TEXTS = {
       importOpen: "Nhập Excel nhiều dự án", importTitle: "Nhập Excel chi phí nhiều dự án",
       importColumns: "Công trình, Ngày, Mã chi phí, Loại chứng từ, Số chứng từ, Đối tượng, Số tiền, Diễn giải",
     },
+    edit: {
+      col: "Việc làm", amount: "Sửa số tiền", settle: "Sửa hồ sơ", settleCreate: "Lập hồ sơ", saved: "Đã lưu ở dự án {code}.",
+      code: "Mã chi phí", note: "Ghi chú", amountRev: "Số tiền ngân sách (VND)", amountDelta: "Chênh lệch ngân sách (VND, âm là giảm)",
+      revTitle: "Sửa số tiền Rev nháp của {code}", revHint: "Chọn mã và nhập số tiền mới. Rev vẫn ở Nháp, chưa gửi duyệt.",
+      changeTitle: "Sửa số tiền phiếu nháp của {code}", changeHint: "Chọn mã và nhập chênh lệch. Phiếu vẫn ở Nháp, chưa gửi duyệt.",
+      settleTitle: "Hồ sơ quyết toán của {code}", settleHint: "Điền giá trị quyết toán với chủ đầu tư. Hồ sơ vẫn ở Nháp, chưa gửi duyệt.",
+      settleValue: "Giá trị quyết toán (VND)", settleDate: "Ngày quyết toán", lessons: "Bài học kinh nghiệm",
+      noChangeProject: "Bạn chưa lập được phiếu đổi ngân sách ở dự án nào (cần dự án đang Thực hiện và quyền lập phiếu).",
+      createChange: "Tạo phiếu đổi ngân sách", createChangeTitle: "Tạo phiếu đổi ngân sách", createChangeHint: "Chọn dự án rồi nhập nội dung. Phiếu được tạo ở trạng thái Nháp.",
+      createChangeOk: "Tạo phiếu", changeName: "Tên phiếu", changeReason: "Lý do", contractDelta: "Chênh lệch giá trị hợp đồng (VND)",
+      contractDeltaHint: "Chỉ dùng cho phiếu VO; phiếu code vượt để 0.", changeCreated: "Đã tạo phiếu nháp.",
+    },
     bulk: {
       verb: { accept: "Nhận bàn giao", return: "Trả lại", confirm: "Xác nhận", approve_pm: "Duyệt", approve_final: "Duyệt cuối", approve: "Duyệt", reject: "Trả lại" },
       msg: {

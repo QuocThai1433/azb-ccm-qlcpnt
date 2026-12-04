@@ -263,6 +263,7 @@ def _group(db: Session, access: Access, step: str, p: Project, f: Filters) -> di
     for r in shown:                                                   # hành động hàng loạt của người xem (spec 022); rỗng nếu dòng không chờ duyệt
         r["obj"] = _obj_id(r["key"])
         r["actions"] = cross_bulk.row_actions(db, access, step, p, r["status"], r["obj"])
+        r["edit"] = cross_bulk.row_edit(access, step, p, r["status"])
     return {"project_id": p.id, "code": p.code, "name": p.name, "status": p.status, "status_name": STATUS_NAMES.get(p.status, p.status),
             "total": total, "total_label": out.total_label, "count": len(rows), "more": len(rows) - len(shown),
             "columns": out.columns or step, "rows": [{k: v for k, v in r.items() if k != "sum"} for r in shown]}

@@ -33,10 +33,10 @@
 - [x] **TB.6** Thử trên app (CSDL thử, nhiều dự án, các vai PM/TGĐ/TP/QT/chỉ xem): duyệt, trả lại, dòng mờ, bảng kết quả, gõ lại số; sáng/tối/375px; không lỗi console. Chưa nạp dữ liệu vào CSDL thật.
 
 ## Mốc A – Sửa/ghi trực tiếp trên dòng (TC1, TC8, TC9)
-- [ ] **TA.1** Cờ `edit` trong `actions` của dòng B1 (Rev nháp, `b1.draft`), B5 (tạo phiếu, sửa phiếu nháp) và B7 (quyết toán nháp) theo quyền từng dự án; B2 không có (Q22-2).
-- [ ] **TA.2** Giao diện: nút trong menu "⋯" (`rowMenu()`) của dòng con mở hộp của đúng dự án, gọi API cũ (`PUT .../revs/{rev}/lines`, tạo/sửa phiếu B5, hồ sơ B7); B5 "Tạo phiếu" cho chọn dự án từ danh sách; xong thì làm tươi dòng. Tái dùng phần dựng của trang một dự án nếu tách được, không chép luật.
-- [ ] **TA.3** `tests/test_022_actions.py`: hành động trên dòng khớp `can()` từng vai; gọi API giả mạo dự án không quyền bị từ chối và không lộ dự án (TC1); sửa bị khoá khi bản đã duyệt, kỳ đã chốt, dự án đã đóng (TC8).
-- [ ] **TA.4** Thử trên app: sáng/tối/375px; dòng chỉ xem không có nút; chữ ở `texts.js`.
+- [x] **TA.1** Cờ `edit` trong `actions` của dòng B1 (Rev nháp, `b1.draft`), B5 (tạo phiếu, sửa phiếu nháp) và B7 (quyết toán nháp) theo quyền từng dự án; B2 không có (Q22-2).
+- [x] **TA.2** Giao diện: nút trong menu "⋯" (`rowMenu()`) của dòng con mở hộp của đúng dự án, gọi API cũ (`PUT .../revs/{rev}/lines`, tạo/sửa phiếu B5, hồ sơ B7); B5 "Tạo phiếu" cho chọn dự án từ danh sách; xong thì làm tươi dòng. Tái dùng phần dựng của trang một dự án nếu tách được, không chép luật.
+- [x] **TA.3** `tests/test_022_actions.py`: hành động trên dòng khớp `can()` từng vai; gọi API giả mạo dự án không quyền bị từ chối và không lộ dự án (TC1); sửa bị khoá khi bản đã duyệt, kỳ đã chốt, dự án đã đóng (TC8).
+- [x] **TA.4** Thử trên app: sáng/tối/375px; dòng chỉ xem không có nút; chữ ở `texts.js`.
 
 ## Mốc C – Chốt kỳ nhiều dự án (TC5, TC6, TC9)
 - [ ] **TC.1** `POST /api/cross/bulk/b3/close_period/precheck` (`services/cross_bulk.py`): với `{items: [{project_id, period}]}` trả `precheck` từng dự án (dòng chưa kiểm, cần xem lại, thiếu nguồn chính, chặn hay không, lý do); không ghi gì.

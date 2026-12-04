@@ -831,3 +831,4 @@ dialog.cb-dlg.wide:has(.xe) { width: min(1180px, 96vw); max-width: 96vw; }
   .xv-sel-n, .xv-sel-warn, .xv-sel .cb-btn:last-child { grid-column: 1 / -1; }
   .xv-sel-n { margin-right: 0; }
 }
+.xv-editcol { white-space: nowrap; }
