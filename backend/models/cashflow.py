@@ -47,3 +47,4 @@ class CashflowBoqLine(BaseEntity, Base):
     rev_amount: Mapped[int] = mapped_column(BigInteger, default=0)
     cost_unit_price: Mapped[int] = mapped_column(BigInteger, default=0)
     cost_amount: Mapped[int] = mapped_column(BigInteger, default=0)
+    norm_code: Mapped[str | None] = mapped_column(String(40), default=None, index=True)   # mã định mức (spec 024), tuỳ chọn

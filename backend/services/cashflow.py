@@ -132,7 +132,7 @@ from sqlalchemy.orm import Session  # noqa: E402
 from .. import money  # noqa: E402
 from ..cost_codes import STATUS_CLOSED  # noqa: E402
 from ..errors import AppError  # noqa: E402
-from ..models import (CashflowBoqLine, CashflowItem, CashflowPlan, ImportBatch, Project, User)  # noqa: E402
+from ..models import (CashflowBoqLine, CashflowItem, CashflowPlan, ImportBatch, Norm, NormDiscipline, Project, User)  # noqa: E402
 from . import audit, b1, excel_import, files, trash  # noqa: E402
 from .common import not_found, rule  # noqa: E402
 from .excel_import import Parsed, RowError  # noqa: E402
@@ -142,7 +142,8 @@ ITEM_SHEETS = ["Tiến độ tổng", "Tien do tong", "Tiến độ"]
 # (khoá, tiêu đề, bắt buộc). Cột TẠM như mọi tệp mẫu khác (Q4): đổi cột chỉ cần sửa hai hằng này.
 BOQ_COLUMNS = [("code", "Mã hạng mục", True), ("seq", "STT", False), ("name", "Nội dung", True), ("unit", "ĐVT", False),
                ("qty", "Khối lượng", True), ("rev_price", "Đơn giá CĐT", False), ("cost_price", "Đơn giá ngân sách", False),
-               ("rev_amount", "Thành tiền CĐT", False), ("cost_amount", "Thành tiền ngân sách", False)]
+               ("rev_amount", "Thành tiền CĐT", False), ("cost_amount", "Thành tiền ngân sách", False),
+               ("norm_code", "Mã định mức", False)]
 ITEM_COLUMNS = [("code", "Mã hạng mục", True), ("name", "Tên hạng mục", False), ("start", "Bắt đầu", True), ("end", "Kết thúc", True)]
 MAX_ITEMS = 500
 KIND = "cashflow"
@@ -251,6 +252,10 @@ def validate(project: Project, items_p: Parsed, boq_p: Parsed) -> tuple[list[dic
         if rp is None and cp is None:
             errors.append(RowError(number, _col(s_boq, bh["rev_price"]), "Cần ít nhất một đơn giá (CĐT hoặc ngân sách)."))
             ok = False
+        norm_code = raw.get("norm_code", "").strip()
+        if len(norm_code) > 40:
+            errors.append(RowError(number, _col(s_boq, bh["norm_code"]), "Mã định mức dài quá 40 ký tự."))
+            ok = False
         amounts = {"rev": 0, "cost": 0}
         if ok:
             for key, price, amount_key, label in (("rev", rp, "rev_amount", bh["rev_amount"]), ("cost", cp, "cost_amount", bh["cost_amount"])):
@@ -265,7 +270,7 @@ def validate(project: Project, items_p: Parsed, boq_p: Parsed) -> tuple[list[dic
         if ok:
             lines.append({"row": number, "code": code, "seq": raw["seq"].strip()[:30], "name": name[:500],
                           "unit": raw["unit"].strip()[:30] or None, "qty": qty, "rev_price": rp or 0, "cost_price": cp or 0,
-                          "rev_amount": amounts["rev"], "cost_amount": amounts["cost"]})
+                          "rev_amount": amounts["rev"], "cost_amount": amounts["cost"], "norm_code": norm_code or None})
     for code, it in items.items():
         if code not in used:
             errors.append(RowError(it["row"], _col(s_item, ih["code"]), f"Hạng mục '{code}' chưa có dòng BOQ nào."))
@@ -274,6 +279,29 @@ def validate(project: Project, items_p: Parsed, boq_p: Parsed) -> tuple[list[dic
     if not boq_p.rows and not errors:
         errors.append(RowError(1, s_boq, "Trang BOQ chưa có dòng nào."))
     return list(items.values()), lines, errors, warnings
+
+
+def _match_norms(db: Session, lines: list[dict]) -> list[str]:
+    """Đối chiếu cột Mã định mức với bảng `norms` (spec 024): khớp thì đổi sang mã gốc (không phân biệt hoa thường);
+    không khớp là cảnh báo, không chặn (TC11, TC12). Sửa `lines` tại chỗ."""
+    wanted = {l["norm_code"].casefold() for l in lines if l.get("norm_code")}
+    if not wanted:
+        return []
+    known = {c.casefold(): c for c in db.scalars(select(Norm.code).where(func.lower(Norm.code).in_(wanted)))}
+    if not known and db.scalar(select(func.count(Norm.id))) == 0:
+        return ["Bảng Định mức chưa có dữ liệu nên chưa kiểm được Mã định mức."]
+    out: list[str] = []
+    for l in lines:
+        c = l.get("norm_code")
+        if not c:
+            continue
+        if c.casefold() in known:
+            l["norm_code"] = known[c.casefold()]
+        else:
+            out.append(f"Dòng {l['row']}: mã định mức '{c}' không có trong Định mức.")
+    if len(out) > 20:
+        out = out[:20] + [f"Và {len(out) - 20} mã định mức khác không có trong Định mức."]
+    return out
 
 
 def _guard_open(project: Project) -> None:
@@ -291,6 +319,7 @@ def import_plan(db: Session, actor: User, project: Project, *, filename: str | N
     boq_p = excel_import.read_sheet(filename, data, BOQ_COLUMNS, sheet=BOQ_SHEETS)
     items, lines, errors, warnings = validate(project, items_p, boq_p)
     errors = sorted(errors, key=lambda e: (e.column.split(" · ")[0] != "Tiến độ tổng", e.row, e.column))
+    warnings = warnings + _match_norms(db, lines)
     previous = db.scalars(select(ImportBatch).where(ImportBatch.kind == KIND, ImportBatch.sha256 == items_p.sha256,
                                                     ImportBatch.deleted_at.is_(None), ImportBatch.project_id == project.id)
                           .order_by(ImportBatch.id.desc())).first()
@@ -323,7 +352,7 @@ def import_plan(db: Session, actor: User, project: Project, *, filename: str | N
     for l in lines:
         db.add(CashflowBoqLine(plan_id=plan.id, item_code=l["code"], seq=l["seq"], name=l["name"], unit=l["unit"], qty_milli=l["qty"],
                                rev_unit_price=l["rev_price"], rev_amount=l["rev_amount"], cost_unit_price=l["cost_price"],
-                               cost_amount=l["cost_amount"], created_by=actor.id, updated_by=actor.id))
+                               cost_amount=l["cost_amount"], norm_code=l.get("norm_code"), created_by=actor.id, updated_by=actor.id))
     stored = None
     if files_dir:
         stored, _ = files.store_bytes(files_dir, data)
@@ -396,6 +425,7 @@ def view(db: Session, project: Project, number: int | None, mode: str) -> dict:
     flows_items = item_flows(db, plan)
     s = series(build(flows_items), mode, project.period1_start)
     totals = _totals(db, plan.id)
+    order = {f.code: i for i, f in enumerate(flows_items)}
     names = {i.code: i.name for i in db.scalars(select(CashflowItem).where(CashflowItem.plan_id == plan.id, CashflowItem.deleted_at.is_(None)))}
     return {
         "plan": {"number": plan.number, "filename": plan.filename, "created_at": plan.created_at.isoformat(), "id": plan.id},
@@ -403,9 +433,24 @@ def view(db: Session, project: Project, number: int | None, mode: str) -> dict:
         "series": s,
         "items": [{"code": f.code, "name": names.get(f.code, ""), "start": f.start.isoformat(), "end": f.end.isoformat(),
                    "revenue": f.revenue, "cost": f.cost, "lines": totals.get(f.code, {}).get("lines", 0)} for f in flows_items],
+        "boq_lines": sorted(boq_lines(db, plan), key=lambda l: order.get(l["item_code"], len(order))),   # theo thứ tự hạng mục trong tiến độ, giữ thứ tự nhập trong hạng mục
         "reconcile": reconcile(db, project, s["totals"]["revenue"], s["totals"]["cost"]),
         "can_period": project.period1_start is not None,
     }
+
+
+def boq_lines(db: Session, plan: CashflowPlan) -> list[dict]:
+    """Dòng BOQ của bản, kèm tên công tác, bộ môn, đơn vị của định mức nếu có mã hợp lệ (TC13). Mã lạ hoặc trống thì để trống."""
+    rows = db.scalars(select(CashflowBoqLine).where(CashflowBoqLine.plan_id == plan.id, CashflowBoqLine.deleted_at.is_(None))
+                      .order_by(CashflowBoqLine.item_code, CashflowBoqLine.id)).all()
+    codes = {r.norm_code for r in rows if r.norm_code}
+    info: dict[str, dict] = {}
+    if codes:
+        names = {d.code: d.name for d in db.scalars(select(NormDiscipline))}
+        for n in db.scalars(select(Norm).where(Norm.code.in_(codes))):
+            info[n.code] = {"name": n.description, "discipline": names.get(n.discipline_code or "", None), "unit": n.unit_text}
+    return [{"item_code": r.item_code, "seq": r.seq, "name": r.name, "unit": r.unit, "revenue": r.rev_amount, "cost": r.cost_amount,
+             "norm_code": r.norm_code, "norm": info.get(r.norm_code or "")} for r in rows]
 
 
 def versions(db: Session, project_id: int) -> list[dict]:
@@ -444,9 +489,9 @@ def build_template() -> bytes:
     boq = wb.active
     boq.title = "BOQ"
     boq.append([h for _, h, _ in BOQ_COLUMNS])
-    boq.append(["MONG", "1.1", "Cọc khoan nhồi D800", "m", 1200, 4_500_000, 3_900_000])
-    boq.append(["THAN", "2.1", "Bê tông cột, vách tầng 1-5", "m3", 850, 3_200_000, 2_700_000])
-    boq.append(["HT", "3.1", "Hệ thống điện nhẹ", "ht", 1, 950_000_000, 800_000_000])
+    boq.append(["MONG", "1.1", "Cọc khoan nhồi D800", "m", 1200, 4_500_000, 3_900_000, None, None, None])
+    boq.append(["THAN", "2.1", "Bê tông cột, vách tầng 1-5", "m3", 850, 3_200_000, 2_700_000, None, None, "BT.CV.M300-B"])
+    boq.append(["HT", "3.1", "Hệ thống điện nhẹ", "ht", 1, 950_000_000, 800_000_000, None, None, None])
     prog = wb.create_sheet("Tiến độ tổng")
     prog.append([h for _, h, _ in ITEM_COLUMNS])
     prog.append(["MONG", "Phần móng", date(2027, 1, 4), date(2027, 3, 28)])
@@ -465,7 +510,8 @@ def build_template() -> bytes:
                  "Hai trang nối với nhau bằng cột Mã hạng mục: mọi dòng BOQ phải có mã nằm trong trang Tiến độ tổng và ngược lại.",
                  "Đơn giá CĐT cho tiền thu, Đơn giá ngân sách cho tiền chi. Thành tiền hệ thống tự tính (khối lượng × đơn giá); nếu điền thì phải khớp.",
                  "Ngày điền dạng dd/mm/yyyy. Tiền chia theo đường cong chữ S từ ngày bắt đầu đến ngày kết thúc của hạng mục, theo tuần.",
-                 "Kế hoạch này chưa gồm điều kiện thanh toán (tạm ứng, giữ lại, hạn thanh toán). Ba dòng ví dụ là số giả, xoá trước khi điền."]:
+                 "Kế hoạch này chưa gồm điều kiện thanh toán (tạm ứng, giữ lại, hạn thanh toán). Ba dòng ví dụ là số giả, xoá trước khi điền.",
+                 "Cột Mã định mức là tuỳ chọn: điền NORM_CODE của Định mức nội bộ AZB (ví dụ BT.CV.M300-B) thì dòng BOQ hiện kèm tên công tác và bộ môn; mã lạ chỉ bị cảnh báo, không chặn."]:
         guide.append([line])
     guide.column_dimensions["A"].width = 120
     buf = io.BytesIO()
@@ -505,6 +551,15 @@ def export_xlsx(db: Session, project: Project, number: int | None) -> bytes:
             cell.number_format = "dd/mm/yyyy"
     for letter in "ABCDEFG":
         hm.column_dimensions[letter].width = 20
+    bq = wb.create_sheet("Dong BOQ")
+    bq.append(["Mã hạng mục", "STT", "Nội dung", "ĐVT", "Thu", "Chi", "Mã định mức", "Công tác (định mức)", "Bộ môn"])
+    for l in data["boq_lines"]:
+        n = l["norm"] or {}
+        bq.append([l["item_code"], l["seq"], l["name"], l["unit"], l["revenue"], l["cost"], l["norm_code"], n.get("name"), n.get("discipline")])
+    for cell in bq[1]:
+        cell.font = Font(bold=True)
+    for letter in "ABCDEFGHI":
+        bq.column_dimensions[letter].width = 22
     buf = io.BytesIO()
     wb.save(buf)
     return buf.getvalue()

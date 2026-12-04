@@ -271,7 +271,7 @@ def test_export_and_template(pl):
     assert sum(r[2] for r in rows[1:-1]) == 1_200_000_000
     t = load_workbook(io.BytesIO(c.get(pl.url("/cashflow/import-template")).content))
     assert t.sheetnames == ["BOQ", "Tiến độ tổng", "Huong dan"]
-    assert [x.value for x in t["BOQ"][1]] == list(BOQ_HEAD)
+    assert [x.value for x in t["BOQ"][1]] == list(BOQ_HEAD) + ["Mã định mức"]
 
 
 def test_audit_trail(pl):

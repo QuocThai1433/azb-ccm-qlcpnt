@@ -13,6 +13,7 @@ import { moneyStrip } from "../ui/money-strip.js";
 import { pageHead, reportError } from "../ui/page.js";
 import { emptyState, errorState, loadingState } from "../ui/states.js";
 import { dataTable } from "../ui/table.js";
+import { badge } from "../ui/badge.js";
 
 const MODE_KEY = "ccm.cfmode";
 const MODES = ["week", "period", "month"];
@@ -32,6 +33,38 @@ function scheduleBar(item, span) {
   bar.style.setProperty("--l", `${pos.left}%`);
   bar.style.setProperty("--w", `${pos.width}%`);
   return h("div", { class: "cf-gt-track", role: "img", "aria-label": `${date(item.start)} – ${date(item.end)}` }, bar);
+}
+
+const LINES_PAGE = 20;
+
+/** Dòng BOQ kèm mã định mức (spec 023 TC13): tên công tác, bộ môn lấy từ Định mức; mã lạ có nhãn; nút Xem chỉ với người có quyền xem định mức. */
+function boqLinesBlock(lines) {
+  const withCode = lines.filter((l) => l.norm_code).length;
+  const body = h("div", { class: "stack" });
+  let page = 1;
+  function paint() {
+    const slice = lines.slice((page - 1) * LINES_PAGE, page * LINES_PAGE);
+    mount(body, dataTable({
+      caption: t("cashflow.linesTitle"), stickyFirst: true,
+      columns: [
+        { key: "item_code", label: t("cashflow.colCode"), render: (l) => h("strong", {}, l.item_code) },
+        { key: "name", label: t("cashflow.colContent"), className: "cf-name-col", render: (l) => h("div", {}, h("span", { class: "cell-title" }, l.name), l.seq ? h("div", { class: "cell-sub" }, `${t("cashflow.colSeq")} ${l.seq}${l.unit ? ` · ${l.unit}` : ""}`) : null) },
+        { key: "norm_code", label: t("cashflow.colNorm"), render: (l) => (l.norm_code
+          ? h("div", { class: "row" }, h("span", { class: "cf-code" }, l.norm_code),
+              l.norm ? (state.canViewQltc ? h("button", { type: "button", class: "cb-btn sm", onclick: () => import("./norms.js").then((m) => m.showDetail(l.norm_code)) }, t("cashflow.viewNorm")) : null)
+                     : badge("warn", t("cashflow.normUnknown")))
+          : h("span", { class: "muted" }, "–")) },
+        { key: "work", label: t("cashflow.colNormWork"), render: (l) => (l.norm ? h("div", {}, h("span", {}, l.norm.name), l.norm.discipline ? h("div", { class: "cell-sub" }, l.norm.discipline) : null) : "") },
+        { key: "revenue", label: t("cashflow.colBoqRev"), align: "right", render: (l) => money(l.revenue) },
+        { key: "cost", label: t("cashflow.colBoqCost"), align: "right", render: (l) => money(l.cost) },
+      ],
+      rows: slice, empty: { title: t("cashflow.emptyTitle"), iconName: "folder" },
+      pager: lines.length > LINES_PAGE ? { page, pageSize: LINES_PAGE, total: lines.length, onPage: (p) => { page = p; paint(); } } : null,
+    }));
+  }
+  paint();
+  return h("div", { class: "panel stack" }, h("h3", { class: "sub-title" }, t("cashflow.linesTitle")),
+    h("p", { class: "hint" }, withCode ? t("cashflow.linesNote", { n: withCode, total: lines.length }) : t("cashflow.linesNoNorm")), body);
 }
 
 function reconcileBlock(rec) {
@@ -172,6 +205,7 @@ export async function cashflowSection(projectId) {
       ],
       rows: boqRows(data.items), empty: { title: t("cashflow.emptyTitle"), iconName: "folder" },
     });
+    const boqLinesPanel = boqLinesBlock(data.boq_lines || []);
     const span = scheduleSpan(data.items);
     const schedule = dataTable({
       caption: t("cashflow.scheduleTitle"), stickyFirst: true,
@@ -208,6 +242,7 @@ export async function cashflowSection(projectId) {
       hero(data, mode), strip(data, mode), reconcileBlock(data.reconcile), chartCard,
       h("div", { class: "panel stack" }, h("h3", { class: "sub-title" }, t("cashflow.tableCaption", { unit })), table),
       h("div", { class: "panel stack" }, h("h3", { class: "sub-title" }, t("cashflow.boqTitle")), h("p", { class: "hint" }, t("cashflow.boqNote")), boq),
+      boqLinesPanel,
       h("div", { class: "panel stack" }, h("h3", { class: "sub-title" }, t("cashflow.scheduleTitle")),
         h("p", { class: "hint" }, span ? t("cashflow.scheduleNote", { from: date(span.fromIso), to: date(span.toIso) }) : t("cashflow.boqNote")), schedule),
       h("div", { class: "panel stack" }, h("h3", { class: "sub-title" }, t("cashflow.versionsTitle")), versions));
