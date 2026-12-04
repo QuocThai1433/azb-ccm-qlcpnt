@@ -25,7 +25,8 @@ function linesSummary(n) {
   return parts.join(" · ") || "—";
 }
 
-async function showDetail(code) {
+/** Hộp chi tiết một mã định mức; trang Dòng tiền (spec 023) dùng lại để mở từ dòng BOQ. */
+export async function showDetail(code) {
   let d;
   try {
     d = await api.get(`/norms/${encodeURIComponent(code)}`);

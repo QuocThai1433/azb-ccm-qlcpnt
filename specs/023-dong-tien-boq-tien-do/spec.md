@@ -14,6 +14,7 @@ Một **file Excel mẫu duy nhất** gồm hai sheet: **BOQ** (có vùng giá b
 
 ## 3. File mẫu và cách nối
 - **Sheet BOQ**: mỗi dòng một công việc của BOQ, có cột *Mã hạng mục* (nhóm cha của dòng, dùng làm khoá nối), tên, đơn vị, khối lượng, **vùng CĐT** (đơn giá, thành tiền thu) và **vùng ngân sách** (đơn giá, thành tiền chi). Thành tiền = khối lượng × đơn giá, làm tròn đồng (kế thừa TC3 của 003; dòng sai thì báo lỗi theo dòng).
+- **Cột tuỳ chọn *Mã định mức* ở sheet BOQ (bổ sung 04/12/2026, lão đại chọn "kiểm và hiển thị"; chị CCM báo BOQ có mã định mức của các mục):** giá trị là `NORM_CODE` của định mức nội bộ AZB (spec 024, bảng `norms`). Có cột hay không cũng nhập được. Mã có trong bảng `norms` thì dòng BOQ hiện kèm **tên công tác, bộ môn, đơn vị của định mức** và nút Xem mở trang Định mức; mã không có trong `norms` (kể cả khi bảng `norms` còn trống) là **cảnh báo theo dòng, không chặn** (cùng tinh thần TC7); khác hoa thường thì vẫn khớp, và lưu theo mã gốc của định mức. Chỉ để tra cứu: không dùng định mức để tính tiền, không đổi cách chia tuần.
 - **Sheet Tiến độ tổng**: mỗi dòng một hạng mục: *Mã hạng mục*, tên, ngày bắt đầu, ngày kết thúc.
 - **Khoá nối** là *Mã hạng mục*. Tổng thu và tổng chi của hạng mục là tổng các dòng BOQ cùng mã. Dòng BOQ không có hạng mục trong tiến độ, hoặc hạng mục có tiến độ nhưng không có dòng BOQ, là **lỗi báo đủ theo dòng, không ghi gì** (như TC12 của 003).
 - Ngày kết thúc phải ≥ ngày bắt đầu; ngày trống hoặc sai định dạng là lỗi dòng.
@@ -46,6 +47,10 @@ Mục **Dòng tiền** trong dự án: đầu trang là một **hero** nêu *v�
 | TC7 | Tổng thu lệch hợp đồng, tổng chi lệch Rev: cảnh báo nêu số chênh nhưng vẫn lưu | như trên |
 | TC8 | Quyền: chỉ QS, PM/SM (và QT) nhập được; xem cần `cashflow.view`; người chỉ thấy mã phòng mình, DT và người ngoài dự án không nhận số (403, người ngoài dự án 404) | như trên |
 | TC9 | Dự án chưa có hợp đồng hoặc chưa có Rev: vẫn nhập được, đối chiếu hiện "Chưa có để đối chiếu" | như trên |
+| TC11 | Cột *Mã định mức* tuỳ chọn: file có hoặc không có cột đều nhập được; mã hợp lệ được lưu theo mã gốc của `norms` (nhập `bt.cv.m300-b` lưu `BT.CV.M300-B`) | `test_023_norm_code.py` |
+| TC12 | Mã không có trong `norms`: cảnh báo nêu dòng và mã, vẫn nhập được; mã dài quá 40 ký tự là lỗi dòng | như trên |
+| TC13 | API đọc trả danh sách dòng BOQ kèm tên công tác, bộ môn, đơn vị của định mức (dòng không có mã hoặc mã lạ thì để trống); người chỉ có `cashflow.view` vẫn thấy thông tin này | như trên |
+| TC14 | Giao diện: bảng "Dòng BOQ và mã định mức" sáng, tối, 375px; nút Xem chỉ hiện với người có `qltc.view` | kiểm tay bằng trình duyệt |
 | TC10 | Giao diện: sáng, tối, 375px, trạng thái rỗng và lỗi, không tràn ngang | kiểm tay bằng trình duyệt |
 
 ## 8. Câu hỏi còn mở (có mặc định, cứ làm theo mặc định nếu chưa trả lời)

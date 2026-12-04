@@ -884,3 +884,5 @@ dialog.cb-dlg.wide:has(.xe) { width: min(1180px, 96vw); max-width: 96vw; }
 .cb-table tr.is-total td:first-child { white-space: nowrap; }
 /* Đổi Tuần/Kỳ/Tháng: số mới thay tại chỗ, không chạy lại hiệu ứng vào (spec 023) */
 .cf-section.cf-still *, .cf-section.cf-still *::before, .cf-section.cf-still *::after { animation: none !important; }
+.cf-code { font-weight: 600; overflow-wrap: anywhere; }
+.cf-name-col { min-width: 220px; }
