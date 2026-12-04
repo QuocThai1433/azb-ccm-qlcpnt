@@ -16,6 +16,7 @@ from .library import LibraryFile, LibraryFolder  # noqa: F401
 from .b4 import Ncr, NcrEvent, PeriodReport, ReportRow, VoFlag  # noqa: F401
 from .b5 import ChangeApproval, ChangeLine, ChangeRequest  # noqa: F401
 from .b7 import Settlement, SettlementApproval  # noqa: F401
+from .bulk import BulkOperation, BulkOperationItem  # noqa: F401
 from .base import Base, BaseEntity, UTCDateTime  # noqa: F401
 from .cost_code import (CodeMapping, CostCodeTemplate, ProjectCodeDepartment, ProjectCostCode,  # noqa: F401
                         TemplateCodeDepartment)

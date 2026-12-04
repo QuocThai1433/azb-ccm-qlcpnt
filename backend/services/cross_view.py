@@ -20,7 +20,7 @@ from ..cost_codes import STATUS_CLOSED, STATUS_NAMES, STATUS_RUNNING
 from ..errors import AppError
 from ..models import PlanVersion, Project, Rev
 from ..permissions import Access, can, get_scope, visible_project_ids
-from . import b0 as b0svc, b1 as b1svc, b2 as b2svc, b3 as b3svc, b4 as b4svc, b5 as b5svc, b7 as b7svc, periods, weeks
+from . import cross_bulk, b0 as b0svc, b1 as b1svc, b2 as b2svc, b3 as b3svc, b4 as b4svc, b5 as b5svc, b7 as b7svc, periods, weeks
 from .excel_import import _fold
 
 log = logging.getLogger("ccm.cross")
@@ -244,6 +244,11 @@ def _keep(row: dict, f: Filters) -> bool:
     return True
 
 
+def _obj_id(key: str) -> int | None:
+    tail = key.rsplit("-", 1)[-1]
+    return int(tail) if tail.isdigit() else None
+
+
 def _group(db: Session, access: Access, step: str, p: Project, f: Filters) -> dict | None:
     out = PROVIDERS[step](db, access, p, f)
     if out is None:
@@ -255,6 +260,9 @@ def _group(db: Session, access: Access, step: str, p: Project, f: Filters) -> di
     if out.resum:
         total = sum(r["sum"] or 0 for r in rows) if (f.status or f.date_from or f.date_to) else out.total
     shown = rows[:ROWS_PER_GROUP]
+    for r in shown:                                                   # hành động hàng loạt của người xem (spec 022); rỗng nếu dòng không chờ duyệt
+        r["obj"] = _obj_id(r["key"])
+        r["actions"] = cross_bulk.row_actions(db, access, step, p, r["status"], r["obj"])
     return {"project_id": p.id, "code": p.code, "name": p.name, "status": p.status, "status_name": STATUS_NAMES.get(p.status, p.status),
             "total": total, "total_label": out.total_label, "count": len(rows), "more": len(rows) - len(shown),
             "columns": out.columns or step, "rows": [{k: v for k, v in r.items() if k != "sum"} for r in shown]}

@@ -98,6 +98,8 @@ def bworld(biz, make_project, make_tree, grant, app):
     - `b.p["B-03"]`     Lập ngân sách, Rev01 **chờ PM**        - `b.p["B-04"]` Lập ngân sách, **chưa có Rev**
     - `b.p["B-05"]`     Lập kế hoạch, Rev duyệt, kế hoạch v1 **nháp**
     - `b.p["B-06"]`     Lập kế hoạch, Rev duyệt, kế hoạch v1 **chờ PM**
+    - `b.p["B-07"]`     Bàn giao, phiếu bàn giao **đã gửi** (PM/SM đã đặt)
+    `pm`, `tgd` có vai ở mọi dự án; `qs` ở mọi dự án.
     """
     from datetime import date
 
@@ -113,11 +115,15 @@ def bworld(biz, make_project, make_tree, grant, app):
         db.add(Contract(project_id=b.pid, number="HD-B-01", name="HD", signed_date=date(2026, 11, 1), investor="A", value=1_000_000_000))
         db.add(Rev(project_id=b.pid, number=1, status="NHAP", cycle=1, source="blank"))
     spec = {"B-02": ("LAP_NGAN_SACH", "NHAP", None), "B-03": ("LAP_NGAN_SACH", "CHO_PM", None), "B-04": ("LAP_NGAN_SACH", None, None),
-            "B-05": ("LAP_KE_HOACH", "DA_DUYET", "NHAP"), "B-06": ("LAP_KE_HOACH", "DA_DUYET", "CHO_PM")}
+            "B-05": ("LAP_KE_HOACH", "DA_DUYET", "NHAP"), "B-06": ("LAP_KE_HOACH", "DA_DUYET", "CHO_PM"), "B-07": ("BAN_GIAO", None, None)}
     for code, (status, rev_status, plan_status) in spec.items():
         pid = make_project(code, f"Du an {code}")
         node = make_tree(pid, TREE)
         grant(qs_id, "QS", pid)
+        for who, role in (("pm", "PM"), ("tgd", "TGD")):
+            with session_scope(app.state.session_factory) as db:
+                uid = db.scalar(select(User.id).where(User.email == f"{who}@azb.test"))
+            grant(uid, role, pid)
         with session_scope(app.state.session_factory) as db:
             p = db.get(Project, pid)
             p.status = status
@@ -135,6 +141,11 @@ def bworld(biz, make_project, make_tree, grant, app):
                     db.add(PlanVersion(project_id=pid, number=1, status=plan_status, based_rev_id=rev.id))
         b.p[code] = pid
         b.nodes[code] = node
+        if code == "B-07":
+            from backend.models import Handover
+            with session_scope(app.state.session_factory) as db:
+                db.get(Project, pid).pm_user_id = db.scalar(select(User.id).where(User.email == "pm@azb.test"))
+                db.add(Handover(project_id=pid, status="DA_GUI"))
     # `qs` cũng cần vai ở B-01 (biz đã gán qs theo PEOPLE); pm2 chỉ ở B-02
     with session_scope(app.state.session_factory) as db:
         pm2 = db.scalar(select(User.id).where(User.email == "pm2@azb.test"))

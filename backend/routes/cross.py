@@ -14,7 +14,7 @@ from ..cost_codes import IMPORT_MAX_BYTES
 from ..deps import get_db, get_settings
 from ..errors import AppError
 from ..permissions import load_access
-from ..services import b1 as b1svc, b1_extra, b2 as b2svc, cross_cost, cross_plan_import, cross_view as svc, imports_common
+from ..services import b1 as b1svc, b1_extra, b2 as b2svc, cross_bulk, cross_cost, cross_plan_import, cross_view as svc, imports_common
 from .b2 import plan_spec
 from .b3 import cost_spec
 
@@ -149,3 +149,31 @@ def import_drafts_template(kind: str, db: Session = Depends(get_db), ctx: AuthCo
     name = "mau-rev-nhieu-du-an.xlsx" if kind == "rev" else "mau-ke-hoach-nhieu-du-an.xlsx"
     return Response(content=imports_common.build_template(spec), media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                     headers={"Content-Disposition": f'attachment; filename="{name}"'})
+
+
+# ---------------------------------------------------------------- duyệt / trả lại hàng loạt (spec 022 việc B)
+
+class BulkItemIn(BaseModel):
+    project_id: int
+    object_id: int | None = None
+
+
+class BulkIn(BaseModel):
+    items: list[BulkItemIn] = Field(max_length=cross_bulk.MAX_BULK + 50)
+    reason: str | None = Field(default=None, max_length=2000)
+    comment: str | None = Field(default=None, max_length=2000)
+    loss_reason: str | None = Field(default=None, max_length=2000)
+    confirm_count: int | None = None
+
+
+@router.post("/cross/bulk/{step}/{action}")
+def bulk_action(step: str, action: str, body: BulkIn, request: Request, db: Session = Depends(get_db), ctx: AuthContext = Depends(require_user)) -> dict:
+    """Duyệt, trả lại... nhiều dòng của nhiều dự án một lượt. Mỗi dự án một giao dịch; dòng không đủ điều kiện bị bỏ qua kèm lý do."""
+    ip = request.client.host if request.client else None
+    return cross_bulk.run_bulk(db, ctx.user, load_access(db, ctx.user), step, action, [i.model_dump() for i in body.items], reason=body.reason,
+                               comment=body.comment, loss_reason=body.loss_reason, confirm_count=body.confirm_count, ip=ip)
+
+
+@router.get("/cross/bulk/{bulk_id}")
+def bulk_result(bulk_id: int, db: Session = Depends(get_db), ctx: AuthContext = Depends(require_user)) -> dict:
+    return cross_bulk.get_bulk(db, ctx.user, load_access(db, ctx.user), bulk_id)
