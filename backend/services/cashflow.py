@@ -132,7 +132,7 @@ from sqlalchemy.orm import Session  # noqa: E402
 from .. import money  # noqa: E402
 from ..cost_codes import STATUS_CLOSED  # noqa: E402
 from ..errors import AppError  # noqa: E402
-from ..models import (CashflowBoqLine, CashflowItem, CashflowPlan, ImportBatch, Norm, NormDiscipline, Project, User)  # noqa: E402
+from ..models import (CashflowBoqLine, CashflowItem, CashflowPlan, ImportBatch, Norm, NormDiscipline, NormRecipe, Project, User)  # noqa: E402
 from . import audit, b1, excel_import, files, trash  # noqa: E402
 from .common import not_found, rule  # noqa: E402
 from .excel_import import Parsed, RowError  # noqa: E402
@@ -168,8 +168,12 @@ def _parse_date(raw: str) -> date | None:
         return None
 
 
-def validate(project: Project, items_p: Parsed, boq_p: Parsed) -> tuple[list[dict], list[dict], list[RowError], list[str]]:
-    """Kiểm cả hai trang, gom **mọi** lỗi theo dòng và theo trang (TC5). Không đụng CSDL."""
+def validate(project: Project, items_p: Parsed, boq_p: Parsed, norms: dict[str, dict] | None = None) -> tuple[list[dict], list[dict], list[RowError], list[str]]:
+    """Kiểm cả hai trang, gom **mọi** lỗi theo dòng và theo trang (TC5). Không đụng CSDL.
+
+    `norms` (khoá là mã định mức viết thường): dòng BOQ có mã khớp mà để trống Nội dung hoặc ĐVT thì kế thừa từ định mức (TC15, TC16);
+    ô đã điền thì giữ nguyên."""
+    norms = norms or {}
     errors: list[RowError] = list(items_p.errors) + list(boq_p.errors)
     warnings: list[str] = []
     s_item, s_boq = "Tiến độ tổng", "BOQ"
@@ -226,8 +230,12 @@ def validate(project: Project, items_p: Parsed, boq_p: Parsed) -> tuple[list[dic
             code = by_key[code.casefold()]
             used.add(code)
         name = raw["name"].strip()
+        nm = norms.get(raw.get("norm_code", "").strip().casefold())
+        inherited = False
+        if not name and nm:
+            name, inherited = nm["name"], True
         if not name:
-            errors.append(RowError(number, _col(s_boq, bh["name"]), "Nội dung không được để trống."))
+            errors.append(RowError(number, _col(s_boq, bh["name"]), "Nội dung không được để trống (hoặc điền Mã định mức có trong Định mức để tự lấy)."))
             ok = False
 
         def num(key: str, parser, label: str):
@@ -269,7 +277,8 @@ def validate(project: Project, items_p: Parsed, boq_p: Parsed) -> tuple[list[dic
                     ok = False
         if ok:
             lines.append({"row": number, "code": code, "seq": raw["seq"].strip()[:30], "name": name[:500],
-                          "unit": raw["unit"].strip()[:30] or None, "qty": qty, "rev_price": rp or 0, "cost_price": cp or 0,
+                          "unit": (raw["unit"].strip() or (nm["unit"] if nm and nm["unit"] else ""))[:30] or None, "inherited": inherited
+                          or (not raw["unit"].strip() and bool(nm and nm["unit"])), "qty": qty, "rev_price": rp or 0, "cost_price": cp or 0,
                           "rev_amount": amounts["rev"], "cost_amount": amounts["cost"], "norm_code": norm_code or None})
     for code, it in items.items():
         if code not in used:
@@ -281,13 +290,19 @@ def validate(project: Project, items_p: Parsed, boq_p: Parsed) -> tuple[list[dic
     return list(items.values()), lines, errors, warnings
 
 
-def _match_norms(db: Session, lines: list[dict]) -> list[str]:
+def _norm_lookup(db: Session, wanted: set[str]) -> dict[str, dict]:
+    """Định mức khớp với các mã (viết thường): { mã viết thường: { code, name, unit } }. Mã không có thì vắng mặt."""
+    if not wanted:
+        return {}
+    return {n.code.casefold(): {"code": n.code, "name": n.description, "unit": n.unit_text}
+            for n in db.scalars(select(Norm).where(func.lower(Norm.code).in_(wanted)))}
+
+
+def _match_norms(db: Session, lines: list[dict], known: dict[str, dict]) -> list[str]:
     """Đối chiếu cột Mã định mức với bảng `norms` (spec 024): khớp thì đổi sang mã gốc (không phân biệt hoa thường);
     không khớp là cảnh báo, không chặn (TC11, TC12). Sửa `lines` tại chỗ."""
-    wanted = {l["norm_code"].casefold() for l in lines if l.get("norm_code")}
-    if not wanted:
+    if not any(l.get("norm_code") for l in lines):
         return []
-    known = {c.casefold(): c for c in db.scalars(select(Norm.code).where(func.lower(Norm.code).in_(wanted)))}
     if not known and db.scalar(select(func.count(Norm.id))) == 0:
         return ["Bảng Định mức chưa có dữ liệu nên chưa kiểm được Mã định mức."]
     out: list[str] = []
@@ -296,7 +311,7 @@ def _match_norms(db: Session, lines: list[dict]) -> list[str]:
         if not c:
             continue
         if c.casefold() in known:
-            l["norm_code"] = known[c.casefold()]
+            l["norm_code"] = known[c.casefold()]["code"]
         else:
             out.append(f"Dòng {l['row']}: mã định mức '{c}' không có trong Định mức.")
     if len(out) > 20:
@@ -317,9 +332,10 @@ def import_plan(db: Session, actor: User, project: Project, *, filename: str | N
     _guard_open(project)
     items_p = excel_import.read_sheet(filename, data, ITEM_COLUMNS, max_rows=MAX_ITEMS + 1, sheet=ITEM_SHEETS)
     boq_p = excel_import.read_sheet(filename, data, BOQ_COLUMNS, sheet=BOQ_SHEETS)
-    items, lines, errors, warnings = validate(project, items_p, boq_p)
+    known = _norm_lookup(db, {r.get("norm_code", "").strip().casefold() for _, r in boq_p.rows} - {""})
+    items, lines, errors, warnings = validate(project, items_p, boq_p, known)
     errors = sorted(errors, key=lambda e: (e.column.split(" · ")[0] != "Tiến độ tổng", e.row, e.column))
-    warnings = warnings + _match_norms(db, lines)
+    warnings = warnings + _match_norms(db, lines, known)
     previous = db.scalars(select(ImportBatch).where(ImportBatch.kind == KIND, ImportBatch.sha256 == items_p.sha256,
                                                     ImportBatch.deleted_at.is_(None), ImportBatch.project_id == project.id)
                           .order_by(ImportBatch.id.desc())).first()
@@ -329,7 +345,8 @@ def import_plan(db: Session, actor: User, project: Project, *, filename: str | N
     result = {"rows_read": len(items_p.rows) + len(boq_p.rows), "errors": [e.as_dict() for e in errors], "warnings": warn,
               "sha256": items_p.sha256, "can_commit": bool(items_p.rows and boq_p.rows) and not errors,
               "summary": {"items": len(items), "boq_lines": len(lines), "revenue": sum(l["rev_amount"] for l in lines),
-                          "cost": sum(l["cost_amount"] for l in lines)}}
+                          "cost": sum(l["cost_amount"] for l in lines),
+                          "from_norm": sum(1 for l in lines if l.get("inherited"))}}
     if mode == "preview":
         return result
     if not expected_sha256 or expected_sha256.strip().lower() != items_p.sha256:
@@ -448,7 +465,12 @@ def boq_lines(db: Session, plan: CashflowPlan) -> list[dict]:
     if codes:
         names = {d.code: d.name for d in db.scalars(select(NormDiscipline))}
         for n in db.scalars(select(Norm).where(Norm.code.in_(codes))):
-            info[n.code] = {"name": n.description, "discipline": names.get(n.discipline_code or "", None), "unit": n.unit_text}
+            info[n.code] = {"name": n.description, "discipline": names.get(n.discipline_code or "", None), "unit": n.unit_text,
+                            "recipe": {"VT": 0, "NC": 0, "MTC": 0}}
+        for norm_code, res_type, n in db.execute(select(NormRecipe.norm_code, NormRecipe.res_type, func.count())
+                                                 .where(NormRecipe.norm_code.in_(codes)).group_by(NormRecipe.norm_code, NormRecipe.res_type)):
+            if norm_code in info and res_type in info[norm_code]["recipe"]:
+                info[norm_code]["recipe"][res_type] = n
     return [{"item_code": r.item_code, "seq": r.seq, "name": r.name, "unit": r.unit, "revenue": r.rev_amount, "cost": r.cost_amount,
              "norm_code": r.norm_code, "norm": info.get(r.norm_code or "")} for r in rows]
 
@@ -511,7 +533,7 @@ def build_template() -> bytes:
                  "Đơn giá CĐT cho tiền thu, Đơn giá ngân sách cho tiền chi. Thành tiền hệ thống tự tính (khối lượng × đơn giá); nếu điền thì phải khớp.",
                  "Ngày điền dạng dd/mm/yyyy. Tiền chia theo đường cong chữ S từ ngày bắt đầu đến ngày kết thúc của hạng mục, theo tuần.",
                  "Kế hoạch này chưa gồm điều kiện thanh toán (tạm ứng, giữ lại, hạn thanh toán). Ba dòng ví dụ là số giả, xoá trước khi điền.",
-                 "Cột Mã định mức là tuỳ chọn: điền NORM_CODE của Định mức nội bộ AZB (ví dụ BT.CV.M300-B) thì dòng BOQ hiện kèm tên công tác và bộ môn; mã lạ chỉ bị cảnh báo, không chặn."]:
+                 "Cột Mã định mức là tuỳ chọn: điền NORM_CODE của Định mức nội bộ AZB (ví dụ BT.CV.M300-B) thì dòng BOQ hiện kèm tên công tác và bộ môn; mã lạ chỉ bị cảnh báo, không chặn. Dòng có mã định mức hợp lệ thì có thể bỏ trống Nội dung và ĐVT: hệ thống tự lấy từ Định mức (ô đã điền thì giữ nguyên)."]:
         guide.append([line])
     guide.column_dimensions["A"].width = 120
     buf = io.BytesIO()

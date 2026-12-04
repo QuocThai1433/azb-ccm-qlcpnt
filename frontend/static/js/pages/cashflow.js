@@ -37,6 +37,12 @@ function scheduleBar(item, span) {
 
 const LINES_PAGE = 20;
 
+/** "2 vật tư · 1 nhân công · 1 máy" của định mức; không có công thức thì nói rõ. */
+function recipeText(recipe) {
+  const parts = [["VT", t("norms.vt")], ["NC", t("norms.nc")], ["MTC", t("norms.mtc")]].filter(([k]) => recipe?.[k]).map(([k, name]) => `${recipe[k]} ${name}`);
+  return parts.join(" · ") || t("cashflow.noRecipe");
+}
+
 /** Dòng BOQ kèm mã định mức (spec 023 TC13): tên công tác, bộ môn lấy từ Định mức; mã lạ có nhãn; nút Xem chỉ với người có quyền xem định mức. */
 function boqLinesBlock(lines) {
   const withCode = lines.filter((l) => l.norm_code).length;
@@ -54,7 +60,8 @@ function boqLinesBlock(lines) {
               l.norm ? (state.canViewQltc ? h("button", { type: "button", class: "cb-btn sm", onclick: () => import("./norms.js").then((m) => m.showDetail(l.norm_code)) }, t("cashflow.viewNorm")) : null)
                      : badge("warn", t("cashflow.normUnknown")))
           : h("span", { class: "muted" }, "–")) },
-        { key: "work", label: t("cashflow.colNormWork"), render: (l) => (l.norm ? h("div", {}, h("span", {}, l.norm.name), l.norm.discipline ? h("div", { class: "cell-sub" }, l.norm.discipline) : null) : "") },
+        { key: "work", label: t("cashflow.colNormWork"), render: (l) => (l.norm ? h("div", {}, h("span", {}, l.norm.name), l.norm.discipline ? h("div", { class: "cell-sub" }, l.norm.discipline) : null,
+          h("div", { class: "cell-sub" }, recipeText(l.norm.recipe))) : "") },
         { key: "revenue", label: t("cashflow.colBoqRev"), align: "right", render: (l) => money(l.revenue) },
         { key: "cost", label: t("cashflow.colBoqCost"), align: "right", render: (l) => money(l.cost) },
       ],
