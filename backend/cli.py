@@ -87,9 +87,13 @@ def main(argv: list[str] | None = None, *, settings: Settings | None = None,
     r.add_argument("--email", help="Email tài khoản (bỏ qua thì được hỏi)")
     i = sub.add_parser("import-catalog", help="Nhập Danh mục đối tượng và Danh mục công việc từ file Excel của Bravo")
     i.add_argument("--file", required=True, help="Đường dẫn file Excel (AZB_DATA_NGUON_NCC_VATTU_v01.xlsx)")
+    n = sub.add_parser("import-norms", help="Nạp định mức nội bộ AZB (bộ môn, WBS, mã định mức, tài nguyên, công thức) từ file Excel master")
+    n.add_argument("--file", required=True, help="Đường dẫn file Excel (AZB_DINHMUC_MASTER_STRUCTURE_v4...xlsx)")
     args = parser.parse_args(argv)
 
     settings = settings or load_settings()
+    if args.command == "import-norms":
+        return _import_norms_command(args, settings, out)
     if args.command == "import-catalog":
         return _import_catalog_command(args, settings, out)
     if args.command == "reset-password":
@@ -139,6 +143,34 @@ def _import_catalog_command(args, settings, out) -> int:
         engine.dispose()
     out(f"Đã nhập: đối tượng mới {result['partners_new']}, cập nhật {result['partners_updated']}, tài khoản ngân hàng mới "
         f"{result['accounts_new']}; nhóm công việc {result['groups']}; công việc mới {result['items_new']}, cập nhật {result['items_updated']}.")
+    return 0
+
+
+def _import_norms_command(args, settings, out) -> int:
+    """Nạp định mức từ Excel. Chạy lại được nhiều lần: trùng mã thì cập nhật, không sinh bản sao."""
+    from .services import norms
+    engine = make_engine(settings.database_url)
+    try:
+        with session_scope(make_session_factory(engine)) as db:
+            r = norms.import_workbook(db, args.file)
+    except FileNotFoundError:
+        out(f"Không thấy file {args.file}. Kiểm tra đường dẫn rồi chạy lại.")
+        return 1
+    except AppError as err:
+        out(err.message)
+        if err.how_to_fix:
+            out(err.how_to_fix)
+        return 1
+    except OperationalError:
+        out("Cơ sở dữ liệu chưa được nâng cấp. Chạy scripts\\migrate.bat trước, rồi chạy lại lệnh này.")
+        return 1
+    finally:
+        engine.dispose()
+    out("Đã nạp định mức (mới / cập nhật): "
+        + ", ".join(f"{label} {r[k + '_new']}/{r[k + '_updated']}" for k, label in (
+            ("units", "đơn vị"), ("disciplines", "bộ môn"), ("work_types", "loại công tác"), ("wbs", "WBS"),
+            ("norms", "mã định mức"), ("resources", "tài nguyên"), ("recipes", "dòng công thức")))
+        + (f". Bỏ {r['recipes_skipped']} dòng công thức có mã lạ." if r["recipes_skipped"] else "."))
     return 0
 
 

@@ -25,6 +25,7 @@ from .department import Department, UserDepartment  # noqa: F401
 from .project import Project  # noqa: F401
 from .qltc import (ApprovalAction, ApprovalInstance, ApprovalInstanceStep, ApprovalProcess,  # noqa: F401
                    ApprovalProcessStep, CatalogItem, Partner, PartnerAccount, WorkGroup, WorkItem)
+from .norms import Norm, NormDiscipline, NormRecipe, NormResource, NormUnit, NormWbs, NormWorkType  # noqa: F401
 from .registration import RegistrationAttempt, RegistrationRequest  # noqa: F401
 from .role import RoleAssignment  # noqa: F401
 from .session import UserSession  # noqa: F401

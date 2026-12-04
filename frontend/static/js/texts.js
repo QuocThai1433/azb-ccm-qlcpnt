@@ -40,7 +40,7 @@ export const TEXTS = {
     users: "Người dùng", registrations: "Yêu cầu đăng ký", departments: "Phòng ban", audit: "Nhật ký hoạt động", menu: "Mở menu",
     projects: "Dự án", currentProject: "Dự án đang chọn", setup: "Dữ liệu nền", contractSetup: "Thiết lập", projectInfo: "Thông tin dự án", costCodes: "Mã chi phí",
     codeMappings: "Ánh xạ mã", library: "Thư viện mẫu", catalog: "Danh mục mã chuẩn", b0: "B0 Hợp đồng", b1: "B1 Ngân sách", b2: "B2 Kế hoạch", b3: "B3 Thực tế", b4: "B4 So sánh", b5: "B5 Đổi ngân sách", b6: "B6 Điều chỉnh", b7: "B7 Quyết toán", ncr: "NCR",
-    cashflow: "Dòng tiền", contracts: "Hợp đồng & thanh toán", approvals: "Hồ sơ cần xử lý", partners: "Danh mục đối tượng", workCatalog: "Danh mục công việc", qltcCatalog: "Danh mục dùng chung", approvalProcesses: "Quy trình duyệt", khkk: "Kế hoạch ký kết", subcontracts: "Hợp đồng, phụ lục", payments: "Thanh toán", settlements: "Quyết toán hợp đồng", profitPlans: "Kế hoạch doanh thu chi phí", contractReport: "Báo cáo hợp đồng",
+    cashflow: "Dòng tiền", contracts: "Hợp đồng & thanh toán", approvals: "Hồ sơ cần xử lý", partners: "Danh mục đối tượng", workCatalog: "Danh mục công việc", norms: "Định mức", qltcCatalog: "Danh mục dùng chung", approvalProcesses: "Quy trình duyệt", khkk: "Kế hoạch ký kết", subcontracts: "Hợp đồng, phụ lục", payments: "Thanh toán", settlements: "Quyết toán hợp đồng", profitPlans: "Kế hoạch doanh thu chi phí", contractReport: "Báo cáo hợp đồng",
   },
   account: { menu: "Tài khoản", changePassword: "Đổi mật khẩu", logout: "Đăng xuất", signedInAs: "Đăng nhập với" },
   project: {
@@ -235,6 +235,19 @@ export const TEXTS = {
     stop: "Ngừng dùng", empty: "Không có công việc nào khớp", createTitle: "Thêm công việc", editTitle: "Sửa công việc {code}",
     codeHint: "Đổi mã được, nhưng hồ sơ cũ vẫn giữ mã đã dùng.", fieldGroup: "Nhóm", fieldActive: "Đang dùng (bỏ tích để ngừng dùng)",
     created: "Đã thêm công việc.", updated: "Đã lưu công việc.",
+  },
+  norms: {
+    title: "Định mức", titleEm: "nội bộ",
+    lead: "{norms} mã định mức, {resources} tài nguyên, {recipes} dòng công thức của AZB. Chỉ để tra cứu, chưa có đơn giá.",
+    search: "Tìm theo mã hoặc tên công tác", treeRoot: "Mọi bộ môn", treeLabel: "Bộ môn",
+    allWorkTypes: "Mọi loại công tác", allStatuses: "Mọi trạng thái",
+    colCode: "Mã định mức", colDesc: "Công tác", colLines: "Công thức", colStatus: "Trạng thái", unit: "Đvt", view: "Xem",
+    vt: "vật tư", nc: "nhân công", mtc: "máy",
+    empty: "Không có mã định mức nào khớp", emptyAll: "Chưa nạp định mức",
+    emptyAllHint: "Nhờ quản trị viên chạy lệnh import-norms với file định mức Excel.",
+    detailTitle: "Định mức {code}", recipe: "Công thức cho một đơn vị định mức", discipline: "Bộ môn", workType: "Loại công tác", wbs: "WBS",
+    colRes: "Tài nguyên", colType: "Loại", colQty: "Định mức", colWaste: "Hao hụt", colFactor: "Hệ số",
+    noRecipe: "Chưa có công thức", noRecipeHint: "Mã này chưa có dòng vật tư, nhân công hay máy.",
   },
   qltc: {
     partners: {

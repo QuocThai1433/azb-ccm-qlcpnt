@@ -14,7 +14,7 @@ from .config import ROOT, Settings, load_settings
 from .db import make_engine, make_session_factory
 from .errors import install_error_handlers
 from .routes import (cashflow, profit_plan, qltc_print, contract_settlement, approval, audit, khkk, payment, subcontract, auth, b0, b1, b2, b3, b4, b5, b7, cross, catalog, code_imports, code_mappings, health, inbox, library, project_codes, projects, qltc,
-                     registration, trash, users)
+                     registration, trash, users, norms)
 
 FRONTEND_DIR = ROOT / "frontend"
 mimetypes.add_type("font/woff2", ".woff2")   # Windows và Python không luôn biết kiểu tệp font
@@ -86,6 +86,7 @@ def create_app(settings: Settings | None = None, frontend_dir: Path | None = FRO
     app.include_router(catalog.router, prefix="/api")
     app.include_router(library.router, prefix="/api")
     app.include_router(qltc.router, prefix="/api")
+    app.include_router(norms.router, prefix="/api")
     app.include_router(approval.router, prefix="/api")
     app.include_router(khkk.router, prefix="/api")
     app.include_router(subcontract.router, prefix="/api")
