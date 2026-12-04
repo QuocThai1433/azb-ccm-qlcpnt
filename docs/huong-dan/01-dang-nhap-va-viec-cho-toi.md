@@ -94,4 +94,4 @@ CCM dùng được trên điện thoại. Thanh bên trái thu vào nút **☰**
 | "Hệ thống gặp sự cố… mã E-xxxxxxxx" | Báo quản trị viên kèm **mã E-…** để tra nguyên nhân |
 | Trang trắng hoặc chữ lạ | Nhấn Ctrl + F5 để tải lại hoàn toàn |
 
-**Dòng tiền (từ 04/12/2026).** QS, PM, TGĐ và phòng CCM thấy thêm mục **Dòng tiền** dưới đường ray của dự án đang chọn: thu, chi, luỹ kế theo tuần từ file BOQ và tiến độ. Xem hướng dẫn 23.
+**Dòng tiền (từ 04/12/2026).** QS, PM, TGĐ và phòng CCM thấy thêm mục con **Dòng tiền** ngay dưới B1 của dự án đang chọn: thu, chi, luỹ kế theo tuần từ file BOQ và tiến độ. Xem hướng dẫn 23.

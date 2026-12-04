@@ -158,6 +158,7 @@ function navLinks() {
     state.canViewQltc ? { path: "/hop-dong/quy-trinh-duyet", label: t("nav.approvalProcesses") } : null,
   ].filter(Boolean);
   const subs = { B4: { path: "/du-an/ncr", label: t("nav.ncr") } };
+  if (state.canViewCashflow) subs.B1 = { path: "/du-an/dong-tien", label: t("nav.cashflow") };   // Dòng tiền thuộc B1 (kế hoạch thu chi), mục con như NCR dưới B4 (spec 023)
   const admin = [
     state.isAdmin ? { path: "/quan-tri/nguoi-dung", label: t("nav.users"), ic: "users" } : null,
     state.isAdmin ? { path: "/quan-tri/yeu-cau-dang-ky", label: t("nav.registrations"), ic: "inbox" } : null,
@@ -234,8 +235,7 @@ function renderNavbar() {
     h("div", { class: "side-sec" }, ...items.map((i) => sideLink(i, countBadge))),
     sideSection(t("nav.currentProject"),
       h("a", { id: "side-project", class: "side-project", href: link("/du-an/thong-tin"), dataset: { path: "/du-an/thong-tin" }, title: t("nav.projectInfo") }),
-      h("ol", { class: "flow", id: "flow" }, ...flowSteps(flow, subs)),
-      state.canViewCashflow ? sideLink({ path: "/du-an/dong-tien", label: t("nav.cashflow"), ic: "grid" }) : null),   // ngoài đường ray: không phải bước của vòng lặp (spec 023)
+      h("ol", { class: "flow", id: "flow" }, ...flowSteps(flow, subs))),
     h("div", { class: "side-groups" },
       sideGroup("setup", t("nav.setup"), ...setup.map((i) => sideLink(i))),
       sideGroup("contracts", t("nav.contracts"),

@@ -2,7 +2,7 @@
 
 Ngày lập: 04/12/2026 · Spec 023 · Dành cho: QS, PM/SM (nhập); TGĐ, TP/NV phòng CCM (xem).
 
-Menu: **dự án đang chọn → Dòng tiền** (thanh bên, dưới đường ray B0–B7; chỉ hiện với người có quyền xem).
+Menu: **dự án đang chọn → B1 → Dòng tiền** (thanh bên, mục con ngay dưới B1 như NCR dưới B4; chỉ hiện với người có quyền xem).
 
 ## 1. Dùng để làm gì
 Từ **một file Excel** gồm BOQ và tiến độ tổng, hệ thống cho biết **mỗi tuần thu bao nhiêu, chi bao nhiêu, dòng tiền thuần và luỹ kế**, và **dự án cần ứng trước tối đa bao nhiêu** (tuần luỹ kế thấp nhất). Chưa gồm điều kiện thanh toán: tiền trải theo thời gian thi công, không theo đợt nghiệm thu.
