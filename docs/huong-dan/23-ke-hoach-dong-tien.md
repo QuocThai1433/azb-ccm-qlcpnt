@@ -11,6 +11,7 @@ Từ **một file Excel** gồm BOQ và tiến độ tổng, hệ thống cho bi
 - **Sheet BOQ**: Mã hạng mục, STT, Nội dung, ĐVT, Khối lượng, Đơn giá CĐT, Đơn giá ngân sách, Thành tiền CĐT, Thành tiền ngân sách. **Vùng CĐT** là kế hoạch thu, **vùng ngân sách** là kế hoạch chi. Thành tiền phải bằng khối lượng × đơn giá (làm tròn đồng).
 - **Sheet Tiến độ tổng** (nhận cả "Tien do tong", "Tiến độ"): Mã hạng mục, Tên hạng mục, Bắt đầu, Kết thúc (dd/mm/yyyy).
 - **Mã hạng mục** nối hai sheet. Tối đa 500 hạng mục.
+- **File điền sẵn số giả để thử:** `docs/mau/dong-tien-mau-vision.xlsx` (6 hạng mục, 15 dòng BOQ, tổng thu 330 tỷ, tổng chi 284 tỷ, từ 07/12/2026 đến 26/11/2027). Dùng để xem trang chạy ra sao; dùng thật thì xoá số giả.
 
 ## 3. Nhập
 **Nhập file** → hệ thống đọc thử và báo **mọi lỗi theo dòng** ("Sheet · Cột"), chưa ghi gì. Hết lỗi mới bấm ghi; sai một dòng là không ghi dòng nào. Mỗi lần nhập là **một bản mới**, bản cũ vẫn còn (xem và **Bỏ bản** ở mục Các bản; bỏ vào Thùng rác, khôi phục được). Nhập lại đúng file cũ thì có cảnh báo.
