@@ -96,7 +96,11 @@ export async function cashflowSection(projectId) {
   const root = h("div", { class: "stack cf-section" }, toolbar, box);
 
   async function load() {
-    mount(box, loadingState());
+    // Tải lại (đổi Tuần/Kỳ/Tháng, đổi bản): giữ nội dung cũ tới khi có số mới và giữ vị trí cuộn, không thì trang co lại rồi nhảy lên đầu.
+    const reload = box.childElementCount > 0 && !box.firstElementChild.classList.contains("cb-state");
+    const keepY = window.scrollY;
+    const hadFocus = reload && box.contains(document.activeElement);
+    if (!reload) mount(box, loadingState());
     try {
       let data;
       try {
@@ -106,6 +110,10 @@ export async function cashflowSection(projectId) {
         else throw e;
       }
       paint(data);
+      if (reload) {
+        window.scrollTo(0, keepY);
+        if (hadFocus) box.querySelector('.pc-toggle [aria-pressed="true"]')?.focus({ preventScroll: true });
+      }
     } catch (error) {
       mount(toolbar, "");
       mount(box, error.status === 403 ? emptyState({ title: t("cashflow.noAccess"), hint: t("cashflow.noAccessHint"), iconName: "lock" }) : errorState(error, load));
