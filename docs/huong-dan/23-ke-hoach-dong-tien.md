@@ -10,7 +10,7 @@ Từ **một file Excel** gồm BOQ và tiến độ tổng, hệ thống cho bi
 ## 2. File mẫu (bấm **Tải file mẫu**)
 - **Sheet BOQ**: Mã hạng mục, STT, Nội dung, ĐVT, Khối lượng, Đơn giá CĐT, Đơn giá ngân sách, Thành tiền CĐT, Thành tiền ngân sách. **Vùng CĐT** là kế hoạch thu, **vùng ngân sách** là kế hoạch chi. Thành tiền phải bằng khối lượng × đơn giá (làm tròn đồng).
 - **Sheet Tiến độ tổng** (nhận cả "Tien do tong", "Tiến độ"): Mã hạng mục, Tên hạng mục, Bắt đầu, Kết thúc (dd/mm/yyyy).
-- **Cột Mã định mức (tuỳ chọn)** ở sheet BOQ: điền mã `NORM_CODE` của Định mức nội bộ AZB (ví dụ `BT.CV.M300-B`). Mã có trong Định mức thì dòng BOQ hiện kèm tên công tác, bộ môn và nút **Xem** (cần quyền xem Định mức); mã không có trong Định mức chỉ bị **cảnh báo**, vẫn nhập được; gõ hoa hay thường đều khớp. Mã chỉ để tra cứu, không đổi cách chia tiền.
+- **Cột Mã định mức (tuỳ chọn)** ở sheet BOQ: điền mã `NORM_CODE` của Định mức nội bộ AZB (ví dụ `BT.CV.M300-B`). Mã có trong Định mức thì dòng BOQ hiện kèm tên công tác, bộ môn và nút **Xem** (cần quyền xem Định mức); mã không có trong Định mức chỉ bị **cảnh báo**, vẫn nhập được; gõ hoa hay thường đều khớp. **Kế thừa dữ liệu:** dòng nào có mã định mức hợp lệ thì có thể **bỏ trống Nội dung và ĐVT**, hệ thống tự lấy tên công tác và đơn vị từ Định mức (ô đã điền thì giữ nguyên). Mã chỉ để tra cứu và kế thừa, không đổi cách chia tiền (Định mức chưa có giá).
 - **Mã hạng mục** nối hai sheet. Tối đa 500 hạng mục.
 - **File điền sẵn số giả để thử:** `docs/mau/dong-tien-mau-vision.xlsx` (6 hạng mục, 15 dòng BOQ, tổng thu 330 tỷ, tổng chi 284 tỷ, từ 07/12/2026 đến 26/11/2027). Dùng để xem trang chạy ra sao; dùng thật thì xoá số giả.
 
