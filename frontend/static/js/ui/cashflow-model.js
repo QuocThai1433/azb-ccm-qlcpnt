@@ -72,3 +72,37 @@ export function flowRange(points) {
   const step = niceStep(hi - lo);
   return { top: Math.ceil(hi / step) * step, bottom: Math.floor(lo / step) * step, step };
 }
+
+const DAY = 86400000;
+const dayNum = (iso) => Math.floor(Date.UTC(Number(iso.slice(0, 4)), Number(iso.slice(5, 7)) - 1, Number(iso.slice(8, 10))) / DAY);
+
+/** Số ngày thi công, tính cả ngày đầu và ngày cuối. */
+export function dayCount(startIso, endIso) {
+  return dayNum(endIso) - dayNum(startIso) + 1;
+}
+
+/** Các dòng bảng BOQ tổng hợp: từng hạng mục rồi một dòng "total" cộng tất cả. Rỗng thì trả rỗng. */
+export function boqRows(items) {
+  if (!items.length) return [];
+  const sum = (key) => items.reduce((acc, i) => acc + i[key], 0);
+  return [...items, { total: true, code: "", name: "", lines: sum("lines"), revenue: sum("revenue"), cost: sum("cost") }];
+}
+
+/** Trục chung của các hạng mục: ngày sớm nhất đến muộn nhất. Không có hạng mục thì null. */
+export function scheduleSpan(items) {
+  if (!items.length) return null;
+  const from = Math.min(...items.map((i) => dayNum(i.start)));
+  const to = Math.max(...items.map((i) => dayNum(i.end)));
+  const first = items.find((i) => dayNum(i.start) === from);
+  const last = items.find((i) => dayNum(i.end) === to);
+  return { from, to, fromIso: first.start, toIso: last.end, days: to - from + 1 };
+}
+
+/** Vị trí thanh của một hạng mục trên trục: { left, width } theo phần trăm, thanh dày tối thiểu 1,5 % để vẫn thấy. */
+export function scheduleBarPos(item, span) {
+  const total = span.days;
+  const left = ((dayNum(item.start) - span.from) / total) * 100;
+  const width = Math.max(1.5, (dayCount(item.start, item.end) / total) * 100);
+  return { left: Math.min(left, 100 - width), width };
+}
+

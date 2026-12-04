@@ -23,6 +23,8 @@ Mỗi hạng mục chia theo **đường cong chữ S** trong khoảng ngày c�
 - **Số lớn**: vốn phải ứng trước cao nhất và tuần nào thấp nhất. **Bằng 0** nghĩa là luỹ kế không bao giờ âm (với cùng tiến độ cho thu và chi, thu ≥ chi thì thường ra 0; chỉ khác 0 khi chi đi trước thu).
 - **Biểu đồ**: cột thu, cột chi, đường luỹ kế thuần, chấm đỏ ở điểm thấp nhất. Nút **Tuần | Kỳ | Tháng** đổi cách nhóm (nhớ lại lần sau; chế độ Kỳ cần dự án đã có kỳ, chưa có thì tự về Tuần).
 - **Đối chiếu**: tổng thu so với giá trị hợp đồng, tổng chi so với Rev hiệu lực (kể cả Rev sinh từ B5). Chỉ **cảnh báo**, không chặn.
+- **BOQ tổng hợp theo hạng mục**: mỗi hạng mục một dòng (số dòng BOQ, thu CĐT, chi ngân sách, thu trừ chi, tỉ suất) và dòng **Tổng cộng**.
+- **Tiến độ dự án theo hạng mục**: bắt đầu, kết thúc, số ngày và một thanh thời gian trên trục chung của dự án.
 - **Xuất Excel**: bản đang xem.
 
 ## 6. Quyền

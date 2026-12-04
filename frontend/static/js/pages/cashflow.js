@@ -5,7 +5,7 @@ import { h, icon, mount } from "../dom.js";
 import { date, datetime, money, moneyWords } from "../fmt.js";
 import { state } from "../state.js";
 import { t } from "../texts.js";
-import { chartPoints, rowLabel, netTone } from "../ui/cashflow-model.js";
+import { boqRows, chartPoints, dayCount, netTone, rowLabel, scheduleBarPos, scheduleSpan } from "../ui/cashflow-model.js";
 import { flowChart } from "../ui/charts.js";
 import { confirmBox, toast } from "../ui/dialogs.js";
 import { openImport } from "../ui/import-dialog.js";
@@ -24,6 +24,15 @@ function saveMode(m) { try { localStorage.setItem(MODE_KEY, m); } catch { /* tr�
 
 /** Số có dấu: âm hiện dấu − kèm lớp để tô, không chỉ dựa vào màu. */
 const signed = (n) => h("span", { class: `cf-n ${netTone(n)}` }, money(n));
+
+/** Thanh thời gian của một hạng mục trên trục chung của dự án; vị trí đặt bằng biến CSS (CSP không cho style nội tuyến). */
+function scheduleBar(item, span) {
+  const pos = scheduleBarPos(item, span);
+  const bar = h("span", { class: "cf-gt-bar" });
+  bar.style.setProperty("--l", `${pos.left}%`);
+  bar.style.setProperty("--w", `${pos.width}%`);
+  return h("div", { class: "cf-gt-track", role: "img", "aria-label": `${date(item.start)} – ${date(item.end)}` }, bar);
+}
 
 function reconcileBlock(rec) {
   const diffText = (n) => `${n > 0 ? "+" : "−"}${moneyWords(Math.abs(n))}`;
@@ -136,16 +145,29 @@ export async function render() {
       ],
       rows: data.series.rows, empty: { title: t("cashflow.emptyTitle"), iconName: "folder" },
     });
-    const items = dataTable({
-      caption: t("cashflow.itemsTitle"), stickyFirst: true,
+    const boq = dataTable({
+      caption: t("cashflow.boqTitle"), stickyFirst: true, rowClass: (r) => (r.total ? "is-total" : ""),
+      columns: [
+        { key: "code", label: t("cashflow.colCode"), render: (i) => h("strong", {}, i.total ? t("cashflow.total") : i.code) },
+        { key: "name", label: t("cashflow.colName"), render: (i) => (i.total ? "" : i.name) },
+        { key: "lines", label: t("cashflow.colLines"), align: "right" },
+        { key: "revenue", label: t("cashflow.colBoqRev"), align: "right", render: (i) => money(i.revenue) },
+        { key: "cost", label: t("cashflow.colBoqCost"), align: "right", render: (i) => money(i.cost) },
+        { key: "gap", label: t("cashflow.colGap"), align: "right", render: (i) => signed(i.revenue - i.cost) },
+        { key: "margin", label: t("cashflow.colMargin"), align: "right", render: (i) => (i.revenue > 0 ? `${(((i.revenue - i.cost) / i.revenue) * 100).toFixed(1).replace(".", ",")} %` : "–") },
+      ],
+      rows: boqRows(data.items), empty: { title: t("cashflow.emptyTitle"), iconName: "folder" },
+    });
+    const span = scheduleSpan(data.items);
+    const schedule = dataTable({
+      caption: t("cashflow.scheduleTitle"), stickyFirst: true,
       columns: [
         { key: "code", label: t("cashflow.colCode"), render: (i) => h("strong", {}, i.code) },
         { key: "name", label: t("cashflow.colName") },
         { key: "start", label: t("cashflow.colStart"), render: (i) => date(i.start) },
         { key: "end", label: t("cashflow.colEnd"), render: (i) => date(i.end) },
-        { key: "revenue", label: t("cashflow.colRev"), align: "right", render: (i) => money(i.revenue) },
-        { key: "cost", label: t("cashflow.colCost"), align: "right", render: (i) => money(i.cost) },
-        { key: "lines", label: t("cashflow.colLines"), align: "right" },
+        { key: "days", label: t("cashflow.colDays"), align: "right", render: (i) => String(dayCount(i.start, i.end)) },
+        { key: "bar", label: t("cashflow.colTimeline"), className: "cf-gt-col", render: (i) => scheduleBar(i, span) },
       ],
       rows: data.items, empty: { title: t("cashflow.emptyTitle"), iconName: "folder" },
     });
@@ -171,7 +193,9 @@ export async function render() {
         h("button", { type: "button", class: "cb-btn sm", onclick: () => { number = null; load(); } }, t("cashflow.backLatest"))) : null,
       hero(data, mode), strip(data, mode), reconcileBlock(data.reconcile), chartCard,
       h("div", { class: "panel stack" }, h("h3", { class: "sub-title" }, t("cashflow.tableCaption", { unit })), table),
-      h("div", { class: "panel stack" }, h("h3", { class: "sub-title" }, t("cashflow.itemsTitle")), items),
+      h("div", { class: "panel stack" }, h("h3", { class: "sub-title" }, t("cashflow.boqTitle")), h("p", { class: "hint" }, t("cashflow.boqNote")), boq),
+      h("div", { class: "panel stack" }, h("h3", { class: "sub-title" }, t("cashflow.scheduleTitle")),
+        h("p", { class: "hint" }, span ? t("cashflow.scheduleNote", { from: date(span.fromIso), to: date(span.toIso) }) : t("cashflow.boqNote")), schedule),
       h("div", { class: "panel stack" }, h("h3", { class: "sub-title" }, t("cashflow.versionsTitle")), versions));
   }
 

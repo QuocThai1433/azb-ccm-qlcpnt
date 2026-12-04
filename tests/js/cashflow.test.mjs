@@ -1,7 +1,7 @@
 // Hàm thuần của trang Dòng tiền (ui/cashflow-model.js).
 import test from "node:test";
 import assert from "node:assert/strict";
-import { chartPoints, dayMonth, flowRange, netTone, niceStep, rowLabel, tickLabel, tickStep, troughRow } from "../../frontend/static/js/ui/cashflow-model.js";
+import { boqRows, chartPoints, dayCount, scheduleBarPos, scheduleSpan, dayMonth, flowRange, netTone, niceStep, rowLabel, tickLabel, tickStep, troughRow } from "../../frontend/static/js/ui/cashflow-model.js";
 
 const wk = (key, revenue, cost, cumulative) => ({ key, start: key, end: key.slice(0, 8) + String(Number(key.slice(8)) + 6).padStart(2, "0"), revenue, cost, net: revenue - cost, cumulative });
 
@@ -55,3 +55,32 @@ test("trục tiền bao cả cột và đường luỹ kế âm, luôn có vạc
   assert.deepEqual(flowRange(chartPoints([wk("2026-12-07", 5, 3, 2)], "week")), { top: 6, bottom: 0, step: 2 });
   assert.deepEqual(flowRange([]), { top: 1, bottom: 0, step: 1 });
 });
+
+const IT = (code, start, end, revenue, cost, lines = 1) => ({ code, name: code, start, end, revenue, cost, lines });
+
+test("số ngày thi công tính cả ngày đầu và cuối, qua tháng và năm nhuận", () => {
+  assert.equal(dayCount("2026-12-07", "2026-12-07"), 1);
+  assert.equal(dayCount("2026-12-30", "2027-01-02"), 4);
+  assert.equal(dayCount("2028-02-28", "2028-03-01"), 3);
+});
+
+test("BOQ tổng hợp: thêm dòng tổng cộng, rỗng thì rỗng", () => {
+  assert.deepEqual(boqRows([]), []);
+  const rows = boqRows([IT("A", "2026-12-01", "2026-12-10", 100, 60, 2), IT("B", "2026-12-05", "2026-12-20", 50, 70, 3)]);
+  assert.equal(rows.length, 3);
+  assert.deepEqual(rows[2], { total: true, code: "", name: "", lines: 5, revenue: 150, cost: 130 });
+});
+
+test("trục tiến độ và vị trí thanh: trong 0–100 %, thanh ngắn vẫn thấy, thanh cuối không tràn", () => {
+  const items = [IT("A", "2026-12-01", "2026-12-10", 1, 1), IT("B", "2026-12-20", "2026-12-30", 1, 1), IT("C", "2026-12-30", "2026-12-30", 1, 1)];
+  const span = scheduleSpan(items);
+  assert.deepEqual([span.fromIso, span.toIso, span.days], ["2026-12-01", "2026-12-30", 30]);
+  assert.equal(scheduleSpan([]), null);
+  for (const it of items) {
+    const p = scheduleBarPos(it, span);
+    assert.ok(p.left >= 0 && p.left + p.width <= 100.0001, it.code);
+    assert.ok(p.width >= 1.5);
+  }
+  assert.equal(scheduleBarPos(items[0], span).left, 0);
+});
+
