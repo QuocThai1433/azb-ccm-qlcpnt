@@ -39,15 +39,15 @@
 - [x] **TA.4** Thử trên app: sáng/tối/375px; dòng chỉ xem không có nút; chữ ở `texts.js`.
 
 ## Mốc C – Chốt kỳ nhiều dự án (TC5, TC6, TC9)
-- [ ] **TC.1** `POST /api/cross/bulk/b3/close_period/precheck` (`services/cross_bulk.py`): với `{items: [{project_id, period}]}` trả `precheck` từng dự án (dòng chưa kiểm, cần xem lại, thiếu nguồn chính, chặn hay không, lý do); không ghi gì.
-- [ ] **TC.2** `run_bulk` cho `close_period`: dự án có cảnh báo chỉ được chốt khi có trong `acknowledged`; kỳ chưa kết thúc, kỳ trước chưa chốt, dự án không chạy, người không có `period.close` thì `skipped` kèm lý do; bắt `confirm_count`; báo cáo kỳ sinh cho từng dự án như hiện nay.
-- [ ] **TC.3** `ui/bulk-close.js`: ở danh sách gộp B3 (xem theo kỳ) chọn kỳ đủ điều kiện, bảng kiểm từng dự án (số liệu precheck, dòng bị chặn không tích được, ô "Tôi đã xem cảnh báo của dự án này" riêng, không có ô tick chung), rồi hộp xác nhận "Chốt kỳ k của n dự án" kèm gõ lại số, rồi bảng kết quả.
-- [ ] **TC.4** `tests/test_022_bulk_close.py` (TC5, TC6): precheck đúng; chưa tích xem thì không chốt dự án có cảnh báo; kỳ chưa kết thúc và kỳ trước chưa chốt bị chặn; vai không có quyền; một dự án lỗi không ảnh hưởng dự án khác; báo cáo kỳ sinh cho từng dự án; thiếu hoặc sai `confirm_count` → 422; kỳ đã chốt chốt lại bị bỏ qua.
-- [ ] **TC.5** Thử trên app (CSDL thử, bước không đảo ngược chỉ trên dữ liệu thử): bảng kiểm, cảnh báo, gõ lại số, kết quả; sáng/tối/375px.
+- [x] **TC.1** `POST /api/cross/bulk/b3/close_period/precheck` (`services/cross_bulk.py`): với `{items: [{project_id, period}]}` trả `precheck` từng dự án (dòng chưa kiểm, cần xem lại, thiếu nguồn chính, chặn hay không, lý do); không ghi gì.
+- [x] **TC.2** `run_bulk` cho `close_period`: dự án có cảnh báo chỉ được chốt khi có trong `acknowledged`; kỳ chưa kết thúc, kỳ trước chưa chốt, dự án không chạy, người không có `period.close` thì `skipped` kèm lý do; bắt `confirm_count`; báo cáo kỳ sinh cho từng dự án như hiện nay.
+- [x] **TC.3** `ui/bulk-close.js`: ở danh sách gộp B3 (xem theo kỳ) chọn kỳ đủ điều kiện, bảng kiểm từng dự án (số liệu precheck, dòng bị chặn không tích được, ô "Tôi đã xem cảnh báo của dự án này" riêng, không có ô tick chung), rồi hộp xác nhận "Chốt kỳ k của n dự án" kèm gõ lại số, rồi bảng kết quả.
+- [x] **TC.4** `tests/test_022_bulk_close.py` (TC5, TC6): precheck đúng; chưa tích xem thì không chốt dự án có cảnh báo; kỳ chưa kết thúc và kỳ trước chưa chốt bị chặn; vai không có quyền; một dự án lỗi không ảnh hưởng dự án khác; báo cáo kỳ sinh cho từng dự án; thiếu hoặc sai `confirm_count` → 422; kỳ đã chốt chốt lại bị bỏ qua.
+- [x] **TC.5** Thử trên app (CSDL thử, bước không đảo ngược chỉ trên dữ liệu thử): bảng kiểm, cảnh báo, gõ lại số, kết quả; sáng/tối/375px.
 
 ## Mốc 9 – Tài liệu, rà soát, nghiệm thu
-- [ ] **T9.1** `tests/test_022_static.py` (TC9): không còn `alert/confirm/prompt` mới; chữ mới có trong `texts.js`; `?v=` đã tăng; không `style=` nội tuyến; test `test_no_native_dialogs` xanh.
-- [ ] **T9.2** Cập nhật tài liệu cùng commit: `docs/huong-dan/22-nhieu-du-an.md`, `06`, `docs/quyet-dinh.md` (đảo mục "ngoài phạm vi" của 021, 04/12/2026), `docs/lo-trinh.md`, `docs/kiem-tra-375px.md`, `.claude/rules/giao-dien-azb.md`, `CLAUDE.md`, `specs/README.md`.
-- [ ] **T9.3** Rà soát bằng `ui-consistency:verifying` hoặc `ui-ux-behaves:review`, sửa điểm đáng sửa; chạy toàn bộ test (`scripts\test.bat`).
-- [ ] **T9.4** `specs/022-thao-tac-hang-loat/nghiem-thu.md`: bảng TC1–TC9 với bằng chứng (test, ảnh chụp), nêu rõ phần **chưa** kiểm (PostgreSQL, dữ liệu thật, cột Bravo thật Q21-2), việc dọn (server thử, dữ liệu thử).
-- [ ] **T9.5** Dùng skill `commit-merge` (không push, không `git add -A`); dừng và báo nếu test lỗi hoặc xung đột thật.
+- [x] **T9.1** `tests/test_022_static.py` (TC9): không còn `alert/confirm/prompt` mới; chữ mới có trong `texts.js`; `?v=` đã tăng; không `style=` nội tuyến; test `test_no_native_dialogs` xanh.
+- [x] **T9.2** Cập nhật tài liệu cùng commit: `docs/huong-dan/22-nhieu-du-an.md`, `06`, `docs/quyet-dinh.md` (đảo mục "ngoài phạm vi" của 021, 04/12/2026), `docs/lo-trinh.md`, `docs/kiem-tra-375px.md`, `.claude/rules/giao-dien-azb.md`, `CLAUDE.md`, `specs/README.md`.
+- [x] **T9.3** Rà soát bằng `ui-consistency:verifying` hoặc `ui-ux-behaves:review`, sửa điểm đáng sửa; chạy toàn bộ test (`scripts\test.bat`).
+- [x] **T9.4** `specs/022-thao-tac-hang-loat/nghiem-thu.md`: bảng TC1–TC9 với bằng chứng (test, ảnh chụp), nêu rõ phần **chưa** kiểm (PostgreSQL, dữ liệu thật, cột Bravo thật Q21-2), việc dọn (server thử, dữ liệu thử).
+- [x] **T9.5** Dùng skill `commit-merge` (không push, không `git add -A`); dừng và báo nếu test lỗi hoặc xung đột thật.

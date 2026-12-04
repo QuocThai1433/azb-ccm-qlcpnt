@@ -34,3 +34,5 @@ Lão đại yêu cầu làm đầy đủ B5 và B7: spec 010 (phiếu đổi ng�
 
 ## Cập nhật 03/12/2026
 Spec 021 (thao tác nhiều dự án một lần: xem gộp theo bước, nhập Excel nhiều dự án, ghi nhận thủ công nhiều dự án) đã code xong trên nhánh làm việc, hướng dẫn `docs/huong-dan/22`. Còn mở: cột nhận dạng dự án trong file Bravo thật (Q21-2); thử PostgreSQL; đo hiệu năng danh sách gộp với dữ liệu thật (đo 26 dự án giả: dưới 110 ms mỗi bước); cân nhắc lưu tổng theo dự án nếu số dự án lên hàng trăm.
+
+Spec 022 (thao tác ngay trên danh sách nhiều dự án: duyệt/trả lại hàng loạt B0–B7, sửa trực tiếp trên dòng B1/B5/B7, chốt kỳ nhiều dự án ở B3, nhập Excel B1/B2 nhiều dự án) đã code xong trên nhánh `claude/multi-project-operations-807b5b` (04/12/2026), hướng dẫn `docs/huong-dan/22` mục 3b–3e, nghiệm thu `specs/022-thao-tac-hang-loat/nghiem-thu.md`. Còn mở: cột Công trình trong file Bravo thật (Q21-2); thử PostgreSQL; chưa thử hộp sửa B5/B7 và lưu ở hộp sửa B1 bằng dữ liệu thật có cây mã; B5 duyệt hàng loạt chưa có test tích hợp; chưa đo hiệu năng với hàng trăm dự án.

@@ -90,7 +90,7 @@ export function mapIndexes(sentFrom, items) {
 
 // ---- Duyệt/trả lại hàng loạt (spec 022 việc B). Máy chủ gửi `actions` cho từng dòng: [{key, ok, why}].
 /** Các bước có hành động hàng loạt trên danh sách gộp. */
-export const BULK_STEPS = new Set(["b0", "b1", "b2", "b5", "b7"]);
+export const BULK_STEPS = new Set(["b0", "b1", "b2", "b3", "b5", "b7"]);
 const NEGATIVE = new Set(["reject", "return"]);
 export const MAX_BULK = 100;
 
@@ -133,9 +133,9 @@ export function summarize(entries) {
   return { n: entries.length, projects: new Set(entries.map((e) => e.projectId)).size, approve: pick(approveKey), negative: pick(negativeKey) };
 }
 
-/** Bước không đảo ngược phải gõ lại số dòng: duyệt cuối quyết toán (đóng dự án). */
+/** Bước không đảo ngược phải gõ lại số dòng: duyệt cuối quyết toán (đóng dự án), chốt kỳ. */
 export function needsTypedCount(step, key) {
-  return step === "b7" && key === "approve_final";
+  return (step === "b7" && key === "approve_final") || (step === "b3" && key === "close_period");
 }
 
 /** Phần thân gửi máy chủ từ các dòng đã chọn. */

@@ -12,6 +12,7 @@ import { openCrossEntry, enterableProjects } from "./cross-entry.js";
 import { dateField } from "./forms.js";
 import { BULK_STEPS, LINE_STATUS_OPTIONS, MAX_BULK, STATUS_OPTIONS, STEP_PATH, badgeKind, buildQuery, eligibleEntries, hasFilter, isDimmed, mergeGroups, negativeKey, selKey,
   selectable, summarize, toggleAll, whyNot } from "./cross-model.js";
+import { runClose } from "./bulk-close.js";
 import { runBulk } from "./bulk-dialog.js";
 import { changeProjects, createChange, editAmount, editLabel, editSettlement } from "./cross-edit.js";
 import { debounce, reportError } from "./page.js";
@@ -179,7 +180,7 @@ export function crossPage(step) {
     // Với trả lại chỉ gửi các dòng thật sự có hành động trả lại làm được.
     const chosen = ["reject", "return"].includes(key) ? entries.filter((e) => negativeKey(e.row) === key) : entries;
     try {
-      const result = await runBulk({ step, key, entries: chosen });
+      const result = key === "close_period" ? await runClose({ entries: chosen }) : await runBulk({ step, key, entries: chosen });
       if (result) { selected.clear(); await load(); }
     } catch (error) { reportError(error); }
   }

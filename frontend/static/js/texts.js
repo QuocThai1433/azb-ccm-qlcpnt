@@ -812,7 +812,7 @@ export const TEXTS = {
       contractDeltaHint: "Chỉ dùng cho phiếu VO; phiếu code vượt để 0.", changeCreated: "Đã tạo phiếu nháp.",
     },
     bulk: {
-      verb: { accept: "Nhận bàn giao", return: "Trả lại", confirm: "Xác nhận", approve_pm: "Duyệt", approve_final: "Duyệt cuối", approve: "Duyệt", reject: "Trả lại" },
+      verb: { accept: "Nhận bàn giao", return: "Trả lại", confirm: "Xác nhận", approve_pm: "Duyệt", approve_final: "Duyệt cuối", approve: "Duyệt", reject: "Trả lại", close_period: "Chốt kỳ" },
       msg: {
         accept: "Các dự án sẽ chuyển sang bước Lập ngân sách.", return: "Phiếu bàn giao quay về Nháp để phòng dự thầu sửa.",
         confirm: "Phần của phòng bạn ở các Rev này được ghi nhận là đồng ý.", approve_pm: "Các dòng được chuyển sang bước duyệt kế tiếp.",
@@ -826,6 +826,14 @@ export const TEXTS = {
       pickCap: "Đã chọn tối đa {n} dòng một lần.", mixed: "Các dòng đã chọn cần hành động khác nhau. Hãy chọn nhóm dòng cùng bước duyệt.",
       colSelect: "Chọn", selectRow: "Chọn dòng {code}", colProject: "Dự án", colResult: "Kết quả", colReason: "Lý do",
       done: "{verb}: xong", skippedBadge: "Bỏ qua", resultTitle: "Kết quả theo từng dự án", resultSummary: "Xong {ok}, bỏ qua {skipped}.",
+    },
+    close: {
+      title: "Chốt kỳ của các dự án đã chọn?", msg: "Kỳ đã chốt bị khoá, không sửa được nữa và hệ thống sinh báo cáo kỳ cho từng dự án.", okBtn: "Chốt các kỳ đã chọn",
+      period: "Kỳ {k}", listLabel: "Bảng kiểm chốt kỳ từng dự án", blocked: "Chưa chốt được: {why}", clean: "Không có cảnh báo ({n} dòng chi phí trong kỳ).",
+      unchecked: "{n} dòng chi phí chưa kiểm tra ({amount})", review: "{n} dòng cần xem lại ({amount})", missing: "Thiếu dữ liệu nguồn chính ở nhóm {code} {name} ({source})",
+      ackText: "Tôi đã xem các cảnh báo của dự án này", ack: "Đã xem cảnh báo của dự án {code}", willClose: "Số kỳ sẽ chốt:",
+      typeCount: "Gõ lại số kỳ sẽ chốt để xác nhận", typeWrong: "Gõ đúng số {n} để xác nhận.", noneChosen: "Chưa có kỳ nào được chọn: dự án có cảnh báo cần tick \"đã xem\" riêng.",
+      noneTitle: "Chưa kỳ nào chốt được", noneMsg: "Mọi dự án đã chọn đang bị chặn, lý do ghi ở từng dự án.",
     },
     imp: {
       open: "Nhập Excel nhiều dự án",

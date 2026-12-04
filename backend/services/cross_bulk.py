@@ -16,14 +16,15 @@ from ..cost_codes import STATUS_RUNNING
 from ..errors import AppError
 from ..models import AuditLog, BulkOperation, BulkOperationItem, PlanVersion, Project, Rev, User
 from ..permissions import Access, can, require_project_visible, visible_project_ids
-from . import b0 as b0svc, b1 as b1svc, b2 as b2svc, b5 as b5svc, b7 as b7svc
+from .. import clock
+from . import b0 as b0svc, b1 as b1svc, b2 as b2svc, b3 as b3svc, b5 as b5svc, b7 as b7svc, periods, weeks
 from .budget_common import load_tree
 from .common import require_reason, rule
 
 log = logging.getLogger("ccm.bulk")
 
 MAX_BULK = 100
-TYPED = {("b7", "approve_final")}                                    # bước không đảo ngược: bắt gõ lại số dự án (chốt kỳ thêm ở mốc C)
+TYPED = {("b7", "approve_final"), ("b3", "close_period")}           # bước không đảo ngược: bắt gõ lại số dự án
 NEEDS_REASON = {"reject", "return"}
 STALE = "Dữ liệu vừa được người khác thay đổi. Hãy tải lại danh sách rồi làm lại."
 
@@ -45,6 +46,7 @@ WAITING: dict[str, dict[str, Wait]] = {
     "b2": {"CHO_PM": Wait("PM/SM duyệt", "b2.approve", ("approve", "reject"))},
     "b5": {"CHO_PM": Wait("PM/SM duyệt", "b5.approve_pm", ("approve_pm", "reject")),
            "CHO_TGD": Wait("Tổng Giám đốc duyệt cuối", "b5.approve_final", ("approve_final", "reject"))},
+    "b3": {"MO": Wait("QS chốt kỳ", "period.close", ("close_period",))},
     "b7": {"CHO_PM": Wait("PM/SM duyệt", "b7.approve_pm", ("approve_pm", "reject")),
            "CHO_TGD": Wait("Tổng Giám đốc duyệt cuối", "b7.approve_final", ("approve_final", "reject"))},
 }
@@ -62,6 +64,48 @@ def _confirm_dept(db: Session, access: Access, p: Project, rev: Rev) -> tuple[in
     return left[0], None
 
 
+def _close_block(db: Session, p: Project, k: int | None) -> str | None:
+    """Lý do kỳ k của dự án p chưa chốt được (None = chốt được). Cùng luật với `b3.close_period`, nhưng chỉ để báo trước."""
+    if p.status != STATUS_RUNNING:
+        return "Chỉ chốt kỳ khi dự án đang Thực hiện."
+    if p.period1_start is None or k is None or k < 1:
+        return "Dự án chưa có ngày bắt đầu kỳ 1."
+    closed = periods.closed_numbers(db, p.id)
+    if k in closed:
+        return f"Kỳ {k} đã chốt."
+    _, end = weeks.period_bounds(p.period1_start, k)
+    if clock.today() <= end:
+        return f"Kỳ {k} chưa kết thúc (hết ngày {end.strftime('%d/%m/%Y')})."
+    if k > 1 and (k - 1) not in closed:
+        return f"Phải chốt kỳ {k - 1} trước kỳ {k}."
+    return None
+
+
+def precheck_close(db: Session, access: Access, items: list[dict]) -> list[dict]:
+    """Bảng kiểm chốt kỳ riêng từng dự án (spec 022 việc C): chặn thì nêu lý do, không chặn thì kèm cảnh báo để người dùng xem."""
+    if len(items) > MAX_BULK:
+        raise rule("bulk_too_many", f"Mỗi lần chỉ xử lý tối đa {MAX_BULK} dòng (đang chọn {len(items)}).", "Chia thành nhiều lần.", 422)
+    out = []
+    for it in items:
+        pid, k = it.get("project_id"), it.get("object_id")
+        res = {"project_id": pid, "project_code": None, "project_name": None, "number": k, "blocked": None, "check": None}
+        out.append(res)
+        try:
+            p = require_project_visible(db, access, pid) if isinstance(pid, int) else None
+            if p is None:
+                raise AppError.from_key("not_found", status=404)
+            res["project_code"], res["project_name"] = p.code, p.name
+            if not can(access, "period.close", p.id):
+                res["blocked"] = f"Chỉ QS chốt kỳ ở dự án {p.code}."
+            else:
+                res["blocked"] = _close_block(db, p, k)
+            if res["blocked"] is None:
+                res["check"] = b3svc.precheck(db, p, k)
+        except AppError as e:
+            res["blocked"] = "Không tìm thấy dự án." if e.status == 404 else _skip_message(e)
+    return out
+
+
 def row_actions(db: Session, access: Access, step: str, p: Project, status: str, obj_id: int | None) -> list[dict]:
     """Các hành động hàng loạt của một dòng với người xem hiện tại: [{key, ok, why}]; dòng không chờ duyệt thì rỗng."""
     w = WAITING.get(step, {}).get(status)
@@ -70,6 +114,8 @@ def row_actions(db: Session, access: Access, step: str, p: Project, status: str,
     why: str | None = None
     if not can(access, w.perm, p.id):
         why = f"Đang chờ {w.who}. Bạn không có quyền bước này ở dự án {p.code}."
+    elif step == "b3":
+        why = _close_block(db, p, obj_id)
     elif step == "b0" and not p.pm_user_id:
         why = "Dự án chưa có PM/SM phụ trách, hãy đặt PM/SM ở Thông tin dự án."
     elif step in ("b5", "b7") and p.status != STATUS_RUNNING:
@@ -112,6 +158,7 @@ class Ctx:
     reason: str | None
     loss_reason: str | None
     ip: str | None
+    ack: frozenset = frozenset()   # mã dự án đã được người dùng tick "đã xem cảnh báo" (chốt kỳ)
 
 
 def _view(ctx: Ctx) -> None:
@@ -166,6 +213,13 @@ def _settlement(c: Ctx):
     return s
 
 
+def _close_period(c: Ctx) -> int | None:
+    _view(c)
+    if c.object_id is None:
+        raise rule("validation", "Thiếu số kỳ.", "Tải lại danh sách rồi chọn lại.", 422)
+    return b3svc.close_period(c.db, c.actor, c.access, c.p, c.object_id, c.p.id in c.ack, c.ip).id
+
+
 EXECUTORS: dict[tuple[str, str], Any] = {
     ("b0", "accept"): _b0_accept,
     ("b0", "return"): _b0_return,
@@ -178,6 +232,7 @@ EXECUTORS: dict[tuple[str, str], Any] = {
     ("b5", "approve_pm"): lambda c: b5svc.approve_pm(c.db, c.actor, c.access, c.p, _change(c), c.comment, c.loss_reason, c.ip).id,
     ("b5", "approve_final"): lambda c: b5svc.approve_final(c.db, c.actor, c.access, c.p, _change(c), c.comment, c.loss_reason, c.ip).id,
     ("b5", "reject"): lambda c: b5svc.reject(c.db, c.actor, c.access, c.p, _change(c), c.reason, c.ip).id,
+    ("b3", "close_period"): _close_period,
     ("b7", "approve_pm"): lambda c: b7svc.approve_pm(c.db, c.actor, c.access, c.p, _settlement(c), c.comment, c.loss_reason, c.ip).id,
     ("b7", "approve_final"): lambda c: b7svc.approve_final(c.db, c.actor, c.access, c.p, _settlement(c), c.comment, c.loss_reason, c.ip).id,
     ("b7", "reject"): lambda c: b7svc.reject(c.db, c.actor, c.access, c.p, _settlement(c), c.reason, c.ip).id,
@@ -189,7 +244,7 @@ def _skip_message(e: AppError) -> str:
 
 
 def run_bulk(db: Session, actor: User, access: Access, step: str, action: str, items: list[dict], *, reason: str | None = None,
-             comment: str | None = None, loss_reason: str | None = None, confirm_count: int | None = None, ip: str | None = None) -> dict:
+             comment: str | None = None, loss_reason: str | None = None, confirm_count: int | None = None, acknowledged: list[int] | None = None, ip: str | None = None) -> dict:
     """Chạy một hành động cho nhiều mục `{project_id, object_id}`; trả bảng kết quả từng mục."""
     fn = EXECUTORS.get((step, action))
     if fn is None:
@@ -209,6 +264,7 @@ def run_bulk(db: Session, actor: User, access: Access, step: str, action: str, i
     if (step, action) in TYPED and confirm_count != len(unique):
         raise rule("bulk_confirm_count", f"Cần gõ lại đúng số dòng đang xử lý ({len(unique)}) để xác nhận.", "Gõ lại số rồi xác nhận.", 422)
 
+    ack = frozenset(i for i in (acknowledged or []) if isinstance(i, int))
     visible = visible_project_ids(db, access)
     codes = {p.id: p.code_key for p in db.scalars(select(Project).where(Project.id.in_({i["project_id"] for i in unique if isinstance(i.get("project_id"), int)} or {-1})))}
     unique.sort(key=lambda i: (codes.get(i.get("project_id"), ""), i.get("object_id") or 0))
@@ -222,7 +278,7 @@ def run_bulk(db: Session, actor: User, access: Access, step: str, action: str, i
             if project is None:
                 raise AppError.from_key("not_found", status=404)
             res["project_code"] = project.code
-            ctx = Ctx(db, actor, access, project, oid, comment, why, loss_reason, ip)
+            ctx = Ctx(db, actor, access, project, oid, comment, why, loss_reason, ip, ack)
             done_id = fn(ctx)
             res["object_id"] = oid if oid is not None else done_id
             res["outcome"] = "ok"

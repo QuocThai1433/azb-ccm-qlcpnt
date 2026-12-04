@@ -77,6 +77,7 @@ B3 = {
 CROSS = {
     ("POST", "/api/cross/costs"): "cost.create",
     ("POST", "/api/cross/costs/import"): "import.cost",
+    ("POST", "/api/cross/bulk/b3/close_period/precheck"): None,    # chỉ đọc: không ghi nhật ký
     ("POST", "/api/cross/bulk/{step}/{action}"): "rev.approve_pm",   # ghi nhật ký qua hàm dịch vụ của từng bước
     ("POST", "/api/cross/{kind}/import"): "import.rev",         # kind = rev | plan (spec 022); plan ghi import.plan
 }

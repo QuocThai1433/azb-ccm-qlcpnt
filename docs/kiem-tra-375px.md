@@ -123,3 +123,6 @@ Bỏ lưới thẻ dự án, hai ô số liệu một dòng, cột Tình hình t
 
 ## Thao tác nhiều dự án (03/12/2026, spec 021)
 Dựng trên CSDL tạm 27 dự án, tài khoản QT, cổng 8765. **Xem gộp theo bước**: không tràn ngang ở 375px; bộ lọc xếp hai cột, ô tìm kiếm chiếm cả hàng; mỗi nhóm thu gọn; bảng trong nhóm là bảng cuộn ngang trong khung (chưa chuyển thành thẻ xếp dọc như plan nói, ghi vào "việc còn dở"). **Ghi nhiều dự án**: hộp 360px, mỗi dòng thành khối hai cột (dự án, mã, đối tượng chiếm cả hàng), nút Thêm dòng và Ghi tất cả bấm được; sáng và tối đều đủ tương phản, dòng lỗi có vạch đỏ và lý do bên dưới. **Nhập Excel nhiều dự án**: hộp vừa màn hình, bảng tóm tắt từng dự án cuộn trong khung, không tràn ngang. Chưa kiểm bằng điện thoại thật.
+
+## Thao tác ngay trên danh sách nhiều dự án (04/12/2026, spec 022)
+CSDL thử riêng (cổng 8122), tài khoản QS. **Chốt kỳ nhiều dự án** (hộp bảng kiểm): ở 375px hộp rộng 335px, không tràn ngang, mỗi dự án là một thẻ (mã, tên xuống dòng, kỳ), ô tick cảnh báo cao 44px, số kỳ sẽ chốt cập nhật khi tick; sáng và tối đều đọc được (viền cam ở thẻ có cảnh báo). **Thanh chọn dòng** `.xv-sel` thành lưới hai cột ở khổ nhỏ, nút cao 44px. Hộp xác nhận duyệt hàng loạt và bảng kết quả dùng chung hộp có sẵn. Chưa kiểm ở 375px: hộp sửa B5/B7 và hộp nhập Excel nhiều dự án B1/B2 (kiểm ở khổ rộng).

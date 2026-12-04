@@ -164,6 +164,13 @@ class BulkIn(BaseModel):
     comment: str | None = Field(default=None, max_length=2000)
     loss_reason: str | None = Field(default=None, max_length=2000)
     confirm_count: int | None = None
+    acknowledged: list[int] = Field(default_factory=list, max_length=cross_bulk.MAX_BULK + 50)   # dự án đã tick "đã xem cảnh báo" (chốt kỳ)
+
+
+@router.post("/cross/bulk/b3/close_period/precheck")
+def close_precheck(body: BulkIn, db: Session = Depends(get_db), ctx: AuthContext = Depends(require_user)) -> dict:
+    """Bảng kiểm chốt kỳ của từng dự án được chọn (không ghi gì)."""
+    return {"items": cross_bulk.precheck_close(db, load_access(db, ctx.user), [i.model_dump() for i in body.items])}
 
 
 @router.post("/cross/bulk/{step}/{action}")
@@ -171,7 +178,7 @@ def bulk_action(step: str, action: str, body: BulkIn, request: Request, db: Sess
     """Duyệt, trả lại... nhiều dòng của nhiều dự án một lượt. Mỗi dự án một giao dịch; dòng không đủ điều kiện bị bỏ qua kèm lý do."""
     ip = request.client.host if request.client else None
     return cross_bulk.run_bulk(db, ctx.user, load_access(db, ctx.user), step, action, [i.model_dump() for i in body.items], reason=body.reason,
-                               comment=body.comment, loss_reason=body.loss_reason, confirm_count=body.confirm_count, ip=ip)
+                               comment=body.comment, loss_reason=body.loss_reason, confirm_count=body.confirm_count, acknowledged=body.acknowledged, ip=ip)
 
 
 @router.get("/cross/bulk/{bulk_id}")

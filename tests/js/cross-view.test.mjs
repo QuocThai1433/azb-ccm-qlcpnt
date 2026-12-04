@@ -108,6 +108,7 @@ test("TC6 chỉ duyệt cuối quyết toán phải gõ lại số", () => {
   assert.equal(needsTypedCount("b7", "approve_final"), true);
   assert.equal(needsTypedCount("b7", "approve_pm"), false);
   assert.equal(needsTypedCount("b1", "approve_final"), false);
+  assert.equal(needsTypedCount("b3", "close_period"), true);
 });
 
 test("bulkItems và selKey; eligibleEntries bỏ dòng mờ, tối đa 100", () => {
@@ -117,4 +118,13 @@ test("bulkItems và selKey; eligibleEntries bỏ dòng mờ, tối đa 100", () 
   assert.deepEqual(eligibleEntries(groups).map((x) => x.projectId), [1, 2]);
   const big = [{ project_id: 1, code: "A", name: "a", rows: Array.from({ length: 150 }, (_, i) => pmRow(i)) }];
   assert.equal(eligibleEntries(big).length, 100);
+});
+
+test("022 chốt kỳ: dòng kỳ mở chọn được, dòng bị chặn mờ kèm lý do", () => {
+  const ok = { actions: [{ key: "close_period", ok: true, why: null }] };
+  const blocked = { actions: [{ key: "close_period", ok: false, why: "Kỳ 4 chưa kết thúc." }] };
+  assert.equal(approveKey(ok), "close_period");
+  assert.equal(selectable(blocked), false);
+  assert.equal(whyNot(blocked), "Kỳ 4 chưa kết thúc.");
+  assert.deepEqual(bulkItems([{ projectId: 7, row: { obj: 3 } }]), [{ project_id: 7, object_id: 3 }]);
 });
