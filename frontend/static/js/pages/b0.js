@@ -68,7 +68,6 @@ export async function render() {
     const contractEnd = dateField(t("b0.fContractEnd"), "contract_end_date", isoToView(c?.contract_end_date));
     const liquidation = dateField(t("b0.fLiquidation"), "liquidation_date", isoToView(c?.liquidation_date));
     const guaranteeEnd = dateField(t("b0.fGuaranteeEnd"), "guarantee_end_date", isoToView(c?.guarantee_end_date));
-    const payment = h("textarea", { name: "payment_terms", rows: 2, readonly: !mode() }, c?.payment_terms || "");
     const notes = h("textarea", { name: "notes", rows: 2, readonly: !mode() }, c?.notes || "");
     const save = async () => {
       const reason = await reasonIfNeeded();
@@ -76,7 +75,7 @@ export async function render() {
       const body = {
         number: number.value, name: name.value, investor: investor.value, value: moneyValue(value) === "" ? null : moneyValue(value),
         signed_date: signed.read().iso, completion_date: completion.read().iso, vat: vat.value || null,
-        duration_days: duration.value ? Number(duration.value) : null, payment_terms: payment.value, notes: notes.value, reason,
+        duration_days: duration.value ? Number(duration.value) : null, notes: notes.value, reason,
         refund: refund.value || null, retention: retention.value || null, warranty_retention: warrantyRetention.value || null,
         contract_end_date: contractEnd.read().iso, liquidation_date: liquidation.read().iso, guarantee_end_date: guaranteeEnd.read().iso,
         payment: payRate.value || null, advance_value: moneyValue(advance) === "" ? null : moneyValue(advance),
@@ -94,7 +93,7 @@ export async function render() {
       field(t("b0.fAdvance"), advance),
       h("div", { class: "cb-cols" }, contractEnd.element, liquidation.element),
       h("div", { class: "cb-cols" }, guaranteeEnd.element),
-      field(t("b0.fPayment"), payment), field(t("b0.fNotes"), notes),
+      field(t("b0.fNotes"), notes),
       mode() ? h("div", {}, h("button", { type: "button", class: "cb-btn primary", onclick: save }, t("b0.contractEdit"))) : null));
   }
 
