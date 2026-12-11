@@ -65,6 +65,8 @@ Lệnh hỏi email, họ tên và mật khẩu tạm (gõ không hiện trên m�
 | Chỉ trên máy này | `scripts\run.bat` | `http://127.0.0.1:8100` từ chính máy chủ |
 | Cho cả mạng nội bộ | `scripts\run-lan.bat` | `http://<địa chỉ-IP-máy-chủ>:8100`; lệnh in sẵn các địa chỉ IPv4 của máy |
 
+Cả hai lệnh tự chạy `alembic upgrade head` trước khi mở server (từ 26/11/2026), nên cập nhật code xong chỉ cần chạy lại, không còn lỗi 500 do CSDL cũ. Nếu cổng 8100 đang có server khác, lệnh dừng và báo cách tắt. `run.bat` còn bật `--reload` (tự nạp lại khi sửa file trong `backend/`); `run-lan.bat` không bật vì dùng cho máy chủ thật.
+
 Dừng bằng **Ctrl + C** trong cửa sổ đang chạy. Cửa sổ phải **mở liên tục** thì phần mềm mới chạy; để chạy nền hoặc tự khởi động cùng Windows, nhờ IT đăng ký thành dịch vụ (ví dụ bằng Task Scheduler "chạy khi khởi động" hoặc công cụ như NSSM). Phần này chưa được làm sẵn.
 
 **Tường lửa:** máy khác chỉ truy cập được nếu Windows cho phép cổng 8100 đi vào (cần quyền quản trị, nhờ IT): 
@@ -155,7 +157,7 @@ ingress:
 | "Cơ sở dữ liệu chưa được khởi tạo" (khi chạy `create-admin.bat`) | Chưa chạy `migrate.bat` | Chạy `scripts\migrate.bat` |
 | Màn hình "Hệ thống gặp sự cố... mã E-..." hoặc "Cơ sở dữ liệu chưa được nâng cấp" | CSDL cũ/trống so với mã (gộp nhánh có migration mới, hoặc worktree mới có `data/` riêng) | Từ 27/11/2026 máy chủ SQLite **tự sao lưu rồi nâng cấp khi khởi động**: tắt và chạy lại `run.bat`. PostgreSQL: chạy `scripts\migrate.bat` trước. Bản sao lưu: `data\ccm.db.truoc-nang-cap-*.bak` |
 | Máy khác không vào được | Chạy bằng `run.bat` thay vì `run-lan.bat`; hoặc tường lửa chặn cổng 8100 | Dùng `run-lan.bat`; mở cổng (mục 6) |
-| Báo cổng 8100 đang bận | Có chương trình khác (hoặc một bản CCM khác) đang dùng cổng | Tắt bản cũ, hoặc chạy cổng khác: `.\.venv\Scripts\python -X utf8 -m uvicorn backend.main:app --host 0.0.0.0 --port 8200` |
+| Báo "Cong 8100 dang co mot server CCM khac chay san" | Có chương trình khác (hoặc một bản CCM khác) đang dùng cổng | Tắt bản cũ, hoặc chạy cổng khác: `.\.venv\Scripts\python -X utf8 -m uvicorn backend.main:app --host 0.0.0.0 --port 8200` |
 | Mọi người bị khoá đăng nhập | Có người dò mật khẩu hoặc nhập sai nhiều | Khoá tự hết sau 15 phút; xem Nhật ký để biết email nào bị dò |
 | Giao diện hiện bản cũ sau khi cập nhật | Trình duyệt giữ bộ nhớ đệm | Nhấn Ctrl + F5 |
 | Lỗi "mã E-xxxxxxxx" | Lỗi chưa lường trước | Tìm mã đó trong cửa sổ chạy (log máy chủ) để thấy chi tiết, rồi báo lập trình viên |

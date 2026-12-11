@@ -31,7 +31,7 @@ python -X utf8 -m venv .venv
 | Nâng cấp cơ sở dữ liệu lên bản mới nhất (lần đầu cũng chạy lệnh này) | `scripts\migrate.bat` |
 | Tạo quản trị viên đầu tiên (chạy một lần sau `migrate.bat`; hỏi email, họ tên, mật khẩu tạm) | `scripts\create-admin.bat` |
 | Quên mật khẩu, không ai đăng nhập được: đặt lại mật khẩu và mở khoá một tài khoản | `scripts\reset-password.bat --email ...` |
-| Chạy trên máy này, mở `http://127.0.0.1:8100` | `scripts\run.bat` |
+| Chạy trên máy này, mở `http://127.0.0.1:8100` (tự nâng cấp CSDL, tự nạp lại khi sửa code backend, báo rõ nếu cổng 8100 đang bận) | `scripts\run.bat` |
 | Chạy cho cả mạng nội bộ cùng truy cập | `scripts\run-lan.bat` |
 | Chạy toàn bộ test | `scripts\test.bat` |
 
