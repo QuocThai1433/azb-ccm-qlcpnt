@@ -99,7 +99,7 @@ def _contract_out(c) -> dict | None:
     return {"id": c.id, "number": c.number, "name": c.name, "signed_date": c.signed_date.isoformat(), "investor": c.investor,
             "value": c.value, "vat": (c.vat_bp / 100) if c.vat_bp is not None else None, "duration_days": c.duration_days,
             "completion_date": c.completion_date.isoformat() if c.completion_date else None, "payment_terms": c.payment_terms,
-            "notes": c.notes, "version": c.version, "advance_value": c.advance_value,
+            "notes": c.notes, "version": c.version, "advance_value": c.advance_value, "schedule": svc.contract_schedule(c),
             **{k: (getattr(c, k).isoformat() if getattr(c, k) else None) for k in ("contract_end_date", "liquidation_date", "guarantee_end_date")},
             **{key: (getattr(c, column) / 100 if getattr(c, column) is not None else None)
                for key, (column, _label) in svc.RATE_FIELDS.items()}}

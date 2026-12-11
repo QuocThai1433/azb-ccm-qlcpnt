@@ -82,7 +82,13 @@ export async function render() {
       };
       await run(() => (c ? api.patch(`${base}/contract`, { ...body, version: c.version }) : api.post(`${base}/contract`, body)), t("b0.contractSaved"));
     };
-    return panel(h("div", { class: "stack" }, h("h2", { class: "h3" }, t("b0.contract")),
+    const s = c?.schedule;
+    const schedule = !s ? null : h("div", { class: "stack" }, h("strong", {}, t("b0.schedTitle")),
+      h("div", {}, t("b0.schedElapsed", { date: isoToView(s.compared_date), signed: isoToView(s.signed_date), n: s.elapsed_days })),
+      s.late_days === null ? null : s.late_days > 0 ? badge("bad", t("b0.schedLate", { n: s.late_days }))
+        : s.remaining_days === 0 ? badge("ok", t("b0.schedOnDay")) : badge("ok", t("b0.schedLeft", { n: s.remaining_days })),
+      h("small", { class: "muted" }, t("b0.schedNote")));
+    return panel(h("div", { class: "stack" }, h("h2", { class: "h3" }, t("b0.contract")), schedule,
       h("div", { class: "cb-cols" }, field(t("b0.fNumber"), number), field(t("b0.fName"), name)),
       h("div", { class: "cb-cols" }, signed.element, field(t("b0.fInvestor"), investor)),
       h("div", { class: "cb-cols" }, field(t("b0.fValue"), value), field(t("b0.fVat"), vat)),
